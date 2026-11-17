@@ -49,16 +49,19 @@ falschen Ende (Host-Review 31, B-3).
 ```bash
 cd tutor-intelligence-host
 
-# Einmal je Rechner: die Abhängigkeiten exakt aus uv.lock, in eine Umgebung
-# ausserhalb des Quellbaums.
-UV_PROJECT_ENVIRONMENT="$HOME/venv312" uv sync --frozen --all-groups --python 3.12
+# Einmal je Klon oder Worktree: die Abhängigkeiten exakt aus uv.lock, in die
+# Umgebung .venv in diesem Ordner (von git ignoriert). Jeder Worktree hat seine
+# eigene; eine geteilte Umgebung ausserhalb des Baums kann auf den Code eines
+# anderen Worktrees zeigen.
+uv sync --frozen --all-groups --python 3.12
 ```
 
 **In jeder Shell, aus der ein Befehl dieser Anleitung läuft** — auch in der
-zweiten neben dem laufenden Host, auch nach einem Neustart des Terminals:
+zweiten neben dem laufenden Host, auch nach einem Neustart des Terminals —,
+aus `tutor-intelligence-host/`:
 
 ```bash
-source "$HOME/venv312/bin/activate"
+source .venv/bin/activate
 python -V
 ```
 
@@ -399,7 +402,8 @@ not care about the order, because it does not check until the host starts.
 
 It does what used to be six lines, in this order:
 
-1. takes the Python of step 0 (`$HOME/venv312/bin/python`) — no `source` needed;
+1. takes the Python of step 0 (`.venv/bin/python` next to the script, one per
+   clone or worktree) — no `source` needed;
 2. loads the keys from **one** file outside the tree, if it exists:
    `$HOME/.tutor-intelligence-host/secrets` (way (b) of step 2);
 3. sets defaults for what is not set yet — `TIH_DB_PATH=$HOME/.tutor-intelligence-host/tih.sqlite3`,
@@ -434,7 +438,7 @@ INFO:     Uvicorn running on http://127.0.0.1:8082 (Press CTRL+C to quit)
 the script does:
 
 ```bash
-source "$HOME/venv312/bin/activate"
+source .venv/bin/activate
 set -a; source "$HOME/.tutor-intelligence-host/secrets"; set +a
 export TIH_DB_PATH="$HOME/.tutor-intelligence-host/tih.sqlite3"
 export TIH_HOST=127.0.0.1

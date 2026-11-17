@@ -136,7 +136,7 @@ MINDESTENS_ZEITSTAFFELN = 2
 #: Woertlich und nicht sinngemaess: Die Zusicherung ist, dass **dieser Befehl**
 #: dort steht, und `command not found` ist ein Zeichenkettenproblem
 #: (Host-Review 31, B-3).
-UMGEBUNG = 'source "$HOME/venv312/bin/activate"'
+UMGEBUNG = "source .venv/bin/activate"
 
 #: Ein Aufruf von `python` mit einem Schalter — `python -m`, `python -c`,
 #: `python -V`. `--python 3.12` als Argument von `uv` faellt nicht darunter: Dort

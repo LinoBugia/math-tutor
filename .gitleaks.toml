@@ -1,0 +1,62 @@
+# Configuration of the secret scan (gitleaks), used by the job "Secret scan" in
+# .github/workflows/ci.yml over the whole git history.
+#
+# All default rules apply. An exception names exactly one file and the invented
+# value in it, with the reason; there is no exception for a folder or a rule.
+
+title = "math-tutor secret scan"
+
+[extend]
+useDefault = true
+
+# --- Exceptions: invented test values -------------------------------------------
+# Each value is made up for a test that stores it and then proves it never shows
+# up in a response, a log line or an export. The values need the form of a real
+# key, or those tests would prove less. Each entry matches one file and the line
+# that defines the value (regexTarget "line"); the value itself is not repeated.
+
+[[allowlists]]
+description = "Invented provider keys of the key-store tests (prefix sk-probe), proven absent from exports and logs."
+condition = "AND"
+paths = ['''^tutor-intelligence-host/tests/integration/test_admin_keys\.py$''']
+regexTarget = "line"
+regexes = ['''(STORED|EXPORTED)_PROVIDER_KEY = "sk-probe''']
+
+[[allowlists]]
+description = "Invented secrets of the admin settings tests, proven absent from responses."
+condition = "AND"
+paths = ['''^tutor-intelligence-host/tests/integration/test_admin_setting\.py$''']
+regexTarget = "line"
+regexes = ['''(A_SECRET = "setKEY|ANOTHER_SECRET = "othKEY)''']
+
+[[allowlists]]
+description = "Invented provider key set in the environment, proven absent from the settings representation."
+condition = "AND"
+paths = ['''^tutor-intelligence-host/tests/integration/test_settings_env\.py$''']
+regexTarget = "line"
+regexes = ['''monkeypatch\.setenv\("TIH_ORACLE_API_KEY", "streng''']
+
+[[allowlists]]
+description = "Invented voice platform key of the tutor tests (prefix tst), searched for in every log line and body."
+condition = "AND"
+paths = ['''^tutor-intelligence-host/tests/tutor_support\.py$''']
+regexTarget = "line"
+regexes = ['''TEST_ELEVENLABS_KEY = "tst''']
+
+[[allowlists]]
+description = "The same invented voice platform key (prefix tst), passed by mistake to prove it is rejected."
+condition = "AND"
+paths = ['''^tutor-intelligence-host/tests/integration/test_tutor_reply_wait\.py$''']
+regexTarget = "line"
+regexes = ['''"a key by mistake": "tst''']
+
+# --- Exception: the counter-probe of this scan ----------------------------------
+# One commit added an invented value to show that the scan turns red; the next
+# commit removed the file. The commit stays in the history of its branch, so this
+# entry names that commit and that file. The file exists in no other commit.
+
+[[allowlists]]
+description = "Counter-probe of the secret scan: invented value, added in one commit and removed in the next."
+condition = "AND"
+commits = ["ba2d2a2e7f0addf57c3b4d6bb4ad07ad639733e1"]
+paths = ['''^secret-scan-probe\.txt$''']

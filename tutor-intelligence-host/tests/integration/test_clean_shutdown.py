@@ -466,13 +466,16 @@ BASH = shutil.which("bash") or "/bin/bash"
 
 
 def a_home(tmp_path: pathlib.Path, *, secrets: str | None) -> pathlib.Path:
-    """A `$HOME` of its own: the environment of docs/betrieb.md §0 at the place
-    the script looks for it (a link to the one the suite runs in), and — if
-    given — the one file outside the tree the script reads.
+    """A `$HOME` of its own, holding — if given — the one file outside the tree
+    the script reads. The Python comes from the tree: the environment of
+    docs/betrieb.md §0 is `.venv` next to the script, the one the suite runs in.
     """
+    assert pathlib.Path(sys.prefix).resolve() == (BAUM / ".venv").resolve(), (
+        f"The suite runs in {sys.prefix}, start.sh takes {BAUM / '.venv'}; "
+        "run `uv sync --frozen --all-groups --python 3.12` in the tree."
+    )
     home = tmp_path / "home"
     home.mkdir()
-    (home / "venv312").symlink_to(pathlib.Path(sys.prefix), target_is_directory=True)
     if secrets is not None:
         folder = home / ".tutor-intelligence-host"
         folder.mkdir()
@@ -512,9 +515,9 @@ class TestTheStartScript:
         assert len(code) >= 20
         assert START_SCRIPT.stat().st_mode & 0o111, "start.sh is not executable"
         assert not [line for line in code if "SECRET" in line or "API_KEY" in line]
-        # The one path outside the tree it reads, and the one it runs.
+        # The one path outside the tree it reads, and the Python of the tree it runs.
         assert 'secrets="$HOME/.tutor-intelligence-host/secrets"' in code
-        assert 'python="$HOME/venv312/bin/python"' in code
+        assert 'python="$PWD/.venv/bin/python"' in code
         # Defaults that give way to an exported environment — `:=`, never `=`.
         for variable in ("TIH_DB_PATH", "TIH_PORT", "TIH_PUBLIC_HOST", "TIH_PUBLIC_PORT",
                          "TIH_ADMIN_PORT"):

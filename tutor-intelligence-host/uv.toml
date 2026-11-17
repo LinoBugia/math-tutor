@@ -1,0 +1,5 @@
+# The uv version this tree is checked with, locally and in CI.
+# uv refuses to run here with any other version; the CI workflow installs the
+# version named here (astral-sh/setup-uv, version-file). The Dockerfile pins
+# the same version in its builder image.
+required-version = "==0.12.5"

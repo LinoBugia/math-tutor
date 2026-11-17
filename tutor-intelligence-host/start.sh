@@ -3,7 +3,8 @@
 #
 # The steps docs/betrieb.md §4.1 lists one by one, in this order:
 #
-#   1. the Python of the environment of docs/betrieb.md §0 ($HOME/venv312);
+#   1. the Python of the environment of docs/betrieb.md §0: .venv next to this
+#      script, one per clone or worktree;
 #   2. the keys from ONE file outside the source tree, if it exists:
 #      $HOME/.tutor-intelligence-host/secrets — lines NAME=value, as in
 #      docs/betrieb.md §2 (b);
@@ -19,10 +20,10 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-python="$HOME/venv312/bin/python"
+python="$PWD/.venv/bin/python"
 if [ ! -x "$python" ]; then
-  echo "No Python at $python. Once per machine (docs/betrieb.md §0):" >&2
-  echo "  UV_PROJECT_ENVIRONMENT=\"\$HOME/venv312\" uv sync --frozen --all-groups --python 3.12" >&2
+  echo "No Python at $python. Once per clone or worktree, in this folder (docs/betrieb.md §0):" >&2
+  echo "  uv sync --frozen --all-groups --python 3.12" >&2
   exit 1
 fi
 
