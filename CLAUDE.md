@@ -14,7 +14,15 @@ The three trees must stay siblings under these names. Each test suite reads file
 
 ## Checks
 
-Run them from the tree they belong to. All of them must pass before work is handed over.
+Run them from the tree they belong to. All of them must pass before work is handed over. CI (`.github/workflows/ci.yml`) runs exactly these commands, each as its own step, on every push and pull request, plus a secret scan with gitleaks over the history of every branch on GitHub (configuration in `.gitleaks.toml`).
+
+Versions are fixed in one file each, read by local runs and by CI alike:
+
+| Tool | Version | File |
+| --- | --- | --- |
+| Python | 3.12 | `tutor-intelligence-host/.python-version` and the `uv sync` command below |
+| uv | 0.12.5 | `tutor-intelligence-host/uv.toml` (`required-version`; uv refuses to run with another version) |
+| Node | 26.7.0 | `math-tutor-poc/.nvmrc` |
 
 Host, from `tutor-intelligence-host/`:
 
@@ -40,11 +48,14 @@ npm run build
 
 Notes:
 
+- Every clone and every worktree has its own Python environment, `tutor-intelligence-host/.venv`, created by `uv sync` above (ignored). `start.sh` and the suite use it; a shared environment outside the tree is not allowed.
+- After a uv update, uv refuses to run in the host tree until `uv.toml` is raised in a change of its own that CI checks. `start.sh` runs the `.venv` directly and keeps working.
 - The host's pytest options already contain `-q`; do not add another one, or the summary line disappears.
 - Two of the `verify` scripts rewrite `src/main.tsx` for the duration of the run. Do not run them next to a dev server of the same working copy.
 - No test needs a browser or a running host.
-- `uv sync` creates `tutor-intelligence-host/.venv` inside the tree (ignored). `npm ci` needs access to the npm registry. `npm run build` warns about chunks larger than 500 kB; that is not an error.
-- In `symbol-taxonomie/`, run Python only as `python3 -B`, or `__pycache__` appears in the tree. `pruefe-alles.sh` and the older build scripts rewrite master data; run them only in a copy.
+- `npm ci` needs access to the npm registry. `npm run build` warns about chunks larger than 500 kB; that is not an error.
+- In `symbol-taxonomie/`, run Python only as `python3 -B`, or `__pycache__` appears in the tree. No taxonomy check is part of the checks yet: `check_53.py`, the check of the current master data, does not run in this repository (it needs `jsonschema`, pins files of the old tree and fails at its render step). `pruefe-alles.sh` and the older build scripts rewrite master data; run them only in a copy.
+- The secret scan allows exactly the invented test values listed in `.gitleaks.toml`, each with file and reason. A new exception names one file and one value, never a folder or a rule. Because the scan reads every branch, a finding on any pushed branch also turns the scan of `main` red.
 
 ## Language
 
