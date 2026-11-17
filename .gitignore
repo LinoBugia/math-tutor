@@ -1,0 +1,33 @@
+# Working method and planning docs stay local, never in git.
+# Only CLAUDE.md, AGENTS.md and the plan diagram below are tracked.
+/research-docs/
+/umsetzung/*
+!/umsetzung/Codeplan_Ablauf.md
+
+# Working copies of parallel sessions
+/.claude/worktrees/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+.venv/
+
+# Caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Databases never belong in the source tree
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# OS
+.DS_Store
