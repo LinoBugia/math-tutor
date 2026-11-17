@@ -29,6 +29,6 @@ The first prototype is built and tested. Its code now lives in this repository a
 | 3 | User accounts: sign in, pick an exercise, resume an earlier session | planned |
 | later | Public deployment, renaming the code to English, handwriting recognition | planned |
 
-In wave 0 the code has moved in and the spike is done; checks, CI and the UI design are next. The [plan diagram](umsetzung/Codeplan_Ablauf.md) shows how the work packages fit together. The host's operating guide lives in [tutor-intelligence-host/docs/](tutor-intelligence-host/docs/) (in German). Parts of the code are still German; new code is English.
+In wave 0 the code has moved in, the spike is done and CI checks every push; the UI target design is next. The [plan diagram](umsetzung/Codeplan_Ablauf.md) shows how the work packages fit together. The host's operating guide lives in [tutor-intelligence-host/docs/](tutor-intelligence-host/docs/) (in German). Parts of the code are still German; new code is English.
 
 Conventions and check commands are in [CLAUDE.md](CLAUDE.md).
