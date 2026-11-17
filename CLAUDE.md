@@ -43,6 +43,8 @@ Notes:
 - The host's pytest options already contain `-q`; do not add another one, or the summary line disappears.
 - Two of the `verify` scripts rewrite `src/main.tsx` for the duration of the run. Do not run them next to a dev server of the same working copy.
 - No test needs a browser or a running host.
+- `uv sync` creates `tutor-intelligence-host/.venv` inside the tree (ignored). `npm ci` needs access to the npm registry. `npm run build` warns about chunks larger than 500 kB; that is not an error.
+- In `symbol-taxonomie/`, run Python only as `python3 -B`, or `__pycache__` appears in the tree. `pruefe-alles.sh` and the older build scripts rewrite master data; run them only in a copy.
 
 ## Language
 
@@ -61,8 +63,26 @@ Notes:
 - A check over a set of files, names or routes must fail when the set is empty.
 - No new dependency, data field or contract change without explicit approval.
 
+## Conventions in the code
+
+Client:
+
+- The voice idle limit comes from the host (`voiceIdleSeconds` in the access response), never from a constant in the client.
+- `src/lib/tutorVisibility.ts` is the only place that selects what the tutor sees of the canvas.
+- Exercise text is untrusted. It renders only through `TutorMarkdown` (variant `sheet`) at the places allow-listed in `tests/oracle-upload.test.ts`, never through `CatalogMarkdown`.
+- Texts from the host are never shown to the learner (`src/features/oracle/fehlertext.ts`).
+- The OCR path stays paused (`npm run verify:ocr-free`). No key in the client; `VITE_ORACLE_BASE_URL` is the only switch for the host address.
+- Switching the subexercise, and every switch between text and voice, first ends the running session.
+
+Host:
+
+- Three HTTP realms – client, agent, admin (`app/admin/`) – each with its own listener. The only way out with solution content is `GET /get-solution/{subexerciseId}` in the agent realm.
+- The host always answers a tool call itself and within the tool window; its own wait limit lies below the tool timeout.
+- Checks over sets with a lower bound use the helpers in `tests/baum.py`, `tests/grundmengen.py` and `tests/routen.py`.
+
 ## Secrets and data
 
+- This repository is treated as public. Nothing that goes into git carries personal data, home paths, secrets, agent or conversation IDs or tunnel addresses; that includes commit messages and the commits of branches that get merged. New code and new texts name no persons; existing code is not changed for that in passing.
 - No secrets in code, tests, fixtures, logs, screenshots or commit messages. `.env.example` files carry names and placeholders only.
 - The host reads no env file. Secrets come from the shell or from a file outside the source tree.
 - The database lives outside the source tree (`TIH_DB_PATH`); the host rejects a path inside it. Use a throwaway database for development and tests.
