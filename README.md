@@ -1,31 +1,34 @@
 # Math Tutor
 
-An AI math tutor. A learner works on an exercise on a canvas and talks or chats with a tutor agent. The tutor knows the exercise, the learner's sheet and a reference solution; the reference solution never reaches the browser.
+An AI math tutor that guides learners through an exercise instead of handing them the answer.
 
-## Where it is heading
+## Concept
 
-- **Oracle as a sub-agent:** an oracle agent on the voice platform solves the exercise and hands the solution to the backend, which passes it on to the tutor.
-- **New chat:** a volume switch, a dictation microphone and a separate voice mode.
-- **User accounts:** sign in, pick an exercise, resume an earlier session.
-- **Later:** public deployment.
+A learner works on a math exercise on a canvas: they draw and write by hand, type formulas with a math keyboard and pick symbols from a palette. Next to the canvas, a tutor agent chats or talks with them. The tutor sees the exercise and the learner's sheet and knows a reference solution, so it can ask the right questions and spot mistakes without giving the result away.
+
+The reference solution comes from an oracle that solves the exercise before the tutor starts. The host stores it and hands it to the tutor server to server. It never reaches the browser. Today the oracle runs inside the host; wave 1 moves it to its own agent on the voice platform.
+
+## Components
+
+| Part | What it is |
+| --- | --- |
+| [`math-tutor-poc/`](math-tutor-poc/) | Client: React, Vite, TypeScript. Canvas (Excalidraw), formula input (MathLive), text and voice chat through the ElevenLabs SDK. The interface is in English and German. |
+| [`tutor-intelligence-host/`](tutor-intelligence-host/) | Host: Python 3.12, FastAPI, SQLite. Runs the oracle and stores exercises, reference solutions, configuration and the symbol catalog. Three realms: one for the browser, one for the voice platform (behind a secret) and an admin console on its own listener, bound to localhost. |
+| [`symbol-taxonomie/`](symbol-taxonomie/) | Master data for math symbols and classes, with build and check scripts. The host imports it into its symbol catalog. |
+| Voice platform | The tutor agent on ElevenLabs, from wave 1 also the oracle agent. Their configuration lives on the platform, not in this repository. |
 
 ## Status
 
-The first prototype is built and tested. Its code is now in this repository and is being rebuilt.
+The first prototype is built and tested. Its code now lives in this repository and is being rebuilt.
 
-| Step | State |
-| --- | --- |
-| Move the code into this repository | done |
-| Spike: oracle as a sub-agent | in progress |
-| Checks and CI | next |
-| Oracle as a sub-agent | planned |
-| Chat rework | planned |
-| User accounts | planned |
+| Wave | Topic | Status |
+|---|---|---|
+| 0 | Groundwork: move the code into this repository, checks and CI, oracle sub-agent spike, UI target design | in progress |
+| 1 | Oracle as a sub-agent on the voice platform; the host stores its solution | planned |
+| 2 | Chat rework: volume switch, dictation microphone, separate voice mode | planned |
+| 3 | User accounts: sign in, pick an exercise, resume an earlier session | planned |
+| later | Public deployment, renaming the code to English, handwriting recognition | planned |
 
-## Layout
-
-- `math-tutor-poc/` – client (React, TypeScript, Excalidraw, MathLive)
-- `tutor-intelligence-host/` – host (Python, FastAPI, SQLite)
-- `symbol-taxonomie/` – master data for math symbols
+In wave 0 the code has moved in and the spike is done; checks, CI and the UI design are next. The [plan diagram](umsetzung/Codeplan_Ablauf.md) shows how the work packages fit together. The host's operating guide lives in [tutor-intelligence-host/docs/](tutor-intelligence-host/docs/) (in German). Parts of the code are still German; new code is English.
 
 Conventions and check commands are in [CLAUDE.md](CLAUDE.md).
