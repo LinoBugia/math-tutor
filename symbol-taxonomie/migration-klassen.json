@@ -1,0 +1,129 @@
+{
+  "grundrechenarten": [
+    "zahlen-und-rechenoperationen"
+  ],
+  "bruchrechnung": [
+    "bruch-und-dezimalzahlen"
+  ],
+  "potenzen-und-wurzeln": [
+    "potenzen-und-wurzeln",
+    "notation-structure"
+  ],
+  "prozent-und-einheiten": [
+    "prozent-und-zinsrechnung",
+    "groessen-und-einheiten",
+    "verhaeltnis-und-proportionalitaet"
+  ],
+  "zahlenmengen": [
+    "zahlen-und-rechenoperationen"
+  ],
+  "vergleiche-und-relationen": [
+    "notation-relations"
+  ],
+  "algebra-und-gleichungen": [
+    "terme-und-umformungen",
+    "gleichungen-und-ungleichungen"
+  ],
+  "funktionen": [
+    "funktionsbegriff-und-darstellung",
+    "lineare-und-quadratische-funktionen",
+    "polynom-und-rationale-funktionen"
+  ],
+  "exponential-und-logarithmus": [
+    "exponential-und-logarithmusfunktionen"
+  ],
+  "trigonometrie": [
+    "trigonometrie-und-dreiecksberechnung",
+    "trigonometrische-funktionen",
+    "exponential-und-logarithmusfunktionen"
+  ],
+  "grenzwerte": [
+    "folgen-reihen-und-grenzwerte"
+  ],
+  "differentialrechnung": [
+    "differentialrechnung",
+    "mehrdimensionale-analysis"
+  ],
+  "integralrechnung": [
+    "integralrechnung",
+    "mehrdimensionale-analysis",
+    "vektoranalysis"
+  ],
+  "folgen-und-reihen": [
+    "folgen-reihen-und-grenzwerte"
+  ],
+  "mengenlehre": [
+    "mengenlehre"
+  ],
+  "logik": [
+    "logik-und-beweise"
+  ],
+  "vektorrechnung": [
+    "vektoren-und-geometrie-im-raum",
+    "vektorraeume-und-lineare-abbildungen"
+  ],
+  "matrizen-und-determinanten": [
+    "matrizen-und-determinanten",
+    "vektorraeume-und-lineare-abbildungen",
+    "eigenwerte-und-normalformen"
+  ],
+  "geometrie": [
+    "figuren-koerper-und-lagebeziehungen",
+    "umfang-flaeche-und-volumen",
+    "kongruenz-aehnlichkeit-und-abbildungen",
+    "koordinatengeometrie",
+    "trigonometrie-und-dreiecksberechnung"
+  ],
+  "stochastik": [
+    "beschreibende-statistik-und-daten",
+    "wahrscheinlichkeitsrechnung",
+    "zufallsgroessen-und-verteilungen",
+    "beurteilende-statistik",
+    "stochastische-prozesse-und-simulation"
+  ],
+  "kombinatorik": [
+    "kombinatorik"
+  ],
+  "zahlentheorie": [
+    "zahlentheorie"
+  ],
+  "komplexe-zahlen": [
+    "komplexe-zahlen"
+  ],
+  "vektoranalysis": [
+    "vektoranalysis",
+    "mehrdimensionale-analysis"
+  ],
+  "abstrakte-algebra": [
+    "algebraische-strukturen"
+  ],
+  "topologie-und-analysis": [
+    "analytische-grundlagen-und-raeume"
+  ],
+  "numerik": [
+    "numerische-verfahren",
+    "fehler-und-genauigkeit",
+    "algorithmen-und-rechnereinsatz"
+  ],
+  "griechische-buchstaben": [
+    "notation-greek-letters"
+  ],
+  "notation-und-struktur": [
+    "notation-structure"
+  ],
+  "stufe-unterstufe": [
+    "stufe-unterstufe"
+  ],
+  "stufe-mittelstufe": [
+    "stufe-mittelstufe"
+  ],
+  "stufe-oberstufe": [
+    "stufe-oberstufe"
+  ],
+  "stufe-grundstudium": [
+    "stufe-grundstudium"
+  ],
+  "stufe-hoehere-mathematik": [
+    "stufe-hoehere-mathematik"
+  ]
+}

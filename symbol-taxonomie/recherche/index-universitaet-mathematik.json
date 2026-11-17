@@ -1,0 +1,2511 @@
+[
+  {
+    "id": "bonn-v1g1-axiomatische-grundlagen-der-analysis",
+    "label": {
+      "de": "Axiomatische Grundlagen der Analysis",
+      "en": "Axiomatic foundations of analysis"
+    },
+    "stufe": "Studiensemester 1. — Modul V1G1 Analysis I",
+    "pfad": [
+      "Analysis",
+      "Grundlagen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G1 Analysis I, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Axiome der Analysis"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g1-konvergenz-grenzwerte-und-reihen-reeller-und-komplexer-z",
+    "label": {
+      "de": "Konvergenz, Grenzwerte und Reihen reeller und komplexer Zahlen",
+      "en": "Convergence, limits, and series of real and complex numbers"
+    },
+    "stufe": "Studiensemester 1. — Modul V1G1 Analysis I",
+    "pfad": [
+      "Analysis",
+      "Grundlagen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G1 Analysis I, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Folgen und Reihen"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g1-stetigkeit-und-differenzierbarkeit-einer-reellen-variabl",
+    "label": {
+      "de": "Stetigkeit und Differenzierbarkeit einer reellen Variablen",
+      "en": "Continuity and differentiability in one real variable"
+    },
+    "stufe": "Studiensemester 1. — Modul V1G1 Analysis I",
+    "pfad": [
+      "Analysis",
+      "Grundlagen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G1 Analysis I, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Differentialrechnung"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g1-integralbegriff-partielle-integration-und-substitution",
+    "label": {
+      "de": "Integralbegriff, partielle Integration und Substitution",
+      "en": "Integration, integration by parts, and substitution"
+    },
+    "stufe": "Studiensemester 1. — Modul V1G1 Analysis I",
+    "pfad": [
+      "Analysis",
+      "Grundlagen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G1 Analysis I, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Riemannintegral",
+      "Regelintegral"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g1-potenzreihen-und-elementare-funktionen",
+    "label": {
+      "de": "Potenzreihen und elementare Funktionen",
+      "en": "Power series and elementary functions"
+    },
+    "stufe": "Studiensemester 1. — Modul V1G1 Analysis I",
+    "pfad": [
+      "Analysis",
+      "Grundlagen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G1 Analysis I, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Exponentialfunktion",
+      "trigonometrische Funktionen"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g2-stetigkeit-und-differenzierbarkeit-mehrerer-reeller-vari",
+    "label": {
+      "de": "Stetigkeit und Differenzierbarkeit mehrerer reeller Variablen",
+      "en": "Continuity and differentiability in several real variables"
+    },
+    "stufe": "Studiensemester 2. — Modul V1G2 Analysis II",
+    "pfad": [
+      "Analysis",
+      "Mehrdimensionale Analysis"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G2 Analysis II, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "partielle Ableitungen",
+      "Gradient"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g2-implizite-funktionen-und-parameterabhaengige-integrale",
+    "label": {
+      "de": "Implizite Funktionen und parameterabhängige Integrale",
+      "en": "Implicit functions and parameter-dependent integrals"
+    },
+    "stufe": "Studiensemester 2. — Modul V1G2 Analysis II",
+    "pfad": [
+      "Analysis",
+      "Mehrdimensionale Analysis"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G2 Analysis II, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Satz über implizite Funktionen"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g2-normierte-raeume-vollstaendigkeit-und-banachscher-fixpun",
+    "label": {
+      "de": "Normierte Räume, Vollständigkeit und Banachscher Fixpunktsatz",
+      "en": "Normed spaces, completeness, and Banach fixed-point theorem"
+    },
+    "stufe": "Studiensemester 2. — Modul V1G2 Analysis II",
+    "pfad": [
+      "Analysis",
+      "Mehrdimensionale Analysis"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G2 Analysis II, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Fixpunktsatz"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g2-gewoehnliche-differentialgleichungen-und-satz-von-picard",
+    "label": {
+      "de": "Gewöhnliche Differentialgleichungen und Satz von Picard–Lindelöf",
+      "en": "Ordinary differential equations and Picard–Lindelöf theorem"
+    },
+    "stufe": "Studiensemester 2. — Modul V1G2 Analysis II",
+    "pfad": [
+      "Analysis",
+      "Mehrdimensionale Analysis"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G2 Analysis II, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "ODE"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g2-vektorkalkuel-divergenz-rotation-und-laplaceoperator",
+    "label": {
+      "de": "Vektorkalkül: Divergenz, Rotation und Laplaceoperator",
+      "en": "Vector calculus: divergence, curl, and Laplacian"
+    },
+    "stufe": "Studiensemester 2. — Modul V1G2 Analysis II",
+    "pfad": [
+      "Analysis",
+      "Mehrdimensionale Analysis"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G2 Analysis II, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Vektoranalyse"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g3-lineare-gleichungssysteme-und-gauss-elimination",
+    "label": {
+      "de": "Lineare Gleichungssysteme und Gauß-Elimination",
+      "en": "Linear systems and Gaussian elimination"
+    },
+    "stufe": "Studiensemester 1. — Modul V1G3 Lineare Algebra I",
+    "pfad": [
+      "Algebra",
+      "Lineare Algebra"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G3 Lineare Algebra I, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Gaußsches Eliminationsverfahren"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g3-gruppen-ringe-und-koerper-grundbegriffe",
+    "label": {
+      "de": "Gruppen, Ringe und Körper: Grundbegriffe",
+      "en": "Basic notions of groups, rings, and fields"
+    },
+    "stufe": "Studiensemester 1. — Modul V1G3 Lineare Algebra I",
+    "pfad": [
+      "Algebra",
+      "Lineare Algebra"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G3 Lineare Algebra I, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "algebraische Strukturen"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g3-vektorraeume-basen-und-dimension",
+    "label": {
+      "de": "Vektorräume, Basen und Dimension",
+      "en": "Vector spaces, bases, and dimension"
+    },
+    "stufe": "Studiensemester 1. — Modul V1G3 Lineare Algebra I",
+    "pfad": [
+      "Algebra",
+      "Lineare Algebra"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G3 Lineare Algebra I, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Basis",
+      "Dimension"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g3-lineare-abbildungen-matrizen-und-basiswechsel",
+    "label": {
+      "de": "Lineare Abbildungen, Matrizen und Basiswechsel",
+      "en": "Linear maps, matrices, and change of basis"
+    },
+    "stufe": "Studiensemester 1. — Modul V1G3 Lineare Algebra I",
+    "pfad": [
+      "Algebra",
+      "Lineare Algebra"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G3 Lineare Algebra I, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Matrixdarstellung"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g3-determinanten-eigenwerte-und-diagonalisierung",
+    "label": {
+      "de": "Determinanten, Eigenwerte und Diagonalisierung",
+      "en": "Determinants, eigenvalues, and diagonalization"
+    },
+    "stufe": "Studiensemester 1. — Modul V1G3 Lineare Algebra I",
+    "pfad": [
+      "Algebra",
+      "Lineare Algebra"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G3 Lineare Algebra I, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "charakteristisches Polynom",
+      "Trigonalisierung"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g4-jordansche-normalform",
+    "label": {
+      "de": "Jordansche Normalform",
+      "en": "Jordan normal form"
+    },
+    "stufe": "Studiensemester 2. — Modul V1G4 Lineare Algebra II",
+    "pfad": [
+      "Algebra",
+      "Lineare Algebra"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G4 Lineare Algebra II, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Jordanform"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g4-quadratische-formen-und-bilinearformen",
+    "label": {
+      "de": "Quadratische Formen und Bilinearformen",
+      "en": "Quadratic and bilinear forms"
+    },
+    "stufe": "Studiensemester 2. — Modul V1G4 Lineare Algebra II",
+    "pfad": [
+      "Algebra",
+      "Lineare Algebra"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G4 Lineare Algebra II, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Bilinearformen"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g4-euklidische-und-unitaere-vektorraeume",
+    "label": {
+      "de": "Euklidische und unitäre Vektorräume",
+      "en": "Euclidean and unitary vector spaces"
+    },
+    "stufe": "Studiensemester 2. — Modul V1G4 Lineare Algebra II",
+    "pfad": [
+      "Algebra",
+      "Lineare Algebra"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G4 Lineare Algebra II, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "unitäre Räume"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g4-hauptachsentransformation-und-symmetriebewegungen",
+    "label": {
+      "de": "Hauptachsentransformation und Symmetriebewegungen",
+      "en": "Principal-axis transformation and symmetry motions"
+    },
+    "stufe": "Studiensemester 2. — Modul V1G4 Lineare Algebra II",
+    "pfad": [
+      "Algebra",
+      "Lineare Algebra"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G4 Lineare Algebra II, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Hauptachsen"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g4-multilineare-algebra",
+    "label": {
+      "de": "Multilineare Algebra",
+      "en": "Multilinear algebra"
+    },
+    "stufe": "Studiensemester 2. — Modul V1G4 Lineare Algebra II",
+    "pfad": [
+      "Algebra",
+      "Lineare Algebra"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G4 Lineare Algebra II, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Tensoralgebra"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g5-programmieren-und-elementare-algorithmen",
+    "label": {
+      "de": "Programmieren und elementare Algorithmen",
+      "en": "Programming and elementary algorithms"
+    },
+    "stufe": "Studiensemester 1. — Modul V1G5 Algorithmische Mathematik I",
+    "pfad": [
+      "Algorithmische Mathematik",
+      "Algorithmen und Numerik"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G5 Algorithmische Mathematik I, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Programmiersprache",
+      "Berechenbarkeit"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g5-gleitkommazahlen-rundungsfehler-und-stabilitaet",
+    "label": {
+      "de": "Gleitkommazahlen, Rundungsfehler und Stabilität",
+      "en": "Floating-point numbers, rounding error, and stability"
+    },
+    "stufe": "Studiensemester 1. — Modul V1G5 Algorithmische Mathematik I",
+    "pfad": [
+      "Algorithmische Mathematik",
+      "Algorithmen und Numerik"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G5 Algorithmische Mathematik I, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Vorwärtsanalyse",
+      "Rückwärtsanalyse"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g5-graphalgorithmen-bfs-dfs-und-kuerzeste-wege",
+    "label": {
+      "de": "Graphalgorithmen: BFS, DFS und kürzeste Wege",
+      "en": "Graph algorithms: BFS, DFS, and shortest paths"
+    },
+    "stufe": "Studiensemester 1. — Modul V1G5 Algorithmische Mathematik I",
+    "pfad": [
+      "Algorithmische Mathematik",
+      "Algorithmen und Numerik"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G5 Algorithmische Mathematik I, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Breitensuche",
+      "Tiefensuche"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g5-max-flow-min-cut-und-bipartites-matching",
+    "label": {
+      "de": "Max-Flow-Min-Cut und bipartites Matching",
+      "en": "Max-flow min-cut and bipartite matching"
+    },
+    "stufe": "Studiensemester 1. — Modul V1G5 Algorithmische Mathematik I",
+    "pfad": [
+      "Algorithmische Mathematik",
+      "Algorithmen und Numerik"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G5 Algorithmische Mathematik I, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Netzwerkfluss"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g5-matrixnormen-kondition-gaussverfahren-und-lu-zerlegung",
+    "label": {
+      "de": "Matrixnormen, Kondition, Gaußverfahren und LU-Zerlegung",
+      "en": "Matrix norms, conditioning, Gaussian elimination, and LU decomposition"
+    },
+    "stufe": "Studiensemester 1. — Modul V1G5 Algorithmische Mathematik I",
+    "pfad": [
+      "Algorithmische Mathematik",
+      "Algorithmen und Numerik"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G5 Algorithmische Mathematik I, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Kondition"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g6-elementare-wahrscheinlichkeit-erwartungswert-und-varianz",
+    "label": {
+      "de": "Elementare Wahrscheinlichkeit, Erwartungswert und Varianz",
+      "en": "Elementary probability, expectation, and variance"
+    },
+    "stufe": "Studiensemester 2. — Modul V1G6 Algorithmische Mathematik II",
+    "pfad": [
+      "Algorithmische Mathematik",
+      "Stochastik und Numerik"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G6 Algorithmische Mathematik II, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "bedingte Wahrscheinlichkeit",
+      "Unabhängigkeit"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g6-random-walks-und-markovketten",
+    "label": {
+      "de": "Random Walks und Markovketten",
+      "en": "Random walks and Markov chains"
+    },
+    "stufe": "Studiensemester 2. — Modul V1G6 Algorithmische Mathematik II",
+    "pfad": [
+      "Algorithmische Mathematik",
+      "Stochastik und Numerik"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G6 Algorithmische Mathematik II, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Markowketten"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g6-pseudozufallszahlen-monte-carlo-und-metropolis-verfahren",
+    "label": {
+      "de": "Pseudozufallszahlen, Monte-Carlo- und Metropolis-Verfahren",
+      "en": "Pseudo-random numbers, Monte Carlo, and Metropolis methods"
+    },
+    "stufe": "Studiensemester 2. — Modul V1G6 Algorithmische Mathematik II",
+    "pfad": [
+      "Algorithmische Mathematik",
+      "Stochastik und Numerik"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G6 Algorithmische Mathematik II, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "stochastische Simulation"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g6-interpolation-diskrete-fourier-transformation-und-numeri",
+    "label": {
+      "de": "Interpolation, diskrete Fourier-Transformation und numerische Integration",
+      "en": "Interpolation, discrete Fourier transform, and numerical integration"
+    },
+    "stufe": "Studiensemester 2. — Modul V1G6 Algorithmische Mathematik II",
+    "pfad": [
+      "Algorithmische Mathematik",
+      "Stochastik und Numerik"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G6 Algorithmische Mathematik II, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Lagrange",
+      "Hermite",
+      "Romberg"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "bonn-v1g6-iterationsverfahren-minimierung-und-newton-verfahren",
+    "label": {
+      "de": "Iterationsverfahren, Minimierung und Newton-Verfahren",
+      "en": "Iterative methods, minimization, and Newton method"
+    },
+    "stufe": "Studiensemester 2. — Modul V1G6 Algorithmische Mathematik II",
+    "pfad": [
+      "Algorithmische Mathematik",
+      "Stochastik und Numerik"
+    ],
+    "quellen": [
+      {
+        "quelle": "Universität Bonn, Modulhandbuch B.Sc. Mathematik, Fassung 07.04.2026",
+        "kennung": "V1G6 Algorithmische Mathematik II, Inhalte",
+        "url": "https://www.mathematics.uni-bonn.de/studium/medienordner-studium-1/dateien/po-modulhandbuch/bscmath-modulhandbuch.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Richardson",
+      "Jacobi",
+      "Gauß-Seidel"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "tu-berlin-semester-1-analysis-i-0",
+    "label": {
+      "de": "Analysis I",
+      "en": "Analysis I"
+    },
+    "stufe": "1. Semester (exemplarischer Studienverlaufsplan; Studienbeginn Wintersemester)",
+    "pfad": [
+      "Bereich 1: Grundlagen Mathematik",
+      "Analysis"
+    ],
+    "quellen": [
+      {
+        "quelle": "TU Berlin, Studien- und Prüfungsordnung Mathematik B.Sc. (AMBl. 20/2014, konsolidierte PDF)",
+        "kennung": "Anhang 3, exemplarischer Studienverlaufsplan; Bereich 1: Grundlagen Mathematik",
+        "url": "https://www.static.tu.berlin/fileadmin/www/10000000/Studiengaenge/StuPOs/Fakultaet_II/Mathematik_B.Sc._2014.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Analysis 1"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "tu-berlin-semester-1-lineare-algebra-i-1",
+    "label": {
+      "de": "Lineare Algebra I",
+      "en": "Linear Algebra I"
+    },
+    "stufe": "1. Semester (exemplarischer Studienverlaufsplan; Studienbeginn Wintersemester)",
+    "pfad": [
+      "Bereich 1: Grundlagen Mathematik",
+      "Lineare Algebra"
+    ],
+    "quellen": [
+      {
+        "quelle": "TU Berlin, Studien- und Prüfungsordnung Mathematik B.Sc. (AMBl. 20/2014, konsolidierte PDF)",
+        "kennung": "Anhang 3, exemplarischer Studienverlaufsplan; Bereich 1: Grundlagen Mathematik",
+        "url": "https://www.static.tu.berlin/fileadmin/www/10000000/Studiengaenge/StuPOs/Fakultaet_II/Mathematik_B.Sc._2014.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Lineare Algebra 1"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "tu-berlin-semester-1-computerorientierte-mathematik-i-2",
+    "label": {
+      "de": "Computerorientierte Mathematik I",
+      "en": "Computer-Oriented Mathematics I"
+    },
+    "stufe": "1. Semester (exemplarischer Studienverlaufsplan; Studienbeginn Wintersemester)",
+    "pfad": [
+      "Bereich 1: Grundlagen Mathematik",
+      "Computerorientierte Mathematik"
+    ],
+    "quellen": [
+      {
+        "quelle": "TU Berlin, Studien- und Prüfungsordnung Mathematik B.Sc. (AMBl. 20/2014, konsolidierte PDF)",
+        "kennung": "Anhang 3, exemplarischer Studienverlaufsplan; Bereich 1: Grundlagen Mathematik",
+        "url": "https://www.static.tu.berlin/fileadmin/www/10000000/Studiengaenge/StuPOs/Fakultaet_II/Mathematik_B.Sc._2014.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Computerorientierte Mathematik 1"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "tu-berlin-semester-2-analysis-ii-3",
+    "label": {
+      "de": "Analysis II",
+      "en": "Analysis II"
+    },
+    "stufe": "2. Semester (exemplarischer Studienverlaufsplan; Studienbeginn Wintersemester)",
+    "pfad": [
+      "Bereich 1: Grundlagen Mathematik",
+      "Analysis"
+    ],
+    "quellen": [
+      {
+        "quelle": "TU Berlin, Studien- und Prüfungsordnung Mathematik B.Sc. (AMBl. 20/2014, konsolidierte PDF)",
+        "kennung": "Anhang 3, exemplarischer Studienverlaufsplan; Bereich 1: Grundlagen Mathematik",
+        "url": "https://www.static.tu.berlin/fileadmin/www/10000000/Studiengaenge/StuPOs/Fakultaet_II/Mathematik_B.Sc._2014.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Analysis 1I"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "tu-berlin-semester-2-lineare-algebra-ii-4",
+    "label": {
+      "de": "Lineare Algebra II",
+      "en": "Linear Algebra II"
+    },
+    "stufe": "2. Semester (exemplarischer Studienverlaufsplan; Studienbeginn Wintersemester)",
+    "pfad": [
+      "Bereich 1: Grundlagen Mathematik",
+      "Lineare Algebra"
+    ],
+    "quellen": [
+      {
+        "quelle": "TU Berlin, Studien- und Prüfungsordnung Mathematik B.Sc. (AMBl. 20/2014, konsolidierte PDF)",
+        "kennung": "Anhang 3, exemplarischer Studienverlaufsplan; Bereich 1: Grundlagen Mathematik",
+        "url": "https://www.static.tu.berlin/fileadmin/www/10000000/Studiengaenge/StuPOs/Fakultaet_II/Mathematik_B.Sc._2014.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Lineare Algebra 1I"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "tu-berlin-semester-2-computerorientierte-mathematik-ii-5",
+    "label": {
+      "de": "Computerorientierte Mathematik II",
+      "en": "Computer-Oriented Mathematics II"
+    },
+    "stufe": "2. Semester (exemplarischer Studienverlaufsplan; Studienbeginn Wintersemester)",
+    "pfad": [
+      "Bereich 1: Grundlagen Mathematik",
+      "Computerorientierte Mathematik"
+    ],
+    "quellen": [
+      {
+        "quelle": "TU Berlin, Studien- und Prüfungsordnung Mathematik B.Sc. (AMBl. 20/2014, konsolidierte PDF)",
+        "kennung": "Anhang 3, exemplarischer Studienverlaufsplan; Bereich 1: Grundlagen Mathematik",
+        "url": "https://www.static.tu.berlin/fileadmin/www/10000000/Studiengaenge/StuPOs/Fakultaet_II/Mathematik_B.Sc._2014.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Computerorientierte Mathematik 1I"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "tu-berlin-semester-3-analysis-iii-6",
+    "label": {
+      "de": "Analysis III",
+      "en": "Analysis III"
+    },
+    "stufe": "3. Semester (exemplarischer Studienverlaufsplan; Studienbeginn Wintersemester)",
+    "pfad": [
+      "Bereich 1: Grundlagen Mathematik",
+      "Analysis"
+    ],
+    "quellen": [
+      {
+        "quelle": "TU Berlin, Studien- und Prüfungsordnung Mathematik B.Sc. (AMBl. 20/2014, konsolidierte PDF)",
+        "kennung": "Anhang 3, exemplarischer Studienverlaufsplan; Bereich 1: Grundlagen Mathematik",
+        "url": "https://www.static.tu.berlin/fileadmin/www/10000000/Studiengaenge/StuPOs/Fakultaet_II/Mathematik_B.Sc._2014.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Analysis 1II"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "tu-berlin-semester-3-numerische-mathematik-i-7",
+    "label": {
+      "de": "Numerische Mathematik I",
+      "en": "Numerical Mathematics I"
+    },
+    "stufe": "3. Semester (exemplarischer Studienverlaufsplan; Studienbeginn Wintersemester)",
+    "pfad": [
+      "Bereich 2: Grundlagenerweiterung Mathematik",
+      "Numerische Mathematik"
+    ],
+    "quellen": [
+      {
+        "quelle": "TU Berlin, Studien- und Prüfungsordnung Mathematik B.Sc. (AMBl. 20/2014, konsolidierte PDF)",
+        "kennung": "Anhang 3, exemplarischer Studienverlaufsplan; Bereich 2: Grundlagenerweiterung Mathematik",
+        "url": "https://www.static.tu.berlin/fileadmin/www/10000000/Studiengaenge/StuPOs/Fakultaet_II/Mathematik_B.Sc._2014.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Numerische Mathematik 1"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "tu-berlin-semester-4-wahrscheinlichkeitstheorie-i-8",
+    "label": {
+      "de": "Wahrscheinlichkeitstheorie I",
+      "en": "Probability Theory I"
+    },
+    "stufe": "4. Semester (exemplarischer Studienverlaufsplan; Studienbeginn Wintersemester)",
+    "pfad": [
+      "Bereich 2: Grundlagenerweiterung Mathematik",
+      "Wahrscheinlichkeitstheorie"
+    ],
+    "quellen": [
+      {
+        "quelle": "TU Berlin, Studien- und Prüfungsordnung Mathematik B.Sc. (AMBl. 20/2014, konsolidierte PDF)",
+        "kennung": "Anhang 3, exemplarischer Studienverlaufsplan; Bereich 2: Grundlagenerweiterung Mathematik",
+        "url": "https://www.static.tu.berlin/fileadmin/www/10000000/Studiengaenge/StuPOs/Fakultaet_II/Mathematik_B.Sc._2014.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Wahrscheinlichkeitstheorie 1"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "tu-berlin-semester-4-wahlpflicht-mathematik-9",
+    "label": {
+      "de": "Wahlpflicht Mathematik",
+      "en": "Mathematics elective"
+    },
+    "stufe": "4. Semester (exemplarischer Studienverlaufsplan; Studienbeginn Wintersemester)",
+    "pfad": [
+      "Bereich 2: Grundlagenerweiterung Mathematik",
+      "Wahlpflicht"
+    ],
+    "quellen": [
+      {
+        "quelle": "TU Berlin, Studien- und Prüfungsordnung Mathematik B.Sc. (AMBl. 20/2014, konsolidierte PDF)",
+        "kennung": "Anhang 3, exemplarischer Studienverlaufsplan; Bereich 2: Grundlagenerweiterung Mathematik",
+        "url": "https://www.static.tu.berlin/fileadmin/www/10000000/Studiengaenge/StuPOs/Fakultaet_II/Mathematik_B.Sc._2014.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Wahlpflicht Mathematik"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "tu-berlin-semester-5-wahlpflicht-mathematik-10",
+    "label": {
+      "de": "Wahlpflicht Mathematik",
+      "en": "Mathematics elective"
+    },
+    "stufe": "5. Semester (exemplarischer Studienverlaufsplan; Studienbeginn Wintersemester)",
+    "pfad": [
+      "Bereich 3: Vertiefung Mathematik",
+      "Vertiefung"
+    ],
+    "quellen": [
+      {
+        "quelle": "TU Berlin, Studien- und Prüfungsordnung Mathematik B.Sc. (AMBl. 20/2014, konsolidierte PDF)",
+        "kennung": "Anhang 3, exemplarischer Studienverlaufsplan; Bereich 3: Vertiefung Mathematik",
+        "url": "https://www.static.tu.berlin/fileadmin/www/10000000/Studiengaenge/StuPOs/Fakultaet_II/Mathematik_B.Sc._2014.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Wahlpflicht Mathematik"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "tu-berlin-semester-6-mathematisches-seminar-11",
+    "label": {
+      "de": "Mathematisches Seminar",
+      "en": "Mathematical seminar"
+    },
+    "stufe": "6. Semester (exemplarischer Studienverlaufsplan; Studienbeginn Wintersemester)",
+    "pfad": [
+      "Bereich 4: Mathematisches Seminar",
+      "Seminar"
+    ],
+    "quellen": [
+      {
+        "quelle": "TU Berlin, Studien- und Prüfungsordnung Mathematik B.Sc. (AMBl. 20/2014, konsolidierte PDF)",
+        "kennung": "Anhang 3, exemplarischer Studienverlaufsplan; Bereich 4: Mathematisches Seminar",
+        "url": "https://www.static.tu.berlin/fileadmin/www/10000000/Studiengaenge/StuPOs/Fakultaet_II/Mathematik_B.Sc._2014.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Mathematisches Seminar"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "tu-berlin-semester-6-bachelorarbeit-12",
+    "label": {
+      "de": "Bachelorarbeit",
+      "en": "Bachelor's thesis"
+    },
+    "stufe": "6. Semester (exemplarischer Studienverlaufsplan; Studienbeginn Wintersemester)",
+    "pfad": [
+      "Bachelorarbeit",
+      "Abschlussarbeit"
+    ],
+    "quellen": [
+      {
+        "quelle": "TU Berlin, Studien- und Prüfungsordnung Mathematik B.Sc. (AMBl. 20/2014, konsolidierte PDF)",
+        "kennung": "Anhang 3, exemplarischer Studienverlaufsplan; Bachelorarbeit",
+        "url": "https://www.static.tu.berlin/fileadmin/www/10000000/Studiengaenge/StuPOs/Fakultaet_II/Mathematik_B.Sc._2014.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Bachelorarbeit"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-m1-linear-systems-and-matrix-algebra",
+    "label": {
+      "de": "Lineare Gleichungssysteme und Matrixalgebra",
+      "en": "Linear systems and matrix algebra"
+    },
+    "stufe": "2025-26 Michaelmas — Undergraduate Prelims — M1: Linear Algebra I",
+    "pfad": [
+      "Linear Algebra",
+      "Foundations"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, M1: Linear Algebra I (2025-26 Michaelmas)",
+        "kennung": "M1, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6021",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Linear systems and matrix algebra"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-m1-inverses-and-transposes",
+    "label": {
+      "de": "Inverse und Transponierte",
+      "en": "Inverses and transposes"
+    },
+    "stufe": "2025-26 Michaelmas — Undergraduate Prelims — M1: Linear Algebra I",
+    "pfad": [
+      "Linear Algebra",
+      "Foundations"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, M1: Linear Algebra I (2025-26 Michaelmas)",
+        "kennung": "M1, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6021",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Inverses and transposes"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-m1-vector-spaces-and-subspaces",
+    "label": {
+      "de": "Vektorräume und Unterräume",
+      "en": "Vector spaces and subspaces"
+    },
+    "stufe": "2025-26 Michaelmas — Undergraduate Prelims — M1: Linear Algebra I",
+    "pfad": [
+      "Linear Algebra",
+      "Foundations"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, M1: Linear Algebra I (2025-26 Michaelmas)",
+        "kennung": "M1, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6021",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Vector spaces and subspaces"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-m1-bases-and-dimension",
+    "label": {
+      "de": "Basen und Dimension",
+      "en": "Bases and dimension"
+    },
+    "stufe": "2025-26 Michaelmas — Undergraduate Prelims — M1: Linear Algebra I",
+    "pfad": [
+      "Linear Algebra",
+      "Foundations"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, M1: Linear Algebra I (2025-26 Michaelmas)",
+        "kennung": "M1, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6021",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Bases and dimension"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-m1-linear-maps-and-rank-nullity",
+    "label": {
+      "de": "Lineare Abbildungen und Rang-Nullität",
+      "en": "Linear maps and rank-nullity"
+    },
+    "stufe": "2025-26 Michaelmas — Undergraduate Prelims — M1: Linear Algebra I",
+    "pfad": [
+      "Linear Algebra",
+      "Foundations"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, M1: Linear Algebra I (2025-26 Michaelmas)",
+        "kennung": "M1, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6021",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Linear maps and rank-nullity"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-m1-matrix-representations-and-change-of-basis",
+    "label": {
+      "de": "Matrixdarstellungen und Basiswechsel",
+      "en": "Matrix representations and change of basis"
+    },
+    "stufe": "2025-26 Michaelmas — Undergraduate Prelims — M1: Linear Algebra I",
+    "pfad": [
+      "Linear Algebra",
+      "Foundations"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, M1: Linear Algebra I (2025-26 Michaelmas)",
+        "kennung": "M1, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6021",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Matrix representations and change of basis"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-m1-bilinear-forms-and-inner-product-spaces",
+    "label": {
+      "de": "Bilinearformen und Skalarprodukträume",
+      "en": "Bilinear forms and inner-product spaces"
+    },
+    "stufe": "2025-26 Michaelmas — Undergraduate Prelims — M1: Linear Algebra I",
+    "pfad": [
+      "Linear Algebra",
+      "Foundations"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, M1: Linear Algebra I (2025-26 Michaelmas)",
+        "kennung": "M1, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6021",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Bilinear forms and inner-product spaces"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-m2-field-and-order-axioms",
+    "label": {
+      "de": "Körper- und Ordnungsaxiome",
+      "en": "Field and order axioms"
+    },
+    "stufe": "2025-26 Michaelmas — M2: Analysis I - Sequences and Series",
+    "pfad": [
+      "Analysis",
+      "Sequences and Series"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, M2: Analysis I - Sequences and Series (2025-26 Michaelmas)",
+        "kennung": "M2, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6020",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Field and order axioms"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-m2-completeness-suprema-infima-and-countability",
+    "label": {
+      "de": "Vollständigkeit, Suprema, Infima und Abzählbarkeit",
+      "en": "Completeness, suprema, infima, and countability"
+    },
+    "stufe": "2025-26 Michaelmas — M2: Analysis I - Sequences and Series",
+    "pfad": [
+      "Analysis",
+      "Sequences and Series"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, M2: Analysis I - Sequences and Series (2025-26 Michaelmas)",
+        "kennung": "M2, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6020",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Completeness, suprema, infima, and countability"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-m2-sequences-convergence-and-limits",
+    "label": {
+      "de": "Folgen, Konvergenz und Grenzwerte",
+      "en": "Sequences, convergence, and limits"
+    },
+    "stufe": "2025-26 Michaelmas — M2: Analysis I - Sequences and Series",
+    "pfad": [
+      "Analysis",
+      "Sequences and Series"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, M2: Analysis I - Sequences and Series (2025-26 Michaelmas)",
+        "kennung": "M2, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6020",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Sequences, convergence, and limits"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-m2-algebra-of-limits-and-monotone-sequences",
+    "label": {
+      "de": "Grenzwertalgebra und monotone Folgen",
+      "en": "Algebra of limits and monotone sequences"
+    },
+    "stufe": "2025-26 Michaelmas — M2: Analysis I - Sequences and Series",
+    "pfad": [
+      "Analysis",
+      "Sequences and Series"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, M2: Analysis I - Sequences and Series (2025-26 Michaelmas)",
+        "kennung": "M2, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6020",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Algebra of limits and monotone sequences"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-m2-subsequences-and-cauchy-criterion",
+    "label": {
+      "de": "Teilfolgen und Cauchy-Kriterium",
+      "en": "Subsequences and Cauchy criterion"
+    },
+    "stufe": "2025-26 Michaelmas — M2: Analysis I - Sequences and Series",
+    "pfad": [
+      "Analysis",
+      "Sequences and Series"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, M2: Analysis I - Sequences and Series (2025-26 Michaelmas)",
+        "kennung": "M2, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6020",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Subsequences and Cauchy criterion"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-m2-infinite-sums-and-convergence-tests",
+    "label": {
+      "de": "Unendliche Summen und Konvergenztests",
+      "en": "Infinite sums and convergence tests"
+    },
+    "stufe": "2025-26 Michaelmas — M2: Analysis I - Sequences and Series",
+    "pfad": [
+      "Analysis",
+      "Sequences and Series"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, M2: Analysis I - Sequences and Series (2025-26 Michaelmas)",
+        "kennung": "M2, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6020",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Infinite sums and convergence tests"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-m2-power-series-and-radii-of-convergence",
+    "label": {
+      "de": "Potenzreihen und Konvergenzradien",
+      "en": "Power series and radii of convergence"
+    },
+    "stufe": "2025-26 Michaelmas — M2: Analysis I - Sequences and Series",
+    "pfad": [
+      "Analysis",
+      "Sequences and Series"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, M2: Analysis I - Sequences and Series (2025-26 Michaelmas)",
+        "kennung": "M2, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6020",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Power series and radii of convergence"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-a0-characteristic-and-minimal-polynomials",
+    "label": {
+      "de": "Charakteristische und Minimalpolynome",
+      "en": "Characteristic and minimal polynomials"
+    },
+    "stufe": "2025-26 Michaelmas — Undergraduate Part A — A0: Linear Algebra",
+    "pfad": [
+      "Linear Algebra",
+      "Part A"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, A0: Linear Algebra (2025-26 Michaelmas)",
+        "kennung": "A0, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6058",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Characteristic and minimal polynomials"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-a0-quotient-spaces-and-first-isomorphism-theorem",
+    "label": {
+      "de": "Quotientenräume und erster Isomorphiesatz",
+      "en": "Quotient spaces and first isomorphism theorem"
+    },
+    "stufe": "2025-26 Michaelmas — Undergraduate Part A — A0: Linear Algebra",
+    "pfad": [
+      "Linear Algebra",
+      "Part A"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, A0: Linear Algebra (2025-26 Michaelmas)",
+        "kennung": "A0, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6058",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Quotient spaces and first isomorphism theorem"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-a0-triangular-form-and-cayley-hamilton-theorem",
+    "label": {
+      "de": "Dreiecksform und Satz von Cayley–Hamilton",
+      "en": "Triangular form and Cayley–Hamilton theorem"
+    },
+    "stufe": "2025-26 Michaelmas — Undergraduate Part A — A0: Linear Algebra",
+    "pfad": [
+      "Linear Algebra",
+      "Part A"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, A0: Linear Algebra (2025-26 Michaelmas)",
+        "kennung": "A0, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6058",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Triangular form and Cayley–Hamilton theorem"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-a0-singular-value-decomposition",
+    "label": {
+      "de": "Singulärwertzerlegung",
+      "en": "Singular value decomposition"
+    },
+    "stufe": "2025-26 Michaelmas — Undergraduate Part A — A0: Linear Algebra",
+    "pfad": [
+      "Linear Algebra",
+      "Part A"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, A0: Linear Algebra (2025-26 Michaelmas)",
+        "kennung": "A0, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6058",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Singular value decomposition"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-a1-ordinary-differential-equations-and-picard-theorem",
+    "label": {
+      "de": "Gewöhnliche Differentialgleichungen und Satz von Picard",
+      "en": "Ordinary differential equations and Picard theorem"
+    },
+    "stufe": "2025-26 Michaelmas — Undergraduate Part A — A1: Differential Equations 1",
+    "pfad": [
+      "Differential Equations",
+      "ODE and PDE"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, A1: Differential Equations 1 (2025-26 Michaelmas)",
+        "kennung": "A1, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6057",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Ordinary differential equations and Picard theorem"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-a1-plane-autonomous-systems-of-odes",
+    "label": {
+      "de": "Autonome ebene Differentialgleichungssysteme",
+      "en": "Plane autonomous systems of ODEs"
+    },
+    "stufe": "2025-26 Michaelmas — Undergraduate Part A — A1: Differential Equations 1",
+    "pfad": [
+      "Differential Equations",
+      "ODE and PDE"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, A1: Differential Equations 1 (2025-26 Michaelmas)",
+        "kennung": "A1, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6057",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Plane autonomous systems of ODEs"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-a1-method-of-characteristics-for-first-order-semilinear-pdes",
+    "label": {
+      "de": "Charakteristikenmethode für semilineare PDE erster Ordnung",
+      "en": "Method of characteristics for first-order semilinear PDEs"
+    },
+    "stufe": "2025-26 Michaelmas — Undergraduate Part A — A1: Differential Equations 1",
+    "pfad": [
+      "Differential Equations",
+      "ODE and PDE"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, A1: Differential Equations 1 (2025-26 Michaelmas)",
+        "kennung": "A1, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6057",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Method of characteristics for first-order semilinear PDEs"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-a1-second-order-semilinear-pdes-and-maximum-principle",
+    "label": {
+      "de": "Semilineare PDE zweiter Ordnung und Maximumprinzip",
+      "en": "Second-order semilinear PDEs and maximum principle"
+    },
+    "stufe": "2025-26 Michaelmas — Undergraduate Part A — A1: Differential Equations 1",
+    "pfad": [
+      "Differential Equations",
+      "ODE and PDE"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, A1: Differential Equations 1 (2025-26 Michaelmas)",
+        "kennung": "A1, Main content / course materials",
+        "url": "https://courses.maths.ox.ac.uk/course/view.php?id=6057",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Second-order semilinear PDEs and maximum principle"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-prelims-michaelmas-term-introduction-to-university-mathematics",
+    "label": {
+      "de": "Einführung in die Universitätsmathematik",
+      "en": "Introduction to University Mathematics"
+    },
+    "stufe": "First Year (Prelims) — Michaelmas Term",
+    "pfad": [
+      "Oxford First Year",
+      "Michaelmas Term"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, BA/MMath in Mathematics Handbook (2025-26 Entry)",
+        "kennung": "§ 3.5.1 The Lecture Courses — Michaelmas Term",
+        "url": "https://courses.maths.ox.ac.uk/mod/book/tool/print/index.php?id=65588",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Introduction to University Mathematics"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-prelims-michaelmas-term-introduction-to-complex-numbers",
+    "label": {
+      "de": "Einführung in komplexe Zahlen",
+      "en": "Introduction to Complex Numbers"
+    },
+    "stufe": "First Year (Prelims) — Michaelmas Term",
+    "pfad": [
+      "Oxford First Year",
+      "Michaelmas Term"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, BA/MMath in Mathematics Handbook (2025-26 Entry)",
+        "kennung": "§ 3.5.1 The Lecture Courses — Michaelmas Term",
+        "url": "https://courses.maths.ox.ac.uk/mod/book/tool/print/index.php?id=65588",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Introduction to Complex Numbers"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-prelims-michaelmas-term-introductory-calculus",
+    "label": {
+      "de": "Einführung in die Analysis",
+      "en": "Introductory Calculus"
+    },
+    "stufe": "First Year (Prelims) — Michaelmas Term",
+    "pfad": [
+      "Oxford First Year",
+      "Michaelmas Term"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, BA/MMath in Mathematics Handbook (2025-26 Entry)",
+        "kennung": "§ 3.5.1 The Lecture Courses — Michaelmas Term",
+        "url": "https://courses.maths.ox.ac.uk/mod/book/tool/print/index.php?id=65588",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Introductory Calculus"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-prelims-michaelmas-term-probability",
+    "label": {
+      "de": "Wahrscheinlichkeit",
+      "en": "Probability"
+    },
+    "stufe": "First Year (Prelims) — Michaelmas Term",
+    "pfad": [
+      "Oxford First Year",
+      "Michaelmas Term"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, BA/MMath in Mathematics Handbook (2025-26 Entry)",
+        "kennung": "§ 3.5.1 The Lecture Courses — Michaelmas Term",
+        "url": "https://courses.maths.ox.ac.uk/mod/book/tool/print/index.php?id=65588",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Probability"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-prelims-michaelmas-term-geometry",
+    "label": {
+      "de": "Geometrie",
+      "en": "Geometry"
+    },
+    "stufe": "First Year (Prelims) — Michaelmas Term",
+    "pfad": [
+      "Oxford First Year",
+      "Michaelmas Term"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, BA/MMath in Mathematics Handbook (2025-26 Entry)",
+        "kennung": "§ 3.5.1 The Lecture Courses — Michaelmas Term",
+        "url": "https://courses.maths.ox.ac.uk/mod/book/tool/print/index.php?id=65588",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Geometry"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-prelims-hilary-term-linear-algebra-ii",
+    "label": {
+      "de": "Lineare Algebra II",
+      "en": "Linear Algebra II"
+    },
+    "stufe": "First Year (Prelims) — Hilary Term",
+    "pfad": [
+      "Oxford First Year",
+      "Hilary Term"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, BA/MMath in Mathematics Handbook (2025-26 Entry)",
+        "kennung": "§ 3.5.1 The Lecture Courses — Hilary Term",
+        "url": "https://courses.maths.ox.ac.uk/mod/book/tool/print/index.php?id=65588",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Linear Algebra II"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-prelims-hilary-term-groups-and-group-actions",
+    "label": {
+      "de": "Gruppen und Gruppenwirkungen",
+      "en": "Groups and Group Actions"
+    },
+    "stufe": "First Year (Prelims) — Hilary Term",
+    "pfad": [
+      "Oxford First Year",
+      "Hilary Term"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, BA/MMath in Mathematics Handbook (2025-26 Entry)",
+        "kennung": "§ 3.5.1 The Lecture Courses — Hilary Term",
+        "url": "https://courses.maths.ox.ac.uk/mod/book/tool/print/index.php?id=65588",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Groups and Group Actions"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-prelims-hilary-term-analysis-ii",
+    "label": {
+      "de": "Analysis II",
+      "en": "Analysis II"
+    },
+    "stufe": "First Year (Prelims) — Hilary Term",
+    "pfad": [
+      "Oxford First Year",
+      "Hilary Term"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, BA/MMath in Mathematics Handbook (2025-26 Entry)",
+        "kennung": "§ 3.5.1 The Lecture Courses — Hilary Term",
+        "url": "https://courses.maths.ox.ac.uk/mod/book/tool/print/index.php?id=65588",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Analysis II"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-prelims-hilary-term-dynamics",
+    "label": {
+      "de": "Dynamik",
+      "en": "Dynamics"
+    },
+    "stufe": "First Year (Prelims) — Hilary Term",
+    "pfad": [
+      "Oxford First Year",
+      "Hilary Term"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, BA/MMath in Mathematics Handbook (2025-26 Entry)",
+        "kennung": "§ 3.5.1 The Lecture Courses — Hilary Term",
+        "url": "https://courses.maths.ox.ac.uk/mod/book/tool/print/index.php?id=65588",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Dynamics"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-prelims-hilary-term-fourier-series-and-partial-differential-equations",
+    "label": {
+      "de": "Fourierreihen und partielle Differentialgleichungen",
+      "en": "Fourier Series and Partial Differential Equations"
+    },
+    "stufe": "First Year (Prelims) — Hilary Term",
+    "pfad": [
+      "Oxford First Year",
+      "Hilary Term"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, BA/MMath in Mathematics Handbook (2025-26 Entry)",
+        "kennung": "§ 3.5.1 The Lecture Courses — Hilary Term",
+        "url": "https://courses.maths.ox.ac.uk/mod/book/tool/print/index.php?id=65588",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Fourier Series and Partial Differential Equations"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-prelims-hilary-term-multivariable-calculus",
+    "label": {
+      "de": "Mehrdimensionale Analysis",
+      "en": "Multivariable Calculus"
+    },
+    "stufe": "First Year (Prelims) — Hilary Term",
+    "pfad": [
+      "Oxford First Year",
+      "Hilary Term"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, BA/MMath in Mathematics Handbook (2025-26 Entry)",
+        "kennung": "§ 3.5.1 The Lecture Courses — Hilary Term",
+        "url": "https://courses.maths.ox.ac.uk/mod/book/tool/print/index.php?id=65588",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Multivariable Calculus"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-prelims-hilary-term-computational-mathematics",
+    "label": {
+      "de": "Computermathematik",
+      "en": "Computational Mathematics"
+    },
+    "stufe": "First Year (Prelims) — Hilary Term",
+    "pfad": [
+      "Oxford First Year",
+      "Hilary Term"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, BA/MMath in Mathematics Handbook (2025-26 Entry)",
+        "kennung": "§ 3.5.1 The Lecture Courses — Hilary Term",
+        "url": "https://courses.maths.ox.ac.uk/mod/book/tool/print/index.php?id=65588",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Computational Mathematics"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-prelims-trinity-term-groups-and-group-actions",
+    "label": {
+      "de": "Gruppen und Gruppenwirkungen",
+      "en": "Groups and Group Actions"
+    },
+    "stufe": "First Year (Prelims) — Trinity Term",
+    "pfad": [
+      "Oxford First Year",
+      "Trinity Term"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, BA/MMath in Mathematics Handbook (2025-26 Entry)",
+        "kennung": "§ 3.5.1 The Lecture Courses — Trinity Term",
+        "url": "https://courses.maths.ox.ac.uk/mod/book/tool/print/index.php?id=65588",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Groups and Group Actions"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-prelims-trinity-term-analysis-iii",
+    "label": {
+      "de": "Analysis III",
+      "en": "Analysis III"
+    },
+    "stufe": "First Year (Prelims) — Trinity Term",
+    "pfad": [
+      "Oxford First Year",
+      "Trinity Term"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, BA/MMath in Mathematics Handbook (2025-26 Entry)",
+        "kennung": "§ 3.5.1 The Lecture Courses — Trinity Term",
+        "url": "https://courses.maths.ox.ac.uk/mod/book/tool/print/index.php?id=65588",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Analysis III"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-prelims-trinity-term-statistics-and-data-analysis",
+    "label": {
+      "de": "Statistik und Datenanalyse",
+      "en": "Statistics and Data Analysis"
+    },
+    "stufe": "First Year (Prelims) — Trinity Term",
+    "pfad": [
+      "Oxford First Year",
+      "Trinity Term"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, BA/MMath in Mathematics Handbook (2025-26 Entry)",
+        "kennung": "§ 3.5.1 The Lecture Courses — Trinity Term",
+        "url": "https://courses.maths.ox.ac.uk/mod/book/tool/print/index.php?id=65588",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Statistics and Data Analysis"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "oxford-part-a-a2-metric-spaces-complex-analysis",
+    "label": {
+      "de": "Metrische Räume und komplexe Analysis",
+      "en": "Metric Spaces and Complex Analysis"
+    },
+    "stufe": "Second Year (Part A) — 2025-26 Michaelmas — A2: Metric Spaces and Complex Analysis",
+    "pfad": [
+      "Oxford Part A",
+      "Compulsory core"
+    ],
+    "quellen": [
+      {
+        "quelle": "University of Oxford Mathematical Institute, BA/MMath in Mathematics Handbook (2025-26 Entry)",
+        "kennung": "§ 5.1 The Second Year (Part A) — A2",
+        "url": "https://courses.maths.ox.ac.uk/mod/book/tool/print/index.php?id=65588",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "A2"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-overview-single-and-multivariable-calculus",
+    "label": {
+      "de": "Analysis in einer und mehreren Variablen",
+      "en": "Single- and multivariable calculus"
+    },
+    "stufe": "Overview of Majors in the Mathematical Sciences — Content Recommendation 1",
+    "pfad": [
+      "Curriculum Guide",
+      "Content Goals"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Content Recommendation 1",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Single- and multivariable calculus"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-overview-linear-systems-and-transformations",
+    "label": {
+      "de": "Lineare Systeme und Transformationen",
+      "en": "Linear systems and transformations"
+    },
+    "stufe": "Overview of Majors in the Mathematical Sciences — Content Recommendation 1",
+    "pfad": [
+      "Curriculum Guide",
+      "Content Goals"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Content Recommendation 1",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Linear systems and transformations"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-overview-read-understand-analyze-and-produce-proofs",
+    "label": {
+      "de": "Beweise lesen, verstehen, analysieren und erstellen",
+      "en": "Read, understand, analyze, and produce proofs"
+    },
+    "stufe": "Overview of Majors in the Mathematical Sciences — Content Recommendation 2",
+    "pfad": [
+      "Curriculum Guide",
+      "Content Goals"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Content Recommendation 2",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Read, understand, analyze, and produce proofs"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-overview-data-analysis-and-statistical-inference",
+    "label": {
+      "de": "Datenanalyse und statistische Inferenz",
+      "en": "Data analysis and statistical inference"
+    },
+    "stufe": "Overview of Majors in the Mathematical Sciences — Content Recommendation 3",
+    "pfad": [
+      "Curriculum Guide",
+      "Content Goals"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Content Recommendation 3",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Data analysis and statistical inference"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-overview-professional-level-technological-tools",
+    "label": {
+      "de": "Professionelle technologische Werkzeuge",
+      "en": "Professional-level technological tools"
+    },
+    "stufe": "Overview of Majors in the Mathematical Sciences — Content Recommendation 3",
+    "pfad": [
+      "Curriculum Guide",
+      "Content Goals"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Content Recommendation 3",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Professional-level technological tools"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-overview-writing-computer-programs",
+    "label": {
+      "de": "Computerprogramme schreiben",
+      "en": "Writing computer programs"
+    },
+    "stufe": "Overview of Majors in the Mathematical Sciences — Content Recommendation 3",
+    "pfad": [
+      "Curriculum Guide",
+      "Content Goals"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Content Recommendation 3",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Writing computer programs"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-overview-deterministic-and-stochastic-mathematical-models",
+    "label": {
+      "de": "Deterministische und stochastische mathematische Modelle",
+      "en": "Deterministic and stochastic mathematical models"
+    },
+    "stufe": "Overview of Majors in the Mathematical Sciences — Content Recommendation 3",
+    "pfad": [
+      "Curriculum Guide",
+      "Content Goals"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Content Recommendation 3",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Deterministic and stochastic mathematical models"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-overview-discrete-methods-recursion-combinatorics-and-graph-models",
+    "label": {
+      "de": "Diskrete Methoden: Rekursion, Kombinatorik und Graphmodelle",
+      "en": "Discrete methods: recursion, combinatorics, and graph models"
+    },
+    "stufe": "Overview of Majors in the Mathematical Sciences — Content Recommendation 6",
+    "pfad": [
+      "Curriculum Guide",
+      "Content Goals"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Content Recommendation 6",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Discrete methods: recursion, combinatorics, and graph models"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-overview-algebraic-structures-and-geometric-visualization",
+    "label": {
+      "de": "Algebraische Strukturen und geometrische Visualisierung",
+      "en": "Algebraic structures and geometric visualization"
+    },
+    "stufe": "Overview of Majors in the Mathematical Sciences — Content Recommendation 6",
+    "pfad": [
+      "Curriculum Guide",
+      "Content Goals"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Content Recommendation 6",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Algebraic structures and geometric visualization"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-overview-numerical-methods-and-approximation",
+    "label": {
+      "de": "Numerische Methoden und Approximation",
+      "en": "Numerical methods and approximation"
+    },
+    "stufe": "Overview of Majors in the Mathematical Sciences — Content Recommendation 6",
+    "pfad": [
+      "Curriculum Guide",
+      "Content Goals"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Content Recommendation 6",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Numerical methods and approximation"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-overview-upper-level-sequence-in-at-least-one-area",
+    "label": {
+      "de": "Vertiefungssequenz in mindestens einem Gebiet",
+      "en": "Upper-level sequence in at least one area"
+    },
+    "stufe": "Overview of Majors in the Mathematical Sciences — Content Recommendation 7",
+    "pfad": [
+      "Curriculum Guide",
+      "Content Goals"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Content Recommendation 7",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Upper-level sequence in at least one area"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-overview-substantial-mathematical-project-with-written-and-oral-presentation",
+    "label": {
+      "de": "Umfangreiches mathematisches Projekt mit schriftlicher und mündlicher Präsentation",
+      "en": "Substantial mathematical project with written and oral presentation"
+    },
+    "stufe": "Overview of Majors in the Mathematical Sciences — Content Recommendation 8",
+    "pfad": [
+      "Curriculum Guide",
+      "Content Goals"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Content Recommendation 8",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Substantial mathematical project with written and oral presentation"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-linear-algebra-matrices-and-linear-systems",
+    "label": {
+      "de": "Matrizen und lineare Gleichungssysteme",
+      "en": "Matrices and linear systems"
+    },
+    "stufe": "Course Area Report — Linear Algebra",
+    "pfad": [
+      "Linear Algebra",
+      "Core topics"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Linear Algebra — Core topics",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Matrices and linear systems"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-linear-algebra-determinants",
+    "label": {
+      "de": "Determinanten",
+      "en": "Determinants"
+    },
+    "stufe": "Course Area Report — Linear Algebra",
+    "pfad": [
+      "Linear Algebra",
+      "Core topics"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Linear Algebra — Core topics",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Determinants"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-linear-algebra-vector-spaces-basis-dimension-and-rank",
+    "label": {
+      "de": "Vektorräume, Basis, Dimension und Rang",
+      "en": "Vector spaces, basis, dimension, and rank"
+    },
+    "stufe": "Course Area Report — Linear Algebra",
+    "pfad": [
+      "Linear Algebra",
+      "Core topics"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Linear Algebra — Core topics",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Vector spaces, basis, dimension, and rank"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-linear-algebra-linear-transformations-kernel-and-range",
+    "label": {
+      "de": "Lineare Transformationen, Kern und Bild",
+      "en": "Linear transformations, kernel, and range"
+    },
+    "stufe": "Course Area Report — Linear Algebra",
+    "pfad": [
+      "Linear Algebra",
+      "Core topics"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Linear Algebra — Core topics",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Linear transformations, kernel, and range"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-linear-algebra-eigenvalues-eigenvectors-and-diagonalization",
+    "label": {
+      "de": "Eigenwerte, Eigenvektoren und Diagonalisierung",
+      "en": "Eigenvalues, eigenvectors, and diagonalization"
+    },
+    "stufe": "Course Area Report — Linear Algebra",
+    "pfad": [
+      "Linear Algebra",
+      "Core topics"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Linear Algebra — Core topics",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Eigenvalues, eigenvectors, and diagonalization"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-linear-algebra-inner-products-orthogonality-and-gram-schmidt",
+    "label": {
+      "de": "Skalarprodukte, Orthogonalität und Gram–Schmidt",
+      "en": "Inner products, orthogonality, and Gram–Schmidt"
+    },
+    "stufe": "Course Area Report — Linear Algebra",
+    "pfad": [
+      "Linear Algebra",
+      "Core topics"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Linear Algebra — Core topics",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Inner products, orthogonality, and Gram–Schmidt"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-applied-statistics-statistical-investigation-questions-data-collection-analysis-and-inference",
+    "label": {
+      "de": "Statistische Untersuchung: Fragen, Datenerhebung, Analyse und Schlussfolgerung",
+      "en": "Statistical investigation: questions, data collection, analysis, and inference"
+    },
+    "stufe": "Course Area Report — Applied Statistics and Data Analysis",
+    "pfad": [
+      "Applied Statistics and Data Analysis",
+      "Mathematical Outcomes"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Applied Statistics and Data Analysis — Mathematical Outcomes",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Statistical investigation: questions, data collection, analysis, and inference"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-applied-statistics-interval-estimation-and-significance-testing",
+    "label": {
+      "de": "Intervallschätzung und Signifikanztests",
+      "en": "Interval estimation and significance testing"
+    },
+    "stufe": "Course Area Report — Applied Statistics and Data Analysis",
+    "pfad": [
+      "Applied Statistics and Data Analysis",
+      "Mathematical Outcomes"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Applied Statistics and Data Analysis — Mathematical Outcomes",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Interval estimation and significance testing"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-applied-statistics-resampling-and-permutation-methods",
+    "label": {
+      "de": "Resampling- und Permutationsverfahren",
+      "en": "Resampling and permutation methods"
+    },
+    "stufe": "Course Area Report — Applied Statistics and Data Analysis",
+    "pfad": [
+      "Applied Statistics and Data Analysis",
+      "Mathematical Outcomes"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Applied Statistics and Data Analysis — Mathematical Outcomes",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Resampling and permutation methods"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-applied-statistics-graphical-numerical-and-inferential-data-analysis-using-technology",
+    "label": {
+      "de": "Grafische, numerische und inferenzielle Datenanalyse mit Technologie",
+      "en": "Graphical, numerical, and inferential data analysis using technology"
+    },
+    "stufe": "Course Area Report — Applied Statistics and Data Analysis",
+    "pfad": [
+      "Applied Statistics and Data Analysis",
+      "Mathematical Outcomes"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Applied Statistics and Data Analysis — Mathematical Outcomes",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Graphical, numerical, and inferential data analysis using technology"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "cupm-applied-statistics-method-selection-and-validity-conditions",
+    "label": {
+      "de": "Methodenwahl und Gültigkeitsbedingungen",
+      "en": "Method selection and validity conditions"
+    },
+    "stufe": "Course Area Report — Applied Statistics and Data Analysis",
+    "pfad": [
+      "Applied Statistics and Data Analysis",
+      "Mathematical Outcomes"
+    ],
+    "quellen": [
+      {
+        "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+        "kennung": "Applied Statistics and Data Analysis — Mathematical Outcomes",
+        "url": "https://maa.org/wp-content/uploads/2024/06/2015-CUPM-Curriculum-Guide.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Method selection and validity conditions"
+    ],
+    "nur_eine_quelle": true
+  }
+]

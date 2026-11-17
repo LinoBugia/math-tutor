@@ -1,0 +1,363 @@
+# Struktur von symbole.json — pipe-getrennt, damit LaTeX-Backslashes nicht doppelt
+# escaped werden muessen. HIER STEHT KEIN ANZEIGETEXT: Bezeichnung und Erklaerung
+# liegen je Sprache in texte/symbole.<locale>.txt. Eine neue Sprache ist damit eine
+# neue Datei und fasst diese hier nicht an (Auftrag 34 §4.4).
+# Spalten:
+# id | latex | unicode ("auto" = aus KaTeX-Symboltabelle, "-" = keins) |
+# klassen (Kuerzel, komma) | quellen (Kuerzel, komma) |
+# insert ("-" = keins) | unsicher ("-" = sicher, sonst der Grund)
+#
+# --- Grundrechenarten -------------------------------------------------------
+plus|+|+|GR,s1|RL2,FDE|-|-
+minus|-|−|GR,s1|RL2,FDE|-|-
+mal-punkt|\cdot|auto|GR,AG,KO,s1|RL2,MLK|-|-
+mal-kreuz|\times|auto|GR,VK,ML,s1|RL2,MLK|-|-
+geteilt-durch|\div|auto|GR,s1|FDE,KTX|-|-
+doppelpunkt-geteilt|:|:|GR,s1|FDE|-|-
+plusminus|\pm|auto|GR,AG,NU,s2|RL2,MLK|-|-
+minusplus|\mp|auto|GR,AG,s3|RL2,CS|-|-
+verknuepfungsstern|\ast|auto|AA,s4|RL2,MLK|-|-
+verknuepfungskreis|\circ|auto|FU,AA,s3|RL2,MLK|-|-
+punkt-operator|\bullet|auto|AA,s5|MLK|-|-
+stern-operator|\star|auto|AA,s5|MLK|-|-
+kreis-punkt|\odot|auto|AA,s5|MLK|-|-
+# --- Bruchrechnung ----------------------------------------------------------
+bruch|\frac{a}{b}|-|BR,GR,PE,s1|RL2,CQ,CH|\frac{#?}{#?}|-
+bruch-gross|\dfrac{a}{b}|-|BR,NS,s2|MLK|-|-
+gemischte-zahl|2\frac{1}{2}|-|BR,s1|FDE|-|-
+kehrwert|\frac{1}{x}|-|BR,s1|FDE|-|-
+# --- Potenzen und Wurzeln ---------------------------------------------------
+potenz|x^{n}|-|PW,AG,KO,s1|RL2,CQ|{#?}^{#?}|-
+quadrat|x^{2}|-|PW,AG,s1|CH,FDE|-|-
+index|x_{i}|-|PW,AG,FR,s2|RL2,CQ|{#?}_{#?}|-
+negative-potenz|x^{-1}|-|PW,s2|FDE|-|-
+zehnerpotenz|10^{n}|-|PW,NU,s2|FDE|-|-
+wurzel|\sqrt{x}|auto:\surd|PW,AG,s2|RL2,CQ,CH|\sqrt{#?}|-
+n-te-wurzel|\sqrt[n]{x}|-|PW,s3|RL2,CQ|\sqrt[#?]{#?}|-
+# --- Prozent und Einheiten --------------------------------------------------
+prozent|\%|%|PE,BR,s1|FDE,KTX|-|-
+grad|^\circ|°|PE,GE,TR,s1|MLK,FDE|-|-
+entspricht|\overset{\wedge}{=}|≙|PE,GE,s1|FDE|-|-
+# --- Zahlenmengen -----------------------------------------------------------
+menge-natuerlich|\mathbb{N}|ℕ|ZM,ML,s2|RL2,FDE|-|-
+menge-natuerlich-null|\mathbb{N}_0|-|ZM,ML,s2|FDE|-|-
+menge-ganz|\mathbb{Z}|ℤ|ZM,ML,ZT,s2|RL2,FDE|-|-
+menge-rational|\mathbb{Q}|ℚ|ZM,ML,BR,s2|RL2,FDE|-|-
+menge-reell|\mathbb{R}|ℝ|ZM,ML,s2|RL2,CQ,FDE|\mathbb{#?}|-
+menge-komplex|\mathbb{C}|ℂ|ZM,KZ,s3|RL2,FDE|-|-
+menge-prim|\mathbb{P}|-|ZM,ZT,s4|FDE|-|Nicht einheitlich: dasselbe Zeichen steht in der Stochastik fuer ein Wahrscheinlichkeitsmass und in anderen Buechern fuer die Potenzmenge
+menge-reell-hoch-n|\mathbb{R}^n|-|ZM,VK,MD,s3|FDE|-|-
+menge-quaternionen|\mathbb{H}|-|ZM,AA,s5|FDE|-|-
+koerper-k|\mathbb{K}|-|ZM,MD,AA,s4|FDE|-|-
+# --- Vergleiche und Relationen ----------------------------------------------
+gleich|=|=|VR,AG,s1|RL2,FDE|-|-
+ungleich|\neq|≠|VR,s1|RL2,CS|-|-
+kleiner|<|<|VR,s1|FDE|-|-
+groesser|>|>|VR,s1|FDE|-|-
+kleiner-gleich|\leq|auto|VR,AG,s2|RL2,MLK|-|-
+groesser-gleich|\geq|auto|VR,AG,s2|RL2,MLK|-|-
+viel-kleiner|\ll|auto|VR,NU,s4|RL2|-|-
+viel-groesser|\gg|auto|VR,NU,s4|RL2|-|-
+ungefaehr|\approx|auto|VR,NU,PE,s2|RL2,FDE|-|-
+identisch|\equiv|auto|VR,ZT,s3|RL2,FDE|-|-
+aehnlich|\sim|auto|VR,GE,ST,s3|RL2,MLK|-|-
+asymptotisch-gleich|\simeq|auto|VR,NU,TA,s4|RL2,CS|-|Je nach Gebiet auch als "isomorph zu" gelesen; welche Bedeutung gilt, legt der Text fest
+kongruent|\cong|auto|VR,GE,AA,s2|RL2,MLK|-|-
+proportional|\propto|auto|VR,PE,s2|RL2|-|-
+doteq|\doteq|auto|VR,NU,s4|MLK|-|In der Literatur uneinheitlich: mal "ungefaehr gleich", mal "wird definiert als"
+soll-gleich|\overset{!}{=}|-|VR,AG,DR,s3|FDE|-|-
+# --- Algebra und Gleichungen ------------------------------------------------
+pq-formel|x_{1,2}=-\frac{p}{2}\pm\sqrt{\left(\frac{p}{2}\right)^2-q}|-|AG,s2|CQ,CS,FDE|x_{1,2}=-\frac{#?}{2}\pm\sqrt{\left(\frac{#?}{2}\right)^2-#?}|-
+diskriminante|b^{2}-4ac|-|AG,s2|FDE|-|-
+gleichungskette|\begin{aligned}f &= a\\ &= b\end{aligned}|-|AG,NS,s2|RL3,CQ|\begin{aligned}#? &= #?\\ &= #?\end{aligned}|-
+fallunterscheidung|\begin{cases}a & x<0\\ b & x\geq 0\end{cases}|-|AG,FU,NS,s2|RL3,CQ,CS|\begin{cases}#? & #?\\ #? & #?\end{cases}|-
+unbekannte-x|x|x|AG,FU,s2|FDE|-|-
+folgt-daraus|\implies|auto:\Longrightarrow|AG,LO,s3|RL2,CS,CQ|#?\implies#?|-
+aequivalenzumformung|\Leftrightarrow|auto|AG,LO,s2|RL2,MLK|-|-
+unterklammer|\underbrace{a+b}_{c}|-|AG,NS,s3|RL2,CQ|\underbrace{#?}_{#?}|-
+oberklammer|\overbrace{a+b}^{c}|-|AG,NS,s3|MLK|-|-
+# --- Funktionen -------------------------------------------------------------
+funktionswert|f(x)|-|FU,s2|FDE|-|-
+zuordnungspfeil|x\mapsto x^{2}|auto:\mapsto|FU,s3|RL2,CQ,MLK|#?\mapsto#?|-
+abbildungspfeil|f\colon A\to B|auto:\to|FU,ML,s3|RL2,MLK|-|-
+umkehrfunktion|f^{-1}|-|FU,s3|FDE|-|-
+identitaet|\operatorname{id}|-|FU,AA,s4|FDE|-|-
+betrag|\lvert x\rvert|-|FU,GR,VK,s2|RL2,CQ,CS|\lvert#?\rvert|-
+signum|\operatorname{sgn}(x)|-|FU,NU,s4|FDE|-|-
+maximum|\max|-|FU,GW,s3|RL2,FDE|-|-
+minimum|\min|-|FU,GW,s3|RL2,FDE|-|-
+# --- Exponential und Logarithmus --------------------------------------------
+eulersche-zahl|\mathrm{e}|-|EL,s3|RL2,CQ,MLK|-|-
+e-funktion|\mathrm{e}^{x}|-|EL,DR,s3|CQ,FDE|\mathrm{e}^{#?}|-
+exp-funktion|\exp|-|EL,s3|RL2,MLK|-|-
+natuerlicher-logarithmus|\ln(x)|-|EL,s3|RL2,CQ,MLK|\ln\left(#?\right)|-
+logarithmus|\log_{a}x|-|EL,s3|RL2,CQ|\log_{#?}#?|-
+zehner-logarithmus|\lg|-|EL,NU,s3|MLK,FDE|-|-
+# --- Trigonometrie ----------------------------------------------------------
+sinus|\sin(x)|-|TR,GE,s2|RL2,CQ,MLK|\sin\left(#?\right)|-
+kosinus|\cos(x)|-|TR,GE,s2|RL2,MLK|-|-
+tangens|\tan(x)|-|TR,GE,s2|RL2,MLK|-|-
+kotangens|\cot(x)|-|TR,s3|KTX,FDE|-|-
+sekans|\sec(x)|-|TR,s4|KTX,FDE|-|-
+kosekans|\csc(x)|-|TR,s4|KTX,FDE|-|-
+arkussinus|\arcsin(x)|-|TR,s3|KTX,FDE|-|-
+arkuskosinus|\arccos(x)|-|TR,s3|KTX,FDE|-|-
+arkustangens|\arctan(x)|-|TR,s3|MLK,FDE|-|-
+sinus-hyperbolicus|\sinh(x)|-|TR,EL,s4|MLK,FDE|-|-
+kosinus-hyperbolicus|\cosh(x)|-|TR,EL,s4|MLK,FDE|-|-
+tangens-hyperbolicus|\tanh(x)|-|TR,EL,s4|MLK,FDE|-|-
+pi-kreiszahl|\pi|auto|TR,GE,GB,s1|RL2,MLK|-|-
+# --- Grenzwerte und Stetigkeit ----------------------------------------------
+grenzwert|\lim_{x\to 0}f|-|GW,DR,s3|RL2,CQ,MLK|\lim_{#?\to#?}#?|-
+unendlich|\infty|auto|GW,IR,FR,s3|MLK,FDE|-|-
+pfeil-gegen|\to|auto|GW,FU,FR,s3|RL2,MLK|-|-
+limes-superior|\limsup|-|GW,FR,TA,s4|MLK,FDE|-|-
+limes-inferior|\liminf|-|GW,FR,TA,s4|MLK,FDE|-|-
+supremum|\sup|-|GW,TA,s4|RL2,MLK|-|-
+infimum|\inf|-|GW,TA,s4|RL2,MLK|-|-
+epsilon|\varepsilon|auto|GW,TA,GB,s4|RL2,MLK|-|-
+delta-klein|\delta|auto|GW,TA,GB,s4|RL2,MLK|-|-
+# --- Differentialrechnung ---------------------------------------------------
+ableitung-leibniz|\frac{\mathrm{d}y}{\mathrm{d}x}|-|DR,s3|RL2,CQ|\frac{\mathrm{d}#?}{\mathrm{d}#?}|-
+ableitung-strich|f'(x)|-|DR,s3|MLK,FDE|-|-
+zweite-ableitung-strich|f''(x)|-|DR,s3|FDE|-|-
+zweite-ableitung-leibniz|\frac{\mathrm{d}^{2}y}{\mathrm{d}x^{2}}|-|DR,s3|CQ,FDE|\frac{\mathrm{d}^{2}#?}{\mathrm{d}#?^{2}}|-
+differential-d|\mathrm{d}|-|DR,IR,NS,s3|RL2,MLK|-|-
+partielle-ableitung|\frac{\partial f}{\partial x}|-|DR,VA,s4|RL2,CQ|\frac{\partial#?}{\partial#?}|-
+partial-zeichen|\partial|auto|DR,VA,TA,s4|MLK,FDE|-|-
+punkt-ableitung|\dot{x}|-|DR,NS,s4|RL2,MLK|-|-
+doppelpunkt-ableitung|\ddot{x}|-|DR,NS,s4|RL2,MLK|-|-
+delta-differenz|\Delta x|-|DR,NU,GB,s2|MLK,FDE|-|-
+nabla|\nabla|auto|VA,DR,s4|MLK,FDE|-|-
+# --- Integralrechnung -------------------------------------------------------
+bestimmtes-integral|\int_a^b f(x)\,\mathrm{d}x|auto|IR,s3|RL2,CQ,CH|\int_{#?}^{#?}#?\,\mathrm{d}x|-
+unbestimmtes-integral|\int f\,\mathrm{d}x|-|IR,s3|RL2,CQ|\int #?\,\mathrm{d}#?|-
+integrationskonstante|+\,C|-|IR,s3|FDE|-|-
+doppelintegral|\iint_D f|auto|IR,VA,s4|RL2,CQ,MLK|\iint_{#?}#?|-
+dreifachintegral|\iiint_V f|-|IR,VA,s4|MLK,FDE|-|-
+kurvenintegral|\oint_C f|auto|IR,VA,s5|RL2,MLK|-|-
+geschlossenes-flaechenintegral|\oiint_S f|-|VA,IR,s5|MLK,FDE|-|-
+geschlossenes-volumenintegral|\oiiint_V f|-|VA,IR,s5|MLK|-|In der Praxis selten; die Schreibweise ist nicht in allen Buechern gebraeuchlich
+# --- Folgen und Reihen ------------------------------------------------------
+summenzeichen|\sum_{i=1}^{n}a_i|auto|FR,ST,KO,s3|RL2,CQ,CH|\sum_{i=1}^{n}#?|-
+produktzeichen|\prod_{i=1}^{n}a_i|auto|FR,KO,s4|RL2,CQ,MLK|\prod_{i=1}^{n}#?|-
+folgenglied|a_n|-|FR,s3|FDE|-|-
+auslassungspunkte|\ldots|auto|FR,NS,s2|RL2,MLK|-|-
+auslassungspunkte-mitte|\cdots|⋯|FR,NS,s3|MLK,FDE|-|-
+auslassungspunkte-senkrecht|\vdots|auto:\varvdots|FR,MD,NS,s4|MLK|-|-
+auslassungspunkte-diagonal|\ddots|auto|MD,NS,s4|MLK|-|-
+# --- Mengenlehre ------------------------------------------------------------
+element-von|x\in\mathbb{R}|auto:\in|ML,ZM,s2|RL2,CQ,MLK|#?\in#?|-
+nicht-element-von|\notin|∉|ML,s3|RL2,MLK|-|-
+enthaelt-element|\ni|auto|ML,s4|MLK|-|-
+teilmenge|\subset|auto|ML,s3|RL2,MLK|-|Ob das Zeichen echte Teilmenge meint oder Gleichheit zulaesst, ist je nach Buch verschieden
+teilmenge-oder-gleich|\subseteq|auto|ML,s3|RL2,MLK|-|-
+echte-teilmenge|\subsetneq|auto|ML,s4|MLK|-|-
+obermenge|\supset|auto|ML,s3|MLK|-|-
+obermenge-oder-gleich|\supseteq|auto|ML,s3|RL2,MLK|-|-
+keine-teilmenge|\nsubseteq|auto|ML,s4|MLK|-|-
+vereinigung|\cup|auto|ML,ST,s3|RL2,MLK|-|-
+schnitt|\cap|auto|ML,ST,s3|RL2,MLK|-|-
+grosse-vereinigung|\bigcup_{i}A_i|auto|ML,TA,s4|RL2,CQ|\bigcup_{#?}#?|-
+grosser-schnitt|\bigcap_{i}A_i|auto|ML,TA,s4|RL2,FDE|-|-
+mengendifferenz|\setminus|auto|ML,s3|RL2,CS,MLK|-|-
+komplement|\complement|auto|ML,ST,s3|MLK,FDE|-|-
+leere-menge|\emptyset|auto|ML,s3|RL2,CS,FDE|-|-
+leere-menge-variante|\varnothing|auto|ML,s3|RL2,KTX|-|-
+potenzmenge|\mathcal{P}(M)|-|ML,KO,s4|FDE|-|-
+maechtigkeit|\lvert M\rvert|-|ML,TA,KO,s4|FDE|-|-
+kartesisches-produkt|A\times B|-|ML,ZM,s4|FDE|-|-
+aleph|\aleph_0|-|TA,ML,s5|MLK,FDE|-|-
+# --- Logik und Beweise ------------------------------------------------------
+fuer-alle|\forall|auto|LO,s4|RL2,MLK|-|-
+es-existiert|\exists|auto|LO,s4|RL2,MLK|-|-
+es-existiert-nicht|\nexists|auto|LO,s4|RL2,MLK|-|-
+und|\land|auto|LO,s4|RL2,MLK|-|-
+oder|\lor|auto|LO,s4|RL2,MLK|-|-
+nicht|\neg|auto|LO,s4|RL2,MLK|-|-
+folgt|\Rightarrow|auto|LO,AG,s3|RL2,MLK|-|-
+genau-dann-wenn|\iff|auto:\Longleftrightarrow|LO,AG,s3|RL2,MLK|-|-
+folgt-aus|\impliedby|auto:\Longleftarrow|LO,s4|MLK|-|-
+beweisbar|\vdash|auto|LO,s5|MLK,FDE|-|-
+modelliert|\models|auto|LO,s5|MLK,FDE|-|-
+folglich|\therefore|auto|LO,s4|MLK|-|-
+weil|\because|auto|LO,s4|MLK|-|-
+beweisende|\blacksquare|auto|LO,NS,s4|CS,KTX|-|-
+wahr|\top|auto|LO,s5|KTX,FDE|-|-
+falsch|\bot|auto|LO,GE,s5|KTX,FDE|-|-
+# --- Vektorrechnung ---------------------------------------------------------
+vektorpfeil|\vec{v}|-|VK,s3|RL2,CQ,CS|\vec{#?}|-
+vektor-fett|\mathbf{v}|-|VK,NS,s4|RL2,FDE|-|-
+spaltenvektor|\begin{pmatrix}x\\ y\end{pmatrix}|-|VK,MD,s3|CQ,RL3|\begin{pmatrix}#?\\ #?\end{pmatrix}|-
+norm|\lVert v\rVert|-|VK,TA,s3|RL2,CQ,CS|\lVert#?\rVert|-
+skalarprodukt|\vec{a}\cdot\vec{b}|-|VK,s3|FDE|-|-
+kreuzprodukt|\vec{a}\times\vec{b}|-|VK,s3|FDE|-|-
+inneres-produkt|\langle u,v\rangle|-|VK,TA,NS,s4|KTX,FDE|-|-
+einheitsvektor|\hat{e}|-|VK,s4|FDE|-|-
+verbindungsvektor|\overrightarrow{AB}|-|VK,GE,s3|MLK,FDE|-|-
+senkrecht|\perp|auto|GE,VK,s2|KTX,FDE|-|-
+parallel|\parallel|auto|GE,VK,s2|KTX,FDE|-|-
+# --- Matrizen und Determinanten ---------------------------------------------
+matrix-runde-klammern|\begin{pmatrix}a & b\\ c & d\end{pmatrix}|-|MD,s4|RL3,CQ,CS|\begin{pmatrix}#? & #?\\ #? & #?\end{pmatrix}|-
+matrix-eckige-klammern|\begin{bmatrix}a & b\\ c & d\end{bmatrix}|-|MD,s4|RL3,CQ|\begin{bmatrix}#? & #?\\ #? & #?\end{bmatrix}|-
+determinante-matrix|\begin{vmatrix}a & b\\ c & d\end{vmatrix}|-|MD,s4|RL3,CQ|\begin{vmatrix}#? & #?\\ #? & #?\end{vmatrix}|-
+determinante-operator|\det(A)|-|MD,s4|KTX,FDE|-|-
+matrix-doppelstriche|\begin{Vmatrix}a & b\\ c & d\end{Vmatrix}|-|MD,NU,s5|KTX,FDE|-|-
+matrix-ohne-klammern|\begin{matrix}a & b\\ c & d\end{matrix}|-|MD,NS,s4|RL3|-|-
+transponierte|A^{\top}|-|MD,s4|KTX,FDE|-|-
+inverse-matrix|A^{-1}|-|MD,s4|FDE|-|-
+einheitsmatrix|\mathbb{1}|-|MD,AA,s4|KTX,FDE|-|Schreibweise uneinheitlich: je nach Buch 1, I, E oder Id
+rang|\operatorname{rang}(A)|-|MD,s4|FDE|-|Im Deutschen "rang" oder "Rg", im Englischen "rank" — die Schreibweise wechselt je nach Buch
+dimension|\dim(V)|-|MD,VK,s4|KTX,FDE|-|-
+spur|\operatorname{tr}(A)|-|MD,s4|RL2,FDE|-|-
+kern|\ker(f)|-|MD,AA,s4|MLK,FDE|-|-
+bild|\operatorname{im}(f)|-|MD,AA,s4|KTX,FDE|-|-
+tabellenraster|\begin{array}{cc}a & b\end{array}|-|NS,MD,s4|KTX|-|-
+# --- Geometrie --------------------------------------------------------------
+winkel|\angle|auto|GE,s1|KTX,FDE|-|-
+gemessener-winkel|\measuredangle|auto|GE,s3|KTX|-|Der Unterschied zum einfachen Winkelzeichen wird in Schulbuechern kaum gemacht
+strecke|\overline{AB}|-|GE,NS,s1|RL2,CQ|\overline{#?}|-
+dreieck|\triangle|auto|GE,s1|KTX,FDE|-|-
+kreis-symbol|\bigcirc|auto|GE,s1|MLK|-|-
+quadrat-figur|\square|auto|GE,LO,s1|KTX,FDE|-|-
+pfeil-gerade|\overleftrightarrow{AB}|-|GE,s2|MLK,FDE|-|-
+# --- Wahrscheinlichkeit und Statistik ---------------------------------------
+wahrscheinlichkeit|P(A)|-|ST,s3|FDE|-|-
+bedingte-wahrscheinlichkeit|P(A\mid B)|-|ST,s3|FDE|-|-
+gegenereignis|\overline{A}|-|ST,s3|FDE|-|-
+erwartungswert|\operatorname{E}(X)|-|ST,s3|FDE|-|Schreibweise wechselt je nach Buch: E(X), EX oder µ
+varianz|\operatorname{Var}(X)|-|ST,s3|FDE|-|-
+varianz-sigma-quadrat|\sigma^{2}|-|ST,s3|FDE|-|-
+mittelwert|\bar{x}|-|ST,NS,s2|RL2,CQ,CS|\bar{#?}|-
+normalverteilung|\mathcal{N}(\mu,\sigma^{2})|-|ST,s3|FDE|-|-
+verteilt-wie|X\sim\mathcal{N}(0,1)|-|ST,s3|FDE|-|-
+kovarianz|\operatorname{Cov}(X,Y)|-|ST,s4|FDE|-|-
+relative-haeufigkeit|\hat{p}|-|ST,NU,s4|FDE|-|-
+# --- Kombinatorik -----------------------------------------------------------
+fakultaet|n!|-|KO,ST,s3|FDE|-|-
+binomialkoeffizient|\binom{n}{k}|-|KO,ST,s3|RL2,CQ,CS|\binom{#?}{#?}|-
+# --- Zahlentheorie ----------------------------------------------------------
+teilt|a\mid b|-|ZT,s2|KTX,FDE|-|-
+teilt-nicht|\nmid|auto|ZT,s3|KTX,FDE|-|-
+modulo|a\bmod n|-|ZT,s3|RL2,KTX|-|-
+kongruenz-modulo|a\equiv b\pmod{n}|-|ZT,s4|KTX,FDE|-|-
+ggt|\gcd(a,b)|-|ZT,s2|KTX,FDE|-|-
+kgv|\operatorname{kgV}(a,b)|-|ZT,BR,s2|FDE|-|-
+abrunden|\lfloor x\rfloor|-|ZT,NU,s4|RL2,FDE|-|-
+aufrunden|\lceil x\rceil|-|ZT,NU,s4|RL2,FDE|-|-
+eulersche-phi|\varphi(n)|-|ZT,s5|FDE|-|-
+# --- Komplexe Zahlen --------------------------------------------------------
+imaginaere-einheit|\mathrm{i}|-|KZ,s3|RL2,FDE|-|-
+realteil|\operatorname{Re}(z)|-|KZ,s4|KTX,FDE|-|-
+imaginaerteil|\operatorname{Im}(z)|-|KZ,s4|KTX,FDE|-|-
+konjugiert-komplex|\overline{z}|-|KZ,s4|FDE|-|-
+betrag-komplex|\lvert z\rvert|-|KZ,s4|FDE|-|-
+argument-komplex|\arg(z)|-|KZ,s4|KTX,FDE|-|-
+eulersche-formel|\mathrm{e}^{\mathrm{i}\varphi}|-|KZ,EL,s4|FDE|-|-
+# --- Vektoranalysis ---------------------------------------------------------
+gradient|\operatorname{grad}f|-|VA,s4|FDE|-|-
+divergenz|\operatorname{div}\vec{F}|-|VA,s5|FDE|-|-
+rotation|\operatorname{rot}\vec{F}|-|VA,s5|FDE|-|-
+laplace-operator|\Delta f|-|VA,s5|FDE|-|Dasselbe Zeichen bedeutet in der Schule "Differenz"; welche Bedeutung gilt, entscheidet der Zusammenhang
+flaechenelement|\mathrm{d}S|-|VA,IR,s5|FDE|-|-
+volumenelement|\mathrm{d}V|-|VA,IR,s5|FDE|-|-
+# --- Abstrakte Algebra ------------------------------------------------------
+direkte-summe|\oplus|auto|AA,MD,LO,s4|RL2,MLK|-|-
+tensorprodukt|\otimes|auto|AA,MD,s5|RL2,MLK|-|-
+grosse-direkte-summe|\bigoplus_{i}V_i|auto|AA,MD,s5|RL2,KTX|-|-
+erzeugnis|\langle a\rangle|-|AA,s5|FDE|-|-
+faktorgruppe|\mathbb{Z}/n\mathbb{Z}|-|AA,ZT,s5|FDE|-|-
+fraktur-algebra|\mathfrak{g}|-|AA,NS,s5|RL2,MLK|-|-
+kalligrafisch|\mathcal{L}|-|NS,TA,s5|RL2,FDE|-|-
+# --- Topologie und hoehere Analysis -----------------------------------------
+abschluss|\overline{M}|-|TA,s5|FDE|-|Derselbe Strich bedeutet in der Stochastik das Gegenereignis und bei komplexen Zahlen die Konjugierte
+inneres|\mathring{A}|-|TA,s5|MLK,FDE|-|-
+rand-menge|\partial A|-|TA,s5|FDE|-|-
+# --- Numerik und Naeherung --------------------------------------------------
+landau-o|\mathcal{O}(n^{2})|-|NU,s4|FDE|-|-
+maschinengenauigkeit|\epsilon|auto|NU,GB,TA,s4|RL2,MLK|-|-
+# --- Griechische Buchstaben, klein ------------------------------------------
+alpha|\alpha|auto|GB,GE,s2|RL2,MLK|-|-
+beta|\beta|auto|GB,GE,s2|RL2,MLK|-|-
+gamma-klein|\gamma|auto|GB,GE,s2|RL2,MLK|-|-
+zeta|\zeta|auto|GB,s5|MLK|-|-
+eta|\eta|auto|GB,s4|MLK|-|-
+theta|\theta|auto|GB,TR,s3|RL2,MLK|-|-
+theta-variante|\vartheta|auto|GB,s4|MLK|-|-
+iota|\iota|auto|GB,s5|MLK|-|-
+kappa|\kappa|auto|GB,s4|MLK|-|-
+kappa-variante|\varkappa|auto|GB,s5|MLK|-|-
+lambda-klein|\lambda|auto|GB,MD,ST,s3|RL2,MLK|-|-
+my|\mu|auto|GB,ST,s3|RL2,MLK|-|-
+ny|\nu|auto|GB,s4|RL2,MLK|-|-
+xi-klein|\xi|auto|GB,s4|MLK|-|-
+omicron|\omicron|auto|GB,s5|MLK|-|-
+rho|\rho|auto|GB,ST,s4|RL2,MLK|-|-
+rho-variante|\varrho|auto|GB,s5|MLK|-|-
+sigma-klein|\sigma|auto|GB,ST,s3|RL2,MLK|-|-
+sigma-variante|\varsigma|auto|GB,s5|MLK|-|-
+tau|\tau|auto|GB,TA,s4|RL2,MLK|-|-
+ypsilon-klein|\upsilon|auto|GB,s5|MLK|-|-
+phi|\phi|auto|GB,TR,s3|RL2,MLK|-|-
+phi-variante|\varphi|auto|GB,TR,s3|RL2,MLK|-|-
+chi|\chi|auto|GB,ST,s4|MLK|-|-
+psi|\psi|auto|GB,s4|RL2,MLK|-|-
+omega-klein|\omega|auto|GB,ST,s3|RL2,MLK|-|-
+pi-variante|\varpi|auto|GB,s5|MLK|-|-
+# --- Griechische Buchstaben, gross ------------------------------------------
+gamma-gross|\Gamma|auto|GB,s5|RL2,MLK|-|-
+delta-gross|\Delta|auto|GB,DR,s2|RL2,MLK|-|-
+theta-gross|\Theta|auto|GB,NU,s5|RL2,MLK|-|-
+lambda-gross|\Lambda|auto|GB,MD,s4|RL2,MLK|-|-
+xi-gross|\Xi|auto|GB,s5|MLK|-|-
+pi-gross|\Pi|auto|GB,FR,s4|RL2,MLK|-|-
+sigma-gross|\Sigma|auto|GB,FR,s3|RL2,MLK|-|-
+ypsilon-gross|\Upsilon|auto|GB,s5|MLK|-|-
+phi-gross|\Phi|auto|GB,ST,s3|RL2,MLK|-|-
+psi-gross|\Psi|auto|GB,s5|RL2,MLK|-|-
+omega-gross|\Omega|auto|GB,ST,s3|RL2,MLK|-|-
+# --- Notation und Aufbau: Klammern, Text, Abstand ----------------------------
+klammer-rund|\left( x \right)|-|NS,GR,s1|RL2,FDE|-|-
+klammer-geschweift|\{1,2,3\}|-|NS,ML,s3|FDE|-|-
+klammer-eckig|[a,b]|-|NS,VR,s2|FDE|-|-
+text-in-formel|\text{Rest}|-|NS,s2|RL2,CS|\text{#?}|-
+abstand-duenn|a\,b|-|NS,IR,s3|RL3|-|-
+abstand-quad|a\quad b|-|NS,s3|RL3|-|-
+abstand-doppelquad|a\qquad b|-|NS,s3|RL3|-|-
+# --- Notation und Aufbau: Schriftarten ---------------------------------------
+fett-symbol|\boldsymbol{\alpha}|-|NS,VK,s4|RL2|-|-
+# --- Notation und Aufbau: Akzente und Striche --------------------------------
+tilde-akzent|\tilde{x}|-|NS,NU,s4|RL2,MLK|-|-
+tilde-breit|\widetilde{X}|-|NS,s4|RL2,MLK|-|-
+dach-akzent|\hat{x}|-|NS,ST,VK,s3|RL2,CQ,CS|\hat{#?}|-
+dach-breit|\widehat{X}|-|NS,s4|MLK,KTX|-|-
+akut-akzent|\acute{x}|-|NS,s5|MLK|-|-
+gravis-akzent|\grave{x}|-|NS,s5|MLK|-|-
+breve-akzent|\breve{x}|-|NS,s5|MLK|-|-
+haken-akzent|\check{x}|-|NS,s5|MLK|-|-
+strich-akzent|\prime|auto|NS,DR,GE,s3|MLK,KTX|-|-
+unterstrich|\underline{x}|-|NS,s4|MLK|-|-
+gruppenbogen-oben|\overgroup{AB}|-|NS,GE,s3|MLK|-|-
+streckensymbol|\overlinesegment{AB}|-|NS,GE,s2|MLK|-|-
+# --- Notation und Aufbau: Pfeile ---------------------------------------------
+pfeil-links|\leftarrow|auto|NS,LO,s3|RL2,MLK|-|-
+langer-pfeil|\longrightarrow|auto|NS,FU,s3|RL2,MLK|-|-
+beschrifteter-pfeil|\xrightarrow{f}|-|NS,FU,AA,s4|RL2|-|-
+doppelpfeil-links-rechts|\leftrightarrow|auto|NS,LO,s3|MLK|-|-
+pfeil-oben|\uparrow|auto|NS,GW,s4|MLK|-|-
+pfeil-unten|\downarrow|auto|NS,GW,s4|MLK|-|-
+pfeil-links-ueber|\overleftarrow{AB}|-|NS,VK,s3|MLK|-|-
+# --- Ergaenzungen Mengen und Operatoren --------------------------------------
+keine-obermenge|\nsupseteq|auto|ML,s4|MLK|-|-
+echte-obermenge|\supsetneq|auto|ML,s4|MLK|-|-
+entweder-oder|\veebar|auto|LO,s4|MLK|-|-
+nicht-und|\barwedge|auto|LO,s5|MLK|-|-
+verband-oder|\curlyvee|auto|AA,s5|MLK|-|Verbandstheorie ist Spezialgebiet; in anderen Texten kann dasselbe Zeichen anders belegt sein
+verband-und|\curlywedge|auto|AA,s5|MLK|-|Verbandstheorie ist Spezialgebiet; in anderen Texten kann dasselbe Zeichen anders belegt sein
+kreis-im-kreis|\circledcirc|auto|AA,s5|MLK|-|-
+kreis-schraegstrich|\oslash|auto|AA,MD,s5|MLK|-|In manchen Texten steht dasselbe Zeichen stattdessen fuer die leere Menge
+gegen-ableitung|\dashv|auto|LO,AA,s5|MLK|-|Doppelt belegt: in der Logik nur Zeilenende, in der Kategorientheorie Adjunktion
+gleich-mit-punkten|\doteqdot|auto|VR,NU,s5|MLK|-|In der Literatur uneinheitlich belegt
+realteil-fraktur|\Re|auto|KZ,NS,s4|MLK,KTX|-|-
+imaginaerteil-fraktur|\Im|auto|KZ,NS,s4|MLK,KTX|-|-
+kappa-gross|\Kappa|Κ|GB,NS,s5|MLK,KTX|-|-

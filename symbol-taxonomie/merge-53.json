@@ -1,0 +1,96 @@
+{
+  "order": "53",
+  "description": "Merge decisions for the four corrected symbol packages 52a-52d (state of order 52e). Read by build_53.py and check_53.py; every entry is checked against the package sources.",
+  "packages": ["52a", "52b", "52c", "52d"],
+  "input": {
+    "delivery_manifest": "batches/52e/verification/delivery-52e.sha256",
+    "delivery_manifest_sha256": "a1af081a581c79174608825dc865ab9f72ea539ce1609fe524e2754ec2266020",
+    "expected": {
+      "topic_classes_per_package": {"52a": 14, "52b": 13, "52c": 12, "52d": 12},
+      "tasks_per_package": {"52a": 115, "52b": 115, "52c": 98, "52d": 93},
+      "new_symbols_per_package": {"52a": 22, "52b": 22, "52c": 9, "52d": 16},
+      "explanations_per_package": {"52a": 109, "52b": 102, "52c": 77, "52d": 101},
+      "old_explanation_owners": {"52a": 87, "52b": 80, "52c": 68, "52d": 85},
+      "memberships_per_package": {"52a": 131, "52b": 275, "52c": 172, "52d": 161},
+      "greek_cards": 42,
+      "greek_notations": 88,
+      "greek_cards_without_use": 7,
+      "external_dependencies": 4
+    },
+    "package_rule_stats": {
+      "source": "batches/52e/verification/final-matrix.txt, PASS NOTATIONS line of each package guard",
+      "52a": {"function_values": 60, "probabilities": 0, "brackets": 0, "factorials": 0, "primes": 0, "findings": 0, "open": 0},
+      "52b": {"function_values": 195, "probabilities": 0, "brackets": 24, "factorials": 2, "primes": 68, "findings": 0, "open": 0},
+      "52c": {"function_values": 25, "probabilities": 0, "brackets": 0, "factorials": 0, "primes": 36, "findings": 0, "open": 6},
+      "52d": {"function_values": 33, "probabilities": 61, "brackets": 39, "factorials": 7, "primes": 0, "findings": 0, "open": 0}
+    }
+  },
+  "duplicates": [
+    {
+      "kept_id": "set-builder-notation",
+      "kept_batch_id": "52a",
+      "retired_id": "set-builder",
+      "retired_batch_id": "52d",
+      "decided_in": "order-53 session, answer to stop 1",
+      "decided_on": "2026-09-25",
+      "decision": "Order 53, stop 1: merge under the 52a ID with the complete 52a record (LaTeX, insert, stage, labels, explanation, speech); the retired ID leaves V2, V3 and the writing order, and its tasks read the kept ID.",
+      "reason": "Same LaTeX schema and meaning; the two inserts differ. Two Mittelstufe tasks need the notation, and contract 52 rules out raising a stage; only the kept insert also produces the cited form without \\in; insert, anatomy and speech roles of the kept record agree.",
+      "schema_forms": ["\\{x\\mid x\\geq 4\\}"]
+    }
+  ],
+  "task_gaps": [
+    {
+      "symbol_id": "point-coordinates",
+      "topic_class_id": "lineare-und-quadratische-funktionen",
+      "evidence": {"52a-linquad-02": "P(1|2)", "52a-linquad-03": "S(1|3)", "52a-linquad-04": "S(2|3)"},
+      "decided_in": "order-53 session, answer to stop 3",
+      "decided_on": "2026-09-26",
+      "reason": "The tasks write points, a catalog notation since 52c; the rule layer of order 53 demands it in the task class."
+    },
+    {
+      "symbol_id": "augmented-matrix",
+      "topic_class_id": "matrizen-und-determinanten",
+      "evidence": {"52c-matrix-05": "\\begin{array}{ccc|c}"},
+      "decided_in": "order-53 session, answer to stop 3",
+      "decided_on": "2026-09-26",
+      "reason": "The Gauss elimination of the task writes an augmented matrix, the notation of augmented-matrix from 52a; 52c had flagged this alignment for order 53."
+    },
+    {
+      "symbol_id": "defined-as",
+      "topic_class_id": "folgen-reihen-und-grenzwerte",
+      "evidence": {"52b-folgen-08": ":="},
+      "decided_in": "order-53 session, answer to stop 3",
+      "decided_on": "2026-09-26",
+      "reason": "The recursive definition of the task writes the definition sign, which 52d lists as defined-as for the same text."
+    }
+  ],
+  "overview": {
+    "date": "2026-09-26",
+    "tasks_per_class": 2,
+    "sample_cards": [
+      "minus", "argmin",
+      "element-von", "stationary-distribution",
+      "set-builder-notation", "bestimmtes-integral",
+      "index", "nth-derivative",
+      "unit-meter", "abstand-duenn",
+      "pi-kreiszahl", "ypsilon-klein"
+    ],
+    "retained_edge_cases": {
+      "source": "batches/52e/BERICHT-52e.md, section 4.3, kept on purpose",
+      "cards": [
+        {"card": "theta-variante", "notation_latex": "\\vartheta"},
+        {"card": "kappa", "notation_latex": "\\kappa=\\frac{c_p}{c_V}"},
+        {"card": "kappa-variante", "notation_latex": "\\varkappa=\\frac{c_p}{c_V}"},
+        {"card": "lambda-gross", "notation_latex": "\\Lambda"},
+        {"card": "eta", "notation_latex": "\\eta(s)"},
+        {"card": "psi", "notation_latex": "\\psi(x,t)"},
+        {"card": "psi-gross", "notation_latex": "\\Psi(x,t)"},
+        {"card": "gamma-klein", "notation_latex": "\\gamma(t)"},
+        {"card": "gamma-gross", "notation_latex": "\\int_{\\Gamma}f\\,\\mathrm{d}s"},
+        {"card": "xi-klein", "notation_latex": "(\\xi,\\eta)"},
+        {"card": "phi", "notation_latex": "\\phi\\colon G\\to H"},
+        {"card": "phi-variante", "notation_latex": "\\varphi\\colon\\mathbb{Z}\\to\\mathbb{Z}/6\\mathbb{Z}"}
+      ]
+    }
+  }
+}

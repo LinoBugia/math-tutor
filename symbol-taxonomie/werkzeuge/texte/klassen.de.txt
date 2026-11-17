@@ -1,0 +1,38 @@
+# Anzeigetexte der Symbolklassen, Sprache: de. Pipe-getrennt.
+# Spalten: id | label | description
+#
+grundrechenarten|Grundrechenarten|Plus, Minus, Mal, Geteilt und die Zeichen, die beim Rechnen mit Zahlen gebraucht werden.
+bruchrechnung|Bruchrechnung|Brueche, gemischte Zahlen, Kehrwert und Prozentanteile als Bruch.
+potenzen-und-wurzeln|Potenzen und Wurzeln|Hochzahlen, Indizes, Quadrat- und n-te Wurzeln.
+prozent-und-einheiten|Prozent und Einheiten|Prozent, Promille, Gradzeichen und andere Groessenangaben.
+zahlenmengen|Zahlenmengen|Die Standardmengen N, Z, Q, R, C und ihre Schreibweisen.
+vergleiche-und-relationen|Vergleiche und Relationen|Gleich, ungleich, kleiner, groesser, ungefaehr und aehnliche Beziehungszeichen.
+algebra-und-gleichungen|Algebra und Gleichungen|Terme umformen, Gleichungen loesen, Loesungsformeln und Aequivalenzumformungen.
+funktionen|Funktionen und Zuordnungen|Funktionsschreibweise, Zuordnungspfeile, Umkehrfunktion und Verkettung.
+exponential-und-logarithmus|Exponential und Logarithmus|e-Funktion, Potenzfunktionen und Logarithmen zu beliebigen Basen.
+trigonometrie|Trigonometrie|Sinus, Kosinus, Tangens, ihre Umkehrungen und die Hyperbelfunktionen.
+grenzwerte|Grenzwerte und Stetigkeit|Limes, Unendlich, Supremum und Infimum.
+differentialrechnung|Differentialrechnung|Ableitungen in Strich- und Bruchschreibweise, partielle Ableitungen.
+integralrechnung|Integralrechnung|Bestimmte und unbestimmte Integrale, Mehrfach- und Kurvenintegrale.
+folgen-und-reihen|Folgen und Reihen|Summen- und Produktzeichen, Folgenglieder und Auslassungspunkte.
+mengenlehre|Mengenlehre|Element, Teilmenge, Vereinigung, Schnitt, Differenz und leere Menge.
+logik|Logik und Beweise|Quantoren, Und/Oder/Nicht, Folgerung, Aequivalenz und Beweiszeichen.
+vektorrechnung|Vektorrechnung|Vektorpfeile, Betrag und Norm, Skalarprodukt und Kreuzprodukt.
+matrizen-und-determinanten|Matrizen und Determinanten|Matrixklammern, Determinante, Transponierte, Rang, Kern und Bild.
+geometrie|Geometrie|Winkel, Strecken, senkrecht und parallel, Kongruenz und Aehnlichkeit.
+stochastik|Wahrscheinlichkeit und Statistik|Wahrscheinlichkeiten, Erwartungswert, Varianz, Mittelwert und Verteilungen.
+kombinatorik|Kombinatorik|Fakultaet, Binomialkoeffizient und Anzahlformeln fuer Auswahlen.
+zahlentheorie|Zahlentheorie|Teilbarkeit, Rest und Modulo, groesster gemeinsamer Teiler, Primzahlen.
+komplexe-zahlen|Komplexe Zahlen|Imaginaere Einheit, Real- und Imaginaerteil, Konjugierte und Betrag.
+vektoranalysis|Vektoranalysis|Nabla, Gradient, Divergenz, Rotation und Integrale ueber Flaechen und Volumen.
+abstrakte-algebra|Abstrakte Algebra|Verknuepfungen, Gruppen und Ringe, Isomorphie, Kern und Bild.
+topologie-und-analysis|Topologie und hoehere Analysis|Abschluss und Rand, Umgebungen, Epsilon-Delta, Maechtigkeiten.
+numerik|Numerik und Naeherung|Naeherungszeichen, Rundung, Fehlerabschaetzung und Landau-Symbole.
+griechische-buchstaben|Griechische Buchstaben|Das griechische Alphabet, das in der Mathematik als Variablenvorrat dient.
+notation-und-struktur|Notation und Aufbau|Klammern, Akzente, mehrzeilige Strukturen und Schriftarten, die Formeln zusammenhalten.
+
+stufe-unterstufe|Unterstufe|Etwa Klasse 5 bis 7: Rechnen mit Zahlen, Bruechen und einfachen Groessen.
+stufe-mittelstufe|Mittelstufe|Etwa Klasse 8 bis 10: Terme, Gleichungen, Funktionen, Satzgruppe des Pythagoras.
+stufe-oberstufe|Oberstufe|Etwa Klasse 11 bis 13: Analysis, analytische Geometrie und Stochastik.
+stufe-grundstudium|Grundstudium|Erste Semester: Analysis 1/2, lineare Algebra, Beweistechnik.
+stufe-hoehere-mathematik|Hoehere Mathematik|Darueber hinaus: Topologie, Funktionalanalysis, abstrakte Algebra, Vektoranalysis.

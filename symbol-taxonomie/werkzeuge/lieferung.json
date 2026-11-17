@@ -1,0 +1,9 @@
+{
+  "fallback_locale": "en",
+  "version": "1.0.0",
+  "stand": "2026-09-03",
+  "hinweis": {
+    "klassen": "Stammdaten fuer das Math-Symbols-Feature. Die ids sind stabil und landen in subexercises.symbol_classes sowie in Transkripten. Umbenennen macht alte Eintraege unlesbar.",
+    "symbole": "Stammdaten fuer das Math-Symbols-Feature. latex ist gegen KaTeX 0.16.47 geprueft — dieselbe Version, mit der der Client rendert. insert ist optional und traegt die MathLive-Einfuegevorlage mit #?-Platzhaltern; ohne sie verlieren die heutigen Schnellbausteine des Clients ihre Platzhalterlogik."
+  }
+}

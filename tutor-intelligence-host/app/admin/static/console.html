@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Admin-Konsole</title>
+<link rel="stylesheet" href="console.css">
+</head>
+<body>
+<header id="kopf">
+  <div class="instanz">
+    <span id="instanz-label">…</span>
+    <span id="instanz-id" class="leise"></span>
+  </div>
+  <div id="zweig" class="zweig" title="Aus welchem Zweig eine Oracle-Antwort käme">…</div>
+  <dl id="kopfdaten" class="kopfdaten"></dl>
+</header>
+
+<nav id="reiter" aria-label="Ansichten">
+  <a href="#lampen" data-ansicht="lampen">Lampen</a>
+  <a href="#stand" data-ansicht="stand">Stand</a>
+  <a href="#konfiguration" data-ansicht="konfiguration">Konfiguration</a>
+  <a href="#prompts" data-ansicht="prompts">Prompts</a>
+  <a href="#schluessel" data-ansicht="schluessel">Schlüssel</a>
+  <a href="#katalog" data-ansicht="katalog">Katalog</a>
+  <a href="#kuratiert" data-ansicht="kuratiert">Kuratiert</a>
+  <a href="#kurspaket" data-ansicht="kurspaket">Kurspaket</a>
+  <a href="#symbole" data-ansicht="symbole">Symbole</a>
+  <a href="#laeufe" data-ansicht="laeufe">Läufe</a>
+  <a href="#werkstatt" data-ansicht="werkstatt">Werkstatt</a>
+  <a href="#eintragsblatt" data-ansicht="eintragsblatt">ElevenLabs-Blatt</a>
+  <a href="#zeitstaffel" data-ansicht="zeitstaffel">Zeitstaffel</a>
+  <form id="suche" role="search">
+    <label for="suche-request-id">request_id</label>
+    <input id="suche-request-id" type="search" autocomplete="off" spellcheck="false"
+           placeholder="aus einer Logzeile" maxlength="200">
+    <button type="submit">Lauf suchen</button>
+  </form>
+</nav>
+
+<div id="streifen" class="streifen" hidden>Nur Testbetrieb — verschwindet bei Stufe W.</div>
+
+<main id="inhalt" tabindex="-1">
+  <p class="leise">Lade …</p>
+</main>
+
+<footer id="fuss">
+  <span id="zweck" class="zweck"></span>
+  <span id="fusssatz" class="leise"></span>
+</footer>
+<script src="console.js"></script>
+</body>
+</html>

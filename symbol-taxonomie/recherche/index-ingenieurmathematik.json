@@ -1,0 +1,1052 @@
+[
+  {
+    "id": "mathematische-grundlagen",
+    "label": {
+      "de": "Mathematische Grundlagen",
+      "en": "Mathematical foundations"
+    },
+    "stufe": "Papula Band 1, Teil I; KIT Höhere Mathematik I",
+    "pfad": [
+      "Grundlagen",
+      "Zahlen, Mengen und Gleichungen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 1, 14. Aufl.",
+        "kennung": "Teil I Allgemeine Grundlagen; Kapitel 1–6",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-05619-3_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100280 Höhere Mathematik I: Grundbegriffe",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Mengen",
+      "Reelle Zahlen",
+      "Gleichungen",
+      "Ungleichungen"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "vektoralgebra-und-analytische-geometrie",
+    "label": {
+      "de": "Vektoralgebra und analytische Geometrie",
+      "en": "Vector algebra and analytic geometry"
+    },
+    "stufe": "Papula Band 1, Teil II",
+    "pfad": [
+      "Lineare Algebra",
+      "Vektoren und Geometrie"
+    ],
+    "quellen": [
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 1, 14. Aufl.",
+        "kennung": "Teil II Vektoralgebra; Kapitel 1–4",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-05619-3_01.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Vektorrechnung",
+      "Vektoren in Ebene und Raum"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "funktionen-und-kurven",
+    "label": {
+      "de": "Funktionen und Kurven",
+      "en": "Functions and curves"
+    },
+    "stufe": "Papula Band 1, Teil III; KIT Höhere Mathematik I",
+    "pfad": [
+      "Analysis",
+      "Elementare Funktionen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 1, 14. Aufl.",
+        "kennung": "Teil III Funktionen und Kurven; Kapitel 1–13",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-05619-3_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100280 Höhere Mathematik I: Funktionen und Stetigkeit",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Stetigkeit",
+      "Elementare Funktionen",
+      "Kegelschnitte"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "differentialrechnung-einer-veraenderlichen",
+    "label": {
+      "de": "Differentialrechnung einer Veränderlichen",
+      "en": "Single-variable differential calculus"
+    },
+    "stufe": "Papula Band 1, Teil IV; KIT Höhere Mathematik I",
+    "pfad": [
+      "Analysis",
+      "Differentialrechnung"
+    ],
+    "quellen": [
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 1, 14. Aufl.",
+        "kennung": "Teil IV Differentialrechnung; Kapitel 1–3",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-05619-3_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100280 Höhere Mathematik I: Differentialrechnung einer reellen Veränderlichen",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Ableitungen",
+      "Differentiation"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "integralrechnung-einer-veraenderlichen",
+    "label": {
+      "de": "Integralrechnung einer Veränderlichen",
+      "en": "Single-variable integral calculus"
+    },
+    "stufe": "Papula Band 1, Teil V; KIT Höhere Mathematik I",
+    "pfad": [
+      "Analysis",
+      "Integralrechnung"
+    ],
+    "quellen": [
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 1, 14. Aufl.",
+        "kennung": "Teil V Integralrechnung; Kapitel 1–10",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-05619-3_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100280 Höhere Mathematik I: Integralrechnung",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Integration",
+      "Bestimmte Integrale",
+      "Uneigentliche Integrale"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "folgen-reihen-potenzreihen",
+    "label": {
+      "de": "Folgen, Reihen und Potenzreihen",
+      "en": "Sequences, series, and power series"
+    },
+    "stufe": "Papula Band 1, Teil VI; Kreyszig Part D, Chapter 15; KIT Höhere Mathematik I",
+    "pfad": [
+      "Analysis",
+      "Reihen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 1, 14. Aufl.",
+        "kennung": "Teil VI Potenzreihenentwicklungen; Kapitel 1–3",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-05619-3_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part D, Chapter 15 Power Series, Taylor Series",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100280 Höhere Mathematik I: Folgen und Konvergenz; Reihen",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Taylor-Reihen",
+      "Power series",
+      "Konvergenz"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "komplexe-zahlen-und-funktionen",
+    "label": {
+      "de": "Komplexe Zahlen und Funktionen",
+      "en": "Complex numbers and functions"
+    },
+    "stufe": "Papula Band 1, Teil VII; Kreyszig Part D, Chapter 13",
+    "pfad": [
+      "Komplexe Analysis",
+      "Grundlagen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 1, 14. Aufl.",
+        "kennung": "Teil VII Komplexe Zahlen und Funktionen; Kapitel 1–4",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-05619-3_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part D, Chapter 13 Complex Numbers and Functions. Complex Differentiation",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Complex numbers",
+      "Analytische Funktionen"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "differentialgleichungen-erster-ordnung",
+    "label": {
+      "de": "Differentialgleichungen erster Ordnung",
+      "en": "First-order ordinary differential equations"
+    },
+    "stufe": "Kreyszig Part A, Chapter 1; Papula Band 2, Teil IV; KIT Höhere Mathematik II",
+    "pfad": [
+      "Differentialgleichungen",
+      "Gewöhnliche Differentialgleichungen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part A, Chapter 1 First-Order ODEs; §§1.1–1.7",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 2, 14. Aufl.",
+        "kennung": "Teil IV Gewöhnliche Differentialgleichungen",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-07789-1_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100281 Höhere Mathematik II: Differentialgleichungen",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "First-order ODEs",
+      "ODE erster Ordnung"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "lineare-differentialgleichungen-zweiter-ordnung",
+    "label": {
+      "de": "Lineare Differentialgleichungen zweiter Ordnung",
+      "en": "Second-order linear ordinary differential equations"
+    },
+    "stufe": "Kreyszig Part A, Chapter 2; Papula Band 2, Teil IV; KIT Höhere Mathematik II",
+    "pfad": [
+      "Differentialgleichungen",
+      "Gewöhnliche Differentialgleichungen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part A, Chapter 2 Second-Order Linear ODEs; §§2.1–2.10",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 2, 14. Aufl.",
+        "kennung": "Teil IV Gewöhnliche Differentialgleichungen",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-07789-1_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100281 Höhere Mathematik II: Differentialgleichungen",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Second-order ODEs",
+      "Schwingungen",
+      "Resonanz"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "lineare-differentialgleichungen-hoeherer-ordnung",
+    "label": {
+      "de": "Lineare Differentialgleichungen höherer Ordnung",
+      "en": "Higher-order linear ordinary differential equations"
+    },
+    "stufe": "Kreyszig Part A, Chapter 3; Papula Band 2, Teil IV; KIT Höhere Mathematik II",
+    "pfad": [
+      "Differentialgleichungen",
+      "Gewöhnliche Differentialgleichungen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part A, Chapter 3 Higher Order Linear ODEs; §§3.1–3.3",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 2, 14. Aufl.",
+        "kennung": "Teil IV Gewöhnliche Differentialgleichungen",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-07789-1_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100281 Höhere Mathematik II: Differentialgleichungen",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Higher-order ODEs"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "systeme-gewoehnlicher-differentialgleichungen",
+    "label": {
+      "de": "Systeme gewöhnlicher Differentialgleichungen",
+      "en": "Systems of ordinary differential equations"
+    },
+    "stufe": "Kreyszig Part A, Chapter 4; Papula Band 2, Teil IV",
+    "pfad": [
+      "Differentialgleichungen",
+      "Systeme und qualitative Methoden"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part A, Chapter 4 Systems of ODEs. Phase Plane. Qualitative Methods; §§4.0–4.6",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 2, 14. Aufl.",
+        "kennung": "Teil IV Gewöhnliche Differentialgleichungen",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-07789-1_01.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Phasenebene",
+      "Stabilität",
+      "ODE systems"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "reihenloesungen-und-spezielle-funktionen",
+    "label": {
+      "de": "Reihenlösungen und spezielle Funktionen",
+      "en": "Series solutions and special functions"
+    },
+    "stufe": "Kreyszig Part A, Chapter 5",
+    "pfad": [
+      "Differentialgleichungen",
+      "Spezielle Lösungsverfahren"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part A, Chapter 5 Series Solutions of ODEs. Special Functions; §§5.1–5.5",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Frobenius-Methode",
+      "Legendre-Polynome",
+      "Bessel-Funktionen"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "laplace-transformation",
+    "label": {
+      "de": "Laplace-Transformation",
+      "en": "Laplace transform"
+    },
+    "stufe": "Kreyszig Part A, Chapter 6; Papula Band 2, Teil VI; KIT Höhere Mathematik II",
+    "pfad": [
+      "Transformationen",
+      "Laplace"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part A, Chapter 6 Laplace Transforms; §§6.1–6.9",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 2, 14. Aufl.",
+        "kennung": "Teil VI Laplace-Transformationen",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-07789-1_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100281 Höhere Mathematik II: Laplacetransformation",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Laplace transforms",
+      "Laplacetransformation"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "lineare-algebra-und-lineare-systeme",
+    "label": {
+      "de": "Lineare Algebra und lineare Gleichungssysteme",
+      "en": "Linear algebra and linear systems"
+    },
+    "stufe": "Kreyszig Part B, Chapter 7; Papula Band 2, Teil I; KIT Höhere Mathematik II",
+    "pfad": [
+      "Lineare Algebra",
+      "Matrizen und Gleichungssysteme"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part B, Chapter 7 Linear Algebra: Matrices, Vectors, Determinants. Linear Systems; §§7.1–7.9",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 2, 14. Aufl.",
+        "kennung": "Teil I Lineare Algebra",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-07789-1_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100281 Höhere Mathematik II: Vektorräume; lineare Abbildungen",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Matrizen",
+      "Vektorräume",
+      "Gauss-Elimination"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "eigenwertprobleme",
+    "label": {
+      "de": "Eigenwertprobleme",
+      "en": "Eigenvalue problems"
+    },
+    "stufe": "Kreyszig Part B, Chapter 8; Papula Band 2, Teil I; KIT Höhere Mathematik II",
+    "pfad": [
+      "Lineare Algebra",
+      "Eigenwerte und Diagonalisierung"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part B, Chapter 8 Linear Algebra: Matrix Eigenvalue Problems; §§8.1–8.5",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 2, 14. Aufl.",
+        "kennung": "Teil I Lineare Algebra",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-07789-1_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100281 Höhere Mathematik II: Eigenwerte",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Eigenvectors",
+      "Diagonalisierung"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "mehrdimensionale-differential-und-integralrechnung",
+    "label": {
+      "de": "Differential- und Integralrechnung mehrerer Variablen",
+      "en": "Multivariable differential and integral calculus"
+    },
+    "stufe": "Papula Band 2, Teil III; KIT Höhere Mathematik III",
+    "pfad": [
+      "Mehrdimensionale Analysis",
+      "Ableitungen und Gebietsintegrale"
+    ],
+    "quellen": [
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 2, 14. Aufl.",
+        "kennung": "Teil III Differential- und Integralrechnung für Funktionen von mehreren Variablen",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-07789-1_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100282 Höhere Mathematik III: Mehrdimensionale Analysis; Gebietsintegrale",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Mehrdimensionale Analysis",
+      "Gebietsintegrale"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "vektordifferentialrechnung",
+    "label": {
+      "de": "Vektordifferentialrechnung",
+      "en": "Vector differential calculus"
+    },
+    "stufe": "Kreyszig Part B, Chapter 9; Papula Band 3, Teil I; KIT Höhere Mathematik III",
+    "pfad": [
+      "Vektoranalysis",
+      "Gradient, Divergenz und Rotation"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part B, Chapter 9 Vector Differential Calculus. Grad, Div, Curl; §§9.1–9.9",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 3, 7. Aufl.",
+        "kennung": "Teil I Vektoranalysis; Kapitel 1–6",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-11923-2_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100282 Höhere Mathematik III: Vekoranalysis [sic]",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Grad",
+      "Div",
+      "Curl",
+      "Rotation"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "vektorintegralrechnung-und-integralsaetze",
+    "label": {
+      "de": "Vektorintegralrechnung und Integralsätze",
+      "en": "Vector integral calculus and integral theorems"
+    },
+    "stufe": "Kreyszig Part B, Chapter 10; Papula Band 3, Teil I; KIT Höhere Mathematik III",
+    "pfad": [
+      "Vektoranalysis",
+      "Kurven- und Flächenintegrale"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part B, Chapter 10 Vector Integral Calculus. Integral Theorems; §§10.1–10.9",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 3, 7. Aufl.",
+        "kennung": "Teil I Vektoranalysis; Kapitel 7–9",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-11923-2_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100282 Höhere Mathematik III: Vektoranalysis; Gebietsintegrale",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Gaußscher Integralsatz",
+      "Stokesscher Satz",
+      "Linienintegrale",
+      "Oberflächenintegrale"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "fourier-reihen",
+    "label": {
+      "de": "Fourier-Reihen",
+      "en": "Fourier series"
+    },
+    "stufe": "Kreyszig Part C, Chapter 11; Papula Band 2, Teil II; KIT Höhere Mathematik II",
+    "pfad": [
+      "Fourier-Analysis",
+      "Reihen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part C, Chapter 11 Fourier Analysis; §§11.1–11.6",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 2, 14. Aufl.",
+        "kennung": "Teil II Fourier-Reihen",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-07789-1_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100281 Höhere Mathematik II: Fourierreihen",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Fourier series",
+      "Trigonometrische Reihen"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "fourier-transformation",
+    "label": {
+      "de": "Fourier-Transformation",
+      "en": "Fourier transform"
+    },
+    "stufe": "Kreyszig Part C, Chapter 11; Papula Band 2, Teil V",
+    "pfad": [
+      "Fourier-Analysis",
+      "Transformationen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part C, Chapter 11 Fourier Analysis; §§11.7–11.10",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 2, 14. Aufl.",
+        "kennung": "Teil V Fourier-Transformationen",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-07789-1_01.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Fourier transform",
+      "FFT"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "partielle-differentialgleichungen",
+    "label": {
+      "de": "Partielle Differentialgleichungen",
+      "en": "Partial differential equations"
+    },
+    "stufe": "Kreyszig Part C, Chapter 12; KIT Höhere Mathematik III",
+    "pfad": [
+      "Differentialgleichungen",
+      "Partielle Differentialgleichungen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part C, Chapter 12 Partial Differential Equations (PDEs); §§12.1–12.12",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100282 Höhere Mathematik III: partielle Differentialgleichungen",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "PDE",
+      "Wärmeleitungsgleichung",
+      "Wellengleichung",
+      "Laplace-Gleichung"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "komplexe-integration",
+    "label": {
+      "de": "Komplexe Integration",
+      "en": "Complex integration"
+    },
+    "stufe": "Kreyszig Part D, Chapter 14",
+    "pfad": [
+      "Komplexe Analysis",
+      "Integration"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part D, Chapter 14 Complex Integration; §§14.1–14.4",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Cauchys Integralsatz",
+      "Cauchys Integralformel"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "laurent-reihen-und-residuen",
+    "label": {
+      "de": "Laurent-Reihen und Residuenrechnung",
+      "en": "Laurent series and residue calculus"
+    },
+    "stufe": "Kreyszig Part D, Chapter 16",
+    "pfad": [
+      "Komplexe Analysis",
+      "Residuen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part D, Chapter 16 Laurent Series. Residue Integration; §§16.1–16.4",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Residuenintegration",
+      "Singularitäten"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "konforme-abbildungen",
+    "label": {
+      "de": "Konforme Abbildungen",
+      "en": "Conformal mappings"
+    },
+    "stufe": "Kreyszig Part D, Chapter 17",
+    "pfad": [
+      "Komplexe Analysis",
+      "Abbildungen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part D, Chapter 17 Conformal Mapping; §§17.1–17.5",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Möbius-Transformationen"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "potentialtheorie",
+    "label": {
+      "de": "Potentialtheorie",
+      "en": "Potential theory"
+    },
+    "stufe": "Kreyszig Part D, Chapter 18",
+    "pfad": [
+      "Komplexe Analysis",
+      "Anwendungen"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part D, Chapter 18 Complex Analysis and Potential Theory; §§18.1–18.6",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Harmonische Funktionen",
+      "Elektrostatische Felder",
+      "Strömung"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "numerische-grundverfahren",
+    "label": {
+      "de": "Numerische Grundverfahren",
+      "en": "Basic numerical methods"
+    },
+    "stufe": "Kreyszig Part E, Chapter 19",
+    "pfad": [
+      "Numerische Mathematik",
+      "Approximation und Quadratur"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part E, Chapter 19 Numerics in General; §§19.1–19.5",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Iteration",
+      "Interpolation",
+      "Spline-Interpolation",
+      "Numerische Integration"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "numerische-lineare-algebra",
+    "label": {
+      "de": "Numerische lineare Algebra",
+      "en": "Numerical linear algebra"
+    },
+    "stufe": "Kreyszig Part E, Chapter 20",
+    "pfad": [
+      "Numerische Mathematik",
+      "Lineare Algebra"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part E, Chapter 20 Numeric Linear Algebra; §§20.1–20.9",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "LU-Faktorisierung",
+      "Least Squares",
+      "QR-Faktorisierung"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "numerik-fuer-differentialgleichungen",
+    "label": {
+      "de": "Numerik für Differentialgleichungen",
+      "en": "Numerical methods for differential equations"
+    },
+    "stufe": "Kreyszig Part E, Chapter 21",
+    "pfad": [
+      "Numerische Mathematik",
+      "ODE und PDE"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part E, Chapter 21 Numerics for ODEs and PDEs; §§21.1–21.7",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Mehrschrittverfahren",
+      "Elliptische PDE",
+      "Parabolische PDE",
+      "Hyperbolische PDE"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "nichtlineare-und-lineare-optimierung",
+    "label": {
+      "de": "Nichtlineare und lineare Optimierung",
+      "en": "Unconstrained and linear optimization"
+    },
+    "stufe": "Kreyszig Part F, Chapter 22",
+    "pfad": [
+      "Optimierung",
+      "Kontinuierliche Optimierung"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part F, Chapter 22 Unconstrained Optimization. Linear Programming; §§22.1–22.4",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Steepest Descent",
+      "Lineare Programmierung",
+      "Simplexverfahren"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "graphen-und-kombinatorische-optimierung",
+    "label": {
+      "de": "Graphen und kombinatorische Optimierung",
+      "en": "Graphs and combinatorial optimization"
+    },
+    "stufe": "Kreyszig Part F, Chapter 23",
+    "pfad": [
+      "Optimierung",
+      "Diskrete Optimierung"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part F, Chapter 23 Graphs. Combinatorial Optimization; §§23.1–23.8",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Kürzeste Wege",
+      "Dijkstra",
+      "Minimale Spannbäume",
+      "Netzwerkflüsse"
+    ],
+    "nur_eine_quelle": true
+  },
+  {
+    "id": "wahrscheinlichkeitsrechnung",
+    "label": {
+      "de": "Wahrscheinlichkeitsrechnung",
+      "en": "Probability theory"
+    },
+    "stufe": "Kreyszig Part G, Chapter 24; Papula Band 3, Teil II; KIT Höhere Mathematik III",
+    "pfad": [
+      "Stochastik",
+      "Wahrscheinlichkeit"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part G, Chapter 24 Data Analysis. Probability Theory; §§24.1–24.9",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 3, 7. Aufl.",
+        "kennung": "Teil II Wahrscheinlichkeitsrechnung; Kapitel 1–8",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-11923-2_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100282 Höhere Mathematik III: Stochastik",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Probability",
+      "Zufallsvariablen",
+      "Wahrscheinlichkeitsverteilungen"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "mathematische-statistik",
+    "label": {
+      "de": "Mathematische Statistik",
+      "en": "Mathematical statistics"
+    },
+    "stufe": "Kreyszig Part G, Chapter 25; Papula Band 3, Teil III; KIT Höhere Mathematik III",
+    "pfad": [
+      "Stochastik",
+      "Statistik"
+    ],
+    "quellen": [
+      {
+        "quelle": "Kreyszig, Advanced Engineering Mathematics, 10th ed.",
+        "kennung": "Part G, Chapter 25 Mathematical Statistics; §§25.1–25.9",
+        "url": "https://media.wiley.com/product_data/excerpt/28/11194559/1119455928-14.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 3, 7. Aufl.",
+        "kennung": "Teil III Grundlagen der mathematischen Statistik; Kapitel 1–6",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-11923-2_01.pdf",
+        "gezogen": "2026-09-21"
+      },
+      {
+        "quelle": "KIT Modulhandbuch Materialwissenschaft und Werkstofftechnik B.Sc. 2025",
+        "kennung": "M-MATH-100282 Höhere Mathematik III: Stochastik",
+        "url": "https://www.mach.kit.edu/download/MHB/Modulhandbuch_Bachelor_MatWerk_PO2025_WS26_27.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Schätzen",
+      "Hypothesentests",
+      "Regression",
+      "Konfidenzintervalle"
+    ],
+    "nur_eine_quelle": false
+  },
+  {
+    "id": "fehler-und-ausgleichsrechnung",
+    "label": {
+      "de": "Fehler- und Ausgleichsrechnung",
+      "en": "Error analysis and adjustment calculus"
+    },
+    "stufe": "Papula Band 3, Teil IV",
+    "pfad": [
+      "Messdatenanalyse",
+      "Fehlerrechnung"
+    ],
+    "quellen": [
+      {
+        "quelle": "Papula, Mathematik für Ingenieure und Naturwissenschaftler Band 3, 7. Aufl.",
+        "kennung": "Teil IV Fehler- und Ausgleichsrechnung; Kapitel 1–5",
+        "url": "https://toc.library.ethz.ch/objects/pdf03/e01_978-3-658-11923-2_01.pdf",
+        "gezogen": "2026-09-21"
+      }
+    ],
+    "aliasse": [
+      "Fehlerfortpflanzung",
+      "Ausgleichsrechnung",
+      "Messabweichungen",
+      "Regressionskurven"
+    ],
+    "nur_eine_quelle": true
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-math-tutor.local/schema/symbole-v2.schema.json",
+  "title": "Symbols V2: the merged catalog of order 53",
+  "description": "Every record is the unchanged V1 symbol definition (symbole.schema.json#/$defs/symbol). Only the list bounds differ, because the merge holds more entries than the 340 the V1 file allows; the V1 schema itself stays unchanged. The exact ID set is checked by check_53.py, not by this schema.",
+  "type": "object",
+  "required": ["version", "stand", "fallback_locale", "symbole"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "const": "./schema/symbole-v2.schema.json" },
+    "version": { "$ref": "symbole.schema.json#/properties/version" },
+    "stand": { "$ref": "symbole.schema.json#/properties/stand" },
+    "fallback_locale": { "$ref": "symbole.schema.json#/$defs/sprachschluessel" },
+    "hinweis": { "type": "string" },
+    "symbole": {
+      "type": "array",
+      "minItems": 320,
+      "maxItems": 500,
+      "items": { "$ref": "symbole.schema.json#/$defs/symbol" }
+    }
+  }
+}

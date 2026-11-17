@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+
+# Umgebung — .env enthaelt echte Werte und gehoert niemals ins Repository.
+.env
+.env.*
+!.env.example
+
+# Datenbank — enthaelt Loesungsklartext in `runs` und gehoert NIEMALS ins
+# Repository. Der Host weist einen Pfad im Quellbaum ohnehin ab
+# (app/storage/datenbank.py); diese Zeilen sind der zweite Riegel fuer den Fall,
+# dass jemand mit einem SQLite-Werkzeug hier eine Datei anlegt.
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+
+# macOS
+.DS_Store

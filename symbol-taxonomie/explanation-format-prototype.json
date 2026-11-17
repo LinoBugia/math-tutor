@@ -1,0 +1,415 @@
+{
+  "contract_version": "explanation-formats-v2-draft",
+  "locales": [
+    "de",
+    "en"
+  ],
+  "samples": [
+    {
+      "symbol_id": "plus",
+      "explanation_kind": "operator",
+      "format_reason": {
+        "de": "Das Zeichen nimmt zwei Werte auf, führt eine Addition aus und liefert eine Summe; genau diese Ein- und Ausgabe ist die Verständnisfrage.",
+        "en": "The sign takes two values, performs addition and returns a sum, so the key question is about its input and output."
+      },
+      "content": {
+        "de": {
+          "summary": "Zählt zwei Zahlen zusammen.",
+          "example_latex": "3+4=7",
+          "operator": {
+            "inputs": "Zwei Zahlen: hier 3 und 4.",
+            "operation": "Zur ersten Zahl wird die zweite dazugezählt.",
+            "output": "7 ist die Summe: so viel ist es insgesamt."
+          },
+          "notes": {
+            "later_use": "Später auch bei Vektoren: Die passenden Komponenten werden zusammengezählt."
+          }
+        },
+        "en": {
+          "summary": "Adds two numbers together.",
+          "example_latex": "3+4=7",
+          "operator": {
+            "inputs": "Two numbers: 3 and 4 here.",
+            "operation": "Start with the first number and add the second.",
+            "output": "The sum is 7: the total amount."
+          },
+          "notes": {
+            "later_use": "Later, vectors can be added too: add their matching components."
+          }
+        }
+      },
+      "speech": {
+        "de": {
+          "mode": "pattern",
+          "primary": "{left} plus {right}",
+          "alternatives": [],
+          "roles": {
+            "left": "linker Summand",
+            "right": "rechter Summand"
+          },
+          "test": {
+            "latex": "3+4",
+            "values": {
+              "left": "drei",
+              "right": "vier"
+            },
+            "spoken": "drei plus vier"
+          }
+        },
+        "en": {
+          "mode": "pattern",
+          "primary": "{left} plus {right}",
+          "alternatives": [],
+          "roles": {
+            "left": "left addend",
+            "right": "right addend"
+          },
+          "test": {
+            "latex": "3+4",
+            "values": {
+              "left": "three",
+              "right": "four"
+            },
+            "spoken": "three plus four"
+          }
+        }
+      }
+    },
+    {
+      "symbol_id": "element-von",
+      "explanation_kind": "relation",
+      "format_reason": {
+        "de": "Das Zeichen behauptet eine Zugehörigkeit; die Rollen Objekt und Menge und die Wahrheitsbedingung tragen die Erklärung.",
+        "en": "The sign asserts membership; the roles of object and set, together with the truth condition, carry the explanation."
+      },
+      "content": {
+        "de": {
+          "summary": "Behauptet, dass das einzelne Objekt links zur Menge rechts gehört.",
+          "example_latex": "3\\in\\mathbb{N}",
+          "relation": {
+            "left_role": "Links steht ein einzelnes Objekt, im Beispiel die Zahl 3.",
+            "right_role": "Rechts steht eine Menge, im Beispiel die natürlichen Zahlen.",
+            "claim": "Das linke Objekt gehört zur rechten Menge.",
+            "truth_condition": "Wahr, wenn das Objekt in der Menge enthalten ist: 3 ist eine natürliche Zahl. Für 2,5 an derselben Stelle wäre die Aussage falsch."
+          },
+          "notes": {
+            "confusion": "Auch eine Menge kann ein einzelnes Element einer anderen Menge sein. Bei ⊂ wird dagegen geprüft, ob jedes Element der linken Menge zur rechten gehört."
+          }
+        },
+        "en": {
+          "summary": "Asserts that the single object on the left belongs to the set on the right.",
+          "example_latex": "3\\in\\mathbb{N}",
+          "relation": {
+            "left_role": "The left side is one object, the number 3 in the example.",
+            "right_role": "The right side is a set, the natural numbers in the example.",
+            "claim": "The object on the left belongs to the set on the right.",
+            "truth_condition": "True when the object is in the set: 3 is a natural number. Replacing it with 2.5 would make the statement false."
+          },
+          "notes": {
+            "confusion": "A set can itself be one element of another set. By contrast, ⊂ checks whether every element of the left set belongs to the right set."
+          }
+        }
+      },
+      "speech": {
+        "de": {
+          "mode": "pattern",
+          "primary": "{object} ist Element von {set}",
+          "alternatives": [
+            "{object} gehört zu {set}"
+          ],
+          "roles": {
+            "object": "einzelnes Objekt links",
+            "set": "Menge rechts"
+          },
+          "test": {
+            "latex": "3\\in\\mathbb{N}",
+            "values": {
+              "object": "drei",
+              "set": "N"
+            },
+            "spoken": "drei ist Element von N"
+          }
+        },
+        "en": {
+          "mode": "pattern",
+          "primary": "{object} is an element of {set}",
+          "alternatives": [
+            "{object} belongs to {set}"
+          ],
+          "roles": {
+            "object": "single object on the left",
+            "set": "set on the right"
+          },
+          "test": {
+            "latex": "3\\in\\mathbb{N}",
+            "values": {
+              "object": "three",
+              "set": "N"
+            },
+            "spoken": "three is an element of N"
+          }
+        }
+      }
+    },
+    {
+      "symbol_id": "bestimmtes-integral",
+      "explanation_kind": "structure",
+      "format_reason": {
+        "de": "Die Bedeutung entsteht aus vier verschieden belegten Plätzen; ihre Anatomie erklärt den Ausdruck besser als ein allgemeiner Absatz.",
+        "en": "Four differently occupied slots create the meaning, so an anatomy of the expression explains it better than a general paragraph."
+      },
+      "content": {
+        "de": {
+          "summary": "Ermittelt einen vorzeichenbehafteten Flächenwert zwischen zwei Grenzen.",
+          "example_latex": "\\int_a^b f(x)\\,\\mathrm{d}x",
+          "structure": {
+            "layout": "Am Integralzeichen stehen unten und oben die Grenzen; dahinter folgen Integrand und Differential.",
+            "parts": [
+              {
+                "slot": "lower_limit",
+                "marker": "a",
+                "role": "legt den Beginn des betrachteten Intervalls fest"
+              },
+              {
+                "slot": "upper_limit",
+                "marker": "b",
+                "role": "legt das Ende des betrachteten Intervalls fest"
+              },
+              {
+                "slot": "integrand",
+                "marker": "f(x)",
+                "role": "liefert für jede Stelle x die vorzeichenbehaftete Höhe"
+              },
+              {
+                "slot": "differential",
+                "marker": "dx",
+                "role": "nennt x als die Variable, über die integriert wird"
+              }
+            ],
+            "composition": "Für a < b und eine integrierbare Funktion zählt ∫ die Flächenbeiträge von a bis b zusammen: oberhalb der x-Achse positiv, unterhalb negativ. Das Ergebnis ist eine Zahl."
+          },
+          "notes": {
+            "confusion": "Das dx ist in dieser Schreibweise kein Produkt aus einer Zahl d und der Variablen x."
+          }
+        },
+        "en": {
+          "summary": "Finds a signed area value between two bounds.",
+          "example_latex": "\\int_a^b f(x)\\,\\mathrm{d}x",
+          "structure": {
+            "layout": "The lower and upper bounds sit on the integral sign; the integrand and differential follow it.",
+            "parts": [
+              {
+                "slot": "lower_limit",
+                "marker": "a",
+                "role": "sets the start of the interval being considered"
+              },
+              {
+                "slot": "upper_limit",
+                "marker": "b",
+                "role": "sets the end of the interval being considered"
+              },
+              {
+                "slot": "integrand",
+                "marker": "f(x)",
+                "role": "provides the signed height at each position x"
+              },
+              {
+                "slot": "differential",
+                "marker": "dx",
+                "role": "names x as the variable with respect to which integration is performed"
+              }
+            ],
+            "composition": "For a < b and an integrable function, ∫ accumulates area contributions from a to b: positive above the x-axis and negative below it. The result is a number."
+          },
+          "notes": {
+            "confusion": "In this notation, dx is not a product of a number d and the variable x."
+          }
+        }
+      },
+      "speech": {
+        "de": {
+          "mode": "pattern",
+          "primary": "Integral von {lower_limit} bis {upper_limit} über {integrand} d {variable}",
+          "alternatives": [],
+          "roles": {
+            "lower_limit": "untere Grenze",
+            "upper_limit": "obere Grenze",
+            "integrand": "Integrand",
+            "variable": "Integrationsvariable"
+          },
+          "test": {
+            "latex": "\\int_a^b f(x)\\,\\mathrm{d}x",
+            "values": {
+              "lower_limit": "a",
+              "upper_limit": "b",
+              "integrand": "f von x",
+              "variable": "x"
+            },
+            "spoken": "Integral von a bis b über f von x d x"
+          }
+        },
+        "en": {
+          "mode": "pattern",
+          "primary": "integral from {lower_limit} to {upper_limit} of {integrand} d {variable}",
+          "alternatives": [],
+          "roles": {
+            "lower_limit": "lower bound",
+            "upper_limit": "upper bound",
+            "integrand": "integrand",
+            "variable": "integration variable"
+          },
+          "test": {
+            "latex": "\\int_a^b f(x)\\,\\mathrm{d}x",
+            "values": {
+              "lower_limit": "a",
+              "upper_limit": "b",
+              "integrand": "f of x",
+              "variable": "x"
+            },
+            "spoken": "integral from a to b of f of x d x"
+          }
+        }
+      }
+    },
+    {
+      "symbol_id": "index",
+      "explanation_kind": "modifier",
+      "format_reason": {
+        "de": "Entscheidend sind die Position rechts unten und ihre Wirkung auf das Grundzeichen, nicht eine Zerlegung in gleichrangige Ausdrucksteile.",
+        "en": "Its lower-right position and its effect on the base are decisive, rather than a decomposition into equal structural parts."
+      },
+      "content": {
+        "de": {
+          "summary": "Die tiefgestellte Kennung wählt einen bestimmten Eintrag aus einer benannten Familie.",
+          "example_latex": "x_i",
+          "modifier": {
+            "position": "Die Kennung steht klein rechts unterhalb des Grundzeichens.",
+            "base": "Das Grundzeichen x benennt die Familie gleichartiger Einträge.",
+            "effect": "Der Index i bestimmt, welcher Eintrag aus dieser Familie gemeint ist."
+          },
+          "notes": {
+            "confusion": "Ein tiefgestellter Index ist weder eine Multiplikation mit i noch eine Hochzahl."
+          }
+        },
+        "en": {
+          "summary": "The lowered label selects one particular entry from a named family.",
+          "example_latex": "x_i",
+          "modifier": {
+            "position": "The label is written small and below the base on its right.",
+            "base": "The base x names the family of related entries.",
+            "effect": "The index i determines which entry from that family is meant."
+          },
+          "notes": {
+            "confusion": "A subscript index is neither multiplication by i nor an exponent."
+          }
+        }
+      },
+      "speech": {
+        "de": {
+          "mode": "pattern",
+          "primary": "{base} Index {index}",
+          "alternatives": [
+            "{base} tief {index}"
+          ],
+          "roles": {
+            "base": "Grundzeichen",
+            "index": "tiefgestellte Kennung"
+          },
+          "test": {
+            "latex": "x_i",
+            "values": {
+              "base": "x",
+              "index": "i"
+            },
+            "spoken": "x Index i"
+          }
+        },
+        "en": {
+          "mode": "pattern",
+          "primary": "{base} sub {index}",
+          "alternatives": [
+            "{base} subscript {index}"
+          ],
+          "roles": {
+            "base": "base symbol",
+            "index": "lowered label"
+          },
+          "test": {
+            "latex": "x_i",
+            "values": {
+              "base": "x",
+              "index": "i"
+            },
+            "spoken": "x sub i"
+          }
+        }
+      }
+    },
+    {
+      "symbol_id": "zeta",
+      "explanation_kind": "named_symbol",
+      "format_reason": {
+        "de": "Der Buchstabe führt keine eigene Rechenhandlung aus; erklärt werden müssen seine feste Identität und seine erst im Kontext festgelegte Bedeutung.",
+        "en": "The letter performs no operation of its own; the explanation must separate its stable identity from its context-dependent meaning."
+      },
+      "content": {
+        "de": {
+          "summary": "Der griechische Buchstabe bezeichnet die Größe oder Funktion, die der Zusammenhang festlegt.",
+          "example_latex": "\\zeta(s)",
+          "named_symbol": {
+            "identity": "Zeta ist der sechste Buchstabe des griechischen Alphabets.",
+            "meaning_rule": "Das Schriftbild allein legt weder einen Wert noch eine Rechenvorschrift fest.",
+            "contexts": [
+              {
+                "context": "Als Funktionsname in der Zahlentheorie",
+                "meaning": "In ζ(s) kann es die Riemannsche Zetafunktion bezeichnen."
+              },
+              {
+                "context": "Als Variable in einem anderen Gebiet",
+                "meaning": "Eine Definition im jeweiligen Text legt fest, welche Größe ζ bezeichnet."
+              }
+            ]
+          }
+        },
+        "en": {
+          "summary": "The Greek letter denotes whichever quantity or function the context defines.",
+          "example_latex": "\\zeta(s)",
+          "named_symbol": {
+            "identity": "Zeta is the sixth letter of the Greek alphabet.",
+            "meaning_rule": "The glyph alone fixes neither a value nor a rule for calculation.",
+            "contexts": [
+              {
+                "context": "As a function name in number theory",
+                "meaning": "In ζ(s), it can denote the Riemann zeta function."
+              },
+              {
+                "context": "As a variable in another field",
+                "meaning": "A definition in the surrounding text determines which quantity ζ denotes."
+              }
+            ]
+          }
+        }
+      },
+      "speech": {
+        "de": {
+          "mode": "name",
+          "primary": "Zeta",
+          "alternatives": [],
+          "test": {
+            "latex": "\\zeta",
+            "spoken": "Zeta"
+          }
+        },
+        "en": {
+          "mode": "name",
+          "primary": "zeta",
+          "alternatives": [],
+          "test": {
+            "latex": "\\zeta",
+            "spoken": "zeta"
+          }
+        }
+      }
+    }
+  ]
+}

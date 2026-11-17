@@ -1,0 +1,22 @@
+{
+  "locales": ["de", "en"],
+  "structured_format": "structured-v1",
+  "legacy_format": "legacy",
+  "structured_count": 25,
+  "lengths": {
+    "summary": [35, 150],
+    "spoken": [8, 180],
+    "example_latex": [1, 180],
+    "detail": [120, 600],
+    "extension": [60, 420],
+    "confusion": [60, 420],
+    "authored_total": [200, 1600],
+    "markdown_total": [200, 2100]
+  },
+  "similarity_threshold": 0.82,
+  "label_stopwords": ["sign", "zeichen", "closed", "geschlossene", "geschlossenes", "geschlossener", "grosser", "grosses", "small", "large", "lowercase", "uppercase", "durch", "zwei", "punkte", "through", "points"],
+  "headings": {
+    "de": {"spoken": "Gesprochen", "extension": "Weiter oben", "confusion": "Nicht verwechseln mit", "topics": "Kommt vor in", "no_topics": "Keine Themenklasse zugeordnet (Notation)."},
+    "en": {"spoken": "Spoken", "extension": "Further on", "confusion": "Do not confuse with", "topics": "Appears in", "no_topics": "No topic assigned (notation)."}
+  }
+}

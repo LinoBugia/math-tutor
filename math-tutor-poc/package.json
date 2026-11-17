@@ -1,0 +1,46 @@
+{
+  "name": "math-tutor-poc",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/copy-mathlive-fonts.mjs",
+    "dev": "vite",
+    "ocr:service": "node dev-server/ocr-fake-service.ts",
+    "oracle:fake": "node dev-server/oracle-fake-service.ts",
+    "dev:all": "node scripts/dev-all.mjs",
+    "prebuild": "node scripts/copy-mathlive-fonts.mjs",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
+    "lint": "oxlint",
+    "test": "node --import ./tests/register-hooks.mjs --test \"tests/*.test.ts\"",
+    "verify:ocr-free": "node scripts/verify-ocr-free-build.mjs",
+    "verify:solution-free": "node scripts/verify-solution-free.mjs",
+    "verify:catalog-free": "node scripts/verify-catalog-free.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@assistant-ui/react": "^0.15.15",
+    "@elevenlabs/react": "^1.12.4",
+    "@excalidraw/excalidraw": "^0.18.1",
+    "html-to-image": "^1.11.13",
+    "katex": "^0.16.47",
+    "mathlive": "^0.110.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^10.1.0",
+    "react-resizable-panels": "^4.12.3",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.0.4",
+    "oxlint": "^1.75.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.2.0"
+  }
+}

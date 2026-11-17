@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0",
+  "stand": "2026-09-03",
+  "hinweis": "Gewuenscht, aber nicht darstellbar. Diese Befehle bietet die MathLive-Standardtastatur im Client heute an, KaTeX 0.16.47 kennt sie nicht — ein damit geschriebener Ausdruck wuerde beim Rendern brechen. Sie stehen deshalb NICHT im Symbolbestand. Auftrag 33 §7 verlangt genau diese Liste. Die Nichtdarstellbarkeit wird von werkzeuge/pruefe.mjs bei jedem Lauf nachgemessen, nicht behauptet.",
+  "eintraege": [
+    { "latex": "\\Colon", "bedeutung_de": "Doppelter Doppelpunkt als Relationszeichen", "quelle": "MathLive 0.110.0 Standardtastatur", "ersatz": "\\colon oder ein einfaches : setzen" },
+    { "latex": "\\biconditional", "bedeutung_de": "Genau-dann-wenn-Pfeil in MathLives eigener Schreibweise", "quelle": "MathLive 0.110.0 Standardtastatur", "ersatz": "\\iff oder \\Leftrightarrow — im Bestand als genau-dann-wenn" },
+    { "latex": "\\roundimplies", "bedeutung_de": "Folgerungspfeil mit runder Spitze", "quelle": "MathLive 0.110.0 Standardtastatur", "ersatz": "\\implies — im Bestand als folgt-daraus" },
+    { "latex": "\\doubleprime", "bedeutung_de": "Doppelter Strich als Akzent, etwa fuer die zweite Ableitung", "quelle": "MathLive 0.110.0 Standardtastatur", "ersatz": "zwei einfache Striche schreiben: f''(x) — im Bestand als zweite-ableitung-strich" },
+    { "latex": "\\nsubset", "bedeutung_de": "Keine Teilmenge (einfache Form)", "quelle": "MathLive 0.110.0 Standardtastatur", "ersatz": "\\nsubseteq — im Bestand als keine-teilmenge" },
+    { "latex": "\\nsupset", "bedeutung_de": "Keine Obermenge (einfache Form)", "quelle": "MathLive 0.110.0 Standardtastatur", "ersatz": "\\nsupseteq — im Bestand als keine-obermenge" },
+    { "latex": "\\intclockwise", "bedeutung_de": "Integral mit Pfeil im Uhrzeigersinn", "quelle": "MathLive 0.110.0 Standardtastatur", "ersatz": "\\oint und die Umlaufrichtung im Text nennen" },
+    { "latex": "\\intctrclockwise", "bedeutung_de": "Integral mit Pfeil gegen den Uhrzeigersinn", "quelle": "MathLive 0.110.0 Standardtastatur", "ersatz": "\\oint und die Umlaufrichtung im Text nennen" },
+    { "latex": "\\ointctrclockwise", "bedeutung_de": "Geschlossenes Kurvenintegral gegen den Uhrzeigersinn", "quelle": "MathLive 0.110.0 Standardtastatur", "ersatz": "\\oint — im Bestand als kurvenintegral" },
+    { "latex": "\\varointclockwise", "bedeutung_de": "Geschlossenes Kurvenintegral im Uhrzeigersinn", "quelle": "MathLive 0.110.0 Standardtastatur", "ersatz": "\\oint — im Bestand als kurvenintegral" },
+    { "latex": "\\permil", "bedeutung_de": "Promillezeichen ‰", "quelle": "Uebliche Schulnotation; von Lino nicht angefordert, beim Bestandsaufbau geprueft", "ersatz": "kein KaTeX-Weg: auch \\text{‰} bricht, weil KaTeX fuer U+2030 keine Glyphenmetrik hat. Ersatzweise \"in Promille\" ausschreiben." }
+  ]
+}

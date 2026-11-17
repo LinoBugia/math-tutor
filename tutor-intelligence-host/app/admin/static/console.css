@@ -1,0 +1,310 @@
+/* Admin console — no framework, no external source, nothing from the net.
+   The page itself never scrolls: header, tabs and footer stay in view on a
+   laptop screen, and the one scrolling area is the content (order 43 §7). */
+
+:root {
+  --grund: #f6f5f1;
+  --flaeche: #ffffff;
+  --linie: #d9d6cc;
+  --text: #1d1d1b;
+  --leise: #6b6960;
+  --gruen: #1f7a3d;
+  --rot: #b3261e;
+  --achtung: #a35c00;
+  --ungeprueft: #5b6470;
+  --akzent: #1f4e8c;
+  --streifen-a: #ffe08a;
+  --streifen-b: #f5c542;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --grund: #151513;
+    --flaeche: #1e1e1b;
+    --linie: #3a3933;
+    --text: #ecebe6;
+    --leise: #a3a096;
+    --gruen: #58c07a;
+    --rot: #ff8a80;
+    --achtung: #ffb454;
+    --ungeprueft: #a8b0bb;
+    --akzent: #8ab4f8;
+    --streifen-a: #5a4a12;
+    --streifen-b: #3d320a;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  background: var(--grund);
+  color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow: hidden;
+}
+
+code, pre, .mono, td.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; }
+
+.leise { color: var(--leise); }
+
+/* --- header --------------------------------------------------------------- */
+
+#kopf {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  background: var(--flaeche);
+  border-bottom: 1px solid var(--linie);
+}
+
+.instanz { display: flex; flex-direction: column; min-width: 0; }
+#instanz-label { font-size: 17px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.zweig {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  border: 2px solid currentColor;
+}
+.zweig.kostenlos { color: var(--gruen); }
+.zweig.kostet { color: #fff; background: var(--rot); border-color: var(--rot); }
+
+.kopfdaten { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0 0 0 auto; font-size: 12.5px; }
+.kopfdaten div { display: flex; gap: 6px; }
+.kopfdaten dt { color: var(--leise); }
+.kopfdaten dd { margin: 0; font-weight: 600; }
+
+/* --- tabs ----------------------------------------------------------------- */
+
+#reiter {
+  display: flex;
+  /* Thirteen views and the search no longer fit a 1512 px window in one line
+     (order 49 added "Symbole"); a second line, not a page that scrolls sideways. */
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 0 12px;
+  background: var(--flaeche);
+  border-bottom: 1px solid var(--linie);
+}
+#reiter a {
+  padding: 9px 14px;
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+#reiter a:hover { color: var(--akzent); }
+#reiter a.aktiv { border-bottom-color: var(--akzent); font-weight: 650; }
+
+#suche { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+#suche label { color: var(--leise); font-size: 12.5px; }
+#suche input { width: 230px; }
+
+input, button {
+  font: inherit;
+  color: inherit;
+  background: var(--grund);
+  border: 1px solid var(--linie);
+  border-radius: 5px;
+  padding: 4px 8px;
+}
+button { cursor: pointer; }
+button:hover { border-color: var(--akzent); }
+
+/* --- the stripe on every provisional surface ------------------------------ */
+
+.streifen {
+  padding: 5px 16px;
+  font-weight: 700;
+  color: #1d1d1b;
+  background: repeating-linear-gradient(135deg, var(--streifen-a) 0 14px, var(--streifen-b) 14px 28px);
+  border-bottom: 1px solid var(--linie);
+}
+@media (prefers-color-scheme: dark) { .streifen { color: #ffe9a8; } }
+.streifen[hidden] { display: none; }
+
+/* --- content -------------------------------------------------------------- */
+
+#inhalt { overflow: auto; padding: 14px 16px; outline: none; }
+
+h1 { font-size: 16px; margin: 0 0 10px; }
+h2 { font-size: 14px; margin: 16px 0 6px; }
+
+.werkzeile { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.werkzeile .rechts { margin-left: auto; }
+
+.satz {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--rot);
+  background: var(--flaeche);
+  font-weight: 650;
+}
+.satz.ruhig { border-left-color: var(--gruen); font-weight: 400; }
+
+table { width: 100%; border-collapse: collapse; background: var(--flaeche); }
+th, td { padding: 5px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linie); }
+th { position: sticky; top: -14px; background: var(--flaeche); color: var(--leise); font-weight: 600; font-size: 12.5px; }
+tr.abweichend td { background: color-mix(in srgb, var(--achtung) 12%, transparent); }
+td.zahl { text-align: right; font-variant-numeric: tabular-nums; }
+
+a.sprung { color: var(--akzent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+pre {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* --- the seven lamps ------------------------------------------------------ */
+
+.lampen { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lampe {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 8px 12px;
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+}
+.lampe .licht {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: #fff; font-weight: 800; font-size: 13px;
+  background: var(--ungeprueft);
+}
+.lampe.green .licht { background: var(--gruen); }
+.lampe.red .licht { background: var(--rot); }
+.lampe.attention .licht { background: var(--achtung); }
+.lampe.not_reached { opacity: 0.45; }
+.lampe .titel { font-weight: 650; }
+.lampe .gross { font-size: 22px; font-weight: 800; letter-spacing: 0.03em; }
+.lampe.attention .gross { color: var(--rot); }
+.lampe.green .gross { color: var(--gruen); }
+.lampe ul { margin: 4px 0 0; padding-left: 18px; }
+
+/* --- catalog --------------------------------------------------------------- */
+
+.blatt { margin-bottom: 12px; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 6px; }
+.blatt.markiert { border-color: var(--akzent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--akzent) 35%, transparent); }
+.blatt > .kopfzeile { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 12px; border-bottom: 1px solid var(--linie); }
+.blatt .kosten { padding: 4px 12px; color: var(--leise); font-size: 12.5px; }
+.zustand { font-weight: 700; }
+.zustand.GELOEST { color: var(--gruen); }
+.zustand.blockiert { color: var(--achtung); }
+tr.markiert td { background: color-mix(in srgb, var(--akzent) 14%, transparent); }
+
+.marke { padding: 1px 7px; border: 1px solid var(--linie); border-radius: 10px; font-size: 12px; color: var(--leise); }
+
+/* --- workshop (order 44) --------------------------------------------------- */
+
+.werkbank { display: grid; gap: 12px; }
+.kasten { padding: 10px 12px; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 6px; }
+.kasten h2 { margin-top: 0; }
+/* Order 56c: a second heading inside a box — the size of the box's own, not the browser's. */
+.kasten h3 { font-size: 13.5px; margin: 14px 0 4px; }
+.kasten.bezahlt { border-color: var(--rot); border-width: 2px; }
+.kasten .warnung { font-weight: 800; color: var(--rot); font-size: 15px; margin: 0 0 6px; }
+.reihe { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 6px 0; }
+.reihe label { display: inline-flex; gap: 5px; align-items: center; }
+input[type="text"], input[type="search"], select {
+  font: inherit; padding: 4px 7px; color: var(--text); background: var(--grund);
+  border: 1px solid var(--linie); border-radius: 5px; min-width: 0;
+}
+input.breit { width: min(100%, 420px); }
+button { font: inherit; padding: 4px 11px; border: 1px solid var(--linie); border-radius: 5px; background: var(--flaeche); color: var(--text); cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--akzent); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.scharf { border-color: var(--rot); color: var(--rot); font-weight: 700; }
+
+.urteil { margin: 0 0 10px; padding: 9px 12px; border-left: 6px solid var(--ungeprueft); background: var(--flaeche); }
+.urteil .wort { font-size: 18px; font-weight: 800; letter-spacing: 0.03em; }
+.urteil.green { border-left-color: var(--gruen); } .urteil.green .wort { color: var(--gruen); }
+.urteil.red { border-left-color: var(--rot); } .urteil.red .wort { color: var(--rot); }
+.urteil.incomplete { border-left-color: var(--achtung); } .urteil.incomplete .wort { color: var(--achtung); }
+.urteil ul { margin: 4px 0 0; padding-left: 18px; }
+.urteil .abbruch { font-size: 15px; font-weight: 800; color: var(--rot); margin-top: 6px; }
+
+.austausch { margin: 0 0 8px; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 6px; }
+.austausch > summary { padding: 6px 10px; cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.austausch > summary .status { font-weight: 800; font-variant-numeric: tabular-nums; }
+.austausch.befund { border-color: var(--rot); }
+.austausch.ungesendet { opacity: 0.75; border-style: dashed; }
+.austausch .roh { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; padding: 0 10px 10px; }
+.austausch .roh h3 { font-size: 12.5px; color: var(--leise); margin: 0 0 3px; }
+.austausch pre { max-height: 320px; overflow: auto; }
+
+.staffel { display: grid; gap: 5px; margin: 8px 0 14px; }
+.stufe { display: grid; grid-template-columns: minmax(150px, 230px) 1fr 70px; gap: 8px; align-items: center; }
+.stufe .balken { height: 16px; border-radius: 3px; background: var(--akzent); min-width: 2px; }
+.stufe.fremd .balken { background: var(--ungeprueft); }
+.stufe .bahn { background: color-mix(in srgb, var(--linie) 55%, transparent); border-radius: 3px; }
+
+/* --- setting (order 45) ---------------------------------------------------- */
+
+input[type="password"] {
+  font: inherit; padding: 4px 7px; color: var(--text); background: var(--grund);
+  border: 1px solid var(--linie); border-radius: 5px; min-width: 0;
+}
+input.wert { width: 190px; font-family: var(--mono, ui-monospace, monospace); }
+.annahme { margin-top: 3px; color: var(--gruen); font-size: 12.5px; }
+.abgewiesen { margin-top: 3px; color: var(--rot); font-size: 12.5px; font-weight: 650; }
+.annahme ul, .abgewiesen ul { margin: 2px 0 0; padding-left: 16px; font-weight: 400; }
+/* A prompt may be long; the field has to hold it (order 45 §4). */
+textarea.prompttext {
+  display: block; width: 100%; box-sizing: border-box; min-height: 340px; resize: vertical;
+  font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; tab-size: 4;
+  padding: 8px 10px; color: var(--text); background: var(--grund);
+  border: 1px solid var(--linie); border-radius: 5px;
+}
+.kasten table th { text-align: left; font-weight: 600; padding-right: 14px; white-space: nowrap; }
+
+/* --- curated content (order 46) -------------------------------------------- */
+
+.marke.kuratiert, span.kuratiert { color: var(--gruen); font-weight: 650; }
+.marke.kuratiert { border-color: var(--gruen); }
+.riegel { margin-top: 2px; font-size: 12.5px; color: var(--leise); }
+label.feld { display: block; margin: 8px 0; }
+label.feld > span { display: block; margin-bottom: 3px; font-size: 12.5px; color: var(--leise); }
+label.feld.quer { display: flex; gap: 8px; align-items: baseline; }
+label.feld.quer > span { margin: 0; }
+label.feld textarea { width: 100%; box-sizing: border-box; font: 13px/1.45 ui-monospace, Menlo, monospace; }
+input.wert.breit { width: min(640px, 100%); }
+fieldset.teilaufgabe { margin: 12px 0; padding: 8px 12px; border: 1px solid var(--linie); border-radius: 6px; }
+fieldset.teilaufgabe legend { padding: 0 6px; font-weight: 650; }
+
+/* --- symbol catalog (order 49) --------------------------------------------- */
+
+div.feld.quer { display: flex; gap: 8px; align-items: baseline; margin: 6px 0; font-size: 12.5px; }
+.liste .reihe { align-items: flex-start; }
+/* A formula has no blanks to break at; without this the longest one sets the
+   width of the whole list. */
+td.formel { max-width: 30ch; overflow-wrap: anywhere; }
+.liste .reihe > label.feld, .liste .reihe > fieldset { flex: 1 1 320px; margin: 2px 0; }
+
+/* --- footer --------------------------------------------------------------- */
+
+#fuss {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 5px 16px;
+  font-size: 12.5px;
+  background: var(--flaeche);
+  border-top: 1px solid var(--linie);
+}
+.zweck { font-weight: 650; }

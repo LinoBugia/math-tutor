@@ -1,0 +1,87 @@
+{
+  "error_contract": "ai-math-tutor-error@v1",
+  "komponenten": [
+    "ErrorBody",
+    "ErrorCode",
+    "ErrorEnvelope",
+    "InstanceView",
+    "LiveResponse",
+    "ModuleState",
+    "ReadyResponse",
+    "Reconsultanfrage",
+    "SpeechRequest"
+  ],
+  "openapi": "3.1.0",
+  "routen": [
+    "GET /api/exercise-list",
+    "GET /api/exercises/{exerciseId}",
+    "GET /api/instance",
+    "GET /api/symbol-catalog",
+    "GET /api/tutor/token",
+    "GET /get-solution/{subexerciseId}",
+    "GET /health/live",
+    "GET /health/ready",
+    "POST /api/exercises",
+    "POST /api/exercises/markdown",
+    "POST /api/subexercises/{subexerciseId}/prepare",
+    "POST /api/tutor/tts",
+    "POST /reconsult"
+  ],
+  "vertragsschemata": {
+    "ErrorBody": {
+      "additionalProperties": false,
+      "description": "Inhalt des Fehlerumschlags.",
+      "properties": {
+        "code": {
+          "$ref": "#/components/schemas/ErrorCode"
+        },
+        "details": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Details"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "retryable": {
+          "title": "Retryable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "request_id",
+        "retryable"
+      ],
+      "title": "ErrorBody",
+      "type": "object"
+    },
+    "ErrorEnvelope": {
+      "additionalProperties": false,
+      "description": "Aeussere Huelle jeder Fehlerantwort. Genau ein Feld: `error`.",
+      "properties": {
+        "error": {
+          "$ref": "#/components/schemas/ErrorBody"
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "title": "ErrorEnvelope",
+      "type": "object"
+    }
+  }
+}

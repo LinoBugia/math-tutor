@@ -1,0 +1,371 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-math-tutor.local/schema/symbole-v3.schema.json",
+  "title": "Symbols V3: the merged catalog with one explanation in one of six forms (order 53)",
+  "description": "A V3 record is a V2 record whose explanation is the composed, backward-compatible Markdown of exactly one explanation in one of six forms (contract 52, sections 4 and 5; decision SYMBOLSPUR-52e-NACHARBEIT). The typed block must match explanation_kind; speech is a separate contract. Texts, sentence counts, rendering, glyphs and the exact ID set are checked by check_53.py.",
+  "type": "object",
+  "required": ["version", "stand", "fallback_locale", "symbole"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "const": "./schema/symbole-v3.schema.json" },
+    "version": { "$ref": "symbole.schema.json#/properties/version" },
+    "stand": { "$ref": "symbole.schema.json#/properties/stand" },
+    "fallback_locale": { "$ref": "symbole.schema.json#/$defs/sprachschluessel" },
+    "hinweis": { "type": "string" },
+    "symbole": {
+      "type": "array",
+      "minItems": 320,
+      "maxItems": 500,
+      "items": { "$ref": "#/$defs/symbol" }
+    }
+  },
+  "$defs": {
+    "plain": {
+      "description": "One trimmed line of plain text: no Markdown, LaTeX or HTML control.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!.*</?[a-zA-Z])[^\\s*$`\\\\\\[\\]](?:[^\\n\\r*$`\\\\\\[\\]]*[^\\s*$`\\\\\\[\\]])?$"
+    },
+    "text80": { "allOf": [{ "$ref": "#/$defs/plain" }, { "maxLength": 80 }] },
+    "text180": { "allOf": [{ "$ref": "#/$defs/plain" }, { "maxLength": 180 }] },
+    "text200": { "allOf": [{ "$ref": "#/$defs/plain" }, { "maxLength": 200 }] },
+    "text240": { "allOf": [{ "$ref": "#/$defs/plain" }, { "maxLength": 240 }] },
+    "text320": { "allOf": [{ "$ref": "#/$defs/plain" }, { "maxLength": 320 }] },
+    "text360": { "allOf": [{ "$ref": "#/$defs/plain" }, { "maxLength": 360 }] },
+    "latex": {
+      "description": "One trimmed line of LaTeX.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^\\S(?:[^\\n\\r]*\\S)?$"
+    },
+    "locales": {
+      "description": "Content is written in de and en (contract 52); further locales follow the V1 pattern.",
+      "type": "object",
+      "required": ["de", "en"],
+      "propertyNames": { "$ref": "symbole.schema.json#/$defs/sprachschluessel" }
+    },
+    "notes": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "ambiguity": { "$ref": "#/$defs/text320" },
+        "variants": { "$ref": "#/$defs/text320" },
+        "confusion": { "$ref": "#/$defs/text320" },
+        "later_use": { "$ref": "#/$defs/text320" }
+      }
+    },
+    "operator": {
+      "type": "object",
+      "required": ["inputs", "operation", "output"],
+      "additionalProperties": false,
+      "properties": {
+        "inputs": { "$ref": "#/$defs/text320" },
+        "operation": { "$ref": "#/$defs/text320" },
+        "output": { "$ref": "#/$defs/text320" }
+      }
+    },
+    "relation": {
+      "type": "object",
+      "required": ["left_role", "right_role", "claim", "truth_condition"],
+      "additionalProperties": false,
+      "properties": {
+        "left_role": { "$ref": "#/$defs/text320" },
+        "right_role": { "$ref": "#/$defs/text320" },
+        "claim": { "$ref": "#/$defs/text320" },
+        "truth_condition": { "$ref": "#/$defs/text320" }
+      }
+    },
+    "structure": {
+      "type": "object",
+      "required": ["layout", "parts", "composition"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": { "$ref": "#/$defs/text320" },
+        "parts": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": ["slot", "marker", "role"],
+            "additionalProperties": false,
+            "properties": {
+              "slot": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 80 },
+              "marker": { "$ref": "#/$defs/text80" },
+              "role": { "$ref": "#/$defs/text320" }
+            }
+          }
+        },
+        "composition": { "$ref": "#/$defs/text320" }
+      }
+    },
+    "modifier": {
+      "type": "object",
+      "required": ["position", "base", "effect"],
+      "additionalProperties": false,
+      "properties": {
+        "position": { "$ref": "#/$defs/text320" },
+        "base": { "$ref": "#/$defs/text320" },
+        "effect": { "$ref": "#/$defs/text320" }
+      }
+    },
+    "named_symbol": {
+      "type": "object",
+      "required": ["identity", "meaning_rule", "contexts"],
+      "additionalProperties": false,
+      "properties": {
+        "identity": { "$ref": "#/$defs/text320" },
+        "meaning_rule": { "$ref": "#/$defs/text320" },
+        "contexts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "required": ["context", "meaning"],
+            "additionalProperties": false,
+            "properties": {
+              "context": { "$ref": "#/$defs/text320" },
+              "meaning": { "$ref": "#/$defs/text320" }
+            }
+          }
+        }
+      }
+    },
+    "greek_letter": {
+      "description": "Zero to six canonical notations; no_canonical_use exactly when there are none (decision SYMBOLSPUR-52e-NACHARBEIT, section 2).",
+      "type": "object",
+      "required": ["alphabet_position", "lowercase_glyph", "uppercase_glyph", "heading", "canonical_notations"],
+      "additionalProperties": false,
+      "properties": {
+        "alphabet_position": { "type": "integer", "minimum": 1, "maximum": 24 },
+        "lowercase_glyph": { "type": "string", "minLength": 1, "maxLength": 1 },
+        "uppercase_glyph": { "type": "string", "minLength": 1, "maxLength": 1 },
+        "heading": { "enum": ["Kanonische Notationen für:", "Canonical notations for:"] },
+        "canonical_notations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": ["notation_latex", "meaning"],
+            "additionalProperties": false,
+            "properties": {
+              "notation_latex": { "$ref": "#/$defs/latex" },
+              "meaning": { "$ref": "#/$defs/text320" }
+            }
+          }
+        },
+        "no_canonical_use": { "$ref": "#/$defs/text200" }
+      },
+      "if": { "properties": { "canonical_notations": { "maxItems": 0 } } },
+      "then": { "required": ["no_canonical_use"] },
+      "else": { "not": { "required": ["no_canonical_use"] } }
+    },
+    "content": {
+      "description": "The common visible core, exactly one typed block and optional notes; the block must match explanation_kind (see symbol).",
+      "type": "object",
+      "required": ["summary", "example_latex"],
+      "additionalProperties": false,
+      "minProperties": 3,
+      "maxProperties": 4,
+      "properties": {
+        "summary": { "$ref": "#/$defs/text180" },
+        "example_latex": { "$ref": "#/$defs/latex" },
+        "notes": { "$ref": "#/$defs/notes" },
+        "operator": { "$ref": "#/$defs/operator" },
+        "relation": { "$ref": "#/$defs/relation" },
+        "structure": { "$ref": "#/$defs/structure" },
+        "modifier": { "$ref": "#/$defs/modifier" },
+        "named_symbol": { "$ref": "#/$defs/named_symbol" },
+        "greek_letter": { "$ref": "#/$defs/greek_letter" }
+      }
+    },
+    "alternatives": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text240" } },
+    "roles": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": { "$ref": "#/$defs/text240" }
+    },
+    "values": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": { "$ref": "#/$defs/text240" }
+    },
+    "speech": {
+      "description": "The separate speech contract of order 48a: exactly one of four modes.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["mode", "primary", "alternatives", "test"],
+          "additionalProperties": false,
+          "properties": {
+            "mode": { "const": "name" },
+            "primary": { "$ref": "#/$defs/text240" },
+            "alternatives": { "$ref": "#/$defs/alternatives" },
+            "test": {
+              "type": "object", "required": ["latex", "spoken"], "additionalProperties": false,
+              "properties": { "latex": { "$ref": "#/$defs/latex" }, "spoken": { "$ref": "#/$defs/text240" } }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["mode", "primary", "alternatives", "roles", "test"],
+          "additionalProperties": false,
+          "properties": {
+            "mode": { "const": "pattern" },
+            "primary": { "$ref": "#/$defs/text240" },
+            "alternatives": { "$ref": "#/$defs/alternatives" },
+            "roles": { "$ref": "#/$defs/roles" },
+            "test": {
+              "type": "object", "required": ["latex", "values", "spoken"], "additionalProperties": false,
+              "properties": {
+                "latex": { "$ref": "#/$defs/latex" }, "values": { "$ref": "#/$defs/values" }, "spoken": { "$ref": "#/$defs/text240" }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["mode", "readings", "tests"],
+          "additionalProperties": false,
+          "properties": {
+            "mode": { "const": "contextual" },
+            "readings": {
+              "type": "array", "minItems": 2, "maxItems": 6,
+              "items": {
+                "type": "object", "required": ["when", "primary", "alternatives", "roles"], "additionalProperties": false,
+                "properties": {
+                  "when": { "$ref": "#/$defs/text240" }, "primary": { "$ref": "#/$defs/text240" },
+                  "alternatives": { "$ref": "#/$defs/alternatives" },
+                  "roles": {
+                    "type": "object", "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+                    "additionalProperties": { "$ref": "#/$defs/text240" }
+                  }
+                }
+              }
+            },
+            "tests": {
+              "type": "array", "minItems": 2,
+              "items": {
+                "type": "object", "required": ["latex", "reading_index", "values", "spoken"], "additionalProperties": false,
+                "properties": {
+                  "latex": { "$ref": "#/$defs/latex" }, "reading_index": { "type": "integer", "minimum": 0 },
+                  "values": { "$ref": "#/$defs/values" }, "spoken": { "$ref": "#/$defs/text240" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["mode", "primary", "alternatives", "test"],
+          "additionalProperties": false,
+          "properties": {
+            "mode": { "const": "silent" },
+            "primary": { "type": "null" },
+            "alternatives": { "type": "array", "maxItems": 0 },
+            "test": {
+              "type": "object", "required": ["latex", "spoken"], "additionalProperties": false,
+              "properties": { "latex": { "$ref": "#/$defs/latex" }, "spoken": { "const": "" } }
+            }
+          }
+        }
+      ]
+    },
+    "symbol": {
+      "type": "object",
+      "required": ["id", "latex", "unicode", "label", "explanation", "explanation_format", "explanation_kind",
+                   "format_reason", "explanation_content", "speech", "class_ids", "quelle"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "symbole.schema.json#/$defs/symbol/properties/id" },
+        "latex": { "$ref": "symbole.schema.json#/$defs/symbol/properties/latex" },
+        "unicode": { "$ref": "symbole.schema.json#/$defs/symbol/properties/unicode" },
+        "label": { "$ref": "symbole.schema.json#/$defs/lokalisiertesLabel" },
+        "explanation": {
+          "description": "The composed Markdown of the visible card, per locale (backward-compatible field of V3).",
+          "allOf": [{ "$ref": "#/$defs/locales" }],
+          "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 4000 }
+        },
+        "explanation_format": { "const": "forms-v2" },
+        "explanation_kind": { "enum": ["operator", "relation", "structure", "modifier", "named_symbol", "greek_letter"] },
+        "format_reason": {
+          "allOf": [{ "$ref": "#/$defs/locales" }],
+          "additionalProperties": { "$ref": "#/$defs/text360" }
+        },
+        "explanation_content": {
+          "allOf": [{ "$ref": "#/$defs/locales" }],
+          "additionalProperties": { "$ref": "#/$defs/content" }
+        },
+        "speech": {
+          "allOf": [{ "$ref": "#/$defs/locales" }],
+          "additionalProperties": { "$ref": "#/$defs/speech" }
+        },
+        "class_ids": { "$ref": "symbole.schema.json#/$defs/symbol/properties/class_ids" },
+        "quelle": { "$ref": "symbole.schema.json#/$defs/symbol/properties/quelle" },
+        "insert": { "$ref": "symbole.schema.json#/$defs/symbol/properties/insert" },
+        "unsicher": { "$ref": "symbole.schema.json#/$defs/symbol/properties/unsicher" },
+        "unsicher_grund": { "$ref": "symbole.schema.json#/$defs/symbol/properties/unsicher_grund" }
+      },
+      "dependentRequired": { "unsicher": ["unsicher_grund"], "unsicher_grund": ["unsicher"] },
+      "allOf": [
+        { "$ref": "#/$defs/kindBlock/operator" },
+        { "$ref": "#/$defs/kindBlock/relation" },
+        { "$ref": "#/$defs/kindBlock/structure" },
+        { "$ref": "#/$defs/kindBlock/modifier" },
+        { "$ref": "#/$defs/kindBlock/named_symbol" },
+        { "$ref": "#/$defs/kindBlock/greek_letter" }
+      ]
+    },
+    "kindBlock": {
+      "description": "Per form: when explanation_kind is the form, every locale's content carries exactly that typed block.",
+      "operator": {
+        "if": { "properties": { "explanation_kind": { "const": "operator" } } },
+        "then": { "properties": { "explanation_content": { "additionalProperties": {
+          "required": ["operator"],
+          "properties": { "relation": false, "structure": false, "modifier": false, "named_symbol": false, "greek_letter": false }
+        } } } }
+      },
+      "relation": {
+        "if": { "properties": { "explanation_kind": { "const": "relation" } } },
+        "then": { "properties": { "explanation_content": { "additionalProperties": {
+          "required": ["relation"],
+          "properties": { "operator": false, "structure": false, "modifier": false, "named_symbol": false, "greek_letter": false }
+        } } } }
+      },
+      "structure": {
+        "if": { "properties": { "explanation_kind": { "const": "structure" } } },
+        "then": { "properties": { "explanation_content": { "additionalProperties": {
+          "required": ["structure"],
+          "properties": { "operator": false, "relation": false, "modifier": false, "named_symbol": false, "greek_letter": false }
+        } } } }
+      },
+      "modifier": {
+        "if": { "properties": { "explanation_kind": { "const": "modifier" } } },
+        "then": { "properties": { "explanation_content": { "additionalProperties": {
+          "required": ["modifier"],
+          "properties": { "operator": false, "relation": false, "structure": false, "named_symbol": false, "greek_letter": false }
+        } } } }
+      },
+      "named_symbol": {
+        "if": { "properties": { "explanation_kind": { "const": "named_symbol" } } },
+        "then": { "properties": { "explanation_content": { "additionalProperties": {
+          "required": ["named_symbol"],
+          "properties": { "operator": false, "relation": false, "structure": false, "modifier": false, "greek_letter": false }
+        } } } }
+      },
+      "greek_letter": {
+        "if": { "properties": { "explanation_kind": { "const": "greek_letter" } } },
+        "then": { "properties": { "explanation_content": { "additionalProperties": {
+          "required": ["greek_letter"],
+          "properties": { "operator": false, "relation": false, "structure": false, "modifier": false, "named_symbol": false }
+        } } } }
+      }
+    }
+  }
+}

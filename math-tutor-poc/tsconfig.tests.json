@@ -1,0 +1,40 @@
+{
+  /*
+   * Eigenes Projekt fuer den Node-Testlauf.
+   *
+   * Es braucht beides zugleich, und keins der beiden bestehenden Projekte kann
+   * das liefern: die Node-Typen (`node:test`, `node:fs`) wie `tsconfig.node.json`
+   * — und die Bundler-Aufloesung wie `tsconfig.app.json`, weil der Quellbaum
+   * relative Importe ohne Endung schreibt. `tsconfig.node.json` bleibt deshalb
+   * unveraendert auf `nodenext`: die Dienste dort schreiben ihre Endungen aus.
+   *
+   * Kein DOM in `lib`: was hier gepruefte Module tun, muss ohne Browser gelten.
+   * Ein versehentlicher `document`-Zugriff in `tutor-scene.ts` oder
+   * `turnPipeline.ts` faellt damit schon beim Typecheck auf.
+   */
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tests.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023"],
+    /*
+     * `vite/client` nur wegen `import.meta.hot`: `tutor-context-cache.ts` erzwingt
+     * dort einen Reload, weil es Singleton-Zustand haelt. DOM kommt dadurch NICHT
+     * herein — die Absicht unten bleibt unberuehrt.
+     */
+    "types": ["node", "vite/client"],
+    "skipLibCheck": true,
+
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["tests"]
+}

@@ -1,0 +1,1506 @@
+[
+  {
+    "id": "ccss-high-school-modeling-modeling-modeling",
+    "index": "A",
+    "label_de": "Modellieren",
+    "quelle": "Common Core State Standards for Mathematics",
+    "kennung": "Modeling (★)",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "igcse-extended-subject-content-e-e1-14-using-a-calculator",
+    "index": "A",
+    "label_de": "Verwenden eines Taschenrechners",
+    "quelle": "Cambridge IGCSE Mathematics 0580 syllabus for 2025, 2026 and 2027",
+    "kennung": "E1.14",
+    "grund": "werkzeug-oder-fremdfach"
+  },
+  {
+    "id": "igcse-core-subject-content-c-c1-14-using-a-calculator",
+    "index": "A",
+    "label_de": "Verwenden eines Taschenrechners",
+    "quelle": "Cambridge IGCSE Mathematics 0580 syllabus for 2025, 2026 and 2027",
+    "kennung": "C1.14",
+    "grund": "werkzeug-oder-fremdfach"
+  },
+  {
+    "id": "ib-dp-mathematics-analysis-and-approaches-sl-syllabus-topic-6-development-of-investigational-problem-solving-and-modelling-skills-and-the-exploration-of-an-area-of-mathem",
+    "index": "A",
+    "label_de": "Entwicklung von Kompetenzen im Erkunden, Problemlösen und Modellieren sowie die Erforschung eines mathematischen Gebiets",
+    "quelle": "IB DP Mathematics subject brief, first assessment 2021",
+    "kennung": "Syllabus topic 6",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "ib-dp-mathematics-analysis-and-approaches-hl-syllabus-topic-6-development-of-investigational-problem-solving-and-modelling-skills-and-the-exploration-of-an-area-of-mathem",
+    "index": "A",
+    "label_de": "Entwicklung von Kompetenzen im Erkunden, Problemlösen und Modellieren sowie die Erforschung eines mathematischen Gebiets",
+    "quelle": "IB DP Mathematics subject brief, first assessment 2021",
+    "kennung": "Syllabus topic 6",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "ib-dp-mathematics-applications-and-interpretation-sl-syllabus-topic-6-development-of-investigational-problem-solving-and-modelling-skills-and-the-exploration-of-an-area-o",
+    "index": "A",
+    "label_de": "Entwicklung von Kompetenzen im Erkunden, Problemlösen und Modellieren sowie die Erforschung eines mathematischen Gebiets",
+    "quelle": "IB DP Mathematics subject brief, first assessment 2021",
+    "kennung": "Syllabus topic 6",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "ib-dp-mathematics-applications-and-interpretation-hl-syllabus-topic-6-development-of-investigational-problem-solving-and-modelling-skills-and-the-exploration-of-an-area-o",
+    "index": "A",
+    "label_de": "Entwicklung von Kompetenzen im Erkunden, Problemlösen und Modellieren sowie die Erforschung eines mathematischen Gebiets",
+    "quelle": "IB DP Mathematics subject brief, first assessment 2021",
+    "kennung": "Syllabus topic 6",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-vorklasse-berufsoberschule-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-vorkurs-berufsoberschule-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-additum-12-abu-s-w-gh-iw-berufsoberschule-mathematik-jahrgangsstufe-12-119877-freies-projekt-optional",
+    "index": "A",
+    "label_de": "Freies Projekt (optional)",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "119877",
+    "grund": "studienorganisation"
+  },
+  {
+    "id": "lehrplanplus-mathematik-additum-12-abu-s-w-gh-iw-berufsoberschule-mathematik-jahrgangsstufe-12-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-12-abu-s-w-gh-iw-berufsoberschule-mathematik-jahrgangsstufe-12-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-12-abu-s-w-gh-iw-gultig-ab-sj-2027-28-berufsoberschule-mathematik-jahrgangsstufe-12-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-12-t-berufsoberschule-mathematik-jahrgangsstufe-12-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-12-t-gultig-ab-sj-2027-28-berufsoberschule-mathematik-jahrgangsstufe-12-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-additum-12-t-berufsoberschule-mathematik-jahrgangsstufe-12-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-additum-12-t-gultig-ab-sj-2027-28-berufsoberschule-mathematik-jahrgangsstufe-12-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-13-abu-s-w-gh-iw-berufsoberschule-mathematik-jahrgangsstufe-13-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-13-abu-s-w-gh-iw-gultig-ab-sj-2028-29-berufsoberschule-mathematik-jahrgangsstufe-13-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-13-t-berufsoberschule-mathematik-jahrgangsstufe-13-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-13-t-gultig-ab-sj-2028-29-berufsoberschule-mathematik-jahrgangsstufe-13-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-additum-13-berufsoberschule-mathematik-jahrgangsstufe-13-119974-freies-projekt-optional",
+    "index": "A",
+    "label_de": "Freies Projekt (optional)",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "119974",
+    "grund": "studienorganisation"
+  },
+  {
+    "id": "lehrplanplus-mathematik-additum-13-berufsoberschule-mathematik-jahrgangsstufe-13-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-1-2-forderschule-emotionale-und-soziale-entwicklung-mathematik-jahrgangsstufe-1-2-234529-m1-2entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M1/2Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "234529",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-1-2-forderschule-emotionale-und-soziale-entwicklung-mathematik-jahrgangsstufe-1-2-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-1-9-forderschule-geistige-entwicklung-mathematik-jahrgangsstufe-1-9-230104-mentwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "MEntwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "230104",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-1-9-forderschule-geistige-entwicklung-mathematik-jahrgangsstufe-1-9-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-1-1a-2-forderschule-horen-mathematik-jahrgangsstufe-1-2-184702-mentwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "MEntwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "184702",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-1-1a-2-forderschule-horen-mathematik-jahrgangsstufe-1-2-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-1-2-forderschule-korperliche-und-motorische-entwicklung-mathematik-jahrgangsstufe-1-2-180234-m1-2entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M1/2Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "180234",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-1-2-forderschule-korperliche-und-motorische-entwicklung-mathematik-jahrgangsstufe-1-2-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-14-forderschule-lernen-mathematik-jahrgangsstufe-1-4-195263-methodenkompetenzen",
+    "index": "A",
+    "label_de": "Methodenkompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "195263",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-14-forderschule-lernen-mathematik-jahrgangsstufe-1-4-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-1-1a-2-forderschule-sehen-mathematik-jahrgangsstufe-1-2-171745-mentwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "MEntwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "171745",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-1-1a-2-forderschule-sehen-mathematik-jahrgangsstufe-1-2-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-1-2-forderschule-sprache-mathematik-jahrgangsstufe-1-2-177176-m1-2entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M1/2Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "177176",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-1-2-forderschule-sprache-mathematik-jahrgangsstufe-1-2-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-m10-forderschule-emotionale-und-soziale-entwicklung-mathematik-jahrgangsstufe-10-347254-m10entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M10Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "347254",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-m10-forderschule-emotionale-und-soziale-entwicklung-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-m10-forderschule-horen-mathematik-jahrgangsstufe-10-347652-m10entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M10Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "347652",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-m10-forderschule-horen-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-m10-forderschule-korperliche-und-motorische-entwicklung-mathematik-jahrgangsstufe-10-347986-m10entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M10Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "347986",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-m10-forderschule-korperliche-und-motorische-entwicklung-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-m10-forderschule-sehen-mathematik-jahrgangsstufe-10-348395-m10entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M10Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "348395",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-m10-forderschule-sehen-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-m10-forderschule-sprache-mathematik-jahrgangsstufe-10-348725-m10entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M10Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "348725",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-m10-forderschule-sprache-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-3-4-forderschule-emotionale-und-soziale-entwicklung-mathematik-jahrgangsstufe-3-4-234585-m3-4entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M3/4Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "234585",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-3-4-forderschule-emotionale-und-soziale-entwicklung-mathematik-jahrgangsstufe-3-4-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-3-4-forderschule-horen-mathematik-jahrgangsstufe-3-4-184747-m3-4entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M3/4Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "184747",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-3-4-forderschule-horen-mathematik-jahrgangsstufe-3-4-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-3-4-forderschule-korperliche-und-motorische-entwicklung-mathematik-jahrgangsstufe-3-4-180207-m3-4entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M3/4Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "180207",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-3-4-forderschule-korperliche-und-motorische-entwicklung-mathematik-jahrgangsstufe-3-4-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-3-4-forderschule-sehen-mathematik-jahrgangsstufe-3-4-171798-m3-4entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M3/4Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "171798",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-3-4-forderschule-sehen-mathematik-jahrgangsstufe-3-4-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-3-4-forderschule-sprache-mathematik-jahrgangsstufe-3-4-177222-m3-4entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M3/4Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "177222",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-3-4-forderschule-sprache-mathematik-jahrgangsstufe-3-4-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-5-forderschule-emotionale-und-soziale-entwicklung-mathematik-jahrgangsstufe-5-234617-m5entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M5Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "234617",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-5-forderschule-emotionale-und-soziale-entwicklung-mathematik-jahrgangsstufe-5-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-5-forderschule-horen-mathematik-jahrgangsstufe-5-190397-m5entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M5Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "190397",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-5-forderschule-horen-mathematik-jahrgangsstufe-5-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-5-forderschule-korperliche-und-motorische-entwicklung-mathematik-jahrgangsstufe-5-180172-m5entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M5Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "180172",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-5-forderschule-korperliche-und-motorische-entwicklung-mathematik-jahrgangsstufe-5-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-59-forderschule-lernen-mathematik-jahrgangsstufe-5-9-195387-methodenkompetenzen",
+    "index": "A",
+    "label_de": "Methodenkompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "195387",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-59-forderschule-lernen-mathematik-jahrgangsstufe-5-9-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-5-forderschule-sehen-mathematik-jahrgangsstufe-5-171861-m5entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M5Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "171861",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-5-forderschule-sehen-mathematik-jahrgangsstufe-5-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-5-forderschule-sprache-mathematik-jahrgangsstufe-5-177250-m5entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M5Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "177250",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-5-forderschule-sprache-mathematik-jahrgangsstufe-5-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-6-forderschule-emotionale-und-soziale-entwicklung-mathematik-jahrgangsstufe-6-234661-m6entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M6Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "234661",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-6-forderschule-emotionale-und-soziale-entwicklung-mathematik-jahrgangsstufe-6-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-6-forderschule-horen-mathematik-jahrgangsstufe-6-190416-m6entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M6Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "190416",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-6-forderschule-horen-mathematik-jahrgangsstufe-6-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-6-forderschule-korperliche-und-motorische-entwicklung-mathematik-jahrgangsstufe-6-180133-m6entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M6Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "180133",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-6-forderschule-korperliche-und-motorische-entwicklung-mathematik-jahrgangsstufe-6-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-6-forderschule-sehen-mathematik-jahrgangsstufe-6-171884-m6entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M6Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "171884",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-6-forderschule-sehen-mathematik-jahrgangsstufe-6-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-6-forderschule-sprache-mathematik-jahrgangsstufe-6-177283-m6entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M6Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "177283",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-6-forderschule-sprache-mathematik-jahrgangsstufe-6-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r7-forderschule-emotionale-und-soziale-entwicklung-mathematik-jahrgangsstufe-7-234687-m7entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M7Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "234687",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r7-forderschule-emotionale-und-soziale-entwicklung-mathematik-jahrgangsstufe-7-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r7-forderschule-horen-mathematik-jahrgangsstufe-7-190450-m7entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M7Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "190450",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r7-forderschule-horen-mathematik-jahrgangsstufe-7-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r7-forderschule-korperliche-und-motorische-entwicklung-mathematik-jahrgangsstufe-7-180097-m7entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M7Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "180097",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r7-forderschule-korperliche-und-motorische-entwicklung-mathematik-jahrgangsstufe-7-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r7-forderschule-sehen-mathematik-jahrgangsstufe-7-171952-m7entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M7Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "171952",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r7-forderschule-sehen-mathematik-jahrgangsstufe-7-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r7-forderschule-sprache-mathematik-jahrgangsstufe-7-177312-m7entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M7Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "177312",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r7-forderschule-sprache-mathematik-jahrgangsstufe-7-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r8-forderschule-emotionale-und-soziale-entwicklung-mathematik-jahrgangsstufe-8-234736-m8entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M8Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "234736",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r8-forderschule-emotionale-und-soziale-entwicklung-mathematik-jahrgangsstufe-8-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r8-forderschule-horen-mathematik-jahrgangsstufe-8-190483-m8entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M8Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "190483",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r8-forderschule-horen-mathematik-jahrgangsstufe-8-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r8-forderschule-korperliche-und-motorische-entwicklung-mathematik-jahrgangsstufe-8-180072-m8entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M8Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "180072",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r8-forderschule-korperliche-und-motorische-entwicklung-mathematik-jahrgangsstufe-8-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r8-forderschule-sehen-mathematik-jahrgangsstufe-8-172006-m8entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M8Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "172006",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r8-forderschule-sehen-mathematik-jahrgangsstufe-8-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r8-forderschule-sprache-mathematik-jahrgangsstufe-8-177348-m8entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M8Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "177348",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r8-forderschule-sprache-mathematik-jahrgangsstufe-8-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r9-forderschule-emotionale-und-soziale-entwicklung-mathematik-jahrgangsstufe-9-234756-m9entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M9Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "234756",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r9-forderschule-emotionale-und-soziale-entwicklung-mathematik-jahrgangsstufe-9-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r9-forderschule-horen-mathematik-jahrgangsstufe-9-190537-m9entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M9Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "190537",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r9-forderschule-horen-mathematik-jahrgangsstufe-9-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r9-forderschule-korperliche-und-motorische-entwicklung-mathematik-jahrgangsstufe-9-180028-m9entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M9Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "180028",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r9-forderschule-korperliche-und-motorische-entwicklung-mathematik-jahrgangsstufe-9-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r9-forderschule-sehen-mathematik-jahrgangsstufe-9-172029-m9entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M9Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "172029",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r9-forderschule-sehen-mathematik-jahrgangsstufe-9-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r9-forderschule-sprache-mathematik-jahrgangsstufe-9-177362-m9entwicklungsbezogene-kompetenzen",
+    "index": "A",
+    "label_de": "M9Entwicklungsbezogene Kompetenzen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "177362",
+    "grund": "kompetenz-ohne-gegenstand"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r9-forderschule-sprache-mathematik-jahrgangsstufe-9-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-vorklasse-fachoberschule-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-vorkurs-fachoberschule-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-11-abu-g-s-w-gh-iw-fachoberschule-mathematik-jahrgangsstufe-11-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-11-abu-g-s-w-gh-iw-gultig-ab-sj-2026-27-fachoberschule-mathematik-jahrgangsstufe-11-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-11-t-fachoberschule-mathematik-jahrgangsstufe-11-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-11-t-gultig-ab-sj-2026-27-fachoberschule-mathematik-jahrgangsstufe-11-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-additum-12-abu-g-s-w-gh-iw-fachoberschule-mathematik-jahrgangsstufe-12-127802-freies-projekt-optional",
+    "index": "A",
+    "label_de": "Freies Projekt (optional)",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "127802",
+    "grund": "studienorganisation"
+  },
+  {
+    "id": "lehrplanplus-mathematik-additum-12-abu-g-s-w-gh-iw-fachoberschule-mathematik-jahrgangsstufe-12-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-12-abu-g-s-w-gh-iw-fachoberschule-mathematik-jahrgangsstufe-12-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-12-abu-g-s-w-gh-iw-gultig-ab-sj-2027-28-fachoberschule-mathematik-jahrgangsstufe-12-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-additum-12-t-gultig-ab-sj-2027-28-fachoberschule-mathematik-jahrgangsstufe-12-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-12-t-fachoberschule-mathematik-jahrgangsstufe-12-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-12-t-gultig-ab-sj-2027-28-fachoberschule-mathematik-jahrgangsstufe-12-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-additum-12-t-fachoberschule-mathematik-jahrgangsstufe-12-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-13-abu-g-s-w-gh-iw-fachoberschule-mathematik-jahrgangsstufe-13-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-13-abu-g-s-w-gh-iw-gultig-ab-sj-2028-29-fachoberschule-mathematik-jahrgangsstufe-13-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-13-t-fachoberschule-mathematik-jahrgangsstufe-13-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-13-t-gultig-ab-sj-2028-29-fachoberschule-mathematik-jahrgangsstufe-13-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-additum-13-fachoberschule-mathematik-jahrgangsstufe-13-127869-freies-projekt-optional",
+    "index": "A",
+    "label_de": "Freies Projekt (optional)",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "127869",
+    "grund": "studienorganisation"
+  },
+  {
+    "id": "lehrplanplus-mathematik-additum-13-fachoberschule-mathematik-jahrgangsstufe-13-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-1-2-grundschule-mathematik-jahrgangsstufe-1-2-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-3-4-grundschule-mathematik-jahrgangsstufe-3-4-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-10-gymnasium-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-11-gymnasium-mathematik-jahrgangsstufe-11-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-12-erhohtes-anforderungsniveau-gymnasium-mathematik-jahrgangsstufe-12-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-12-vertiefungskurs-gymnasium-mathematik-jahrgangsstufe-12-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-13-erhohtes-anforderungsniveau-gymnasium-mathematik-jahrgangsstufe-13-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-5-gymnasium-mathematik-jahrgangsstufe-5-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-6-gymnasium-mathematik-jahrgangsstufe-6-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-7-gymnasium-mathematik-jahrgangsstufe-7-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-8-gymnasium-mathematik-jahrgangsstufe-8-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-9-gymnasium-mathematik-jahrgangsstufe-9-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-m10-mittelschule-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-5-mittelschule-mathematik-jahrgangsstufe-5-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-6-mittelschule-mathematik-jahrgangsstufe-6-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-m7-mittelschule-mathematik-jahrgangsstufe-7-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r7-mittelschule-mathematik-jahrgangsstufe-7-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-m8-mittelschule-mathematik-jahrgangsstufe-8-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r8-mittelschule-mathematik-jahrgangsstufe-8-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-m9-mittelschule-mathematik-jahrgangsstufe-9-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-r9-mittelschule-mathematik-jahrgangsstufe-9-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-10-i-realschule-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-10-ii-iii-realschule-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-5-realschule-mathematik-jahrgangsstufe-5-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-6-realschule-mathematik-jahrgangsstufe-6-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-7-i-realschule-mathematik-jahrgangsstufe-7-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-7-ii-iii-realschule-mathematik-jahrgangsstufe-7-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-8-i-realschule-mathematik-jahrgangsstufe-8-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-8-ii-iii-realschule-mathematik-jahrgangsstufe-8-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-9-i-realschule-mathematik-jahrgangsstufe-9-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-9-ii-iii-realschule-mathematik-jahrgangsstufe-9-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-10-dreistufige-wirtschaftsschule-wirtschaftsschule-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-10-dreistufige-wirtschaftsschule-gultig-ab-sj-2026-27-wirtschaftsschule-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-10-vierstufige-wirtschaftsschule-wirtschaftsschule-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-10-vierstufige-wirtschaftsschule-gultig-ab-sj-2026-27-wirtschaftsschule-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-10-zweistufige-wirtschaftsschule-wirtschaftsschule-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-10-zweistufige-wirtschaftsschule-gultig-bis-sj-2024-25-wirtschaftsschule-mathematik-jahrgangsstufe-10-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-11-zweistufige-wirtschaftsschule-wirtschaftsschule-mathematik-jahrgangsstufe-11-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-11-zweistufige-wirtschaftsschule-gultig-ab-sj-2026-27-wirtschaftsschule-mathematik-jahrgangsstufe-11-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-6-vierstufige-wirtschaftsschule-wirtschaftsschule-mathematik-jahrgangsstufe-6-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-7-vierstufige-wirtschaftsschule-wirtschaftsschule-mathematik-jahrgangsstufe-7-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-7-vierstufige-wirtschaftsschule-gultig-bis-sj-2022-23-wirtschaftsschule-mathematik-jahrgangsstufe-7-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-8-dreistufige-wirtschaftsschule-wirtschaftsschule-mathematik-jahrgangsstufe-8-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-8-dreistufige-wirtschaftsschule-gultig-bis-sj-2023-24-wirtschaftsschule-mathematik-jahrgangsstufe-8-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-8-vierstufige-wirtschaftsschule-wirtschaftsschule-mathematik-jahrgangsstufe-8-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-8-vierstufige-wirtschaftsschule-gultig-bis-sj-2023-24-wirtschaftsschule-mathematik-jahrgangsstufe-8-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-9-dreistufige-wirtschaftsschule-wirtschaftsschule-mathematik-jahrgangsstufe-9-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-9-dreistufige-wirtschaftsschule-gultig-bis-sj-2024-25-wirtschaftsschule-mathematik-jahrgangsstufe-9-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-9-vierstufige-wirtschaftsschule-wirtschaftsschule-mathematik-jahrgangsstufe-9-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "lehrplanplus-mathematik-9-vierstufige-wirtschaftsschule-gultig-bis-sj-2024-25-wirtschaftsschule-mathematik-jahrgangsstufe-9-anzeigeeinstellungen-anzeigeeinstellungen",
+    "index": "A",
+    "label_de": "Anzeigeeinstellungen",
+    "quelle": "Bayern LehrplanPLUS – Fachlehrplan Mathematik",
+    "kennung": "Anzeigeeinstellungen",
+    "grund": "bedienelement"
+  },
+  {
+    "id": "tu-berlin-semester-4-wahlpflicht-mathematik-9",
+    "index": "B",
+    "label_de": "Wahlpflicht Mathematik",
+    "quelle": "TU Berlin, Studien- und Prüfungsordnung Mathematik B.Sc. (AMBl. 20/2014, konsolidierte PDF)",
+    "kennung": "Anhang 3, exemplarischer Studienverlaufsplan; Bereich 2: Grundlagenerweiterung Mathematik",
+    "grund": "studienorganisation"
+  },
+  {
+    "id": "tu-berlin-semester-5-wahlpflicht-mathematik-10",
+    "index": "B",
+    "label_de": "Wahlpflicht Mathematik",
+    "quelle": "TU Berlin, Studien- und Prüfungsordnung Mathematik B.Sc. (AMBl. 20/2014, konsolidierte PDF)",
+    "kennung": "Anhang 3, exemplarischer Studienverlaufsplan; Bereich 3: Vertiefung Mathematik",
+    "grund": "studienorganisation"
+  },
+  {
+    "id": "tu-berlin-semester-6-mathematisches-seminar-11",
+    "index": "B",
+    "label_de": "Mathematisches Seminar",
+    "quelle": "TU Berlin, Studien- und Prüfungsordnung Mathematik B.Sc. (AMBl. 20/2014, konsolidierte PDF)",
+    "kennung": "Anhang 3, exemplarischer Studienverlaufsplan; Bereich 4: Mathematisches Seminar",
+    "grund": "studienorganisation"
+  },
+  {
+    "id": "tu-berlin-semester-6-bachelorarbeit-12",
+    "index": "B",
+    "label_de": "Bachelorarbeit",
+    "quelle": "TU Berlin, Studien- und Prüfungsordnung Mathematik B.Sc. (AMBl. 20/2014, konsolidierte PDF)",
+    "kennung": "Anhang 3, exemplarischer Studienverlaufsplan; Bachelorarbeit",
+    "grund": "studienorganisation"
+  },
+  {
+    "id": "oxford-prelims-michaelmas-term-introduction-to-university-mathematics",
+    "index": "B",
+    "label_de": "Einführung in die Universitätsmathematik",
+    "quelle": "University of Oxford Mathematical Institute, BA/MMath in Mathematics Handbook (2025-26 Entry)",
+    "kennung": "§ 3.5.1 The Lecture Courses — Michaelmas Term",
+    "grund": "gegenstand-nicht-bestimmbar"
+  },
+  {
+    "id": "cupm-overview-professional-level-technological-tools",
+    "index": "B",
+    "label_de": "Professionelle technologische Werkzeuge",
+    "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+    "kennung": "Content Recommendation 3",
+    "grund": "werkzeug-oder-fremdfach"
+  },
+  {
+    "id": "cupm-overview-writing-computer-programs",
+    "index": "B",
+    "label_de": "Computerprogramme schreiben",
+    "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+    "kennung": "Content Recommendation 3",
+    "grund": "werkzeug-oder-fremdfach"
+  },
+  {
+    "id": "cupm-overview-upper-level-sequence-in-at-least-one-area",
+    "index": "B",
+    "label_de": "Vertiefungssequenz in mindestens einem Gebiet",
+    "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+    "kennung": "Content Recommendation 7",
+    "grund": "studienorganisation"
+  },
+  {
+    "id": "cupm-overview-substantial-mathematical-project-with-written-and-oral-presentation",
+    "index": "B",
+    "label_de": "Umfangreiches mathematisches Projekt mit schriftlicher und mündlicher Präsentation",
+    "quelle": "Mathematical Association of America, 2015 CUPM Curriculum Guide to Majors in the Mathematical Sciences",
+    "kennung": "Content Recommendation 8",
+    "grund": "studienorganisation"
+  }
+]

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-math-tutor.local/schema/klassen.schema.json",
+  "title": "Symbolklassen (Stammdaten)",
+  "type": "object",
+  "required": ["version", "stand", "fallback_locale", "klassen"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "stand": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "fallback_locale": {
+      "description": "Die Sprache, die VOLLSTAENDIG sein muss und in die zurueckgefallen wird. Sie wird hier DEKLARIERT und steht nicht im Schema oder im Code: sonst waere eine Umstellung der Produktsprache wieder eine Schema- und Codeaenderung (Auftrag 34 §4.3). Dass sie wirklich vollstaendig ist, pruefen die Sachpruefung und der Import, nicht dieses Schema.",
+      "$ref": "#/$defs/sprachschluessel"
+    },
+    "hinweis": { "type": "string" },
+    "klassen": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": { "$ref": "#/$defs/klasse" }
+    }
+  },
+  "$defs": {
+    "sprachschluessel": {
+      "description": "BCP-47-Kurzform: zwei Kleinbuchstaben, optional ein Landesteil. Dieses Muster ist der gemeinsame Teil beider Schemadateien und die eine Stelle, die entscheidet, welche Sprachen es geben darf. Ausdruecklich ein MUSTER und keine Aufzaehlung bekannter Sprachen: eine Aufzaehlung waere genau die Schemaaenderung, die Auftrag 34 abschafft.",
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+    },
+    "lokalisiertesLabel": {
+      "description": "Sprachobjekt der Bezeichnung. Die Laengengrenze der alten Textfassung gilt unveraendert weiter, aber JE SPRACHE.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/sprachschluessel" },
+      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 40 }
+    },
+    "lokalisierteBeschreibung": {
+      "description": "Sprachobjekt der Beschreibung, ebenfalls mit der alten Untergrenze je Sprache.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/sprachschluessel" },
+      "additionalProperties": { "type": "string", "minLength": 10 }
+    },
+    "klasse": {
+      "type": "object",
+      "required": ["id", "name", "axis", "label", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40 },
+        "name": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "axis": { "enum": ["fach", "stufe"] },
+        "label": { "$ref": "#/$defs/lokalisiertesLabel" },
+        "description": { "$ref": "#/$defs/lokalisierteBeschreibung" }
+      }
+    }
+  }
+}

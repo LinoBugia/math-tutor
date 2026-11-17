@@ -1,0 +1,1510 @@
+/*
+ * Alles spielt sich im Canvas ab: Toolbar-Button, schwebendes Eingabefeld,
+ * Debug-Schalter. Farben und Radien sind an Excalidraws helles Theme angelehnt,
+ * damit die eigenen Elemente nicht wie Fremdkoerper wirken.
+ */
+:root {
+  --ex-primary: #6965db;
+  --ex-primary-hover: #5b57d1;
+  --ex-primary-light: #e3e2fe;
+  --ex-surface: #ffffff;
+  --ex-subtle: #f8f9fa;
+  --ex-border: #e9ecef;
+  --ex-text: #1b1b1f;
+  --ex-muted: #868e96;
+  --ex-radius: 8px;
+  --ex-font: "Assistant", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ex-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --ex-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+
+  /*
+   * Das Auge als Bild, damit Werkzeug-Markierung (CSS ::after) und Legende
+   * garantiert dasselbe Symbol zeigen. `#` muss als %23 kodiert sein.
+   */
+  --tutor-eye-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236965db' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 12S5 5.5 12 5.5 22.5 12 22.5 12 19 18.5 12 18.5 1.5 12 1.5 12Z'/%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3C/svg%3E");
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--ex-font);
+  color: var(--ex-text);
+}
+
+/*
+ * Die Arbeitsflaeche fuellt IHREN Container, nicht das Fenster.
+ *
+ * Bis Auftrag 12 war das dasselbe: die App sass allein im Dokument, und
+ * `100vw/100vh` traf zu. Seit sie als `children` in der Tutor-Surface haengt,
+ * ist sie ein Panel neben dem Chat — mit `100vw` waere sie unter das Chatpanel
+ * gelaufen und der rechte Rand der Zeichenflaeche unerreichbar.
+ *
+ * `position: relative` bleibt: alle Overlays (Auge, Ink-Kaesten, Formelfeld,
+ * Legende) sind absolut dazu positioniert.
+ */
+.app {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Excalidraw braucht einen Container mit expliziter Groesse. */
+.canvas-wrap {
+  position: absolute;
+  inset: 0;
+}
+
+/* Im Mathe-Modus signalisiert das Fadenkreuz, dass jetzt platziert wird. */
+.canvas-wrap--placing canvas {
+  cursor: crosshair !important;
+}
+
+/* --- Werkzeug-Button in Excalidraws Tool-Reihe --- */
+
+.math-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ex-radius);
+  background: transparent;
+  color: var(--ex-text);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.math-tool:hover {
+  background: var(--ex-subtle);
+}
+
+.math-tool--active {
+  background: var(--ex-primary-light);
+  color: var(--ex-primary-hover);
+}
+
+.math-tool__glyph {
+  /* KaTeX_Math wird von MathLive geladen — damit sieht das f wie echte Mathe aus. */
+  font-family: "KaTeX_Math", "Times New Roman", serif;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+/*
+ * Bibliothek ausblenden: fuer den Tutor-Prototyp ohne Nutzen, und der Knopf oeffnet
+ * eine Seitenleiste, die den Canvas verkleinert. Excalidraw bietet dafuer kein
+ * UIOptions-Flag (`canvasActions` kennt nur Export/Speichern/Theme/Hintergrund),
+ * also per CSS. Bricht ein Update den Klassennamen, ist der Knopf wieder da —
+ * unschoen, aber harmlos.
+ */
+.excalidraw .layer-ui__wrapper__top-right .sidebar-trigger,
+.excalidraw .layer-ui__wrapper__top-right .sidebar-trigger__label-element {
+  display: none !important;
+}
+
+/* --- Was der Tutor sieht --- */
+
+/*
+ * Augen-Markierung an den Werkzeugen, deren Ergebnisse beim Tutor ankommen:
+ * Text, Stift und f(x). Alles andere ist reine Zeichnung.
+ *
+ * `:has()` ist noetig, weil das data-testid am <input> INNERHALB des <label> sitzt.
+ *
+ * Das Auge sitzt in der rechten OBEREN Ecke des Icons und ragt leicht darueber
+ * hinaus. Das geht, weil Insel, Leiste und Reihe alle `overflow: visible` haben
+ * (geprueft). Oben statt unten, weil unten rechts Excalidraws Kuerzel-Ziffer sitzt.
+ */
+.App-toolbar label:has(input[data-testid="toolbar-text"]),
+.App-toolbar label:has(input[data-testid="toolbar-freedraw"]),
+.math-tool {
+  position: relative;
+}
+
+.App-toolbar label:has(input[data-testid="toolbar-text"])::after,
+.App-toolbar label:has(input[data-testid="toolbar-freedraw"])::after,
+.math-tool::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  width: 13px;
+  height: 13px;
+  background: var(--tutor-eye-icon) center / contain no-repeat;
+  pointer-events: none;
+}
+
+/*
+ * Legende direkt unter Excalidraws Hinweiszeile. Das `top` kommt aus useHintBottom(),
+ * weil die Hinweiszeile mal ein-, mal zweizeilig ist und bei manchen Werkzeugen fehlt.
+ * Optisch bewusst wie Excalidraws Hinweis: es ist derselbe Kontext.
+ */
+.tutor-legend {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ex-muted);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* --- Sprachwahl oben rechts --- */
+
+.language-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px 0 10px;
+  font-size: 11px;
+  color: var(--ex-muted);
+  background: var(--ex-surface);
+  border: 1px solid var(--ex-border);
+  border-radius: var(--ex-radius);
+}
+
+.language-picker__label {
+  white-space: nowrap;
+}
+
+.language-picker__select {
+  font: inherit;
+  font-size: 12px;
+  color: var(--ex-text);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.language-picker__select:focus-visible {
+  outline: 2px solid var(--ex-primary);
+  border-radius: 4px;
+}
+
+/* Dasselbe Auge wie an den Werkzeugen — eine Quelle, damit beides identisch bleibt. */
+.tutor-legend__eye {
+  width: 13px;
+  height: 13px;
+  background: var(--tutor-eye-icon) center / contain no-repeat;
+}
+
+/* --- Auge am einzelnen Element --- */
+
+.tutor-eye {
+  position: absolute;
+  z-index: 12;
+}
+
+/* Am Canvas-Element: der Ankerpunkt ist dessen rechte obere Ecke. */
+.tutor-eye--element {
+  transform: translate(-50%, -50%);
+}
+
+/* Am Eingabefeld: rechte obere Ecke, leicht darueber hinausragend. */
+.tutor-eye--editor {
+  top: -13px;
+  right: -13px;
+}
+
+/*
+ * Die Zustandszeile unter dem Inhalt. Abgesetzt durch eine Linie, weil sie
+ * etwas anderes sagt als das Feld darueber: nicht WAS hier steht, sondern ob es
+ * schon beim Tutor ist.
+ */
+.tutor-eye__seen {
+  margin: 8px 0 0;
+  padding-top: 7px;
+  border-top: 1px solid var(--ex-border);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.tutor-eye__seen--seen {
+  color: var(--ex-primary-hover);
+}
+
+.tutor-eye__seen--unseen {
+  color: var(--ex-muted);
+}
+
+.tutor-eye__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: var(--ex-primary-hover);
+  background: var(--ex-surface);
+  border: 1px solid var(--ex-border);
+  border-radius: 50%;
+  box-shadow: var(--ex-shadow);
+  cursor: pointer;
+}
+
+.tutor-eye__button:hover,
+/*
+ * Der Zustand im Auge — Auftrag 12, Nachtrag.
+ *
+ * Getragen wird er von der FORM des Glyphs (offen/geschlossen), nicht von der
+ * Farbe. Die Farbe stuetzt nur: ein geschlossenes Auge tritt zurueck, weil es
+ * sagt „hier fehlt dem Tutor noch etwas", und nicht „hier ist ein Fehler".
+ *
+ * Diese Regel MUSS hinter `.tutor-eye__button` stehen: gleiche Spezifitaet,
+ * also entscheidet die Reihenfolge. Davor gesetzt blieb sie wirkungslos —
+ * derselbe Stolperstein wie seinerzeit bei `.math-to-text` gegen `.btn`.
+ */
+.tutor-eye__button--unseen {
+  color: var(--ex-muted);
+  border-style: dashed;
+}
+
+.tutor-eye__button--unseen:hover {
+  color: var(--ex-primary-hover);
+}
+
+.tutor-eye__button--open {
+  border-color: var(--ex-primary);
+  background: var(--ex-primary-light);
+}
+
+.tutor-eye__panel {
+  position: absolute;
+  top: 32px;
+  left: 0;
+  width: 300px;
+  padding: 8px;
+  background: var(--ex-surface);
+  border: 1px solid var(--ex-border);
+  border-radius: 10px;
+  box-shadow: var(--ex-shadow);
+}
+
+.tutor-eye__tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.tutor-eye__tab {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  color: var(--ex-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tutor-eye__tab--active {
+  color: var(--ex-primary-hover);
+  background: var(--ex-primary-light);
+}
+
+.tutor-eye__text {
+  max-height: 180px;
+  margin: 0;
+}
+
+.tutor-eye__rendered {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 10px;
+  font-size: 22px;
+  background: var(--ex-subtle);
+  border: 1px solid var(--ex-border);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+/* Herkunftszeile des Erkennungsdienstes — Metadaten, nicht Inhalt. */
+.tutor-eye__meta {
+  margin: 6px 0 0;
+  font-family: var(--ex-mono);
+  font-size: 10px;
+  color: var(--ex-muted);
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Ankerpunkt fuer Zusatzbedienung oben rechts (siehe App.tsx).
+ *
+ * `display: contents` statt eines eigenen Kastens: was per Portal hier landet,
+ * soll genau dort und genauso sitzen, wie es vorher als direktes Kind sass —
+ * derselbe Flex-Kontext, kein zusaetzlicher Abstand. Leer ist der Knoten
+ * unsichtbar und ohne Wirkung auf die Anordnung.
+ */
+.canvas-extras {
+  display: contents;
+}
+
+/* --- Graue Kaesten ueber ungelesener Handschrift --- */
+
+/*
+ * Eine eigene Ebene ueber dem Canvas. KEINE Excalidraw-Elemente: die Kaesten sind
+ * Metadaten und duerfen weder die Szene noch das, was aus ihr gelesen wird,
+ * veraendern.
+ *
+ * `pointer-events: none` durchgehend — der Kasten liegt ueber der Handschrift und
+ * wuerde sonst Zeichnen, Auswahl und das Auge abfangen.
+ */
+.region-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.region-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px dashed rgb(90 95 105 / 55%);
+  border-radius: 4px;
+  background: rgb(120 125 135 / 7%);
+}
+
+/*
+ * Ungelesene Region — der Normalfall seit Auftrag 19.
+ *
+ * Bewusst leise: feiner Strich, kein Fuellton, keine Beschriftung. Sie sagt „hier
+ * steht Handschrift", nicht mehr, und darf die Handschrift darunter nicht
+ * dominieren. Was sie fuer den Tutor bedeutet, steht in ihrem Auge.
+ */
+.region-box--unread {
+  border: 1px dashed rgb(120 125 135 / 40%);
+  border-radius: 6px;
+  background: none;
+}
+
+/*
+ * Die Augen liegen in einer eigenen Ebene ueber den Kaesten: ihr Panel darf von
+ * Excalidraws Bedienfeldern nicht angeschnitten werden, die Kaesten selbst sollen
+ * dagegen darunter bleiben. Durchlaessig bis auf den Knopf (TutorEye setzt den).
+ */
+.region-eye-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.region-eye-layer .tutor-eye {
+  pointer-events: auto;
+}
+
+/*
+ * Testoption „reduzierte Werkzeugleiste": blendet alle Excalidraw-Werkzeuge aus
+ * ausser Auswahl, Hand (Verschieben), Zeichnen (Stift), Text und Radierer — Mathe
+ * kommt als eigener Button daneben (`.math-tool`) und ist von dieser Regel nicht
+ * betroffen. Rein optisch: `display: none` entfernt nur die sichtbare
+ * Schaltflaeche, das darunterliegende Werkzeug bleibt ueber Tastenkuerzel und
+ * Excalidraws eigene API erreichbar — Scene-Kompatibilitaet und Funktionalitaet
+ * bleiben unangetastet.
+ */
+.app--reduced-toolbar .App-toolbar-container label:has(input[data-testid="toolbar-lock"]),
+.app--reduced-toolbar .App-toolbar-container label:has(input[data-testid="toolbar-rectangle"]),
+.app--reduced-toolbar .App-toolbar-container label:has(input[data-testid="toolbar-diamond"]),
+.app--reduced-toolbar .App-toolbar-container label:has(input[data-testid="toolbar-ellipse"]),
+.app--reduced-toolbar .App-toolbar-container label:has(input[data-testid="toolbar-arrow"]),
+.app--reduced-toolbar .App-toolbar-container label:has(input[data-testid="toolbar-line"]),
+.app--reduced-toolbar .App-toolbar-container label:has(input[data-testid="toolbar-image"]) {
+  display: none;
+}
+
+.app--reduced-toolbar .App-toolbar-container .App-toolbar__divider {
+  display: none;
+}
+
+/* --- Aus dem Schreiben in eine Formel wechseln --- */
+
+.text-to-math {
+  position: absolute;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 8px;
+  background: var(--ex-surface);
+  border: 1px solid var(--ex-primary);
+  border-radius: 6px;
+  box-shadow: var(--ex-shadow);
+  cursor: pointer;
+}
+
+.text-to-math:hover {
+  background: var(--ex-primary-light);
+}
+
+.text-to-math__glyph {
+  font-family: "KaTeX_Math", "Times New Roman", serif;
+  font-style: italic;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--ex-primary-hover);
+  pointer-events: none;
+}
+
+/*
+ * Gegenstueck zum f(x)-Knopf: zurueck zum Text.
+ *
+ * `.btn.math-to-text` und nicht `.math-to-text`: `.btn` steht weiter unten in dieser
+ * Datei und gewinnt bei gleicher Spezifitaet. Die schmalere Polsterung hier kam
+ * deshalb nie an — der Knopf war 42 statt 34 px breit, und die Knopfleiste stand
+ * damit 20 px ueber den Rahmen hinaus.
+ */
+.btn.math-to-text {
+  min-width: 30px;
+  padding: 0 8px;
+}
+
+.math-to-text svg {
+  display: block;
+  pointer-events: none;
+}
+
+/* --- Hinweis waehrend des Platzierens --- */
+
+.placing-hint {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 7px 14px;
+  font-size: 13px;
+  color: var(--ex-text);
+  background: var(--ex-surface);
+  border: 1px solid var(--ex-border);
+  border-radius: 999px;
+  box-shadow: var(--ex-shadow);
+  pointer-events: none;
+}
+
+/* --- Schwebendes Eingabefeld im Canvas --- */
+
+/*
+ * Breite: 460 px, auf Telefonbreite die Flaeche minus Rand.
+ *
+ * Zwei Gruende fuer 460 statt 400, beide gemessen. Erstens setzt das Feld in
+ * Zielgroesse (32 px statt 22 px) — bei 400 px waere schon eine kurze Formel am
+ * Rand. Zweitens brauchte die Knopfleiste 398,5 px fuer Hinweis und Knoepfe,
+ * hatte aber nur 378 px: „Einfügen" hing rechts aus dem Rahmen heraus.
+ *
+ * Seit Auftrag 40 nie breiter als der Container: auf ~400 px Telefonbreite
+ * stuende der Rahmen sonst zur Haelfte ausserhalb, von `.app { overflow: hidden }`
+ * abgeschnitten (§4, Eigenschaft 5).
+ *
+ * Halbdurchsichtig, mit Weichzeichner dahinter (§4, Eigenschaft 3): die
+ * Arbeitsflaeche bleibt unter der Palette sichtbar, und der Weichzeichner haelt
+ * die Lesbarkeit. Das Eingabefeld selbst bleibt deckend — es ist die Flaeche,
+ * auf der geschrieben wird. Wer im System weniger Durchsichtigkeit eingestellt
+ * hat, bekommt den Rahmen deckend.
+ *
+ * Assignment 41 — two surfaces instead of one frame. `.inline-editor` is only
+ * the positioned root: it has the size of the FIELD BOX, which is what hangs on
+ * the clicked point. The palette is positioned out of it, below or above
+ * (`lib/editor-placement.ts`). The root itself paints nothing — and must not:
+ * an element with `backdrop-filter` is the backdrop root of its descendants, a
+ * palette inside a blurred frame would blur the frame and not the canvas.
+ *
+ * The glass (§4 of the assignment): grey, translucent, with blur and a little
+ * saturation behind it. LEGIBILITY is the condition, so nothing on the glass
+ * uses the app's `--ex-muted` (3.3:1 even on white): the glass has its own
+ * text tokens, chosen against the DARKEST backdrop the tint allows. With the
+ * tint at 70 % the surface cannot get darker than rgb(167) over pure black —
+ * `--glass-text` holds 7.2:1 there, `--glass-muted` 5.0:1. Keys carry a
+ * second, whiter layer. `[data-glass="dark"]` is the smoked, black variant
+ * (development switch `?editorglass=dark`): surface between rgb(16) and
+ * rgb(67), text 9:1, muted 5.8:1.
+ *
+ * Without `backdrop-filter` the tint goes nearly opaque; with
+ * `prefers-reduced-transparency` fully.
+ */
+.inline-editor {
+  position: absolute;
+  z-index: 10;
+  width: min(460px, calc(100% - 16px));
+  box-sizing: border-box;
+  --glass-bg: rgb(236 238 241 / 70%);
+  --glass-bg-solid: #eceef1;
+  --glass-filter: blur(12px) saturate(1.5);
+  --glass-border: rgb(0 0 0 / 16%);
+  --glass-text: #1b1b1f;
+  --glass-muted: #33373d;
+  --glass-accent: #4a47b1;
+  --glass-key: rgb(255 255 255 / 74%);
+  --glass-key-hover: rgb(227 226 254 / 92%);
+  --glass-row-hover: rgb(255 255 255 / 55%);
+  --glass-shadow: 0 8px 28px rgb(0 0 0 / 18%);
+  color: var(--glass-text);
+}
+
+.inline-editor[data-glass="dark"] {
+  --glass-bg: rgb(20 20 23 / 80%);
+  --glass-bg-solid: #1c1c20;
+  --glass-border: rgb(255 255 255 / 18%);
+  --glass-text: #f4f5f7;
+  --glass-muted: #c3c8cf;
+  --glass-accent: #b3b0ff;
+  --glass-key: rgb(255 255 255 / 12%);
+  --glass-key-hover: rgb(179 176 255 / 30%);
+  --glass-row-hover: rgb(255 255 255 / 10%);
+  --glass-shadow: 0 8px 28px rgb(0 0 0 / 40%);
+}
+
+.inline-editor__box,
+.symbol-palette {
+  box-sizing: border-box;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  box-shadow: var(--glass-shadow);
+}
+
+.inline-editor__box {
+  padding: 10px;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .inline-editor__box,
+  .symbol-palette {
+    background: color-mix(in srgb, var(--glass-bg-solid) 96%, transparent);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .inline-editor__box,
+  .symbol-palette {
+    background: var(--glass-bg-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/*
+ * Die Schriftgroesse kommt aus dem Editor und entspricht der des spaeteren Bildes
+ * (32 px mal Zoom mal Elementmassstab). Nur so bleibt die Formel beim Uebernehmen
+ * exakt gleich gross — vorher wuchs sie um 45 %.
+ */
+.inline-editor__field math-field {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  font-size: var(--math-font-size, 32px);
+  /* The writing surface stays opaque and in the canvas colours, on either glass. */
+  color: var(--ex-text);
+  background: var(--ex-surface);
+  border: 1px solid var(--ex-border);
+  border-radius: var(--ex-radius);
+  --caret-color: var(--ex-primary);
+  --selection-background-color: rgb(105 101 219 / 18%);
+  --primary: var(--ex-primary);
+}
+
+.inline-editor__field math-field:focus-within {
+  border-color: var(--ex-primary);
+  outline: 2px solid rgb(105 101 219 / 25%);
+}
+
+/*
+ * Der Platzhalter im Feld kommt von MathLive (Property `placeholder`)
+ * und wird ueber die --placeholder-color-Variable gedaempft.
+ */
+.inline-editor__field math-field {
+  --placeholder-color: var(--ex-muted);
+  --placeholder-opacity: 0.5;
+}
+
+/*
+ * --- Die Symbolpalette — Auftrag 40, Flaeche aus Auftrag 41 -------------------
+ *
+ * Zwei Orte: oben die Empfehlung in einem Feld fester Zeilenzahl, unten der
+ * Vorrat als Rollbereich. Das Erklaerungsfeld ueberlagert beides in derselben
+ * Groesse.
+ *
+ * Assignment 41: the palette is a surface of its own. Its HEIGHT comes from
+ * the placement (inline style) — the room below or above the field box, never
+ * the content — and the stock takes what the fixed parts leave. `--palette-rows`
+ * comes from there too, decided once per opening. So the palette still does not
+ * change when the exercise loads (assignment 40 §4, property 2), and it no
+ * longer needs a height formula over `100dvh`.
+ */
+.symbol-palette {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px 8px;
+}
+
+/* The two places of assignment 40. Stacked: the recommendation is as high as its rows, the stock takes the rest. */
+.symbol-palette__section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.symbol-palette__section--task {
+  flex: none;
+}
+
+.symbol-palette__section--stock {
+  flex: 1 1 0;
+}
+
+/*
+ * Side by side — chosen by the placement when the palette is low and the
+ * container wide. The info line spans both; each place gets the full height
+ * below it. Still no height hangs on the content.
+ */
+.symbol-palette--wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 14px;
+}
+
+.symbol-palette--wide > .symbol-info-line {
+  grid-column: 1 / -1;
+}
+
+.symbol-palette--wide .symbol-palette__head--stock {
+  margin-top: 4px;
+}
+
+/* Before Connect to TIHS (order 49b) the palette has one place, not two: it takes both columns. */
+.symbol-palette--wide > .symbol-palette__section--offline {
+  grid-column: 1 / -1;
+}
+
+
+/* Unter dem Erklaerungsfeld bleibt die Palette stehen — mit ihrer Rollposition
+   und ihren aufgeklappten Klassen —, ist aber weder sichtbar noch erreichbar. */
+.symbol-palette--explaining > :not(.symbol-explanation) {
+  visibility: hidden;
+}
+
+/*
+ * The info line (assignment 41): names the symbol last pointed at, focused or
+ * inserted, and carries the ONE `i` of the palette. Fixed height, always
+ * there — nothing appears on hover, so nothing has to be dismissed. The `i` is
+ * a 30 px target, fully visible in every state: a tablet has no hover that
+ * could reveal it.
+ */
+.symbol-info-line {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.symbol-info-line__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--glass-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.symbol-info-line__text--named {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--glass-text);
+}
+
+.symbol-info-line--inspecting .symbol-info-line__text {
+  font-weight: 600;
+  color: var(--glass-accent);
+}
+
+.symbol-info-line__inspect {
+  flex: none;
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  font: inherit;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 700;
+  color: var(--glass-text);
+  background: var(--glass-key);
+  border: 1px solid var(--glass-border);
+  border-radius: 13px;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.symbol-info-line__inspect:hover {
+  background: var(--glass-key-hover);
+}
+
+.symbol-info-line__inspect[aria-pressed="true"] {
+  color: #ffffff;
+  background: var(--ex-primary);
+  border-color: var(--ex-primary);
+}
+
+.symbol-palette__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  margin-top: 4px;
+}
+
+.symbol-palette__head--stock {
+  margin-top: 6px;
+}
+
+.symbol-palette__title {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--glass-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/*
+ * The base symbols (order 49b): on the page in every task, above the
+ * recommendation. One strip — the title and the keys in a line, wrapping when
+ * the operator's list is long; at most two rows high, then it scrolls. Its
+ * height hangs on the catalog and never on the exercise, so nothing moves when
+ * an exercise loads.
+ */
+.symbol-palette__base {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  max-height: 64px;
+  margin-top: 4px;
+  padding-bottom: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.symbol-palette__title--inline {
+  flex: none;
+}
+
+/* What the palette says before *Connect to TIHS* (order 49b): where the rest comes from. */
+.symbol-palette__note {
+  flex: none;
+  margin: 2px 0 4px;
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--glass-muted);
+}
+
+/* A superclass of the catalog: the heading over its topics. It carries no symbols and is no button. */
+.symbol-superclass {
+  margin: 8px 0 2px;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--glass-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.symbol-superclass:first-child {
+  margin-top: 4px;
+}
+
+/* Das reservierte Feld der Empfehlung: `--palette-rows` Zeilen, immer. */
+.symbol-palette__recommendation {
+  flex: none;
+  height: calc(var(--palette-rows) * 30px + (var(--palette-rows) - 1) * 4px);
+  margin-top: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Side by side the field is as high as the palette lets it be — still not as its content. */
+.symbol-palette--wide .symbol-palette__recommendation {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+  padding-top: 4px;
+  margin-top: 2px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.symbol-palette__empty {
+  margin: 0;
+  padding: 6px 2px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--glass-muted);
+}
+
+/* One row is too low for the sentence to wrap — it stays on one line and gives way. */
+.symbol-palette[style*="--palette-rows: 1"] .symbol-palette__empty {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Der Vorrat: alle Klassen, untereinander, in dem Rollbereich, der uebrig bleibt. */
+.symbol-palette__stock {
+  flex: 1 1 0;
+  min-height: 0;
+  margin-top: 2px;
+  padding-top: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--glass-border);
+}
+
+.symbol-class__toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 28px;
+  padding: 2px 4px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--glass-text);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.symbol-class__toggle:hover {
+  background: var(--glass-row-hover);
+}
+
+.symbol-class__caret {
+  width: 12px;
+  flex: none;
+  color: var(--glass-muted);
+}
+
+.symbol-class__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.symbol-class__count {
+  flex: none;
+  font-size: 11px;
+  color: var(--glass-muted);
+}
+
+.symbol-class__body {
+  padding: 2px 4px 8px 22px;
+}
+
+.symbol-class__description {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--glass-muted);
+}
+
+.symbol-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 4px;
+}
+
+/*
+ * Ein Symbol: EINE Taste (assignment 41). It inserts; the `i` lives on the info
+ * line, once. The key carries its own, whiter layer over the glass, so the
+ * symbol is legible whatever lies under the palette.
+ *
+ * Hoehe waechst mit dem Inhalt: fest auf 30 px standen Produktzeichen, Matrix
+ * und Fallunterscheidung ueber ihren Rahmen hinaus.
+ */
+.symbol-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  min-height: 30px;
+  padding: 3px 7px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--glass-text);
+  background: var(--glass-key);
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+  /* A pen or finger on a key is a tap, not the start of a text selection or a zoom. */
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.symbol-chip:hover {
+  background: var(--glass-key-hover);
+}
+
+/* Das gerenderte Mathe-Markup darf keine eigenen Klickziele aufmachen. */
+.symbol-chip * {
+  pointer-events: none;
+}
+
+/*
+ * The `i` is armed: the keys say so themselves — dashed in the accent colour,
+ * help cursor — because the next press will explain and not insert.
+ */
+.symbol-palette--inspecting .symbol-chip {
+  border-style: dashed;
+  border-color: var(--glass-accent);
+  cursor: help;
+}
+
+/*
+ * Sichtbarer Fokus, innen liegend. On the glass the ring takes the glass accent
+ * — darker than `--ex-primary` on the grey variant, lighter on the black one —
+ * so it holds 3:1 against the surface in both.
+ */
+.symbol-chip:focus-visible,
+.symbol-info-line__inspect:focus-visible,
+.symbol-class__toggle:focus-visible,
+.palette-switch:focus-visible {
+  outline: 2px solid var(--glass-accent);
+  outline-offset: -2px;
+}
+
+.symbol-explanation__close:focus-visible,
+.symbol-explanation__insert:focus-visible {
+  outline: 2px solid var(--ex-primary);
+  outline-offset: -2px;
+}
+
+.palette-switch {
+  padding: 2px 7px;
+  font: inherit;
+  font-size: 11px;
+  color: var(--glass-muted);
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.palette-switch:hover {
+  border-color: var(--glass-accent);
+  color: var(--glass-text);
+}
+
+.palette-switch--on {
+  color: var(--glass-accent);
+  background: var(--glass-key);
+  border-color: var(--glass-accent);
+}
+
+/* Palette ein- und ausklappen — in der Leiste, weil die immer da ist. */
+.inline-editor__palette-toggle {
+  flex: none;
+  border-color: transparent;
+}
+
+/*
+ * Das Erklaerungsfeld: liegt ueber der Palette, deckend, in deren Groesse.
+ * Kopf mit Vorschau, Bezeichnung, Einfuegen und Schliessen; darunter der
+ * rollende Text. Opaque on either glass: this is where long texts are READ.
+ */
+.symbol-explanation {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--ex-text);
+  background: var(--ex-surface);
+  border: 1px solid var(--ex-border);
+  border-radius: 8px;
+}
+
+.symbol-explanation__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--ex-border);
+}
+
+.symbol-explanation__preview {
+  flex: none;
+  font-size: 18px;
+}
+
+.symbol-explanation__preview .catalog-markdown p {
+  margin: 0;
+}
+
+.symbol-explanation__label {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.symbol-explanation__actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.symbol-explanation__close {
+  width: 30px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.symbol-explanation__body {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.symbol-explanation__none {
+  margin: 0;
+  color: var(--ex-muted);
+}
+
+/*
+ * Das Sprachkuerzel — Auftrag 32b.
+ *
+ * Es steht nur da, wenn die gelieferte Sprache von der Oberflaechensprache
+ * abweicht. Klein und farblich abgesetzt, aber nicht ausgegraut: Es ist eine
+ * Auskunft ueber den Text, kein Nebentext.
+ */
+.symbol-explanation__lang {
+  margin: 8px 0 0;
+}
+
+.symbol-explanation__lang-tag {
+  display: inline-block;
+  padding: 0 5px;
+  border: 1px solid currentcolor;
+  border-radius: 4px;
+  color: #8a5a00;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: help;
+}
+
+/* Der gerenderte Katalogtext: Ueberschriften, Listen, Formeln, Tabellen. */
+.catalog-markdown > :first-child {
+  margin-top: 0;
+}
+
+.catalog-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.catalog-markdown p,
+.catalog-markdown ul,
+.catalog-markdown ol,
+.catalog-markdown blockquote,
+.catalog-markdown pre,
+.catalog-markdown table {
+  margin: 0 0 8px;
+}
+
+.catalog-markdown h1,
+.catalog-markdown h2,
+.catalog-markdown h3,
+.catalog-markdown h4,
+.catalog-markdown h5,
+.catalog-markdown h6 {
+  margin: 12px 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.catalog-markdown h1 {
+  font-size: 15px;
+}
+
+.catalog-markdown h2 {
+  font-size: 14px;
+}
+
+.catalog-markdown ul,
+.catalog-markdown ol {
+  padding-left: 20px;
+}
+
+.catalog-markdown li + li {
+  margin-top: 2px;
+}
+
+.catalog-markdown code {
+  padding: 0 3px;
+  font-family: var(--ex-mono);
+  font-size: 12px;
+  background: var(--ex-subtle);
+  border-radius: 3px;
+}
+
+.catalog-markdown pre {
+  padding: 6px 8px;
+  overflow-x: auto;
+  background: var(--ex-subtle);
+  border-radius: 6px;
+}
+
+.catalog-markdown blockquote {
+  padding-left: 10px;
+  color: var(--ex-muted);
+  border-left: 3px solid var(--ex-border);
+}
+
+.catalog-markdown table {
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.catalog-markdown th,
+.catalog-markdown td {
+  padding: 2px 8px;
+  border: 1px solid var(--ex-border);
+  text-align: left;
+}
+
+.catalog-markdown .katex-display {
+  margin: 6px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/*
+ * Ruhe (§4, Eigenschaften 6 und 7). Die Palette hat keine Animation; die zwei
+ * Farbuebergaenge der Tasten sind 120 ms. Wer im System weniger Bewegung
+ * eingestellt hat, bekommt auch die nicht — und kein weiches Rollen.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .inline-editor,
+  .inline-editor * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.inline-editor__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/*
+ * Der Hinweis gibt nach, die Knoepfe nicht.
+ *
+ * Ohne diese Aufteilung schiebt eine laengere Uebersetzung die Knoepfe aus dem
+ * Rahmen — genau so ist „Einfügen" nach aussen gewandert. Jetzt wird eher der
+ * Hinweis beschnitten, und der ist entbehrlich.
+ */
+.inline-editor__hint {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--glass-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.inline-editor__actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+/* On the glass, the quiet parts of the bar take the glass tokens — `--ex-muted` does not hold there. */
+.inline-editor__box .btn-ghost {
+  color: var(--glass-muted);
+}
+
+.inline-editor__box .btn-ghost:hover:not(:disabled) {
+  color: var(--glass-text);
+  background: var(--glass-row-hover);
+}
+
+.inline-editor__box kbd {
+  color: var(--glass-text);
+  background: var(--glass-key);
+  border-color: var(--glass-border);
+}
+
+kbd {
+  padding: 1px 5px;
+  font-family: var(--ex-mono);
+  font-size: 10px;
+  background: var(--ex-subtle);
+  border: 1px solid var(--ex-border);
+  border-radius: 4px;
+}
+
+/* --- Buttons --- */
+
+.btn {
+  font: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--ex-radius);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--ex-primary);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--ex-primary-hover);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ex-muted);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--ex-subtle);
+  color: var(--ex-text);
+}
+
+/* --- Debug-Schalter oben rechts --- */
+
+.topright-btn {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  height: 32px;
+  padding: 0 10px;
+  color: var(--ex-muted);
+  background: var(--ex-surface);
+  border: 1px solid var(--ex-border);
+  border-radius: var(--ex-radius);
+  cursor: pointer;
+}
+
+.topright-btn:hover,
+.topright-btn--active {
+  color: var(--ex-primary-hover);
+  border-color: var(--ex-primary);
+}
+
+.inspector-popover {
+  position: fixed;
+  top: 64px;
+  right: 16px;
+  z-index: 20;
+  width: 360px;
+  padding: 10px;
+  background: var(--ex-surface);
+  border: 1px solid var(--ex-border);
+  border-radius: 12px;
+  box-shadow: var(--ex-shadow);
+}
+
+.inspector-popover__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--ex-muted);
+}
+
+.out {
+  margin: 0;
+  padding: 8px 10px;
+  font-family: var(--ex-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  background: var(--ex-subtle);
+  border: 1px solid var(--ex-border);
+  border-radius: 6px;
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.error-toast {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: #c92a2a;
+  background: #fff5f5;
+  border: 1px solid #ffc9c9;
+  border-radius: var(--ex-radius);
+  box-shadow: var(--ex-shadow);
+}
+
+/*
+ * Reiter der virtuellen Tastatur (123 / ∞≠∈ / abc / αβγ) vergroessern.
+ *
+ * MathLive gibt ihnen nur die Groesse ihrer Beschriftung — gemessen 42–55 px breit
+ * und 34–38 px hoch, mit harter Kante. Vier Pixel daneben und der Klick verpufft
+ * wortlos. Genau das fuehlt sich an wie "ich klicke mehrfach und nichts passiert".
+ * Die Leiste selbst bleibt unveraendert, nur die Flaeche waechst.
+ */
+.ML__keyboard .MLK__toolbar {
+  min-height: 52px;
+}
+
+.ML__keyboard .MLK__toolbar > .left {
+  align-items: stretch;
+}
+
+.ML__keyboard .layer-switch {
+  /*
+   * height + box-sizing:border-box kommen von MathLive — ohne das Aufmachen der
+   * Hoehe wuerde Padding nur nach innen wachsen und die Flaeche bliebe gleich gross.
+   */
+  height: auto;
+  align-self: stretch;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.ML__keyboard .layer-switch:hover {
+  background: rgb(0 0 0 / 6%);
+}
+
+/* --- Absturzanzeige der ErrorBoundary --- */
+
+.crash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  padding: 24px;
+  background: var(--ex-subtle);
+}
+
+.crash__box {
+  max-width: 560px;
+  padding: 24px;
+  background: var(--ex-surface);
+  border: 1px solid var(--ex-border);
+  border-radius: 12px;
+  box-shadow: var(--ex-shadow);
+}
+
+.crash__title {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.crash__text {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--ex-muted);
+}
+
+.crash .out {
+  margin-bottom: 16px;
+}
+
+/*
+ * Offscreen-Rasterung (insertMathToCanvas.ts).
+ * Wichtig: NICHT display:none — der Knoten muss vermessbar bleiben.
+ *
+ * Die Buehne traegt das Off-Screen-Offset, der Host bleibt neutral positioniert.
+ * html-to-image klont den Host samt Styles ins SVG; ein Offset direkt auf dem Host
+ * wuerde den Inhalt aus der Zeichenflaeche schieben -> leeres PNG.
+ */
+.math-raster-stage {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  pointer-events: none;
+}
+
+.math-raster-host {
+  display: inline-block;
+  /* Der Rand kommt aus insertMathToCanvas.ts (RENDER_PADDING) — die Platzierung
+     rechnet mit demselben Wert, deshalb steht er dort und nicht hier. */
+  background: transparent;
+  color: var(--ex-text);
+  line-height: 1.35;
+  white-space: nowrap;
+}

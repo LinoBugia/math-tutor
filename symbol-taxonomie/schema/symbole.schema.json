@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-math-tutor.local/schema/symbole.schema.json",
+  "title": "Symbole (Stammdaten)",
+  "type": "object",
+  "required": ["version", "stand", "fallback_locale", "symbole"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "stand": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "fallback_locale": {
+      "description": "Die Sprache, die VOLLSTAENDIG sein muss und in die zurueckgefallen wird. Sie wird hier DEKLARIERT und steht nicht im Schema oder im Code: sonst waere eine Umstellung der Produktsprache wieder eine Schema- und Codeaenderung (Auftrag 34 §4.3). Dass sie wirklich vollstaendig ist, pruefen die Sachpruefung und der Import, nicht dieses Schema.",
+      "$ref": "#/$defs/sprachschluessel"
+    },
+    "hinweis": { "type": "string" },
+    "symbole": {
+      "type": "array",
+      "minItems": 150,
+      "maxItems": 340,
+      "items": { "$ref": "#/$defs/symbol" }
+    }
+  },
+  "$defs": {
+    "sprachschluessel": {
+      "description": "BCP-47-Kurzform: zwei Kleinbuchstaben, optional ein Landesteil. Dieses Muster ist der gemeinsame Teil beider Schemadateien und die eine Stelle, die entscheidet, welche Sprachen es geben darf. Ausdruecklich ein MUSTER und keine Aufzaehlung bekannter Sprachen: eine Aufzaehlung waere genau die Schemaaenderung, die Auftrag 34 abschafft.",
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+    },
+    "lokalisiertesLabel": {
+      "description": "Sprachobjekt der Bezeichnung. Die Laengengrenzen der alten Textfassung gelten unveraendert weiter, aber JE SPRACHE.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/sprachschluessel" },
+      "additionalProperties": { "type": "string", "minLength": 2, "maxLength": 60 }
+    },
+    "lokalisierteErklaerung": {
+      "description": "Sprachobjekt der Erklaerung: ein bis zwei Saetze fuer einen Lernenden, der das Symbol nicht kennt. Grenzen je Sprache.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/sprachschluessel" },
+      "additionalProperties": { "type": "string", "minLength": 30, "maxLength": 400 }
+    },
+    "symbol": {
+      "type": "object",
+      "required": ["id", "latex", "unicode", "label", "explanation", "class_ids", "quelle"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 48 },
+        "latex": { "type": "string", "minLength": 1 },
+        "unicode": {
+          "description": "Das Zeichen, soweit es eines gibt; null bei zusammengesetzten Strukturen wie Bruch oder Matrix.",
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 4
+        },
+        "label": { "$ref": "#/$defs/lokalisiertesLabel" },
+        "explanation": { "$ref": "#/$defs/lokalisierteErklaerung" },
+        "class_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }
+        },
+        "quelle": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 3 }
+        },
+        "insert": {
+          "description": "Optional. MathLive-Einfuegevorlage mit #?-Platzhaltern, nur wo sie vom latex abweicht.",
+          "type": "string",
+          "minLength": 1
+        },
+        "unsicher": { "type": "boolean" },
+        "unsicher_grund": {
+          "description": "Eine Notiz an uns, keine Anzeige — deshalb bewusst ein einfacher Text und kein Sprachobjekt.",
+          "type": "string",
+          "minLength": 10
+        }
+      },
+      "dependentRequired": { "unsicher": ["unsicher_grund"], "unsicher_grund": ["unsicher"] }
+    }
+  }
+}

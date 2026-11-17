@@ -1,0 +1,451 @@
+{
+  "$schema": "./schema/klassen.schema.json",
+  "version": "1.0.0",
+  "stand": "2026-09-03",
+  "fallback_locale": "en",
+  "hinweis": "Stammdaten fuer das Math-Symbols-Feature. Die ids sind stabil und landen in subexercises.symbol_classes sowie in Transkripten. Umbenennen macht alte Eintraege unlesbar.",
+  "klassen": [
+    {
+      "id": "grundrechenarten",
+      "name": "grundrechenarten",
+      "axis": "fach",
+      "label": {
+        "de": "Grundrechenarten",
+        "en": "Basic arithmetic"
+      },
+      "description": {
+        "de": "Plus, Minus, Mal, Geteilt und die Zeichen, die beim Rechnen mit Zahlen gebraucht werden.",
+        "en": "Plus, minus, times, divided by, and the other signs used when calculating with numbers."
+      }
+    },
+    {
+      "id": "bruchrechnung",
+      "name": "bruchrechnung",
+      "axis": "fach",
+      "label": {
+        "de": "Bruchrechnung",
+        "en": "Fractions"
+      },
+      "description": {
+        "de": "Brueche, gemischte Zahlen, Kehrwert und Prozentanteile als Bruch.",
+        "en": "Fractions, mixed numbers, reciprocals and percentages written as fractions."
+      }
+    },
+    {
+      "id": "potenzen-und-wurzeln",
+      "name": "potenzen-und-wurzeln",
+      "axis": "fach",
+      "label": {
+        "de": "Potenzen und Wurzeln",
+        "en": "Powers and roots"
+      },
+      "description": {
+        "de": "Hochzahlen, Indizes, Quadrat- und n-te Wurzeln.",
+        "en": "Exponents, subscripts, square roots and nth roots."
+      }
+    },
+    {
+      "id": "prozent-und-einheiten",
+      "name": "prozent-und-einheiten",
+      "axis": "fach",
+      "label": {
+        "de": "Prozent und Einheiten",
+        "en": "Percent and units"
+      },
+      "description": {
+        "de": "Prozent, Promille, Gradzeichen und andere Groessenangaben.",
+        "en": "Percent, per mille, the degree sign and other units of measurement."
+      }
+    },
+    {
+      "id": "zahlenmengen",
+      "name": "zahlenmengen",
+      "axis": "fach",
+      "label": {
+        "de": "Zahlenmengen",
+        "en": "Number sets"
+      },
+      "description": {
+        "de": "Die Standardmengen N, Z, Q, R, C und ihre Schreibweisen.",
+        "en": "The standard sets N, Z, Q, R, C and how they are written."
+      }
+    },
+    {
+      "id": "vergleiche-und-relationen",
+      "name": "vergleiche-und-relationen",
+      "axis": "fach",
+      "label": {
+        "de": "Vergleiche und Relationen",
+        "en": "Comparison and relations"
+      },
+      "description": {
+        "de": "Gleich, ungleich, kleiner, groesser, ungefaehr und aehnliche Beziehungszeichen.",
+        "en": "Equal, not equal, less than, greater than, approximately, and similar signs that relate two quantities."
+      }
+    },
+    {
+      "id": "algebra-und-gleichungen",
+      "name": "algebra-und-gleichungen",
+      "axis": "fach",
+      "label": {
+        "de": "Algebra und Gleichungen",
+        "en": "Algebra and equations"
+      },
+      "description": {
+        "de": "Terme umformen, Gleichungen loesen, Loesungsformeln und Aequivalenzumformungen.",
+        "en": "Rearranging expressions, solving equations, solution formulas, and steps that keep both sides equal."
+      }
+    },
+    {
+      "id": "funktionen",
+      "name": "funktionen",
+      "axis": "fach",
+      "label": {
+        "de": "Funktionen und Zuordnungen",
+        "en": "Functions and mappings"
+      },
+      "description": {
+        "de": "Funktionsschreibweise, Zuordnungspfeile, Umkehrfunktion und Verkettung.",
+        "en": "Function notation, mapping arrows, inverse functions and composition."
+      }
+    },
+    {
+      "id": "exponential-und-logarithmus",
+      "name": "exponential-und-logarithmus",
+      "axis": "fach",
+      "label": {
+        "de": "Exponential und Logarithmus",
+        "en": "Exponentials and logarithms"
+      },
+      "description": {
+        "de": "e-Funktion, Potenzfunktionen und Logarithmen zu beliebigen Basen.",
+        "en": "The exponential function, power functions and logarithms to any base."
+      }
+    },
+    {
+      "id": "trigonometrie",
+      "name": "trigonometrie",
+      "axis": "fach",
+      "label": {
+        "de": "Trigonometrie",
+        "en": "Trigonometry"
+      },
+      "description": {
+        "de": "Sinus, Kosinus, Tangens, ihre Umkehrungen und die Hyperbelfunktionen.",
+        "en": "Sine, cosine, tangent, their inverses, and the hyperbolic functions."
+      }
+    },
+    {
+      "id": "grenzwerte",
+      "name": "grenzwerte",
+      "axis": "fach",
+      "label": {
+        "de": "Grenzwerte und Stetigkeit",
+        "en": "Limits and continuity"
+      },
+      "description": {
+        "de": "Limes, Unendlich, Supremum und Infimum.",
+        "en": "Limits, infinity, supremum and infimum."
+      }
+    },
+    {
+      "id": "differentialrechnung",
+      "name": "differentialrechnung",
+      "axis": "fach",
+      "label": {
+        "de": "Differentialrechnung",
+        "en": "Differential calculus"
+      },
+      "description": {
+        "de": "Ableitungen in Strich- und Bruchschreibweise, partielle Ableitungen.",
+        "en": "Derivatives in prime and Leibniz notation, and partial derivatives."
+      }
+    },
+    {
+      "id": "integralrechnung",
+      "name": "integralrechnung",
+      "axis": "fach",
+      "label": {
+        "de": "Integralrechnung",
+        "en": "Integral calculus"
+      },
+      "description": {
+        "de": "Bestimmte und unbestimmte Integrale, Mehrfach- und Kurvenintegrale.",
+        "en": "Definite and indefinite integrals, multiple integrals and line integrals."
+      }
+    },
+    {
+      "id": "folgen-und-reihen",
+      "name": "folgen-und-reihen",
+      "axis": "fach",
+      "label": {
+        "de": "Folgen und Reihen",
+        "en": "Sequences and series"
+      },
+      "description": {
+        "de": "Summen- und Produktzeichen, Folgenglieder und Auslassungspunkte.",
+        "en": "Sum and product signs, terms of a sequence, and the dots that stand for omitted terms."
+      }
+    },
+    {
+      "id": "mengenlehre",
+      "name": "mengenlehre",
+      "axis": "fach",
+      "label": {
+        "de": "Mengenlehre",
+        "en": "Set theory"
+      },
+      "description": {
+        "de": "Element, Teilmenge, Vereinigung, Schnitt, Differenz und leere Menge.",
+        "en": "Element, subset, union, intersection, difference and the empty set."
+      }
+    },
+    {
+      "id": "logik",
+      "name": "logik",
+      "axis": "fach",
+      "label": {
+        "de": "Logik und Beweise",
+        "en": "Logic and proof"
+      },
+      "description": {
+        "de": "Quantoren, Und/Oder/Nicht, Folgerung, Aequivalenz und Beweiszeichen.",
+        "en": "Quantifiers, and/or/not, implication, equivalence and proof symbols."
+      }
+    },
+    {
+      "id": "vektorrechnung",
+      "name": "vektorrechnung",
+      "axis": "fach",
+      "label": {
+        "de": "Vektorrechnung",
+        "en": "Vectors"
+      },
+      "description": {
+        "de": "Vektorpfeile, Betrag und Norm, Skalarprodukt und Kreuzprodukt.",
+        "en": "Vector arrows, magnitude and norm, dot product and cross product."
+      }
+    },
+    {
+      "id": "matrizen-und-determinanten",
+      "name": "matrizen-und-determinanten",
+      "axis": "fach",
+      "label": {
+        "de": "Matrizen und Determinanten",
+        "en": "Matrices and determinants"
+      },
+      "description": {
+        "de": "Matrixklammern, Determinante, Transponierte, Rang, Kern und Bild.",
+        "en": "Matrix brackets, determinant, transpose, rank, kernel and image."
+      }
+    },
+    {
+      "id": "geometrie",
+      "name": "geometrie",
+      "axis": "fach",
+      "label": {
+        "de": "Geometrie",
+        "en": "Geometry"
+      },
+      "description": {
+        "de": "Winkel, Strecken, senkrecht und parallel, Kongruenz und Aehnlichkeit.",
+        "en": "Angles, segments, perpendicular and parallel, congruence and similarity."
+      }
+    },
+    {
+      "id": "stochastik",
+      "name": "stochastik",
+      "axis": "fach",
+      "label": {
+        "de": "Wahrscheinlichkeit und Statistik",
+        "en": "Probability and statistics"
+      },
+      "description": {
+        "de": "Wahrscheinlichkeiten, Erwartungswert, Varianz, Mittelwert und Verteilungen.",
+        "en": "Probabilities, expected value, variance, mean and distributions."
+      }
+    },
+    {
+      "id": "kombinatorik",
+      "name": "kombinatorik",
+      "axis": "fach",
+      "label": {
+        "de": "Kombinatorik",
+        "en": "Combinatorics"
+      },
+      "description": {
+        "de": "Fakultaet, Binomialkoeffizient und Anzahlformeln fuer Auswahlen.",
+        "en": "Factorial, binomial coefficient, and the counting formulas for selections."
+      }
+    },
+    {
+      "id": "zahlentheorie",
+      "name": "zahlentheorie",
+      "axis": "fach",
+      "label": {
+        "de": "Zahlentheorie",
+        "en": "Number theory"
+      },
+      "description": {
+        "de": "Teilbarkeit, Rest und Modulo, groesster gemeinsamer Teiler, Primzahlen.",
+        "en": "Divisibility, remainders and modulo, greatest common divisor, prime numbers."
+      }
+    },
+    {
+      "id": "komplexe-zahlen",
+      "name": "komplexe-zahlen",
+      "axis": "fach",
+      "label": {
+        "de": "Komplexe Zahlen",
+        "en": "Complex numbers"
+      },
+      "description": {
+        "de": "Imaginaere Einheit, Real- und Imaginaerteil, Konjugierte und Betrag.",
+        "en": "The imaginary unit, real and imaginary part, conjugate and modulus."
+      }
+    },
+    {
+      "id": "vektoranalysis",
+      "name": "vektoranalysis",
+      "axis": "fach",
+      "label": {
+        "de": "Vektoranalysis",
+        "en": "Vector calculus"
+      },
+      "description": {
+        "de": "Nabla, Gradient, Divergenz, Rotation und Integrale ueber Flaechen und Volumen.",
+        "en": "Nabla, gradient, divergence, curl, and integrals over surfaces and volumes."
+      }
+    },
+    {
+      "id": "abstrakte-algebra",
+      "name": "abstrakte-algebra",
+      "axis": "fach",
+      "label": {
+        "de": "Abstrakte Algebra",
+        "en": "Abstract algebra"
+      },
+      "description": {
+        "de": "Verknuepfungen, Gruppen und Ringe, Isomorphie, Kern und Bild.",
+        "en": "Operations, groups and rings, isomorphism, kernel and image."
+      }
+    },
+    {
+      "id": "topologie-und-analysis",
+      "name": "topologie-und-analysis",
+      "axis": "fach",
+      "label": {
+        "de": "Topologie und hoehere Analysis",
+        "en": "Topology and higher analysis"
+      },
+      "description": {
+        "de": "Abschluss und Rand, Umgebungen, Epsilon-Delta, Maechtigkeiten.",
+        "en": "Closure and boundary, neighborhoods, epsilon-delta, and cardinalities."
+      }
+    },
+    {
+      "id": "numerik",
+      "name": "numerik",
+      "axis": "fach",
+      "label": {
+        "de": "Numerik und Naeherung",
+        "en": "Numerics and approximation"
+      },
+      "description": {
+        "de": "Naeherungszeichen, Rundung, Fehlerabschaetzung und Landau-Symbole.",
+        "en": "Approximation signs, rounding, error bounds and Landau symbols."
+      }
+    },
+    {
+      "id": "griechische-buchstaben",
+      "name": "griechische-buchstaben",
+      "axis": "fach",
+      "label": {
+        "de": "Griechische Buchstaben",
+        "en": "Greek letters"
+      },
+      "description": {
+        "de": "Das griechische Alphabet, das in der Mathematik als Variablenvorrat dient.",
+        "en": "The Greek alphabet, which mathematics draws on for variable names."
+      }
+    },
+    {
+      "id": "notation-und-struktur",
+      "name": "notation-und-struktur",
+      "axis": "fach",
+      "label": {
+        "de": "Notation und Aufbau",
+        "en": "Notation and layout"
+      },
+      "description": {
+        "de": "Klammern, Akzente, mehrzeilige Strukturen und Schriftarten, die Formeln zusammenhalten.",
+        "en": "Brackets, accents, multi-line structures and typefaces that hold a formula together."
+      }
+    },
+    {
+      "id": "stufe-unterstufe",
+      "name": "stufe-unterstufe",
+      "axis": "stufe",
+      "label": {
+        "de": "Unterstufe",
+        "en": "Lower secondary"
+      },
+      "description": {
+        "de": "Etwa Klasse 5 bis 7: Rechnen mit Zahlen, Bruechen und einfachen Groessen.",
+        "en": "Roughly grades 5 to 7 of the German school system: calculating with numbers, fractions and simple quantities."
+      }
+    },
+    {
+      "id": "stufe-mittelstufe",
+      "name": "stufe-mittelstufe",
+      "axis": "stufe",
+      "label": {
+        "de": "Mittelstufe",
+        "en": "Intermediate secondary"
+      },
+      "description": {
+        "de": "Etwa Klasse 8 bis 10: Terme, Gleichungen, Funktionen, Satzgruppe des Pythagoras.",
+        "en": "Roughly grades 8 to 10 of the German school system: expressions, equations, functions, the Pythagorean theorem."
+      }
+    },
+    {
+      "id": "stufe-oberstufe",
+      "name": "stufe-oberstufe",
+      "axis": "stufe",
+      "label": {
+        "de": "Oberstufe",
+        "en": "Upper secondary"
+      },
+      "description": {
+        "de": "Etwa Klasse 11 bis 13: Analysis, analytische Geometrie und Stochastik.",
+        "en": "Roughly grades 11 to 13 of the German school system: calculus, analytic geometry and probability."
+      }
+    },
+    {
+      "id": "stufe-grundstudium",
+      "name": "stufe-grundstudium",
+      "axis": "stufe",
+      "label": {
+        "de": "Grundstudium",
+        "en": "Undergraduate"
+      },
+      "description": {
+        "de": "Erste Semester: Analysis 1/2, lineare Algebra, Beweistechnik.",
+        "en": "First university semesters: real analysis, linear algebra, and how to write a proof."
+      }
+    },
+    {
+      "id": "stufe-hoehere-mathematik",
+      "name": "stufe-hoehere-mathematik",
+      "axis": "stufe",
+      "label": {
+        "de": "Hoehere Mathematik",
+        "en": "Advanced mathematics"
+      },
+      "description": {
+        "de": "Darueber hinaus: Topologie, Funktionalanalysis, abstrakte Algebra, Vektoranalysis.",
+        "en": "Beyond that: topology, functional analysis, abstract algebra, vector calculus."
+      }
+    }
+  ]
+}

@@ -1,0 +1,357 @@
+# Anzeigetexte der Symbole, Sprache: en. Pipe-getrennt.
+# Spalten: id | label | explanation
+#
+# Die Kennungen kommen aus werkzeuge/symbole.quelle.txt; eine unbekannte Kennung
+# ist ein Baufehler, keine Auslassung. Ein leeres Feld heisst "in dieser Sprache
+# nicht uebersetzt" — fuer die deklarierte Fallback-Sprache ist das ein Fehler.
+#
+# --- Grundrechenarten -------------------------------------------------------
+plus|Plus sign|Joins two numbers into their sum: 3 + 4 is 7. It stands for adding things together.
+minus|Minus sign|Takes the second number away from the first: 7 − 4 is 3. In front of a single number it makes that number negative.
+mal-punkt|Multiplication dot|A dot at mid height means "times": a · b is the product of the two numbers. Between letters it is usually left out altogether.
+mal-kreuz|Multiplication cross|The usual "times" sign in the early school years and in statements like 3 × 4 meters. Between vectors the same sign means the cross product.
+geteilt-durch|Division sign|Means "divided by": 12 ÷ 3 is 4. In English-language classrooms this is the usual division sign, alongside the fraction bar.
+doppelpunkt-geteilt|Colon as a division sign|In German schoolbooks the usual sign for "divided by": 12 : 3 is 4. In English-language classrooms a colon is read as a ratio instead, and division is written ÷ or as a fraction.
+plusminus|Plus-minus sign|Says that both signs apply: x = ±3 means x = 3 or x = −3. In solution formulas it stands for the two possible solutions.
+minusplus|Minus-plus sign|The counterpart to ±: where that one is a plus, this one is a minus. The two are used together when two signs must always be opposite.
+verknuepfungsstern|Asterisk as an operation|A placeholder for some rule of calculation when neither plus nor times is meant. It is read "a star b"; what it does is stated in the text beside it.
+verknuepfungskreis|Composition circle|Between two functions it means doing one after the other: (f ∘ g)(x) means apply g first, then f. In algebra it stands for a general operation.
+punkt-operator|Filled dot operator|Another sign for an operation or a product, used when the ordinary multiplication dot is already taken for something else.
+stern-operator|Star operator|Like the asterisk, a freely assigned sign for an operation; which calculation is meant is fixed by the text.
+kreis-punkt|Circled dot|An operation sign of its own, chosen when a calculation already involves several kinds of operation.
+# --- Bruchrechnung ----------------------------------------------------------
+bruch|Fraction|The fraction bar means "divided by": the numerator is on top, the denominator below. It says into how many parts something is divided and how many of them are taken.
+bruch-gross|Display fraction|The same fraction, only set at full size, even in the middle of a line. This is purely how it looks; mathematically nothing changes.
+gemischte-zahl|Mixed number|A whole number and a fraction side by side, meaning their sum: 2½ is two and a half.
+kehrwert|Reciprocal|The reciprocal is what you get when numerator and denominator swap places. Dividing by a fraction means multiplying by its reciprocal.
+# --- Potenzen und Wurzeln ---------------------------------------------------
+potenz|Power|The small raised number says how often the base is multiplied by itself: x³ is x · x · x.
+quadrat|Square|The exponent 2 means "times itself": x² is x · x. It is read "x squared".
+index|Subscript index|The small lowered number is not a calculation but a label: x₁, x₂, x₃ are different quantities of the same kind.
+negative-potenz|Negative exponent|A negative exponent means reciprocal: x⁻¹ is 1/x, and x⁻² is 1/x².
+zehnerpotenz|Power of ten|A short way of writing very large or very small numbers: 10³ is 1000, and 10⁻³ is 0.001.
+wurzel|Square root|Asks for the number that gives x when multiplied by itself: the square root of 9 is 3. It undoes squaring.
+n-te-wurzel|nth root|The small number in the root sign says which root is meant: the cube root of 8 is 2, because 2 · 2 · 2 = 8.
+# --- Prozent und Einheiten --------------------------------------------------
+prozent|Percent sign|Means "out of a hundred": 25% is 25 out of 100, that is a quarter.
+grad|Degree sign|The unit for angles: a full turn is 360°. The same sign is also used for temperatures.
+entspricht|Corresponds-to sign|Says that two differently measured statements mean the same thing, for example 1 cm on the drawing ≙ 5 m in reality. It is common in German-language material and rare in English-language material, which writes the relation out in words.
+# --- Zahlenmengen -----------------------------------------------------------
+menge-natuerlich|Set of natural numbers|All the counting numbers 1, 2, 3, … Whether zero belongs to them is settled by each book for itself; when it is meant, one writes ℕ₀.
+menge-natuerlich-null|Natural numbers with zero|The same counting numbers as ℕ, with zero expressly included.
+menge-ganz|Set of integers|All numbers with no decimal places, negative ones included: …, −2, −1, 0, 1, 2, … The Z comes from the German word "Zahlen", meaning numbers.
+menge-rational|Set of rational numbers|All numbers that can be written as a fraction of two integers. The Q stands for quotient — every one of them is a quotient of two whole numbers.
+menge-reell|Set of real numbers|All the numbers on the number line, including those that are not fractions, such as the square root of 2 or π.
+menge-komplex|Set of complex numbers|Extends the real numbers by the imaginary unit i. In it even an equation like x² = −1 has a solution.
+menge-prim|Set of prime numbers|A short way of writing the set of all prime numbers 2, 3, 5, 7, …
+menge-reell-hoch-n|Real coordinate space|All lists of n real numbers: ℝ² is the plane, ℝ³ is space. A point in it has n coordinates.
+menge-quaternionen|Set of quaternions|An extension of the complex numbers with three imaginary units. With them the order of multiplication matters.
+koerper-k|Arbitrary field|A placeholder for "the real or the complex numbers", used when a statement holds for both and is to be written down only once. English-language texts more often write F for a field.
+# --- Vergleiche und Relationen ----------------------------------------------
+gleich|Equals sign|Says that what stands on the left and what stands on the right are the same. In an equation it is the condition a solution has to satisfy.
+ungleich|Not-equal sign|The crossed-out equals sign says that the two sides are different.
+kleiner|Less-than sign|The point faces the smaller number: 3 < 5 means "3 is less than 5".
+groesser|Greater-than sign|The point faces the smaller number: 5 > 3 means "5 is greater than 3".
+kleiner-gleich|Less-than-or-equal sign|Allows both: less than, or exactly as large as. So x ≤ 5 also permits x = 5.
+groesser-gleich|Greater-than-or-equal sign|Allows both: greater than, or exactly as large as. So x ≥ 0 also permits x = 0.
+viel-kleiner|Much less than|Says that one quantity hardly counts next to the other. How large the difference has to be is not laid down.
+viel-groesser|Much greater than|The counterpart to ≪: the left quantity is so much larger that the right one can be neglected.
+ungefaehr|Approximately equal|Marks a rounded or estimated value: π ≈ 3.14. It is expressly not an exact equals sign.
+identisch|Identity sign|Says that two expressions are equal for every value put in, not just for particular ones. In number theory it means equality of remainders.
+aehnlich|Tilde as a relation sign|Depending on the field it means "is similar to", "behaves like", or, in probability, "is distributed as".
+asymptotisch-gleich|Asymptotically equal|Says that two quantities almost agree, usually in the limit of very large or very small values.
+kongruent|Congruence sign|In geometry: the two figures can be laid exactly on top of each other. In algebra: the two structures are isomorphic, that is, built the same way.
+proportional|Proportionality sign|Says that two quantities keep a fixed ratio: if one doubles, so does the other.
+doteq|Dot equals sign|Used when a value is set by definition or as an approximation, rather than coming out of a calculation.
+soll-gleich|Must-equal sign|The exclamation mark above the equals sign means "this is required to be equal" — typical when setting a derivative to zero.
+# --- Algebra und Gleichungen ------------------------------------------------
+pq-formel|Quadratic formula for x² + px + q|The solution formula for a quadratic equation in the reduced form x² + px + q = 0. The plus-minus sign gives the two possible solutions. English-language courses have no separate name for it and use the general quadratic formula instead.
+diskriminante|Discriminant|The expression under the square root of the quadratic formula. Its sign tells you whether there are two, one, or no real solutions.
+gleichungskette|Chain of equations|Several rearranging steps written under one another, all lined up at the equals sign. That way you can see line by line what has changed.
+fallunterscheidung|Piecewise definition|The curly bracket says: depending on which condition holds on the right, the expression next to it on the left applies.
+unbekannte-x|The unknown x|The usual letter for the quantity you are looking for. Solving an equation means finding every value that makes the statement true when put in for x.
+folgt-daraus|Implication arrow|Says: from the statement on the left the one on the right follows. The other way round does not hold automatically.
+aequivalenzumformung|Equivalence arrow|Says that the line above and the line below have exactly the same solutions. When solving an equation, that is the permission to undo the step later.
+unterklammer|Underbrace|Brackets part of a formula from below and writes underneath what it means or what it is collected into.
+oberklammer|Overbrace|Like the underbrace, only with the explanation above the formula.
+# --- Funktionen -------------------------------------------------------------
+funktionswert|Function value|Read "f of x", it means the value the function f assigns to the number x. The brackets are not a multiplication.
+zuordnungspfeil|Maps-to arrow|The arrow with the bar at its tail shows what happens to a single number: x ↦ x² means "every number is mapped to its square".
+abbildungspfeil|Function arrow|Says which set the inputs come from and which set the results lie in: f from A to B.
+umkehrfunktion|Inverse function|Undoes what f did: first f, then f⁻¹ leads back to the starting value. The small −1 is not a reciprocal here.
+identitaet|Identity map|The map that leaves every value unchanged. It is the neutral building block when maps are composed.
+betrag|Absolute value|The distance of a number from zero, that is its value without a sign: the absolute value of −4 is 4.
+signum|Sign function|Returns only the sign: −1 for negative numbers, 0 at zero, and +1 for positive numbers.
+maximum|Maximum|The largest value of a set or of a function, if there is one.
+minimum|Minimum|The smallest value of a set or of a function, if there is one.
+# --- Exponential und Logarithmus --------------------------------------------
+eulersche-zahl|Euler's number e|A fixed number, about 2.718. It is the base at which the exponential function is its own derivative.
+e-funktion|Exponential function e^x|The exponential function to base e. It describes growth and decay in which the change is proportional to the amount currently there.
+exp-funktion|Written-out exponential|A spelled-out way of writing e to the power of something: exp(x) is the same as eˣ.
+natuerlicher-logarithmus|Natural logarithm|Asks: to what power must e be raised to give x? It undoes the exponential function.
+logarithmus|Logarithm|Asks: to what power must a be raised to give x? The small number below is the base.
+zehner-logarithmus|Base-10 logarithm|The logarithm to base 10, often used in the sciences: lg(1000) is 3. English-language texts usually write log for this; lg is the German-language spelling, and in computer science lg often means base 2 instead.
+# --- Trigonometrie ----------------------------------------------------------
+sinus|Sine|In a right triangle, the ratio of the opposite side to the hypotenuse. On the unit circle it is the height of the point belonging to the angle x.
+kosinus|Cosine|In a right triangle, the ratio of the adjacent side to the hypotenuse. On the unit circle it is the horizontal position of the point belonging to the angle x.
+tangens|Tangent|The ratio of the opposite side to the adjacent side, which is the same as sine divided by cosine. It gives the slope belonging to the angle.
+kotangens|Cotangent|The reciprocal of the tangent, that is cosine divided by sine.
+sekans|Secant|The reciprocal of the cosine. Common in English-language exercises; German schoolbooks rarely use it and write 1/cos instead.
+kosekans|Cosecant|The reciprocal of the sine. Like the secant, it is at home in English-language texts and rare in German ones.
+arkussinus|Arcsine|The inverse of the sine: given a ratio, it returns the angle that belongs to it.
+arkuskosinus|Arccosine|The inverse of the cosine: given a ratio, it returns the angle that belongs to it.
+arkustangens|Arctangent|The inverse of the tangent: given a slope, it returns the angle that belongs to it.
+sinus-hyperbolicus|Hyperbolic sine|A relative of the sine, built from exponential functions. It describes, for example, the shape of a hanging chain.
+kosinus-hyperbolicus|Hyperbolic cosine|The partner of the hyperbolic sine, likewise built from exponential functions.
+tangens-hyperbolicus|Hyperbolic tangent|Hyperbolic sine divided by hyperbolic cosine. Its values always lie between −1 and 1.
+pi-kreiszahl|Pi|A fixed number, about 3.14159. It says how many times the diameter of a circle fits into its circumference.
+# --- Grenzwerte -------------------------------------------------------------
+grenzwert|Limit|Asks which value a function approaches as x moves ever closer to the place given. The value itself need not be reached.
+unendlich|Infinity sign|Not a number, but shorthand for "beyond every bound". It appears at limits of integration, in limits, and with unbounded sets.
+pfeil-gegen|Tends-to arrow|In limits it is read "tends to": x → 0 means that x comes arbitrarily close to zero.
+limes-superior|Limit superior|The largest value a sequence keeps returning close to. It exists even when the sequence has no limit at all.
+limes-inferior|Limit inferior|The counterpart to the limit superior: the smallest value the sequence keeps returning close to.
+supremum|Supremum|The least upper bound of a set. Unlike the maximum, it need not belong to the set itself.
+infimum|Infimum|The greatest lower bound of a set. Unlike the minimum, it need not belong to the set itself.
+epsilon|Epsilon|Almost always stands for an arbitrarily small positive number. In limit proofs it is the distance you want to get below.
+delta-klein|Delta (lowercase)|In limit proofs the second small number: the distance on the x-axis that has to match the epsilon you were given.
+# --- Differentialrechnung ---------------------------------------------------
+ableitung-leibniz|Derivative in Leibniz notation|The change in y compared with the change in x, in the limit of arbitrarily small steps. That is the slope of the curve at a point.
+ableitung-strich|First derivative|The prime on the function name means "differentiated". f′(x) gives the slope of the curve at the point x.
+zweite-ableitung-strich|Second derivative|Differentiated twice: it describes how the slope itself changes, and so tells you about the curvature.
+zweite-ableitung-leibniz|Second derivative in Leibniz notation|The same second derivative, only in Leibniz notation. The exponents count how often it has been differentiated.
+differential-d|Differential d|The upright d marks the variable with respect to which you differentiate or integrate. It is an operator symbol, not a quantity you may cancel.
+partielle-ableitung|Partial derivative|For a function of several variables you differentiate with respect to one of them and hold the others fixed.
+partial-zeichen|Partial sign|The curly d shows that only one of several variables is being differentiated with respect to. In topology the same symbol denotes the boundary of a set.
+punkt-ableitung|Dot as a time derivative|A dot above the quantity means differentiation with respect to time. This notation is used mainly in physics.
+doppelpunkt-ableitung|Two dots as a second time derivative|Two dots mean differentiated twice with respect to time, giving for instance an acceleration.
+delta-differenz|Delta as a difference|The capital delta in front of a quantity means "change in": Δx is the difference between two x-values.
+nabla|Nabla operator|Collects all the partial derivatives into one symbol. Applied to a function it gives the gradient, that is the direction of steepest increase.
+# --- Integralrechnung -------------------------------------------------------
+bestimmtes-integral|Definite integral|The area between the curve and the x-axis from a to b, where area below the axis counts as negative. The symbol is a stretched S for "sum".
+unbestimmtes-integral|Indefinite integral|Looks for a function whose derivative is f — an antiderivative. Because a constant disappears on differentiating, a "+ C" always belongs with it.
+integrationskonstante|Constant of integration|The extra term in an indefinite integral. It stands for the fact that every antiderivative may be shifted by a fixed number.
+doppelintegral|Double integral|Integrates over a region in the plane instead of over a piece of the x-axis. The result is, for example, a volume.
+dreifachintegral|Triple integral|Integrates over a solid in space, that is over three directions at once.
+kurvenintegral|Closed contour integral|The circle on the integral sign says that the path is closed and ends back at its starting point.
+geschlossenes-flaechenintegral|Closed surface integral|Integrates over a closed surface, that is over the complete shell enclosing a solid.
+geschlossenes-volumenintegral|Closed volume integral|The threefold version with a circle: the region of integration is closed all the way round.
+# --- Folgen und Reihen ------------------------------------------------------
+summenzeichen|Summation sign|The capital sigma means "add all of these up". Below it stands where the counter starts, above it where it stops.
+produktzeichen|Product sign|The capital pi means "multiply all of these together" — the same idea as the summation sign, with times instead of plus.
+folgenglied|Term of a sequence|The nth term of a sequence. The index n numbers the terms; it is not an exponent.
+auslassungspunkte|Ellipsis on the baseline|Three dots on the baseline mean "and so on in the same pattern", as in 1, 2, 3, …
+auslassungspunkte-mitte|Centered ellipsis|The same meaning as the dots on the baseline, but at mid height — usual between operation signs, as in a + ⋯ + z.
+auslassungspunkte-senkrecht|Vertical ellipsis|In a column or a matrix it means "and so on downwards".
+auslassungspunkte-diagonal|Diagonal ellipsis|In a matrix it means "and so on along the diagonal".
+# --- Mengenlehre ------------------------------------------------------------
+element-von|Element sign|Says that something belongs to a set: x ∈ ℝ means "x is a real number".
+nicht-element-von|Not-an-element sign|The crossed-out element sign says that something does not belong to the set.
+enthaelt-element|Contains-as-element sign|The same as the element sign, only read the other way round: the set contains the element.
+teilmenge|Subset sign|Says that every element of the left set also lies in the right one.
+teilmenge-oder-gleich|Subset or equal|Every element of the left set lies in the right one; the two sets may also be equal.
+echte-teilmenge|Proper subset|The left set lies entirely inside the right one and is expressly smaller than it.
+obermenge|Superset sign|The mirrored subset sign: the left set contains the right one.
+obermenge-oder-gleich|Superset or equal|The left set contains the right one; the two sets may also be equal.
+keine-teilmenge|Not a subset|Says that at least one element of the left set does not lie in the right one.
+vereinigung|Union sign|Puts two sets together into one: it holds everything that occurs in at least one of them.
+schnitt|Intersection sign|Keeps only what occurs in both sets at once.
+grosse-vereinigung|Big union sign|Takes the union not just of two but of any number of sets at once — the way the summation sign collects many terms.
+grosser-schnitt|Big intersection sign|Takes the intersection over any number of sets: only what occurs in all of them at once remains.
+mengendifferenz|Set difference|A ∖ B holds everything in A that is not also in B. It is read "A without B" or "A minus B".
+komplement|Complement|Everything that lies outside the set named, measured against a universal set agreed on beforehand.
+leere-menge|Empty set|The set that contains no element at all.
+leere-menge-variante|Empty set (rounded form)|The same as the other empty-set sign, only in the rounded shape that many books prefer.
+potenzmenge|Power set|The set of all subsets of M, the empty set and M itself included. If M has n elements, the power set has 2ⁿ.
+maechtigkeit|Cardinality|The number of elements of a set. For infinite sets it measures how large the infinity is.
+kartesisches-produkt|Cartesian product|Forms all ordered pairs taking one element from the first set and one from the second. This is how ℝ and ℝ give the plane ℝ².
+aleph|Aleph-null|The cardinality of the natural numbers, that is the smallest kind of infinity. Larger infinities exist as well.
+# --- Logik ------------------------------------------------------------------
+fuer-alle|Universal quantifier|The upside-down A means "for all". It says that the statement after it holds without exception.
+es-existiert|Existential quantifier|The mirrored E means "there is at least one". It says that at least one case satisfies the statement.
+es-existiert-nicht|Nonexistence quantifier|The crossed-out existential quantifier says that there is no such case at all.
+und|Logical and|Joins two statements so that the whole is true only when both of them are true.
+oder|Logical or|Joins two statements so that the whole is true as soon as at least one is true. Both at once is allowed.
+nicht|Negation sign|Turns the truth value around: true becomes false and false becomes true.
+folgt|Implies sign|Says: if the statement on the left is true, then so is the one on the right. It says nothing about the other direction.
+genau-dann-wenn|If-and-only-if arrow|The double arrow pointing both ways: the two statements are equivalent, each holds exactly when the other does.
+folgt-aus|Is-implied-by arrow|The reverse direction of the implies sign: the statement on the left follows from the one on the right.
+beweisbar|Turnstile|Says that the statement on the right can be derived from the assumptions on the left using the permitted steps.
+modelliert|Double turnstile|Says that the statement on the right is actually true in the model on the left. It is the meaning-side counterpart to the turnstile.
+folglich|Therefore sign|Three dots arranged as an upward triangle: they introduce the conclusion.
+weil|Because sign|The therefore sign turned upside down: it introduces the reason.
+beweisende|End-of-proof square|The filled square at the end of a line means "the proof ends here". It is also called a tombstone; the older way of writing it is QED.
+wahr|Verum|Stands for the statement that is always true.
+falsch|Falsum|Stands for the statement that is always false. In geometry the same symbol means "is perpendicular to".
+# --- Vektorrechnung ---------------------------------------------------------
+vektorpfeil|Vector arrow|The small arrow above the letter says: this is not a single number but a quantity with a direction and a length.
+vektor-fett|Boldface vector|Instead of an arrow, many books simply set vectors in bold. The meaning is the same.
+spaltenvektor|Column vector|The coordinates of a vector written under one another in brackets. Each row is one direction of space.
+norm|Norm|The length of a vector. The double bars tell it apart from the absolute value of a single number.
+skalarprodukt|Dot product|Multiplies two vectors into a single number. If that number is zero, the vectors are perpendicular to each other.
+kreuzprodukt|Cross product|Multiplies two vectors in space into a new vector that is perpendicular to both of them.
+inneres-produkt|Inner product in angle brackets|The angle brackets combine two vectors into a single number — the general way of writing the dot product.
+einheitsvektor|Unit vector|The hat marks a vector of length 1. All it carries is the direction.
+verbindungsvektor|Vector from one point to another|The vector pointing from the point A to the point B. The arrow above the two letters gives the direction.
+# --- Geometrie --------------------------------------------------------------
+senkrecht|Perpendicular sign|Says that two lines, vectors or planes stand at a right angle to each other.
+parallel|Parallel sign|Says that two lines or planes have the same direction and therefore never meet.
+# --- Matrizen ---------------------------------------------------------------
+matrix-runde-klammern|Matrix in round brackets|A rectangular array of numbers in round brackets. Rows and columns have a fixed meaning, and the order matters.
+matrix-eckige-klammern|Matrix in square brackets|The same matrix, only set in square brackets. Which bracket shape is used is a matter of the book's taste.
+determinante-matrix|Determinant|Vertical bars instead of brackets mean: not the matrix but its determinant — a single number that gives, among other things, the area factor.
+determinante-operator|Determinant written out|The same number as with the vertical bars, only written as a function name. If it is zero, the matrix cannot be inverted.
+matrix-doppelstriche|Matrix norm|Double vertical bars stand for the norm of a matrix, that is a measure of its "size".
+matrix-ohne-klammern|Array without brackets|The same array, only without enclosing brackets — useful when the brackets come from outside.
+transponierte|Transpose|Rows and columns are swapped: the first row becomes the first column.
+inverse-matrix|Inverse matrix|The matrix that undoes A. Multiply the two and you get the identity matrix.
+einheitsmatrix|Identity matrix|The matrix with ones on the diagonal and zeros elsewhere. In matrix multiplication it acts like the number 1.
+rang|Rank|The number of genuinely independent rows of a matrix. It says how many directions the map leaves over. The symbol shows the German abbreviation rang; English-language texts write rank.
+dimension|Dimension|The number of directions a vector space has, that is how many coordinates a point in it needs.
+spur|Trace|The sum of the numbers on the main diagonal of a square matrix.
+kern|Kernel|All the inputs that the map sends to zero. If the kernel is zero alone, the map is one-to-one.
+bild|Image|All the values the map actually takes.
+tabellenraster|Free array|A grid of rows and columns without fixed brackets, in which you set the alignment of each column yourself.
+# --- Geometrie --------------------------------------------------------------
+winkel|Angle sign|Denotes an angle: ∠ABC is the angle at the point B between the segments BA and BC.
+gemessener-winkel|Measured angle|Like the angle sign, but stressing that the measured value is meant rather than the figure.
+strecke|Line segment|The bar over two point names means the segment between them, or its length.
+dreieck|Triangle|Placed before three point names it stands for the triangle they span: △ABC.
+kreis-symbol|Circle|A circle as a figure, mostly in geometric sketches and labels.
+quadrat-figur|Square|A quadrilateral with four equal sides and four right angles. The same symbol also ends a proof.
+pfeil-gerade|Line through two points|The double arrow over the point names means the whole line, carrying on in both directions.
+# --- Stochastik -------------------------------------------------------------
+wahrscheinlichkeit|Probability|The probability that the event A occurs. It always lies between 0 and 1.
+bedingte-wahrscheinlichkeit|Conditional probability|The probability of A given that B has already occurred. The vertical bar is read "given".
+gegenereignis|Complementary event|The bar over the event name means "A does not occur". Together, A and its complement have probability 1.
+erwartungswert|Expected value|The value you would expect on average over very many repetitions.
+varianz|Variance|A measure of how widely the values scatter around the expected value. Its square root is the standard deviation.
+varianz-sigma-quadrat|Variance as sigma squared|The same variance, only written as the square of the standard deviation.
+mittelwert|Mean (x-bar)|The average of a set of measurements: all values added up and divided by how many there are.
+normalverteilung|Normal distribution|The bell curve, fixed by its mean and its variance. A great many natural measurements are distributed roughly like this.
+verteilt-wie|Is-distributed-as sign|Here the tilde is read "is distributed as", and what stands on the right names the distribution of the random variable.
+kovarianz|Covariance|Measures whether two random variables tend to be large together and small together.
+relative-haeufigkeit|Sample proportion|The hat marks a value estimated from data. p-hat is the proportion observed, not the true probability.
+# --- Kombinatorik -----------------------------------------------------------
+fakultaet|Factorial|The exclamation mark means: multiply together all the numbers from 1 to n. 4! is 1 · 2 · 3 · 4 = 24.
+binomialkoeffizient|Binomial coefficient|Read "n choose k", it counts in how many ways k things can be picked out of n when the order does not matter.
+# --- Zahlentheorie ----------------------------------------------------------
+teilt|Divides sign|The vertical bar means "divides": a ∣ b says that b is divisible by a with no remainder, as 3 divides 12.
+teilt-nicht|Does-not-divide sign|The crossed-out bar says that the division leaves a remainder.
+modulo|Modulo|Asks for the remainder on division: 17 mod 5 is 2.
+kongruenz-modulo|Congruence modulo n|Says that a and b leave the same remainder when divided by n.
+ggt|Greatest common divisor|The largest number that divides both numbers with no remainder. It is written gcd; German-language material writes ggT.
+kgv|Least common multiple|The smallest number that has both numbers as divisors. You need it to put fractions over a common denominator. The symbol shows the German abbreviation kgV; English-language texts write lcm.
+abrunden|Floor brackets|Give the largest whole number that is not greater than x. For positive numbers that simply means dropping the decimals.
+aufrunden|Ceiling brackets|Give the smallest whole number that is not less than x.
+eulersche-phi|Euler's totient function|Counts how many of the numbers from 1 to n share no divisor with n.
+# --- Komplexe Zahlen --------------------------------------------------------
+imaginaere-einheit|Imaginary unit i|The number whose square is −1. With it, the square root of any negative number can be written down.
+realteil|Real part|The ordinary number part of a complex number, that is the part without i.
+imaginaerteil|Imaginary part|The factor in front of the i of a complex number — itself an ordinary real number.
+konjugiert-komplex|Complex conjugate|The same number with the sign of the imaginary part reversed. Multiply the two and the result is a real number.
+betrag-komplex|Modulus of a complex number|The distance of the number from the origin in the complex plane.
+argument-komplex|Argument|The angle at which the complex number lies as seen from the origin.
+eulersche-formel|Exponential form|Writes a complex number by its angle instead of by real and imaginary part, which is why it is also called the polar form. It ties the exponential function to circular motion.
+# --- Vektoranalysis ---------------------------------------------------------
+gradient|Gradient|The vector pointing in the direction in which a function rises most steeply. Its length says how steep that rise is.
+divergenz|Divergence|Measures how strongly something flows out of a point or into it.
+rotation|Curl|Measures how strongly a flow field turns around a point. The symbol shows the German abbreviation rot; English-language texts write curl.
+laplace-operator|Laplace operator|The sum of the second partial derivatives. It describes how far a value departs from the average of its surroundings.
+flaechenelement|Surface element|The tiny piece of surface that a surface integral adds up over.
+volumenelement|Volume element|The tiny piece of volume that a volume integral adds up over.
+# --- Abstrakte Algebra ------------------------------------------------------
+direkte-summe|Circled plus|Stands for an addition that is not the ordinary one — the direct sum of vector spaces, say, or exclusive or.
+tensorprodukt|Circled times|Stands for a multiplication that is not the ordinary one, usually the tensor product.
+grosse-direkte-summe|Big circled plus|Collects any number of direct sums at once, the way the summation sign collects many terms.
+erzeugnis|Generated subgroup|The angle brackets mean: everything that the element inside them produces under the operation.
+faktorgruppe|Integers modulo n|The integers collected by the remainder they leave on division by n. Infinitely many numbers become n classes.
+fraktur-algebra|Fraktur letter|In algebra the blackletter typeface marks particular objects, such as Lie algebras or ideals, and tells them apart from the group they belong to.
+kalligrafisch|Calligraphic letter|The flowing script marks operators, systems of sets or functionals — objects, that is, which themselves handle functions.
+# --- Topologie und hoehere Analysis -----------------------------------------
+abschluss|Closure of a set|The set together with every point that can be approached arbitrarily closely from inside it.
+inneres|Interior of a set|All points of the set that still have a whole piece of the set around them — the boundary does not belong to it.
+rand-menge|Boundary of a set|The points that have both points of the set and points outside it arbitrarily close by.
+# --- Numerik ----------------------------------------------------------------
+landau-o|Big-O notation|Says how fast something grows at most, without naming constant factors. It is used for running times and for error bounds.
+maschinengenauigkeit|Epsilon (lunate form)|The second way of writing epsilon. It means the same thing: a very small positive number, such as the computing accuracy of a machine.
+# --- Griechische Buchstaben -------------------------------------------------
+alpha|Alpha|The first Greek letter. In mathematics usually an angle, in statistics the significance level.
+beta|Beta|The second Greek letter, in geometry usually the second angle of a triangle.
+gamma-klein|Gamma|The third Greek letter, and in triangles the third angle.
+zeta|Zeta|The sixth Greek letter, known above all from the Riemann zeta function.
+eta|Eta|The seventh Greek letter, often an efficiency or a step size.
+theta|Theta|Frequently used for angles, especially in polar coordinates, and in statistics for an unknown parameter.
+theta-variante|Theta (variant form)|The same meaning as the upright theta, only in the other way of writing it.
+iota|Iota|The ninth Greek letter, rare in mathematics and mostly used for an inclusion map.
+kappa|Kappa|Often stands for a curvature or a condition number.
+kappa-variante|Kappa (variant form)|The second way of writing kappa, used when both forms mean different things in the same text.
+lambda-klein|Lambda|In linear algebra an eigenvalue, that is the factor by which a matrix stretches a particular vector. In probability a rate, in analysis a parameter.
+my|Mu|In probability the expected value or the mean of a population, in measure theory a measure.
+ny|Nu|The thirteenth Greek letter; it looks much like a Latin v and is often used for frequencies.
+xi-klein|Xi|Used as the name of an intermediate point, for instance in the mean value theorem.
+omicron|Omicron|The fifteenth Greek letter. It looks like a Latin o, which is why it is hardly ever used.
+rho|Rho|Stands for densities, for the radius in polar coordinates, and in statistics for the correlation coefficient, which lies between −1 and 1.
+rho-variante|Rho (variant form)|The second way of writing rho, with the same meaning.
+sigma-klein|Sigma (lowercase)|In statistics the standard deviation, that is how far the values typically depart from the mean. In algebra the same letter denotes a permutation.
+sigma-variante|Final sigma|The shape lowercase sigma takes at the end of a word in Greek. In mathematics it hardly ever appears.
+tau|Tau|Used for times and time constants, and in topology for the collection of open sets.
+ypsilon-klein|Upsilon|The twentieth Greek letter, seldom used in mathematics.
+phi|Phi|Stands for angles, for the golden ratio, or for a map.
+phi-variante|Phi (variant form)|The same role as the upright phi. In German school mathematics this is the usual shape for naming an angle.
+chi|Chi|Known from the chi-squared test and as a name for an indicator function.
+psi|Psi|Used for angles, for wave functions and for auxiliary maps.
+omega-klein|Omega (lowercase)|The last Greek letter. It stands for angular frequencies and for a single outcome of a random experiment.
+pi-variante|Pi (variant form)|A second way of writing lowercase pi, used when the ordinary shape is already taken for the circle constant.
+gamma-gross|Gamma (uppercase)|Known from the gamma function, which continues the factorial to numbers that are not whole.
+delta-gross|Delta (uppercase)|In front of a quantity it means "change in". In the analysis of several variables it is the Laplace operator.
+theta-gross|Theta (uppercase)|Used in computer science for an exact order of growth, and in statistics for the parameter space.
+lambda-gross|Lambda (uppercase)|Usually stands for a diagonal matrix of eigenvalues.
+xi-gross|Xi (uppercase)|The capital letter xi, seldom used in mathematics.
+pi-gross|Pi (uppercase)|Rare as a letter; as a symbol the capital pi stands for a product over many factors.
+sigma-gross|Sigma (uppercase)|Rare as a letter; as a symbol the capital sigma stands for a sum over many terms.
+ypsilon-gross|Upsilon (uppercase)|The capital letter upsilon, hardly ever used in mathematics.
+phi-gross|Phi (uppercase)|In probability it stands for the cumulative distribution function of the standard normal distribution.
+psi-gross|Psi (uppercase)|The capital letter psi, used for potentials and auxiliary functions.
+omega-gross|Omega (uppercase)|The last capital Greek letter. In probability it stands for the sample space, that is the set of all possible outcomes of a random experiment.
+# --- Notation und Struktur --------------------------------------------------
+klammer-rund|Round brackets|Group together what is to be worked out first. The automatic form grows with what is inside it.
+klammer-geschweift|Curly brackets|List the elements of a set. The order in which they stand does not matter.
+klammer-eckig|Square brackets|Usually denote a closed interval: all numbers from a to b, the endpoints included.
+text-in-formel|Text inside a formula|Sets ordinary words upright inside a formula. Without this, a formula reads every letter as a variable of its own.
+abstand-duenn|Thin space|A narrow gap that separates symbols visually. It is usual between the integrand and the d of the integration variable.
+abstand-quad|Quad space|A clearly visible gap, mostly used to set a side condition apart from the formula.
+abstand-doppelquad|Double quad space|The gap twice as wide, for when a single one looks too tight.
+fett-symbol|Bold symbol|Sets Greek letters in bold as well. In vector work, bold type often marks a vector.
+tilde-akzent|Tilde accent|A wavy line above the quantity. It usually marks a modified or approximated version of that same quantity.
+tilde-breit|Wide tilde|The same tilde, but drawn across a longer expression.
+dach-akzent|Hat accent|A hat above the quantity. In statistics it marks an estimated value, in vector work a vector of length 1.
+dach-breit|Wide hat|The same hat, but drawn across a longer expression.
+akut-akzent|Acute accent|A stroke rising to the right above the quantity. It has no fixed mathematical meaning and serves to tell quantities apart.
+gravis-akzent|Grave accent|A stroke falling to the right above the quantity; like the acute, purely a mark of distinction.
+breve-akzent|Breve accent|A small arc above the quantity, likewise only there to tell things apart.
+haken-akzent|Check accent|A small v above the quantity. In some fields it marks a dual or transformed version.
+strich-akzent|Prime accent|The raised stroke. On a function it means the derivative; on the name of a point it means a second, related object.
+unterstrich|Underline|A line under the quantity. It emphasizes, or marks a vector or a lower bound, depending on the field.
+gruppenbogen-oben|Arc above|An arc drawn over several symbols that gathers them into one unit. In geometry it stands for an arc of a circle.
+streckensymbol|Segment symbol|A bar with end marks above two point names. It means the segment between those points.
+pfeil-links|Left arrow|Shows a direction or an assignment going from right to left.
+langer-pfeil|Long right arrow|The same arrow as the short one, only set wider — useful when something is written above the arrow.
+beschrifteter-pfeil|Labeled arrow|An arrow with a label above it, usually the name of the map that carries out the step.
+doppelpfeil-links-rechts|Arrow in both directions|Shows that the relation holds in both directions.
+pfeil-oben|Up arrow|Shows growth or approach from below; in tables and diagrams it also just marks a direction.
+pfeil-unten|Down arrow|Shows decrease or approach from above.
+pfeil-links-ueber|Arrow above an expression|An arrow pointing left above two point names, usually a vector in the opposite direction.
+keine-obermenge|Not a superset|Says that the left set does not contain the whole of the right one.
+echte-obermenge|Proper superset|The left set contains the whole of the right one and is expressly larger than it.
+entweder-oder|Exclusive or|True exactly when precisely one of the two statements is true — not when both are.
+nicht-und|Not-and (NAND)|True whenever the two statements are not both true at the same time.
+verband-oder|Join (curly or)|In lattice theory the sign for the least upper bound of two elements.
+verband-und|Meet (curly and)|Its counterpart: the greatest lower bound of two elements.
+kreis-im-kreis|Circled circle|Another freely assigned operation sign, whose meaning is fixed by the text.
+kreis-schraegstrich|Circled slash|Usually stands for a division that is not the ordinary one, such as dividing element by element.
+gegen-ableitung|Reversed turnstile|The mirrored turnstile; in category theory it means "is left adjoint to".
+gleich-mit-punkten|Equals with two dots|Another sign for approximate or defining equality; which of the two is meant is fixed by the text.
+realteil-fraktur|Real part (blackletter)|The blackletter R as a short symbol for the real part of a complex number.
+imaginaerteil-fraktur|Imaginary part (blackletter)|The blackletter I as a short symbol for the imaginary part of a complex number.
+kappa-gross|Kappa (uppercase)|The capital Greek letter kappa. It looks like a Latin K and is therefore hardly ever used; KaTeX in fact sets it as a Latin K.

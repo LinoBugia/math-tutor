@@ -1,0 +1,65 @@
+{
+  "finalAnswerMarkdown": "$x = 5$",
+  "solutionSteps": [
+    {
+      "title": "Isolate the constant",
+      "derivationMarkdown": "$3x + 7 = 22 \\Rightarrow 3x = 22 - 7$",
+      "justificationMarkdown": "Subtract $7$ on both sides. The inverse of $+7$ is $-7$, not $+7$."
+    },
+    {
+      "title": "Simplify",
+      "derivationMarkdown": "$3x = 15$",
+      "justificationMarkdown": "Evaluate the difference on the right-hand side."
+    },
+    {
+      "title": "Divide by the coefficient",
+      "derivationMarkdown": "$x = \\frac{15}{3} = 5$",
+      "justificationMarkdown": "Divide both sides by $3$; $3 \\neq 0$, so the step is an equivalence."
+    }
+  ],
+  "alternativeApproaches": [
+    {
+      "title": "Guess and verify",
+      "outlineMarkdown": "Substitute small integers until both sides agree, then argue uniqueness.",
+      "tradeoffsMarkdown": "Fast here, but it does not generalise and needs a uniqueness argument."
+    }
+  ],
+  "verification": {
+    "method": "substitution",
+    "result": "passed",
+    "detailsMarkdown": "$3 \\cdot 5 + 7 = 15 + 7 = 22$, which is the right-hand side."
+  },
+  "topics": [
+    "Linear equations",
+    "Equivalence transformations"
+  ],
+  "prerequisites": [
+    "Inverse operations",
+    "Arithmetic with integers"
+  ],
+  "commonMistakes": [
+    {
+      "mistakeMarkdown": "Adding $7$ instead of subtracting it: $3x = 29$.",
+      "whyItFailsMarkdown": "The inverse of $+7$ is $-7$; adding moves the equation further from $x$.",
+      "diagnosticHintMarkdown": "Ask which operation currently surrounds $x$ and what undoes it."
+    }
+  ],
+  "tutorBriefing": {
+    "learningObjectiveMarkdown": "The learner should recognise that an equivalence transformation uses the inverse operation.",
+    "recommendedScaffolding": [
+      "First ask which operations still surround $x$.",
+      "Then ask what undoes each of them."
+    ],
+    "questionsToAsk": [
+      "What happens to the left-hand side if you subtract $7$?",
+      "How can you check your result without redoing the derivation?"
+    ],
+    "doNotRevealImmediately": [
+      "The value $x = 5$."
+    ]
+  },
+  "symbolClasses": [
+    "gleichungen-und-ungleichungen",
+    "zahlen-und-rechenoperationen"
+  ]
+}

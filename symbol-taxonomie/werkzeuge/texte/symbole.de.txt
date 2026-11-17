@@ -1,0 +1,361 @@
+# Anzeigetexte der Symbole, Sprache: de. Pipe-getrennt.
+# Spalten: id | label | explanation
+#
+# Die Kennungen kommen aus werkzeuge/symbole.quelle.txt; eine unbekannte Kennung
+# ist ein Baufehler, keine Auslassung. Ein leeres Feld heisst "in dieser Sprache
+# nicht uebersetzt" — fuer die deklarierte Fallback-Sprache ist das ein Fehler.
+#
+# --- Grundrechenarten -------------------------------------------------------
+plus|Pluszeichen|Verbindet zwei Zahlen zu ihrer Summe: 3 + 4 sind 7. Es steht fuer das Zusammenzaehlen.
+minus|Minuszeichen|Zieht die zweite Zahl von der ersten ab: 7 − 4 sind 3. Vor einer einzelnen Zahl macht es sie negativ.
+mal-punkt|Malpunkt|Der Punkt auf halber Hoehe bedeutet "mal": a · b ist das Produkt der beiden Zahlen. Zwischen Buchstaben laesst man ihn meist ganz weg.
+mal-kreuz|Malkreuz|Ein zweites Zeichen fuer "mal", vor allem in der Unterstufe und bei Angaben wie 3 × 4 Meter. Bei Vektoren bedeutet dasselbe Zeichen das Kreuzprodukt.
+geteilt-durch|Geteiltzeichen|Bedeutet "geteilt durch": 12 ÷ 3 sind 4. Im deutschen Unterricht steht dafuer meist der Doppelpunkt oder ein Bruchstrich.
+doppelpunkt-geteilt|Doppelpunkt als Geteiltzeichen|In deutschen Schulbuechern das uebliche Zeichen fuer "geteilt durch": 12 : 3 sind 4.
+plusminus|Plus-Minus-Zeichen|Sagt, dass beide Vorzeichen gelten: x = ±3 heisst x = 3 oder x = −3. In Loesungsformeln steht es fuer die zwei moeglichen Loesungen.
+minusplus|Minus-Plus-Zeichen|Das Gegenstueck zu ±: wo dort Plus steht, steht hier Minus. Beide zusammen benutzt man, wenn zwei Vorzeichen immer entgegengesetzt sein sollen.
+verknuepfungsstern|Stern als Verknuepfung|Ein Platzhalter fuer irgendeine Rechenvorschrift, wenn weder Plus noch Mal gemeint ist. Man liest ihn "verknuepft mit"; was er bedeutet, steht im Text daneben.
+verknuepfungskreis|Verknuepfungskreis|Zwischen zwei Funktionen bedeutet er Hintereinanderausfuehrung: (f ∘ g)(x) heisst erst g anwenden, dann f. In der Algebra steht er allgemein fuer eine Verknuepfung.
+punkt-operator|Ausgefuellter Punkt|Ein weiteres Zeichen fuer eine Verknuepfung oder ein Produkt, wenn der normale Malpunkt schon anders vergeben ist.
+stern-operator|Sternoperator|Wie der Verknuepfungsstern ein frei belegbares Rechenzeichen; welche Rechnung gemeint ist, legt der Text fest.
+kreis-punkt|Kreis mit Punkt|Ein eigenes Verknuepfungszeichen, das man waehlt, wenn in derselben Rechnung schon mehrere Rechenarten vorkommen.
+# --- Bruchrechnung ----------------------------------------------------------
+bruch|Bruch|Der Bruchstrich bedeutet "geteilt durch": oben steht der Zaehler, unten der Nenner. Er sagt, in wie viele Teile geteilt und wie viele davon genommen werden.
+bruch-gross|Grosser Bruch|Derselbe Bruch, nur in voller Groesse gesetzt, auch mitten in einer Zeile. Das ist reine Optik, mathematisch aendert sich nichts.
+gemischte-zahl|Gemischte Zahl|Eine ganze Zahl und ein Bruch nebeneinander, gemeint ist ihre Summe: 2½ sind zweieinhalb.
+kehrwert|Kehrwert|Der Kehrwert entsteht, wenn man Zaehler und Nenner tauscht. Durch einen Bruch teilen heisst, mit seinem Kehrwert zu multiplizieren.
+# --- Potenzen und Wurzeln ---------------------------------------------------
+potenz|Potenz|Die kleine Hochzahl sagt, wie oft die Grundzahl mit sich selbst multipliziert wird: x³ ist x · x · x.
+quadrat|Quadrat|Die Hochzahl 2 bedeutet "mal sich selbst": x² ist x · x. Man liest es "x Quadrat".
+index|Index|Die kleine tiefgestellte Zahl ist keine Rechnung, sondern eine Nummer: x₁, x₂, x₃ sind verschiedene Groessen derselben Sorte.
+negative-potenz|Negative Hochzahl|Eine negative Hochzahl bedeutet Kehrwert: x⁻¹ ist 1/x und x⁻² ist 1/x².
+zehnerpotenz|Zehnerpotenz|Kurzschreibweise fuer sehr grosse oder sehr kleine Zahlen: 10³ ist 1000, 10⁻³ ist 0,001.
+wurzel|Quadratwurzel|Fragt nach der Zahl, die mit sich selbst multipliziert x ergibt: die Wurzel aus 9 ist 3. Sie macht das Quadrieren rueckgaengig.
+n-te-wurzel|n-te Wurzel|Die kleine Zahl im Wurzelhaken sagt, welche Wurzel gemeint ist: die dritte Wurzel aus 8 ist 2, weil 2 · 2 · 2 = 8 ist.
+# --- Prozent und Einheiten --------------------------------------------------
+prozent|Prozentzeichen|Bedeutet "von hundert": 25 % sind 25 von 100, also ein Viertel.
+grad|Gradzeichen|Die Einheit fuer Winkel: ein voller Kreis hat 360°. Dasselbe Zeichen steht auch bei Temperaturen.
+entspricht|Entspricht-Zeichen|Sagt, dass zwei unterschiedlich gemessene Angaben dasselbe bedeuten, etwa 1 cm auf der Zeichnung ≙ 5 m in Wirklichkeit.
+# --- Zahlenmengen -----------------------------------------------------------
+menge-natuerlich|Menge der natuerlichen Zahlen|Alle Zaehlzahlen 1, 2, 3, … Ob die Null dazugehoert, legt jedes Buch selbst fest; ist sie gemeint, schreibt man ℕ₀.
+menge-natuerlich-null|Natuerliche Zahlen mit Null|Dieselben Zaehlzahlen wie ℕ, die Null ausdruecklich eingeschlossen.
+menge-ganz|Menge der ganzen Zahlen|Alle Zahlen ohne Nachkommastellen, auch die negativen: …, −2, −1, 0, 1, 2, … Das Z kommt von "Zahlen".
+menge-rational|Menge der rationalen Zahlen|Alle Zahlen, die sich als Bruch aus zwei ganzen Zahlen schreiben lassen. Das Q kommt vom lateinischen quotiens, "Verhaeltnis".
+menge-reell|Menge der reellen Zahlen|Alle Zahlen auf dem Zahlenstrahl, also auch die, die kein Bruch sind, etwa Wurzel 2 oder π.
+menge-komplex|Menge der komplexen Zahlen|Erweitert die reellen Zahlen um die imaginaere Einheit i. Darin hat auch eine Gleichung wie x² = −1 eine Loesung.
+menge-prim|Menge der Primzahlen|Kurzschreibweise fuer alle Primzahlen 2, 3, 5, 7, …
+menge-reell-hoch-n|Reeller Raum|Alle Listen aus n reellen Zahlen: ℝ² ist die Ebene, ℝ³ der Raum. Ein Punkt darin hat n Koordinaten.
+menge-quaternionen|Menge der Quaternionen|Eine Erweiterung der komplexen Zahlen mit drei imaginaeren Einheiten. Bei ihnen kommt es auf die Reihenfolge der Multiplikation an.
+koerper-k|Beliebiger Koerper|Ein Platzhalter fuer "die reellen oder die komplexen Zahlen", wenn eine Aussage fuer beide gilt und man sie nur einmal aufschreiben will.
+# --- Vergleiche und Relationen ----------------------------------------------
+gleich|Gleichheitszeichen|Sagt, dass links und rechts dasselbe steht. Bei einer Gleichung ist es die Bedingung, die eine Loesung erfuellen muss.
+ungleich|Ungleichheitszeichen|Das durchgestrichene Gleichheitszeichen sagt, dass die beiden Seiten verschieden sind.
+kleiner|Kleiner-Zeichen|Die Spitze zeigt zur kleineren Zahl: 3 < 5 heisst "3 ist kleiner als 5".
+groesser|Groesser-Zeichen|Die Spitze zeigt zur kleineren Zahl: 5 > 3 heisst "5 ist groesser als 3".
+kleiner-gleich|Kleiner-oder-gleich|Laesst beides zu: kleiner als oder genauso gross wie. x ≤ 5 erlaubt also auch x = 5.
+groesser-gleich|Groesser-oder-gleich|Laesst beides zu: groesser als oder genauso gross wie. x ≥ 0 erlaubt also auch x = 0.
+viel-kleiner|Viel kleiner als|Sagt, dass eine Groesse gegenueber der anderen kaum ins Gewicht faellt. Wie gross der Unterschied genau sein muss, ist nicht festgelegt.
+viel-groesser|Viel groesser als|Das Gegenstueck zu ≪: die linke Groesse ist so viel groesser, dass die rechte vernachlaessigt werden kann.
+ungefaehr|Ungefaehr-gleich|Zeigt einen gerundeten oder geschaetzten Wert an: π ≈ 3,14. Es ist ausdruecklich kein exaktes Gleichheitszeichen.
+identisch|Identisch-Zeichen|Sagt, dass zwei Ausdruecke fuer jede Einsetzung gleich sind, nicht nur fuer bestimmte. In der Zahlentheorie bedeutet es Gleichheit beim Rest.
+aehnlich|Tilde als Relationszeichen|Bedeutet je nach Gebiet "ist aehnlich zu", "verhaelt sich wie" oder in der Stochastik "ist so verteilt wie".
+asymptotisch-gleich|Asymptotisch gleich|Sagt, dass zwei Groessen fast uebereinstimmen, meist im Grenzfall sehr grosser oder sehr kleiner Werte.
+kongruent|Kongruenzzeichen|In der Geometrie: die beiden Figuren sind deckungsgleich. In der Algebra: die beiden Strukturen sind isomorph, also gleich gebaut.
+proportional|Proportionalitaetszeichen|Sagt, dass zwei Groessen im festen Verhaeltnis stehen: verdoppelt sich die eine, verdoppelt sich auch die andere.
+doteq|Punkt-Gleichheitszeichen|Wird benutzt, wenn ein Wert per Definition oder naeherungsweise gesetzt wird, statt sich aus einer Rechnung zu ergeben.
+soll-gleich|Soll-gleich-Zeichen|Das Ausrufezeichen ueber dem Gleichheitszeichen heisst "das soll gleich sein" — typisch beim Nullsetzen einer Ableitung.
+# --- Algebra und Gleichungen ------------------------------------------------
+pq-formel|pq-Formel|Die Loesungsformel fuer eine quadratische Gleichung der Form x² + px + q = 0. Das Plus-Minus liefert die beiden moeglichen Loesungen.
+diskriminante|Diskriminante|Der Ausdruck unter der Wurzel der Mitternachtsformel. Sein Vorzeichen verraet, ob es zwei, eine oder keine reelle Loesung gibt.
+gleichungskette|Gleichungskette|Mehrere Umformungsschritte untereinander, alle am Gleichheitszeichen ausgerichtet. So sieht man Zeile fuer Zeile, was sich geaendert hat.
+fallunterscheidung|Fallunterscheidung|Die geschweifte Klammer sagt: je nachdem, welche Bedingung rechts zutrifft, gilt der Ausdruck links daneben.
+unbekannte-x|Unbekannte x|Der uebliche Buchstabe fuer die gesuchte Groesse. Eine Gleichung zu loesen heisst, alle Werte zu finden, die fuer x eingesetzt eine wahre Aussage ergeben.
+folgt-daraus|Folgerungspfeil|Sagt: aus der Aussage links folgt die rechts. Umgekehrt gilt das nicht automatisch.
+aequivalenzumformung|Aequivalenzpfeil|Sagt, dass die Zeile darueber und die darunter dieselben Loesungen haben. Beim Gleichungsloesen ist das die Erlaubnis, den Schritt spaeter rueckwaerts zu gehen.
+unterklammer|Unterklammer|Klammert einen Teil der Formel von unten ein und schreibt darunter, was er bedeutet oder wozu er zusammengefasst wird.
+oberklammer|Oberklammer|Wie die Unterklammer, nur mit der Erklaerung oberhalb der Formel.
+# --- Funktionen -------------------------------------------------------------
+funktionswert|Funktionswert|Liest sich "f von x" und meint den Wert, den die Funktion f der Zahl x zuordnet. Die Klammern sind keine Multiplikation.
+zuordnungspfeil|Zuordnungspfeil|Der Pfeil mit dem Strich am Anfang zeigt, was mit einer einzelnen Zahl passiert: x ↦ x² heisst "jede Zahl wird auf ihr Quadrat abgebildet".
+abbildungspfeil|Abbildungspfeil|Sagt, aus welcher Menge die Eingaben kommen und in welcher Menge die Ergebnisse liegen: f von A nach B.
+umkehrfunktion|Umkehrfunktion|Macht rueckgaengig, was f getan hat: erst f, dann f⁻¹ fuehrt zurueck zum Ausgangswert. Die kleine −1 ist hier kein Kehrwert.
+identitaet|Identitaet|Die Abbildung, die jeden Wert unveraendert laesst. Sie ist der neutrale Baustein beim Hintereinanderausfuehren.
+betrag|Betrag|Der Abstand einer Zahl von der Null, also ihr Wert ohne Vorzeichen: der Betrag von −4 ist 4.
+signum|Vorzeichenfunktion|Gibt nur das Vorzeichen zurueck: −1 bei negativen, 0 bei null, +1 bei positiven Zahlen.
+maximum|Maximum|Der groesste Wert einer Menge oder einer Funktion, falls es ihn gibt.
+minimum|Minimum|Der kleinste Wert einer Menge oder einer Funktion, falls es ihn gibt.
+# --- Exponential und Logarithmus --------------------------------------------
+eulersche-zahl|Eulersche Zahl e|Eine feste Zahl, ungefaehr 2,718. Sie ist die Basis, bei der die Exponentialfunktion ihre eigene Ableitung ist.
+e-funktion|e-Funktion|Die Exponentialfunktion zur Basis e. Sie beschreibt Wachstum und Zerfall, bei denen die Aenderung zum aktuellen Bestand proportional ist.
+exp-funktion|Exponentialfunktion|Ausgeschriebene Schreibweise fuer e hoch etwas: exp(x) ist dasselbe wie eˣ.
+natuerlicher-logarithmus|Natuerlicher Logarithmus|Fragt: mit welcher Hochzahl muss ich e potenzieren, um x zu bekommen? Er macht die e-Funktion rueckgaengig.
+logarithmus|Logarithmus|Fragt: mit welcher Hochzahl muss ich a potenzieren, um x zu bekommen? Die kleine Zahl unten ist die Basis.
+zehner-logarithmus|Zehnerlogarithmus|Der Logarithmus zur Basis 10, oft in Naturwissenschaften benutzt. lg(1000) ist 3.
+# --- Trigonometrie ----------------------------------------------------------
+sinus|Sinus|Im rechtwinkligen Dreieck das Verhaeltnis von Gegenkathete zu Hypotenuse. Am Einheitskreis ist es die Hoehe des Punktes zum Winkel x.
+kosinus|Kosinus|Im rechtwinkligen Dreieck das Verhaeltnis von Ankathete zu Hypotenuse. Am Einheitskreis ist es die waagerechte Lage des Punktes zum Winkel x.
+tangens|Tangens|Das Verhaeltnis von Gegenkathete zu Ankathete, gleichbedeutend mit Sinus geteilt durch Kosinus. Er gibt die Steigung zum Winkel an.
+kotangens|Kotangens|Der Kehrwert des Tangens, also Kosinus geteilt durch Sinus.
+sekans|Sekans|Der Kehrwert des Kosinus. In deutschen Schulbuechern selten, in englischsprachigen Aufgaben haeufig.
+kosekans|Kosekans|Der Kehrwert des Sinus. Wie der Sekans vor allem in englischsprachigen Texten gebraeuchlich.
+arkussinus|Arkussinus|Die Umkehrung des Sinus: er liefert zu einem Verhaeltnis den zugehoerigen Winkel zurueck.
+arkuskosinus|Arkuskosinus|Die Umkehrung des Kosinus: er liefert zu einem Verhaeltnis den zugehoerigen Winkel zurueck.
+arkustangens|Arkustangens|Die Umkehrung des Tangens: er liefert zu einer Steigung den zugehoerigen Winkel zurueck.
+sinus-hyperbolicus|Sinus hyperbolicus|Ein Verwandter des Sinus, gebildet aus e-Funktionen. Er beschreibt zum Beispiel die Form einer haengenden Kette.
+kosinus-hyperbolicus|Kosinus hyperbolicus|Der Partner des Sinus hyperbolicus, ebenfalls aus e-Funktionen gebildet.
+tangens-hyperbolicus|Tangens hyperbolicus|Sinus hyperbolicus geteilt durch Kosinus hyperbolicus. Seine Werte liegen immer zwischen −1 und 1.
+pi-kreiszahl|Kreiszahl Pi|Eine feste Zahl, ungefaehr 3,14159. Sie gibt an, wie oft der Durchmesser eines Kreises in seinen Umfang passt.
+# --- Grenzwerte und Stetigkeit ----------------------------------------------
+grenzwert|Grenzwert|Fragt, welchem Wert sich die Funktion naehert, wenn x immer naeher an die angegebene Stelle rueckt. Erreicht werden muss dieser Wert nicht.
+unendlich|Unendlich-Zeichen|Keine Zahl, sondern die Kurzform fuer "ueber jede Grenze hinaus". Es steht an Integralgrenzen, in Grenzwerten und bei unbeschraenkten Mengen.
+pfeil-gegen|Strebt-gegen-Pfeil|In Grenzwerten liest man ihn "strebt gegen": x → 0 heisst, x kommt der Null beliebig nahe.
+limes-superior|Limes superior|Der groesste Wert, dem sich eine Folge immer wieder naehert. Er existiert auch dann, wenn die Folge gar keinen Grenzwert hat.
+limes-inferior|Limes inferior|Das Gegenstueck zum Limes superior: der kleinste Wert, dem sich die Folge immer wieder naehert.
+supremum|Supremum|Die kleinste obere Schranke einer Menge. Anders als das Maximum muss sie nicht selbst zur Menge gehoeren.
+infimum|Infimum|Die groesste untere Schranke einer Menge. Anders als das Minimum muss sie nicht selbst zur Menge gehoeren.
+epsilon|Epsilon|Steht fast immer fuer eine beliebig kleine positive Zahl. In Grenzwertbeweisen ist es der Abstand, den man unterschreiten will.
+delta-klein|Delta (klein)|In Grenzwertbeweisen die zweite kleine Zahl: der Abstand auf der x-Achse, der zum vorgegebenen Epsilon passen muss.
+# --- Differentialrechnung ---------------------------------------------------
+ableitung-leibniz|Ableitung in Bruchschreibweise|Die Aenderung von y im Verhaeltnis zur Aenderung von x, im Grenzfall beliebig kleiner Schritte. Das ist die Steigung der Kurve an einer Stelle.
+ableitung-strich|Erste Ableitung|Der Strich am Funktionsnamen bedeutet "abgeleitet". f′(x) gibt die Steigung der Kurve an der Stelle x an.
+zweite-ableitung-strich|Zweite Ableitung|Zweimal abgeleitet: sie beschreibt, wie sich die Steigung selbst aendert, und verraet damit die Kruemmung.
+zweite-ableitung-leibniz|Zweite Ableitung in Bruchschreibweise|Dieselbe zweite Ableitung, nur in Leibniz-Schreibweise. Die Hochzahlen zaehlen, wie oft abgeleitet wurde.
+differential-d|Differential d|Das aufrechte d markiert die Variable, nach der abgeleitet oder integriert wird. Es ist ein Operatorzeichen, keine Groesse, die man kuerzen darf.
+partielle-ableitung|Partielle Ableitung|Bei Funktionen mit mehreren Variablen leitet man nach einer davon ab und haelt die anderen fest.
+partial-zeichen|Partial-Zeichen|Das geschwungene d zeigt an, dass nach nur einer von mehreren Variablen abgeleitet wird. In der Topologie bezeichnet dasselbe Zeichen den Rand einer Menge.
+punkt-ableitung|Punkt als Ableitung|Ein Punkt ueber der Groesse bedeutet Ableitung nach der Zeit. Diese Schreibweise kommt vor allem in der Physik vor.
+doppelpunkt-ableitung|Zwei Punkte als zweite Ableitung|Zwei Punkte bedeuten zweimal nach der Zeit abgeleitet, also zum Beispiel die Beschleunigung.
+delta-differenz|Delta als Differenz|Das grosse Delta vor einer Groesse heisst "Aenderung von": Δx ist der Unterschied zwischen zwei x-Werten.
+nabla|Nabla-Operator|Fasst alle partiellen Ableitungen zusammen. Auf eine Funktion angewendet liefert er den Gradienten, also die Richtung des staerksten Anstiegs.
+# --- Integralrechnung -------------------------------------------------------
+bestimmtes-integral|Bestimmtes Integral|Der Wert der Flaeche zwischen Kurve und x-Achse von a bis b, wobei Flaechen unter der Achse negativ zaehlen. Das Zeichen ist ein langgezogenes S fuer "Summe".
+unbestimmtes-integral|Unbestimmtes Integral|Sucht eine Funktion, deren Ableitung f ist — eine Stammfunktion. Weil eine Konstante beim Ableiten verschwindet, gehoert immer ein "+ C" dazu.
+integrationskonstante|Integrationskonstante|Der Zusatz beim unbestimmten Integral. Er steht dafuer, dass jede Stammfunktion um eine feste Zahl verschoben werden darf.
+doppelintegral|Doppelintegral|Integriert ueber ein Gebiet in der Ebene statt ueber ein Stueck der x-Achse. Das Ergebnis ist zum Beispiel ein Volumen.
+dreifachintegral|Dreifachintegral|Integriert ueber einen Koerper im Raum, also ueber drei Richtungen zugleich.
+kurvenintegral|Geschlossenes Kurvenintegral|Der Kreis am Integralzeichen sagt, dass der Weg geschlossen ist und wieder am Startpunkt endet.
+geschlossenes-flaechenintegral|Geschlossenes Flaechenintegral|Integriert ueber eine geschlossene Flaeche, also die vollstaendige Huelle eines Koerpers.
+geschlossenes-volumenintegral|Geschlossenes Volumenintegral|Die dreifache Variante mit Kreis: das Integrationsgebiet ist rundum geschlossen.
+# --- Folgen und Reihen ------------------------------------------------------
+summenzeichen|Summenzeichen|Das grosse Sigma heisst "addiere alles auf". Unten steht, womit der Zaehler beginnt, oben, wo er aufhoert.
+produktzeichen|Produktzeichen|Das grosse Pi heisst "multipliziere alles miteinander" — dasselbe Prinzip wie beim Summenzeichen, nur mit Mal statt Plus.
+folgenglied|Folgenglied|Das n-te Glied einer Folge. Der Index n zaehlt die Glieder durch, er ist keine Hochzahl.
+auslassungspunkte|Auslassungspunkte unten|Drei Punkte auf der Grundlinie bedeuten "und so weiter nach demselben Muster", etwa bei 1, 2, 3, …
+auslassungspunkte-mitte|Auslassungspunkte mittig|Dieselbe Bedeutung wie die unteren Punkte, aber auf halber Hoehe — ueblich zwischen Rechenzeichen wie a + ⋯ + z.
+auslassungspunkte-senkrecht|Senkrechte Auslassungspunkte|Bedeutet in einer Spalte oder Matrix "und so weiter nach unten".
+auslassungspunkte-diagonal|Diagonale Auslassungspunkte|Bedeutet in einer Matrix "und so weiter entlang der Diagonalen".
+# --- Mengenlehre ------------------------------------------------------------
+element-von|Element-Zeichen|Sagt, dass etwas zu einer Menge gehoert: x ∈ ℝ heisst "x ist eine reelle Zahl".
+nicht-element-von|Nicht-Element-Zeichen|Das durchgestrichene Element-Zeichen sagt, dass etwas gerade nicht zur Menge gehoert.
+enthaelt-element|Enthaelt-Zeichen|Dasselbe wie das Element-Zeichen, nur andersherum gelesen: die Menge enthaelt das Element.
+teilmenge|Teilmengenzeichen|Sagt, dass jedes Element der linken Menge auch in der rechten liegt.
+teilmenge-oder-gleich|Teilmenge oder gleich|Jedes Element der linken Menge liegt in der rechten; beide duerfen auch gleich sein.
+echte-teilmenge|Echte Teilmenge|Die linke Menge liegt vollstaendig in der rechten und ist dabei ausdruecklich kleiner.
+obermenge|Obermengenzeichen|Das gespiegelte Teilmengenzeichen: die linke Menge enthaelt die rechte.
+obermenge-oder-gleich|Obermenge oder gleich|Die linke Menge enthaelt die rechte; beide duerfen auch gleich sein.
+keine-teilmenge|Keine Teilmenge|Sagt, dass mindestens ein Element der linken Menge nicht in der rechten liegt.
+vereinigung|Vereinigungszeichen|Fasst zwei Mengen zu einer zusammen: darin liegt alles, was in mindestens einer der beiden vorkommt.
+schnitt|Schnittzeichen|Behaelt nur, was in beiden Mengen zugleich vorkommt.
+grosse-vereinigung|Grosses Vereinigungszeichen|Vereinigt nicht nur zwei, sondern beliebig viele Mengen auf einmal — so wie das Summenzeichen viele Summanden zusammenfasst.
+grosser-schnitt|Grosses Schnittzeichen|Bildet den Schnitt ueber beliebig viele Mengen: darin liegt nur, was in allen zugleich vorkommt.
+mengendifferenz|Mengendifferenz|A ∖ B enthaelt alles aus A, was nicht auch in B liegt. Man liest es "A ohne B".
+komplement|Komplement|Alles, was ausserhalb der genannten Menge liegt, gemessen an einer vorher festgelegten Grundmenge.
+leere-menge|Leere Menge|Die Menge, die kein einziges Element enthaelt.
+leere-menge-variante|Leere Menge (runde Form)|Dasselbe wie das andere Zeichen fuer die leere Menge, nur in der runden Schreibweise, die viele Buecher bevorzugen.
+potenzmenge|Potenzmenge|Die Menge aller Teilmengen von M, die leere Menge und M selbst eingeschlossen. Hat M n Elemente, so hat die Potenzmenge 2 hoch n.
+maechtigkeit|Maechtigkeit|Die Anzahl der Elemente einer Menge. Bei unendlichen Mengen misst sie, wie gross die Unendlichkeit ist.
+kartesisches-produkt|Kartesisches Produkt|Bildet alle geordneten Paare aus je einem Element der ersten und der zweiten Menge. So entsteht aus ℝ und ℝ die Ebene ℝ².
+aleph|Aleph null|Die Maechtigkeit der natuerlichen Zahlen, also die kleinste Art von Unendlichkeit. Groessere Unendlichkeiten gibt es auch.
+# --- Logik und Beweise ------------------------------------------------------
+fuer-alle|Allquantor|Das umgedrehte A heisst "fuer alle". Es sagt, dass die Aussage danach ausnahmslos gilt.
+es-existiert|Existenzquantor|Das gespiegelte E heisst "es gibt mindestens ein". Es sagt, dass wenigstens ein Fall die Aussage erfuellt.
+es-existiert-nicht|Nicht-Existenz-Quantor|Der durchgestrichene Existenzquantor sagt, dass es keinen einzigen solchen Fall gibt.
+und|Und-Zeichen|Verbindet zwei Aussagen so, dass die Verbindung nur wahr ist, wenn beide wahr sind.
+oder|Oder-Zeichen|Verbindet zwei Aussagen so, dass die Verbindung wahr ist, sobald mindestens eine wahr ist. Beide zugleich sind erlaubt.
+nicht|Negationszeichen|Dreht den Wahrheitswert um: aus wahr wird falsch und umgekehrt.
+folgt|Folgt-Pfeil|Sagt: wenn die linke Aussage wahr ist, dann auch die rechte. Ueber die Rueckrichtung sagt er nichts.
+genau-dann-wenn|Genau-dann-wenn-Pfeil|Der Doppelpfeil in beide Richtungen: die beiden Aussagen sind gleichwertig, eine gilt genau dann, wenn die andere gilt.
+folgt-aus|Folgt-aus-Pfeil|Die Gegenrichtung des Folgt-Pfeils: die linke Aussage folgt aus der rechten.
+beweisbar|Ableitungszeichen|Sagt, dass sich die rechte Aussage aus den Annahmen links mit den erlaubten Schritten herleiten laesst.
+modelliert|Erfuellungszeichen|Sagt, dass die Aussage rechts in dem Modell links tatsaechlich wahr ist. Das ist der inhaltliche Gegenpart zum Ableitungszeichen.
+folglich|Folglich-Zeichen|Drei Punkte als Dreieck nach oben: sie leiten die Schlussfolgerung ein.
+weil|Weil-Zeichen|Das umgekehrte Folglich-Zeichen: es leitet die Begruendung ein.
+beweisende|Beweisende-Kaestchen|Das ausgefuellte Kaestchen am Zeilenende bedeutet "der Beweis ist hier zu Ende". Frueher schrieb man dafuer q.e.d.
+wahr|Verum|Steht fuer die immer wahre Aussage.
+falsch|Falsum|Steht fuer die immer falsche Aussage. In der Geometrie bedeutet dasselbe Zeichen "steht senkrecht auf".
+# --- Vektorrechnung ---------------------------------------------------------
+vektorpfeil|Vektorpfeil|Der kleine Pfeil ueber dem Buchstaben sagt: hier ist nicht eine einzelne Zahl gemeint, sondern eine Groesse mit Richtung und Laenge.
+vektor-fett|Fettgedruckter Vektor|Statt eines Pfeils setzen viele Buecher Vektoren einfach fett. Gemeint ist dasselbe.
+spaltenvektor|Spaltenvektor|Die Koordinaten eines Vektors untereinander in Klammern. Jede Zeile ist eine Richtung des Raums.
+norm|Norm|Die Laenge eines Vektors. Die doppelten Striche unterscheiden sie vom Betrag einer einzelnen Zahl.
+skalarprodukt|Skalarprodukt|Multipliziert zwei Vektoren zu einer einzelnen Zahl. Ist sie null, stehen die Vektoren senkrecht aufeinander.
+kreuzprodukt|Kreuzprodukt|Multipliziert zwei Vektoren im Raum zu einem neuen Vektor, der auf beiden senkrecht steht.
+inneres-produkt|Inneres Produkt in spitzen Klammern|Die spitzen Klammern fassen zwei Vektoren zu einer einzelnen Zahl zusammen — die allgemeine Schreibweise fuer das Skalarprodukt.
+einheitsvektor|Einheitsvektor|Das Dach markiert einen Vektor der Laenge 1. Er gibt nur noch die Richtung an.
+verbindungsvektor|Verbindungsvektor|Der Vektor, der vom Punkt A zum Punkt B zeigt. Der Pfeil ueber den beiden Buchstaben gibt die Richtung an.
+senkrecht|Senkrecht-Zeichen|Sagt, dass zwei Geraden, Vektoren oder Ebenen im rechten Winkel zueinander stehen.
+parallel|Parallel-Zeichen|Sagt, dass zwei Geraden oder Ebenen dieselbe Richtung haben und sich deshalb nicht schneiden.
+# --- Matrizen und Determinanten ---------------------------------------------
+matrix-runde-klammern|Matrix in runden Klammern|Ein rechteckiges Zahlenschema in runden Klammern. Zeilen und Spalten haben eine feste Bedeutung, die Reihenfolge zaehlt.
+matrix-eckige-klammern|Matrix in eckigen Klammern|Dieselbe Matrix, nur in eckigen Klammern gesetzt. Welche Klammerform benutzt wird, ist Geschmackssache des Buches.
+determinante-matrix|Determinante|Senkrechte Striche statt Klammern bedeuten: nicht die Matrix, sondern ihre Determinante — eine einzelne Zahl, die unter anderem den Flaechenfaktor angibt.
+determinante-operator|Determinante ausgeschrieben|Dieselbe Zahl wie bei den senkrechten Strichen, nur als Funktionsname geschrieben. Ist sie null, laesst sich die Matrix nicht umkehren.
+matrix-doppelstriche|Matrixnorm|Doppelte senkrechte Striche stehen fuer die Norm einer Matrix, also ein Mass fuer ihre "Groesse".
+matrix-ohne-klammern|Zahlenschema ohne Klammern|Dasselbe Schema, nur ohne umschliessende Klammern — nuetzlich, wenn die Klammern von aussen kommen.
+transponierte|Transponierte Matrix|Zeilen und Spalten werden vertauscht: aus der ersten Zeile wird die erste Spalte.
+inverse-matrix|Inverse Matrix|Die Matrix, die A rueckgaengig macht. Multipliziert man beide, kommt die Einheitsmatrix heraus.
+einheitsmatrix|Einheitsmatrix|Die Matrix mit Einsen auf der Diagonalen und Nullen sonst. Sie wirkt bei der Matrixmultiplikation wie die Zahl 1.
+rang|Rang|Die Anzahl der wirklich unabhaengigen Zeilen einer Matrix. Er sagt, wie viele Richtungen die Abbildung uebrig laesst.
+dimension|Dimension|Die Anzahl der Richtungen, die ein Vektorraum hat, also wie viele Koordinaten ein Punkt darin braucht.
+spur|Spur|Die Summe der Zahlen auf der Hauptdiagonalen einer quadratischen Matrix.
+kern|Kern|Alle Eingaben, die von der Abbildung auf null geschickt werden. Ist der Kern nur die Null, ist die Abbildung eindeutig.
+bild|Bild|Alle Werte, die die Abbildung tatsaechlich annimmt.
+tabellenraster|Freies Raster|Ein Zeilen-Spalten-Raster ohne feste Klammern, bei dem man die Ausrichtung jeder Spalte selbst festlegt.
+# --- Geometrie --------------------------------------------------------------
+winkel|Winkelzeichen|Bezeichnet einen Winkel: ∠ABC ist der Winkel am Punkt B zwischen den Strecken BA und BC.
+gemessener-winkel|Gemessener Winkel|Wie das Winkelzeichen, betont aber, dass es um den gemessenen Wert geht und nicht um die Figur.
+strecke|Strecke|Der Strich ueber zwei Punktnamen meint die Strecke zwischen ihnen oder ihre Laenge.
+dreieck|Dreieck|Steht vor drei Punktnamen fuer das Dreieck, das sie aufspannen: △ABC.
+kreis-symbol|Kreis|Ein Kreis als Figur, meist in geometrischen Skizzen und Beschriftungen.
+quadrat-figur|Quadrat|Ein Viereck mit vier gleichen Seiten und vier rechten Winkeln. Dasselbe Zeichen dient in Beweisen auch als Schlusszeichen.
+pfeil-gerade|Gerade durch zwei Punkte|Der Doppelpfeil ueber den Punktnamen meint die ganze Gerade, die in beide Richtungen weitergeht.
+# --- Wahrscheinlichkeit und Statistik ---------------------------------------
+wahrscheinlichkeit|Wahrscheinlichkeit|Die Wahrscheinlichkeit, dass das Ereignis A eintritt. Sie liegt immer zwischen 0 und 1.
+bedingte-wahrscheinlichkeit|Bedingte Wahrscheinlichkeit|Die Wahrscheinlichkeit fuer A unter der Voraussetzung, dass B bereits eingetreten ist. Der senkrechte Strich heisst "unter der Bedingung".
+gegenereignis|Gegenereignis|Der Strich ueber dem Ereignisnamen meint "A tritt nicht ein". Zusammen ergeben A und sein Gegenereignis die Wahrscheinlichkeit 1.
+erwartungswert|Erwartungswert|Der Wert, den man bei sehr vielen Wiederholungen im Durchschnitt erwartet.
+varianz|Varianz|Ein Mass dafuer, wie stark die Werte um den Erwartungswert streuen. Die Wurzel daraus ist die Standardabweichung.
+varianz-sigma-quadrat|Varianz als Sigma Quadrat|Dieselbe Varianz, nur als Quadrat der Standardabweichung geschrieben.
+mittelwert|Mittelwert x quer|Der Durchschnitt einer Messreihe: alle Werte addiert und durch ihre Anzahl geteilt.
+normalverteilung|Normalverteilung|Die Glockenkurve, festgelegt durch Mittelwert und Varianz. Sehr viele natuerliche Messgroessen sind ungefaehr so verteilt.
+verteilt-wie|Verteilt-wie-Zeichen|Die Tilde liest sich hier "ist verteilt wie" und nennt rechts die Verteilung der Zufallsgroesse.
+kovarianz|Kovarianz|Misst, ob zwei Zufallsgroessen dazu neigen, gemeinsam gross oder gemeinsam klein zu sein.
+relative-haeufigkeit|Geschaetzter Anteil|Das Dach markiert einen aus Daten geschaetzten Wert. p mit Dach ist der beobachtete Anteil, nicht die wahre Wahrscheinlichkeit.
+# --- Kombinatorik -----------------------------------------------------------
+fakultaet|Fakultaet|Das Ausrufezeichen bedeutet: alle Zahlen von 1 bis n miteinander multiplizieren. 4! ist 1 · 2 · 3 · 4 = 24.
+binomialkoeffizient|Binomialkoeffizient|Liest sich "n ueber k" und zaehlt, auf wie viele Arten man k Dinge aus n auswaehlen kann, wenn die Reihenfolge egal ist.
+# --- Zahlentheorie ----------------------------------------------------------
+teilt|Teilt-Zeichen|Der senkrechte Strich heisst "teilt": a teilt b sagt, dass b ohne Rest durch a teilbar ist, etwa 3 teilt 12.
+teilt-nicht|Teilt-nicht-Zeichen|Der durchgestrichene Strich sagt, dass die Division einen Rest laesst.
+modulo|Modulo|Fragt nach dem Rest bei der Division: 17 mod 5 ist 2.
+kongruenz-modulo|Kongruenz modulo n|Sagt, dass a und b beim Teilen durch n denselben Rest lassen.
+ggt|Groesster gemeinsamer Teiler|Die groesste Zahl, durch die sich beide Zahlen ohne Rest teilen lassen. Im Deutschen schreibt man auch ggT.
+kgv|Kleinstes gemeinsames Vielfaches|Die kleinste Zahl, die beide Zahlen als Teiler hat. Man braucht sie beim Gleichnamigmachen von Bruechen.
+abrunden|Abrundungsklammern|Liefern die groesste ganze Zahl, die nicht groesser als x ist. Bei positiven Zahlen heisst das schlicht: die Nachkommastellen weglassen.
+aufrunden|Aufrundungsklammern|Liefern die kleinste ganze Zahl, die nicht kleiner als x ist.
+eulersche-phi|Eulersche Phi-Funktion|Zaehlt, wie viele Zahlen von 1 bis n keinen gemeinsamen Teiler mit n haben.
+# --- Komplexe Zahlen --------------------------------------------------------
+imaginaere-einheit|Imaginaere Einheit i|Die Zahl, deren Quadrat −1 ergibt. Mit ihr laesst sich jede Wurzel aus einer negativen Zahl schreiben.
+realteil|Realteil|Der gewoehnliche Zahlenanteil einer komplexen Zahl, also der Teil ohne i.
+imaginaerteil|Imaginaerteil|Der Faktor vor dem i einer komplexen Zahl — selbst eine gewoehnliche reelle Zahl.
+konjugiert-komplex|Konjugiert komplexe Zahl|Dieselbe Zahl mit umgedrehtem Vorzeichen beim Imaginaerteil. Multipliziert man beide, kommt eine reelle Zahl heraus.
+betrag-komplex|Betrag einer komplexen Zahl|Der Abstand der Zahl vom Nullpunkt in der komplexen Ebene.
+argument-komplex|Argument|Der Winkel, unter dem die komplexe Zahl vom Nullpunkt aus liegt.
+eulersche-formel|Eulersche Darstellung|Schreibt eine komplexe Zahl ueber ihren Winkel statt ueber Real- und Imaginaerteil. Sie verbindet e-Funktion und Kreisbewegung.
+# --- Vektoranalysis ---------------------------------------------------------
+gradient|Gradient|Der Vektor, der in die Richtung des staerksten Anstiegs einer Funktion zeigt. Seine Laenge sagt, wie steil es dort bergauf geht.
+divergenz|Divergenz|Misst, wie stark aus einem Punkt heraus etwas herausstroemt oder hineinfliesst.
+rotation|Rotation|Misst, wie stark sich ein Stroemungsfeld um einen Punkt dreht. Im Englischen heisst dasselbe "curl".
+laplace-operator|Laplace-Operator|Die Summe der zweiten partiellen Ableitungen. Er beschreibt, wie stark ein Wert von seinem Umgebungsmittel abweicht.
+flaechenelement|Flaechenelement|Das winzige Flaechenstueck, ueber das bei einem Flaechenintegral aufsummiert wird.
+volumenelement|Volumenelement|Das winzige Volumenstueck, ueber das bei einem Volumenintegral aufsummiert wird.
+# --- Abstrakte Algebra ------------------------------------------------------
+direkte-summe|Kreis-Plus|Steht fuer eine Addition, die nicht die gewoehnliche ist — etwa die direkte Summe von Vektorraeumen oder das Exklusiv-Oder.
+tensorprodukt|Kreis-Mal|Steht fuer eine Multiplikation, die nicht die gewoehnliche ist, meist das Tensorprodukt.
+grosse-direkte-summe|Grosses Kreis-Plus|Fasst beliebig viele direkte Summen auf einmal zusammen, so wie das Summenzeichen viele Summanden.
+erzeugnis|Erzeugnis|Die spitzen Klammern meinen: alles, was sich aus dem Element darin durch die Verknuepfung erzeugen laesst.
+faktorgruppe|Restklassen modulo n|Die Zahlen, zusammengefasst nach ihrem Rest beim Teilen durch n. Aus unendlich vielen Zahlen werden so n Klassen.
+fraktur-algebra|Frakturbuchstabe|Die altdeutsche Schrift markiert in der Algebra bestimmte Objekte, etwa Lie-Algebren oder Ideale, und unterscheidet sie von der zugehoerigen Gruppe.
+kalligrafisch|Kalligrafischer Buchstabe|Die geschwungene Schreibschrift markiert Operatoren, Mengensysteme oder Funktionale — Objekte also, die selbst mit Funktionen umgehen.
+# --- Topologie und hoehere Analysis -----------------------------------------
+abschluss|Abschluss einer Menge|Die Menge zusammen mit allen Punkten, denen man sich aus ihr heraus beliebig naehern kann.
+inneres|Inneres einer Menge|Alle Punkte der Menge, um die herum noch ein ganzes Stueck der Menge liegt — der Rand gehoert nicht dazu.
+rand-menge|Rand einer Menge|Die Punkte, in deren Naehe sowohl Punkte der Menge als auch Punkte ausserhalb liegen.
+# --- Numerik und Naeherung --------------------------------------------------
+landau-o|Landau-Symbol Gross-O|Sagt, wie schnell etwas hoechstens waechst, ohne konstante Faktoren zu nennen. Man benutzt es fuer Laufzeiten und Fehlerabschaetzungen.
+maschinengenauigkeit|Epsilon (lunare Form)|Die zweite Schreibweise des Epsilon. Sie bedeutet dasselbe: eine sehr kleine positive Zahl, etwa die Rechengenauigkeit eines Computers.
+# --- Griechische Buchstaben, klein ------------------------------------------
+alpha|Alpha|Der erste griechische Buchstabe. In der Mathematik meist ein Winkel, in der Statistik das Signifikanzniveau.
+beta|Beta|Der zweite griechische Buchstabe, in der Geometrie ueblicherweise der zweite Winkel eines Dreiecks.
+gamma-klein|Gamma|Der dritte griechische Buchstabe, in Dreiecken der dritte Winkel.
+zeta|Zeta|Der sechste griechische Buchstabe, bekannt vor allem aus der Riemannschen Zetafunktion.
+eta|Eta|Der siebte griechische Buchstabe, oft ein Wirkungsgrad oder eine Schrittweite.
+theta|Theta|Wird haeufig fuer Winkel benutzt, besonders in Polarkoordinaten, und in der Statistik fuer einen unbekannten Parameter.
+theta-variante|Theta (geschwungene Form)|Dieselbe Bedeutung wie das gerade Theta, nur in der anderen Schreibweise.
+iota|Iota|Der neunte griechische Buchstabe, in der Mathematik selten und meist als Einbettung gebraucht.
+kappa|Kappa|Steht oft fuer eine Kruemmung oder eine Konditionszahl.
+kappa-variante|Kappa (geschwungene Form)|Die zweite Schreibweise des Kappa, benutzt wenn beide Formen im selben Text unterschiedliche Dinge meinen.
+lambda-klein|Lambda|In der linearen Algebra ein Eigenwert, also der Faktor, um den eine Matrix einen bestimmten Vektor streckt. In der Stochastik eine Rate, in der Analysis ein Parameter.
+my|My|In der Stochastik der Erwartungswert oder Mittelwert einer Grundgesamtheit, in der Masstheorie ein Mass.
+ny|Ny|Der dreizehnte griechische Buchstabe; er sieht dem lateinischen v aehnlich und wird oft fuer Frequenzen benutzt.
+xi-klein|Xi|Wird als Name fuer eine Zwischenstelle benutzt, etwa im Mittelwertsatz.
+omicron|Omikron|Der fuenfzehnte griechische Buchstabe. Er sieht wie ein lateinisches o aus und wird deshalb kaum benutzt.
+rho|Rho|Steht fuer Dichten, fuer den Radius in Polarkoordinaten und in der Statistik fuer den Korrelationskoeffizienten, der zwischen −1 und 1 liegt.
+rho-variante|Rho (geschwungene Form)|Die zweite Schreibweise des Rho, inhaltlich gleichbedeutend.
+sigma-klein|Sigma (klein)|In der Statistik die Standardabweichung, also wie weit die Werte typischerweise vom Mittelwert abweichen. In der Algebra bezeichnet derselbe Buchstabe eine Permutation.
+sigma-variante|Schluss-Sigma|Die Form des kleinen Sigma am Wortende im Griechischen. In der Mathematik kommt sie kaum vor.
+tau|Tau|Wird fuer Zeiten, Zeitkonstanten und in der Topologie fuer die Menge der offenen Mengen benutzt.
+ypsilon-klein|Ypsilon|Der zwanzigste griechische Buchstabe, in der Mathematik selten gebraucht.
+phi|Phi|Steht fuer Winkel, den goldenen Schnitt oder eine Abbildung.
+phi-variante|Phi (geschwungene Form)|Dieselbe Rolle wie das gerade Phi; in der deutschen Schulmathematik ist diese Form der uebliche Winkelname.
+chi|Chi|Bekannt aus dem Chi-Quadrat-Test und als Name fuer eine Indikatorfunktion.
+psi|Psi|Wird fuer Winkel, Wellenfunktionen und Hilfsabbildungen benutzt.
+omega-klein|Omega (klein)|Der letzte griechische Buchstabe. Er steht fuer Kreisfrequenzen und fuer ein einzelnes Ergebnis eines Zufallsversuchs.
+pi-variante|Pi (geschwungene Form)|Eine zweite Schreibweise des kleinen Pi, benutzt wenn die gewoehnliche Form schon fuer die Kreiszahl vergeben ist.
+# --- Griechische Buchstaben, gross ------------------------------------------
+gamma-gross|Gamma (gross)|Bekannt aus der Gammafunktion, die die Fakultaet auf nicht ganze Zahlen fortsetzt.
+delta-gross|Delta (gross)|Vor einer Groesse bedeutet es "Aenderung von". In der Analysis mehrerer Variablen ist es der Laplace-Operator.
+theta-gross|Theta (gross)|Wird in der Informatik fuer eine exakte Groessenordnung benutzt und in der Statistik fuer den Parameterraum.
+lambda-gross|Lambda (gross)|Steht meist fuer eine Diagonalmatrix aus Eigenwerten.
+xi-gross|Xi (gross)|Der grosse Buchstabe Xi, in der Mathematik selten gebraucht.
+pi-gross|Pi (gross)|Als Buchstabe selten; als Zeichen steht das grosse Pi fuer ein Produkt ueber viele Faktoren.
+sigma-gross|Sigma (gross)|Als Buchstabe selten; als Zeichen steht das grosse Sigma fuer eine Summe ueber viele Summanden.
+ypsilon-gross|Ypsilon (gross)|Der grosse Buchstabe Ypsilon, in der Mathematik kaum gebraucht.
+phi-gross|Phi (gross)|Steht in der Stochastik fuer die Verteilungsfunktion der Standardnormalverteilung.
+psi-gross|Psi (gross)|Der grosse Buchstabe Psi, benutzt fuer Potentiale und Hilfsfunktionen.
+omega-gross|Omega (gross)|Der letzte grosse griechische Buchstabe. In der Stochastik steht er fuer den Ergebnisraum, also die Menge aller moeglichen Ergebnisse eines Zufallsversuchs.
+# --- Notation und Aufbau: Klammern, Text, Abstand ----------------------------
+klammer-rund|Runde Klammern|Fassen zusammen, was zuerst gerechnet werden soll. Die automatische Form waechst mit dem Inhalt mit.
+klammer-geschweift|Geschweifte Klammern|Zaehlen die Elemente einer Menge auf. Die Reihenfolge spielt darin keine Rolle.
+klammer-eckig|Eckige Klammern|Bezeichnen meist ein abgeschlossenes Intervall: alle Zahlen von a bis b, die Grenzen eingeschlossen.
+text-in-formel|Text in einer Formel|Setzt normale Woerter aufrecht in eine Formel. Ohne diesen Befehl liest die Formel jeden Buchstaben als eigene Variable.
+abstand-duenn|Duenner Abstand|Ein schmaler Zwischenraum, der Zeichen optisch trennt. Ueblich zwischen Integrand und dem d der Integrationsvariablen.
+abstand-quad|Grosser Abstand|Ein deutlicher Zwischenraum, meist um eine Nebenbedingung von der Formel abzusetzen.
+abstand-doppelquad|Doppelter grosser Abstand|Der doppelt so breite Zwischenraum, wenn ein einfacher zu knapp aussieht.
+# --- Notation und Aufbau: Schriftarten ---------------------------------------
+fett-symbol|Fettes Symbol|Setzt auch griechische Buchstaben fett. In der Vektorrechnung markiert Fettdruck haeufig einen Vektor.
+# --- Notation und Aufbau: Akzente und Striche --------------------------------
+tilde-akzent|Tilde-Akzent|Ein Wellenstrich ueber der Groesse. Er markiert meist eine abgewandelte oder genaeherte Fassung derselben Groesse.
+tilde-breit|Breite Tilde|Dieselbe Tilde, aber ueber einen laengeren Ausdruck gezogen.
+dach-akzent|Dach-Akzent|Ein Dach ueber der Groesse. In der Statistik markiert es einen geschaetzten Wert, in der Vektorrechnung einen Vektor der Laenge 1.
+dach-breit|Breites Dach|Dasselbe Dach, aber ueber einen laengeren Ausdruck gezogen.
+akut-akzent|Akut-Akzent|Ein nach rechts steigender Strich ueber der Groesse. Er hat keine feste mathematische Bedeutung und dient dazu, Groessen auseinanderzuhalten.
+gravis-akzent|Gravis-Akzent|Ein nach rechts fallender Strich ueber der Groesse; wie der Akut ein reines Unterscheidungszeichen.
+breve-akzent|Breve-Akzent|Ein kleiner Bogen ueber der Groesse, ebenfalls nur zur Unterscheidung.
+haken-akzent|Haken-Akzent|Ein kleines V ueber der Groesse. In manchen Gebieten markiert es eine duale oder transformierte Fassung.
+strich-akzent|Strich-Akzent|Der hochgestellte Strich. An einer Funktion bedeutet er die Ableitung, an einem Punktnamen ein zweites, verwandtes Objekt.
+unterstrich|Unterstrich|Ein Strich unter der Groesse. Er hebt hervor oder markiert je nach Gebiet einen Vektor oder eine untere Schranke.
+gruppenbogen-oben|Bogen darueber|Ein Bogen ueber mehreren Zeichen, der sie zu einer Einheit zusammenfasst. In der Geometrie steht er fuer einen Kreisbogen.
+streckensymbol|Streckensymbol|Ein Strich mit Endmarken ueber zwei Punktnamen. Er meint die Strecke zwischen den Punkten.
+# --- Notation und Aufbau: Pfeile ---------------------------------------------
+pfeil-links|Pfeil nach links|Zeigt eine Richtung oder Zuweisung von rechts nach links an.
+langer-pfeil|Langer Pfeil nach rechts|Derselbe Pfeil wie der kurze, nur breiter gesetzt — nuetzlich, wenn ueber dem Pfeil noch etwas steht.
+beschrifteter-pfeil|Beschrifteter Pfeil|Ein Pfeil mit einer Beschriftung darueber, meist dem Namen der Abbildung, die den Schritt macht.
+doppelpfeil-links-rechts|Pfeil in beide Richtungen|Zeigt an, dass die Beziehung in beiden Richtungen gilt.
+pfeil-oben|Pfeil nach oben|Zeigt Wachstum oder Annaeherung von unten an; in Tabellen und Diagrammen auch eine Richtung.
+pfeil-unten|Pfeil nach unten|Zeigt Abnahme oder Annaeherung von oben an.
+pfeil-links-ueber|Pfeil ueber dem Ausdruck|Ein nach links zeigender Pfeil ueber zwei Punktnamen, meist ein Vektor in Gegenrichtung.
+# --- Ergaenzungen Mengen und Operatoren --------------------------------------
+keine-obermenge|Keine Obermenge|Sagt, dass die linke Menge die rechte nicht vollstaendig enthaelt.
+echte-obermenge|Echte Obermenge|Die linke Menge enthaelt die rechte vollstaendig und ist dabei ausdruecklich groesser.
+entweder-oder|Exklusives Oder|Wahr genau dann, wenn genau eine der beiden Aussagen wahr ist — nicht beide zugleich.
+nicht-und|Nicht-Und|Wahr immer dann, wenn nicht beide Aussagen zugleich wahr sind.
+verband-oder|Geschweiftes Oder|In der Verbandstheorie das Zeichen fuer die kleinste gemeinsame obere Schranke zweier Elemente.
+verband-und|Geschweiftes Und|Das Gegenstueck dazu: die groesste gemeinsame untere Schranke zweier Elemente.
+kreis-im-kreis|Kreis im Kreis|Ein weiteres frei belegbares Verknuepfungszeichen, dessen Bedeutung der Text festlegt.
+kreis-schraegstrich|Kreis mit Schraegstrich|Steht meist fuer eine Division, die nicht die gewoehnliche ist, etwa elementweises Teilen.
+gegen-ableitung|Umgedrehtes Ableitungszeichen|Das gespiegelte Ableitungszeichen; in der Kategorientheorie steht es fuer "ist links adjungiert zu".
+gleich-mit-punkten|Gleichheit mit zwei Punkten|Eine weitere Naeherungs- oder Definitionsgleichheit; welche gemeint ist, legt der Text fest.
+realteil-fraktur|Realteil (Frakturzeichen)|Das altdeutsche R als Kurzzeichen fuer den Realteil einer komplexen Zahl.
+imaginaerteil-fraktur|Imaginaerteil (Frakturzeichen)|Das altdeutsche I als Kurzzeichen fuer den Imaginaerteil einer komplexen Zahl.
+kappa-gross|Kappa (gross)|Der grosse griechische Buchstabe Kappa. Er sieht aus wie ein lateinisches K und wird deshalb kaum benutzt; KaTeX setzt ihn auch tatsaechlich als lateinisches K.

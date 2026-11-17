@@ -1,0 +1,39 @@
+# Struktur von klassen.json — pipe-getrennt. HIER STEHT KEIN ANZEIGETEXT:
+# Bezeichnung und Beschreibung liegen je Sprache in texte/klassen.<locale>.txt.
+# Spalten: id | name | axis (fach | stufe)
+#
+grundrechenarten|grundrechenarten|fach
+bruchrechnung|bruchrechnung|fach
+potenzen-und-wurzeln|potenzen-und-wurzeln|fach
+prozent-und-einheiten|prozent-und-einheiten|fach
+zahlenmengen|zahlenmengen|fach
+vergleiche-und-relationen|vergleiche-und-relationen|fach
+algebra-und-gleichungen|algebra-und-gleichungen|fach
+funktionen|funktionen|fach
+exponential-und-logarithmus|exponential-und-logarithmus|fach
+trigonometrie|trigonometrie|fach
+grenzwerte|grenzwerte|fach
+differentialrechnung|differentialrechnung|fach
+integralrechnung|integralrechnung|fach
+folgen-und-reihen|folgen-und-reihen|fach
+mengenlehre|mengenlehre|fach
+logik|logik|fach
+vektorrechnung|vektorrechnung|fach
+matrizen-und-determinanten|matrizen-und-determinanten|fach
+geometrie|geometrie|fach
+stochastik|stochastik|fach
+kombinatorik|kombinatorik|fach
+zahlentheorie|zahlentheorie|fach
+komplexe-zahlen|komplexe-zahlen|fach
+vektoranalysis|vektoranalysis|fach
+abstrakte-algebra|abstrakte-algebra|fach
+topologie-und-analysis|topologie-und-analysis|fach
+numerik|numerik|fach
+griechische-buchstaben|griechische-buchstaben|fach
+notation-und-struktur|notation-und-struktur|fach
+
+stufe-unterstufe|stufe-unterstufe|stufe
+stufe-mittelstufe|stufe-mittelstufe|stufe
+stufe-oberstufe|stufe-oberstufe|stufe
+stufe-grundstudium|stufe-grundstudium|stufe
+stufe-hoehere-mathematik|stufe-hoehere-mathematik|stufe

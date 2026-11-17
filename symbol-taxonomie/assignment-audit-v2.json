@@ -1,0 +1,1871 @@
+{
+  "splits": {
+    "prozent-und-einheiten": [
+      {
+        "symbol_id": "bruch",
+        "targets": [
+          "prozent-und-zinsrechnung"
+        ],
+        "reason": "A fraction represents a share when calculating percentages."
+      },
+      {
+        "symbol_id": "prozent",
+        "targets": [
+          "prozent-und-zinsrechnung"
+        ],
+        "reason": "Percentage notation belongs to percentage calculation."
+      },
+      {
+        "symbol_id": "grad",
+        "targets": [
+          "groessen-und-einheiten"
+        ],
+        "reason": "Degree is a unit of angle or temperature, not a percentage."
+      },
+      {
+        "symbol_id": "entspricht",
+        "targets": [
+          "groessen-und-einheiten"
+        ],
+        "reason": "Relates measurements expressed at different scales."
+      },
+      {
+        "symbol_id": "ungefaehr",
+        "targets": [
+          "groessen-und-einheiten"
+        ],
+        "reason": "Measured quantities and converted units may be approximate."
+      },
+      {
+        "symbol_id": "proportional",
+        "targets": [
+          "verhaeltnis-und-proportionalitaet"
+        ],
+        "reason": "The approved additional successor names this general proportionality relation."
+      }
+    ],
+    "algebra-und-gleichungen": [
+      {
+        "symbol_id": "mal-punkt",
+        "targets": [
+          "terme-und-umformungen"
+        ],
+        "reason": "Multiplication forms and expands algebraic expressions."
+      },
+      {
+        "symbol_id": "plusminus",
+        "targets": [
+          "gleichungen-und-ungleichungen"
+        ],
+        "reason": "Encodes the two branches of a solution formula."
+      },
+      {
+        "symbol_id": "minusplus",
+        "targets": [
+          "gleichungen-und-ungleichungen"
+        ],
+        "reason": "Paired opposite signs distinguish solution branches."
+      },
+      {
+        "symbol_id": "potenz",
+        "targets": [
+          "terme-und-umformungen"
+        ],
+        "reason": "A power is an expression before any equation is imposed."
+      },
+      {
+        "symbol_id": "quadrat",
+        "targets": [
+          "terme-und-umformungen"
+        ],
+        "reason": "Squaring is part of forming and transforming expressions."
+      },
+      {
+        "symbol_id": "index",
+        "targets": [
+          "terme-und-umformungen",
+          "gleichungen-und-ungleichungen"
+        ],
+        "reason": "Indexes distinguish both terms and separate unknowns or roots."
+      },
+      {
+        "symbol_id": "wurzel",
+        "targets": [
+          "terme-und-umformungen",
+          "gleichungen-und-ungleichungen"
+        ],
+        "reason": "Radicals occur as expressions and in radical equations and root formulae."
+      },
+      {
+        "symbol_id": "gleich",
+        "targets": [
+          "terme-und-umformungen",
+          "gleichungen-und-ungleichungen"
+        ],
+        "reason": "Equality states both an identity between expressions and an equation to solve."
+      },
+      {
+        "symbol_id": "kleiner-gleich",
+        "targets": [
+          "gleichungen-und-ungleichungen"
+        ],
+        "reason": "An inequality condition, not an operation on an expression."
+      },
+      {
+        "symbol_id": "groesser-gleich",
+        "targets": [
+          "gleichungen-und-ungleichungen"
+        ],
+        "reason": "An inequality condition, not an operation on an expression."
+      },
+      {
+        "symbol_id": "soll-gleich",
+        "targets": [
+          "gleichungen-und-ungleichungen"
+        ],
+        "reason": "Requires equality as a condition to solve."
+      },
+      {
+        "symbol_id": "pq-formel",
+        "targets": [
+          "gleichungen-und-ungleichungen"
+        ],
+        "reason": "Solves a quadratic equation."
+      },
+      {
+        "symbol_id": "diskriminante",
+        "targets": [
+          "gleichungen-und-ungleichungen"
+        ],
+        "reason": "Determines the number of real roots of a quadratic equation."
+      },
+      {
+        "symbol_id": "gleichungskette",
+        "targets": [
+          "terme-und-umformungen",
+          "gleichungen-und-ungleichungen"
+        ],
+        "reason": "Aligned equalities show expression identities or equation-solving steps."
+      },
+      {
+        "symbol_id": "fallunterscheidung",
+        "targets": [
+          "gleichungen-und-ungleichungen"
+        ],
+        "reason": "Separates cases by the conditions under which a solution applies."
+      },
+      {
+        "symbol_id": "unbekannte-x",
+        "targets": [
+          "terme-und-umformungen",
+          "gleichungen-und-ungleichungen"
+        ],
+        "reason": "A variable occurs in an expression and as an unknown in an equation."
+      },
+      {
+        "symbol_id": "folgt-daraus",
+        "targets": [
+          "gleichungen-und-ungleichungen"
+        ],
+        "reason": "Marks an implication between conditions while solving."
+      },
+      {
+        "symbol_id": "aequivalenzumformung",
+        "targets": [
+          "gleichungen-und-ungleichungen"
+        ],
+        "reason": "Marks preservation of the solution set."
+      },
+      {
+        "symbol_id": "unterklammer",
+        "targets": [
+          "terme-und-umformungen"
+        ],
+        "reason": "Groups a subexpression and labels its replacement or role."
+      },
+      {
+        "symbol_id": "oberklammer",
+        "targets": [
+          "terme-und-umformungen"
+        ],
+        "reason": "Groups and labels a subexpression."
+      },
+      {
+        "symbol_id": "folgt",
+        "targets": [
+          "gleichungen-und-ungleichungen"
+        ],
+        "reason": "An implication between equations or conditions."
+      },
+      {
+        "symbol_id": "genau-dann-wenn",
+        "targets": [
+          "gleichungen-und-ungleichungen"
+        ],
+        "reason": "Equivalence of conditions preserves the solution set."
+      }
+    ],
+    "funktionen": [
+      {
+        "symbol_id": "verknuepfungskreis",
+        "targets": [
+          "funktionsbegriff-und-darstellung"
+        ],
+        "reason": "Composition concerns maps in general, not a particular family."
+      },
+      {
+        "symbol_id": "fallunterscheidung",
+        "targets": [
+          "funktionsbegriff-und-darstellung"
+        ],
+        "reason": "Piecewise notation specifies a general function."
+      },
+      {
+        "symbol_id": "unbekannte-x",
+        "targets": [
+          "funktionsbegriff-und-darstellung"
+        ],
+        "reason": "The input variable is general function notation."
+      },
+      {
+        "symbol_id": "funktionswert",
+        "targets": [
+          "funktionsbegriff-und-darstellung"
+        ],
+        "reason": "Evaluation notation does not specify a function family."
+      },
+      {
+        "symbol_id": "zuordnungspfeil",
+        "targets": [
+          "funktionsbegriff-und-darstellung",
+          "lineare-und-quadratische-funktionen"
+        ],
+        "reason": "Shows a mapping in general and explicitly the quadratic map x to x squared."
+      },
+      {
+        "symbol_id": "abbildungspfeil",
+        "targets": [
+          "funktionsbegriff-und-darstellung"
+        ],
+        "reason": "Specifies domain and codomain of a map."
+      },
+      {
+        "symbol_id": "umkehrfunktion",
+        "targets": [
+          "funktionsbegriff-und-darstellung"
+        ],
+        "reason": "Inversion is a general property; no polynomial family is asserted."
+      },
+      {
+        "symbol_id": "identitaet",
+        "targets": [
+          "funktionsbegriff-und-darstellung",
+          "lineare-und-quadratische-funktionen"
+        ],
+        "reason": "The identity is a general mapping and a linear function."
+      },
+      {
+        "symbol_id": "betrag",
+        "targets": [
+          "funktionsbegriff-und-darstellung"
+        ],
+        "reason": "The absolute-value function is not globally polynomial or rational."
+      },
+      {
+        "symbol_id": "signum",
+        "targets": [
+          "funktionsbegriff-und-darstellung"
+        ],
+        "reason": "The sign function is not globally polynomial or rational."
+      },
+      {
+        "symbol_id": "maximum",
+        "targets": [
+          "funktionsbegriff-und-darstellung"
+        ],
+        "reason": "An extremal value alone does not identify a function family."
+      },
+      {
+        "symbol_id": "minimum",
+        "targets": [
+          "funktionsbegriff-und-darstellung"
+        ],
+        "reason": "An extremal value alone does not identify a function family."
+      },
+      {
+        "symbol_id": "pfeil-gegen",
+        "targets": [
+          "funktionsbegriff-und-darstellung"
+        ],
+        "reason": "Describes approach of an input or a map, not a function family."
+      },
+      {
+        "symbol_id": "langer-pfeil",
+        "targets": [
+          "funktionsbegriff-und-darstellung"
+        ],
+        "reason": "General arrow for a map."
+      },
+      {
+        "symbol_id": "beschrifteter-pfeil",
+        "targets": [
+          "funktionsbegriff-und-darstellung"
+        ],
+        "reason": "Names a map independently of its functional form."
+      }
+    ],
+    "trigonometrie": [
+      {
+        "symbol_id": "grad",
+        "targets": [
+          "trigonometrie-und-dreiecksberechnung"
+        ],
+        "reason": "Unit for measured angles in triangles."
+      },
+      {
+        "symbol_id": "sinus",
+        "targets": [
+          "trigonometrie-und-dreiecksberechnung",
+          "trigonometrische-funktionen"
+        ],
+        "reason": "Both a triangle ratio and a periodic function."
+      },
+      {
+        "symbol_id": "kosinus",
+        "targets": [
+          "trigonometrie-und-dreiecksberechnung",
+          "trigonometrische-funktionen"
+        ],
+        "reason": "Both a triangle ratio and a periodic function."
+      },
+      {
+        "symbol_id": "tangens",
+        "targets": [
+          "trigonometrie-und-dreiecksberechnung",
+          "trigonometrische-funktionen"
+        ],
+        "reason": "Both a triangle ratio and a periodic function."
+      },
+      {
+        "symbol_id": "kotangens",
+        "targets": [
+          "trigonometrie-und-dreiecksberechnung",
+          "trigonometrische-funktionen"
+        ],
+        "reason": "Reciprocal triangle ratio and reciprocal trigonometric function."
+      },
+      {
+        "symbol_id": "sekans",
+        "targets": [
+          "trigonometrie-und-dreiecksberechnung",
+          "trigonometrische-funktionen"
+        ],
+        "reason": "Reciprocal cosine ratio and function; used in English-language notation."
+      },
+      {
+        "symbol_id": "kosekans",
+        "targets": [
+          "trigonometrie-und-dreiecksberechnung",
+          "trigonometrische-funktionen"
+        ],
+        "reason": "Reciprocal sine ratio and function; used in English-language notation."
+      },
+      {
+        "symbol_id": "arkussinus",
+        "targets": [
+          "trigonometrie-und-dreiecksberechnung",
+          "trigonometrische-funktionen"
+        ],
+        "reason": "Recovers an angle from a ratio and inverts sine on a restricted domain."
+      },
+      {
+        "symbol_id": "arkuskosinus",
+        "targets": [
+          "trigonometrie-und-dreiecksberechnung",
+          "trigonometrische-funktionen"
+        ],
+        "reason": "Recovers an angle from a ratio and inverts cosine on a restricted domain."
+      },
+      {
+        "symbol_id": "arkustangens",
+        "targets": [
+          "trigonometrie-und-dreiecksberechnung",
+          "trigonometrische-funktionen"
+        ],
+        "reason": "Recovers an angle from a slope and inverts tangent."
+      },
+      {
+        "symbol_id": "sinus-hyperbolicus",
+        "targets": [
+          "exponential-und-logarithmusfunktionen"
+        ],
+        "reason": "Hyperbolic sine is built from exponentials, not circular trigonometry."
+      },
+      {
+        "symbol_id": "kosinus-hyperbolicus",
+        "targets": [
+          "exponential-und-logarithmusfunktionen"
+        ],
+        "reason": "Hyperbolic cosine is built from exponentials, not circular trigonometry."
+      },
+      {
+        "symbol_id": "tangens-hyperbolicus",
+        "targets": [
+          "exponential-und-logarithmusfunktionen"
+        ],
+        "reason": "Hyperbolic tangent is a quotient of exponential-based hyperbolic functions."
+      },
+      {
+        "symbol_id": "pi-kreiszahl",
+        "targets": [
+          "trigonometrie-und-dreiecksberechnung",
+          "trigonometrische-funktionen"
+        ],
+        "reason": "Links radians to angles and determines trigonometric periods."
+      },
+      {
+        "symbol_id": "theta",
+        "targets": [
+          "trigonometrie-und-dreiecksberechnung",
+          "trigonometrische-funktionen"
+        ],
+        "reason": "An angle in a triangle or the argument of a trigonometric function."
+      },
+      {
+        "symbol_id": "phi",
+        "targets": [
+          "trigonometrie-und-dreiecksberechnung",
+          "trigonometrische-funktionen"
+        ],
+        "reason": "An angle or a phase parameter of a trigonometric function."
+      },
+      {
+        "symbol_id": "phi-variante",
+        "targets": [
+          "trigonometrie-und-dreiecksberechnung",
+          "trigonometrische-funktionen"
+        ],
+        "reason": "Variant letter for the same angle and phase roles."
+      }
+    ],
+    "vektorrechnung": [
+      {
+        "symbol_id": "mal-kreuz",
+        "targets": [
+          "vektoren-und-geometrie-im-raum"
+        ],
+        "reason": "The cross product belongs to oriented ordinary space."
+      },
+      {
+        "symbol_id": "menge-reell-hoch-n",
+        "targets": [
+          "vektoren-und-geometrie-im-raum",
+          "vektorraeume-und-lineare-abbildungen"
+        ],
+        "reason": "Real coordinate space represents points and is a vector space."
+      },
+      {
+        "symbol_id": "betrag",
+        "targets": [
+          "vektoren-und-geometrie-im-raum"
+        ],
+        "reason": "Scalar magnitude is used in coordinate distances; this is not a general vector norm template."
+      },
+      {
+        "symbol_id": "vektorpfeil",
+        "targets": [
+          "vektoren-und-geometrie-im-raum"
+        ],
+        "reason": "Arrow notation emphasizes directed geometric vectors."
+      },
+      {
+        "symbol_id": "vektor-fett",
+        "targets": [
+          "vektoren-und-geometrie-im-raum",
+          "vektorraeume-und-lineare-abbildungen"
+        ],
+        "reason": "Bold type names geometric and abstract vectors."
+      },
+      {
+        "symbol_id": "spaltenvektor",
+        "targets": [
+          "vektoren-und-geometrie-im-raum",
+          "vektorraeume-und-lineare-abbildungen"
+        ],
+        "reason": "Coordinates describe geometric vectors and vectors relative to a basis."
+      },
+      {
+        "symbol_id": "norm",
+        "targets": [
+          "vektoren-und-geometrie-im-raum",
+          "vektorraeume-und-lineare-abbildungen"
+        ],
+        "reason": "Length of a geometric vector and norm in a normed vector space."
+      },
+      {
+        "symbol_id": "skalarprodukt",
+        "targets": [
+          "vektoren-und-geometrie-im-raum"
+        ],
+        "reason": "Explicit arrow-vector dot product is the geometric angle and orthogonality operation."
+      },
+      {
+        "symbol_id": "kreuzprodukt",
+        "targets": [
+          "vektoren-und-geometrie-im-raum"
+        ],
+        "reason": "Explicit cross product in three-dimensional space."
+      },
+      {
+        "symbol_id": "inneres-produkt",
+        "targets": [
+          "vektorraeume-und-lineare-abbildungen"
+        ],
+        "reason": "Abstract inner-product notation; its geometric version has a separate template."
+      },
+      {
+        "symbol_id": "einheitsvektor",
+        "targets": [
+          "vektoren-und-geometrie-im-raum",
+          "vektorraeume-und-lineare-abbildungen"
+        ],
+        "reason": "Unit directions in space and normalized basis vectors."
+      },
+      {
+        "symbol_id": "verbindungsvektor",
+        "targets": [
+          "vektoren-und-geometrie-im-raum"
+        ],
+        "reason": "Directed displacement between two geometric points."
+      },
+      {
+        "symbol_id": "senkrecht",
+        "targets": [
+          "vektoren-und-geometrie-im-raum"
+        ],
+        "reason": "Perpendicular geometric objects; the bilinear-form topic is separately assigned."
+      },
+      {
+        "symbol_id": "parallel",
+        "targets": [
+          "vektoren-und-geometrie-im-raum"
+        ],
+        "reason": "Parallelism of lines and planes in ordinary space."
+      },
+      {
+        "symbol_id": "dimension",
+        "targets": [
+          "vektorraeume-und-lineare-abbildungen"
+        ],
+        "reason": "Dimension is a vector-space invariant."
+      },
+      {
+        "symbol_id": "fett-symbol",
+        "targets": [
+          "vektoren-und-geometrie-im-raum",
+          "vektorraeume-und-lineare-abbildungen"
+        ],
+        "reason": "Bold Greek letters name geometric and abstract vectors."
+      },
+      {
+        "symbol_id": "dach-akzent",
+        "targets": [
+          "vektoren-und-geometrie-im-raum"
+        ],
+        "reason": "Here the hat denotes a normalized direction in space."
+      },
+      {
+        "symbol_id": "pfeil-links-ueber",
+        "targets": [
+          "vektoren-und-geometrie-im-raum"
+        ],
+        "reason": "Directed segment between named points."
+      }
+    ],
+    "geometrie": [
+      {
+        "symbol_id": "grad",
+        "targets": [
+          "figuren-koerper-und-lagebeziehungen"
+        ],
+        "reason": "Specifies an angle in a figure."
+      },
+      {
+        "symbol_id": "entspricht",
+        "targets": [
+          "kongruenz-aehnlichkeit-und-abbildungen"
+        ],
+        "reason": "Relates the scale of a drawing to its original."
+      },
+      {
+        "symbol_id": "aehnlich",
+        "targets": [
+          "kongruenz-aehnlichkeit-und-abbildungen"
+        ],
+        "reason": "The geometric reading is similarity."
+      },
+      {
+        "symbol_id": "kongruent",
+        "targets": [
+          "kongruenz-aehnlichkeit-und-abbildungen"
+        ],
+        "reason": "The geometric reading is congruence."
+      },
+      {
+        "symbol_id": "sinus",
+        "targets": [
+          "trigonometrie-und-dreiecksberechnung"
+        ],
+        "reason": "The approved additional successor names triangle trigonometry."
+      },
+      {
+        "symbol_id": "kosinus",
+        "targets": [
+          "trigonometrie-und-dreiecksberechnung"
+        ],
+        "reason": "The approved additional successor names triangle trigonometry."
+      },
+      {
+        "symbol_id": "tangens",
+        "targets": [
+          "koordinatengeometrie"
+        ],
+        "reason": "Tangent is also the slope of a line in coordinate geometry; triangle use comes from the trigonometry edge."
+      },
+      {
+        "symbol_id": "pi-kreiszahl",
+        "targets": [
+          "umfang-flaeche-und-volumen"
+        ],
+        "reason": "Circle circumference and area use pi directly."
+      },
+      {
+        "symbol_id": "falsch",
+        "targets": [
+          "figuren-koerper-und-lagebeziehungen"
+        ],
+        "reason": "The geometric reading of this glyph is perpendicularity."
+      },
+      {
+        "symbol_id": "verbindungsvektor",
+        "targets": [
+          "koordinatengeometrie"
+        ],
+        "reason": "Point displacement is calculated from coordinates."
+      },
+      {
+        "symbol_id": "senkrecht",
+        "targets": [
+          "figuren-koerper-und-lagebeziehungen",
+          "koordinatengeometrie"
+        ],
+        "reason": "A positional relation and a condition on lines in coordinates."
+      },
+      {
+        "symbol_id": "parallel",
+        "targets": [
+          "figuren-koerper-und-lagebeziehungen",
+          "koordinatengeometrie"
+        ],
+        "reason": "A positional relation and a condition on line directions in coordinates."
+      },
+      {
+        "symbol_id": "winkel",
+        "targets": [
+          "figuren-koerper-und-lagebeziehungen"
+        ],
+        "reason": "Names an angle in a figure."
+      },
+      {
+        "symbol_id": "gemessener-winkel",
+        "targets": [
+          "figuren-koerper-und-lagebeziehungen"
+        ],
+        "reason": "Specifies the measured angle between geometric objects."
+      },
+      {
+        "symbol_id": "strecke",
+        "targets": [
+          "figuren-koerper-und-lagebeziehungen",
+          "umfang-flaeche-und-volumen",
+          "koordinatengeometrie"
+        ],
+        "reason": "A segment, its measured length, and distance between coordinate points."
+      },
+      {
+        "symbol_id": "dreieck",
+        "targets": [
+          "figuren-koerper-und-lagebeziehungen",
+          "umfang-flaeche-und-volumen"
+        ],
+        "reason": "Names a triangle as a figure and in perimeter/area calculations."
+      },
+      {
+        "symbol_id": "kreis-symbol",
+        "targets": [
+          "figuren-koerper-und-lagebeziehungen",
+          "umfang-flaeche-und-volumen"
+        ],
+        "reason": "Names a circle as a figure and in circumference/area calculations."
+      },
+      {
+        "symbol_id": "quadrat-figur",
+        "targets": [
+          "figuren-koerper-und-lagebeziehungen",
+          "umfang-flaeche-und-volumen"
+        ],
+        "reason": "Names a square as a figure and in perimeter/area calculations."
+      },
+      {
+        "symbol_id": "pfeil-gerade",
+        "targets": [
+          "figuren-koerper-und-lagebeziehungen",
+          "koordinatengeometrie"
+        ],
+        "reason": "Names a whole line in synthetic and coordinate geometry."
+      },
+      {
+        "symbol_id": "alpha",
+        "targets": [
+          "figuren-koerper-und-lagebeziehungen"
+        ],
+        "reason": "The current geometric meaning is a named angle; no inference from the Greek alphabet is made."
+      },
+      {
+        "symbol_id": "beta",
+        "targets": [
+          "figuren-koerper-und-lagebeziehungen"
+        ],
+        "reason": "The current explanation explicitly names the second triangle angle."
+      },
+      {
+        "symbol_id": "gamma-klein",
+        "targets": [
+          "figuren-koerper-und-lagebeziehungen"
+        ],
+        "reason": "The current explanation explicitly names the third triangle angle."
+      },
+      {
+        "symbol_id": "strich-akzent",
+        "targets": [
+          "kongruenz-aehnlichkeit-und-abbildungen"
+        ],
+        "reason": "A primed point denotes its corresponding image under a transformation."
+      },
+      {
+        "symbol_id": "gruppenbogen-oben",
+        "targets": [
+          "figuren-koerper-und-lagebeziehungen",
+          "umfang-flaeche-und-volumen"
+        ],
+        "reason": "Names a circular arc as an object and a length to measure."
+      },
+      {
+        "symbol_id": "streckensymbol",
+        "targets": [
+          "figuren-koerper-und-lagebeziehungen",
+          "umfang-flaeche-und-volumen",
+          "koordinatengeometrie"
+        ],
+        "reason": "Names a segment as an object, measured length, and distance in coordinates."
+      }
+    ],
+    "stochastik": [
+      {
+        "symbol_id": "aehnlich",
+        "targets": [
+          "zufallsgroessen-und-verteilungen"
+        ],
+        "reason": "The probability reading names a distribution."
+      },
+      {
+        "symbol_id": "summenzeichen",
+        "targets": [
+          "beschreibende-statistik-und-daten",
+          "zufallsgroessen-und-verteilungen"
+        ],
+        "reason": "Sums observations or weighted random-variable values."
+      },
+      {
+        "symbol_id": "vereinigung",
+        "targets": [
+          "wahrscheinlichkeitsrechnung"
+        ],
+        "reason": "Union expresses at least one of two events occurring."
+      },
+      {
+        "symbol_id": "schnitt",
+        "targets": [
+          "wahrscheinlichkeitsrechnung"
+        ],
+        "reason": "Intersection expresses simultaneous events."
+      },
+      {
+        "symbol_id": "komplement",
+        "targets": [
+          "wahrscheinlichkeitsrechnung"
+        ],
+        "reason": "Complement expresses an event not occurring."
+      },
+      {
+        "symbol_id": "wahrscheinlichkeit",
+        "targets": [
+          "wahrscheinlichkeitsrechnung"
+        ],
+        "reason": "Probability of an event."
+      },
+      {
+        "symbol_id": "bedingte-wahrscheinlichkeit",
+        "targets": [
+          "wahrscheinlichkeitsrechnung"
+        ],
+        "reason": "Probability conditioned on an event; no time process is specified."
+      },
+      {
+        "symbol_id": "gegenereignis",
+        "targets": [
+          "wahrscheinlichkeitsrechnung"
+        ],
+        "reason": "Complementary event."
+      },
+      {
+        "symbol_id": "erwartungswert",
+        "targets": [
+          "zufallsgroessen-und-verteilungen"
+        ],
+        "reason": "Population expectation of a random variable."
+      },
+      {
+        "symbol_id": "varianz",
+        "targets": [
+          "zufallsgroessen-und-verteilungen"
+        ],
+        "reason": "Variance operator is applied to a random variable."
+      },
+      {
+        "symbol_id": "varianz-sigma-quadrat",
+        "targets": [
+          "zufallsgroessen-und-verteilungen"
+        ],
+        "reason": "Population variance parameter."
+      },
+      {
+        "symbol_id": "mittelwert",
+        "targets": [
+          "beschreibende-statistik-und-daten",
+          "beurteilende-statistik"
+        ],
+        "reason": "Describes a sample and estimates a population mean."
+      },
+      {
+        "symbol_id": "normalverteilung",
+        "targets": [
+          "zufallsgroessen-und-verteilungen",
+          "beurteilende-statistik"
+        ],
+        "reason": "Distribution family and reference distribution for normal inference."
+      },
+      {
+        "symbol_id": "verteilt-wie",
+        "targets": [
+          "zufallsgroessen-und-verteilungen"
+        ],
+        "reason": "States a random variable's distribution."
+      },
+      {
+        "symbol_id": "kovarianz",
+        "targets": [
+          "zufallsgroessen-und-verteilungen"
+        ],
+        "reason": "Covariance of random variables; not a sample-covariance formula."
+      },
+      {
+        "symbol_id": "relative-haeufigkeit",
+        "targets": [
+          "beschreibende-statistik-und-daten",
+          "beurteilende-statistik"
+        ],
+        "reason": "An observed sample proportion and estimator of the population proportion."
+      },
+      {
+        "symbol_id": "fakultaet",
+        "targets": [
+          "wahrscheinlichkeitsrechnung",
+          "zufallsgroessen-und-verteilungen"
+        ],
+        "reason": "Counts equiprobable outcomes and enters discrete distribution probabilities."
+      },
+      {
+        "symbol_id": "binomialkoeffizient",
+        "targets": [
+          "wahrscheinlichkeitsrechnung",
+          "zufallsgroessen-und-verteilungen"
+        ],
+        "reason": "Counts outcomes and enters binomial probabilities."
+      },
+      {
+        "symbol_id": "lambda-klein",
+        "targets": [
+          "zufallsgroessen-und-verteilungen"
+        ],
+        "reason": "Rate parameter in a probability distribution; a process is not implied."
+      },
+      {
+        "symbol_id": "my",
+        "targets": [
+          "zufallsgroessen-und-verteilungen",
+          "beurteilende-statistik"
+        ],
+        "reason": "Population mean as distribution parameter and object of inference."
+      },
+      {
+        "symbol_id": "rho",
+        "targets": [
+          "beschreibende-statistik-und-daten",
+          "zufallsgroessen-und-verteilungen"
+        ],
+        "reason": "Correlation in data analysis and a parameter of a joint distribution."
+      },
+      {
+        "symbol_id": "sigma-klein",
+        "targets": [
+          "beschreibende-statistik-und-daten",
+          "zufallsgroessen-und-verteilungen",
+          "beurteilende-statistik"
+        ],
+        "reason": "Measures spread, parameterizes a distribution and enters inference about spread or means."
+      },
+      {
+        "symbol_id": "chi",
+        "targets": [
+          "zufallsgroessen-und-verteilungen",
+          "beurteilende-statistik"
+        ],
+        "reason": "Chi-squared distribution and chi-squared test."
+      },
+      {
+        "symbol_id": "omega-klein",
+        "targets": [
+          "wahrscheinlichkeitsrechnung"
+        ],
+        "reason": "An elementary outcome, with no time-indexed process specified."
+      },
+      {
+        "symbol_id": "phi-gross",
+        "targets": [
+          "zufallsgroessen-und-verteilungen",
+          "beurteilende-statistik"
+        ],
+        "reason": "Normal cumulative probabilities are used for the distribution and normal tests/intervals."
+      },
+      {
+        "symbol_id": "omega-gross",
+        "targets": [
+          "wahrscheinlichkeitsrechnung"
+        ],
+        "reason": "The sample space of a random experiment."
+      },
+      {
+        "symbol_id": "dach-akzent",
+        "targets": [
+          "beurteilende-statistik"
+        ],
+        "reason": "A hat marks an estimator, not an event or a distribution family."
+      }
+    ],
+    "numerik": [
+      {
+        "symbol_id": "plusminus",
+        "targets": [
+          "fehler-und-genauigkeit"
+        ],
+        "reason": "Reports a symmetric uncertainty or error margin."
+      },
+      {
+        "symbol_id": "zehnerpotenz",
+        "targets": [
+          "fehler-und-genauigkeit"
+        ],
+        "reason": "Expresses floating-point scale and numerical precision."
+      },
+      {
+        "symbol_id": "viel-kleiner",
+        "targets": [
+          "fehler-und-genauigkeit"
+        ],
+        "reason": "Compares negligible contributions or error scales."
+      },
+      {
+        "symbol_id": "viel-groesser",
+        "targets": [
+          "fehler-und-genauigkeit"
+        ],
+        "reason": "Compares dominant quantities against error scales."
+      },
+      {
+        "symbol_id": "ungefaehr",
+        "targets": [
+          "numerische-verfahren",
+          "fehler-und-genauigkeit"
+        ],
+        "reason": "Marks an approximate numerical result and its limited accuracy."
+      },
+      {
+        "symbol_id": "asymptotisch-gleich",
+        "targets": [
+          "numerische-verfahren",
+          "fehler-und-genauigkeit"
+        ],
+        "reason": "Describes asymptotic approximations and error behaviour."
+      },
+      {
+        "symbol_id": "doteq",
+        "targets": [
+          "numerische-verfahren",
+          "fehler-und-genauigkeit"
+        ],
+        "reason": "The inherited numerical reading is approximate equality."
+      },
+      {
+        "symbol_id": "signum",
+        "targets": [
+          "numerische-verfahren",
+          "algorithmen-und-rechnereinsatz"
+        ],
+        "reason": "Used in sign-based numerical procedures and branching algorithms."
+      },
+      {
+        "symbol_id": "zehner-logarithmus",
+        "targets": [
+          "numerische-verfahren"
+        ],
+        "reason": "A function evaluated numerically; no accuracy statement is encoded."
+      },
+      {
+        "symbol_id": "delta-differenz",
+        "targets": [
+          "numerische-verfahren",
+          "fehler-und-genauigkeit"
+        ],
+        "reason": "An increment in a numerical step or a change used for error propagation."
+      },
+      {
+        "symbol_id": "matrix-doppelstriche",
+        "targets": [
+          "numerische-verfahren",
+          "fehler-und-genauigkeit"
+        ],
+        "reason": "Matrix norms measure numerical residuals and conditioning."
+      },
+      {
+        "symbol_id": "relative-haeufigkeit",
+        "targets": [
+          "numerische-verfahren"
+        ],
+        "reason": "A sample proportion is a numerical estimate, including simulation estimates."
+      },
+      {
+        "symbol_id": "abrunden",
+        "targets": [
+          "fehler-und-genauigkeit",
+          "algorithmen-und-rechnereinsatz"
+        ],
+        "reason": "Rounding accuracy and integer operations in algorithms."
+      },
+      {
+        "symbol_id": "aufrunden",
+        "targets": [
+          "fehler-und-genauigkeit",
+          "algorithmen-und-rechnereinsatz"
+        ],
+        "reason": "Rounding accuracy and integer operations in algorithms."
+      },
+      {
+        "symbol_id": "landau-o",
+        "targets": [
+          "fehler-und-genauigkeit",
+          "algorithmen-und-rechnereinsatz"
+        ],
+        "reason": "Error orders and algorithmic growth; both meanings are explicit in the current text."
+      },
+      {
+        "symbol_id": "maschinengenauigkeit",
+        "targets": [
+          "fehler-und-genauigkeit"
+        ],
+        "reason": "Machine precision is an accuracy limit."
+      },
+      {
+        "symbol_id": "theta-gross",
+        "targets": [
+          "algorithmen-und-rechnereinsatz"
+        ],
+        "reason": "Tight asymptotic order in complexity analysis."
+      },
+      {
+        "symbol_id": "tilde-akzent",
+        "targets": [
+          "numerische-verfahren",
+          "fehler-und-genauigkeit"
+        ],
+        "reason": "Names an approximate numerical quantity, with accuracy left to context."
+      },
+      {
+        "symbol_id": "gleich-mit-punkten",
+        "targets": [
+          "numerische-verfahren",
+          "fehler-und-genauigkeit"
+        ],
+        "reason": "The inherited numerical reading is approximate equality."
+      }
+    ],
+    "potenzen-und-wurzeln": [
+      {
+        "symbol_id": "potenz",
+        "targets": [
+          "potenzen-und-wurzeln"
+        ],
+        "reason": "A power remains in the narrower powers topic."
+      },
+      {
+        "symbol_id": "quadrat",
+        "targets": [
+          "potenzen-und-wurzeln"
+        ],
+        "reason": "A square remains in the narrower powers topic."
+      },
+      {
+        "symbol_id": "index",
+        "targets": [
+          "notation-structure"
+        ],
+        "reason": "A subscript labels a quantity; it is not an exponent or a root."
+      },
+      {
+        "symbol_id": "negative-potenz",
+        "targets": [
+          "potenzen-und-wurzeln"
+        ],
+        "reason": "A negative exponent remains in the powers topic."
+      },
+      {
+        "symbol_id": "zehnerpotenz",
+        "targets": [
+          "potenzen-und-wurzeln"
+        ],
+        "reason": "A power of ten remains in the powers topic."
+      },
+      {
+        "symbol_id": "wurzel",
+        "targets": [
+          "potenzen-und-wurzeln"
+        ],
+        "reason": "Square-root notation remains in the roots topic."
+      },
+      {
+        "symbol_id": "n-te-wurzel",
+        "targets": [
+          "potenzen-und-wurzeln"
+        ],
+        "reason": "Nth-root notation remains in the roots topic."
+      }
+    ],
+    "differentialrechnung": [
+      {
+        "symbol_id": "soll-gleich",
+        "targets": [
+          "differentialrechnung"
+        ],
+        "reason": "Specifies an extremum condition on an ordinary derivative."
+      },
+      {
+        "symbol_id": "e-funktion",
+        "targets": [
+          "differentialrechnung"
+        ],
+        "reason": "The exponential function is a basic ordinary differentiation example."
+      },
+      {
+        "symbol_id": "grenzwert",
+        "targets": [
+          "differentialrechnung"
+        ],
+        "reason": "A limit underlies the ordinary derivative."
+      },
+      {
+        "symbol_id": "ableitung-leibniz",
+        "targets": [
+          "differentialrechnung"
+        ],
+        "reason": "Ordinary first derivative in Leibniz notation."
+      },
+      {
+        "symbol_id": "ableitung-strich",
+        "targets": [
+          "differentialrechnung"
+        ],
+        "reason": "Ordinary first derivative in prime notation."
+      },
+      {
+        "symbol_id": "zweite-ableitung-strich",
+        "targets": [
+          "differentialrechnung"
+        ],
+        "reason": "Ordinary second derivative in prime notation."
+      },
+      {
+        "symbol_id": "zweite-ableitung-leibniz",
+        "targets": [
+          "differentialrechnung"
+        ],
+        "reason": "Ordinary second derivative in Leibniz notation."
+      },
+      {
+        "symbol_id": "differential-d",
+        "targets": [
+          "differentialrechnung"
+        ],
+        "reason": "Differential notation for ordinary differentiation."
+      },
+      {
+        "symbol_id": "partielle-ableitung",
+        "targets": [
+          "mehrdimensionale-analysis"
+        ],
+        "reason": "Partial differentiation belongs to multivariable calculus."
+      },
+      {
+        "symbol_id": "partial-zeichen",
+        "targets": [
+          "mehrdimensionale-analysis"
+        ],
+        "reason": "Partial differentiation belongs to multivariable calculus."
+      },
+      {
+        "symbol_id": "punkt-ableitung",
+        "targets": [
+          "differentialrechnung"
+        ],
+        "reason": "An ordinary derivative with respect to time."
+      },
+      {
+        "symbol_id": "doppelpunkt-ableitung",
+        "targets": [
+          "differentialrechnung"
+        ],
+        "reason": "An ordinary second derivative with respect to time."
+      },
+      {
+        "symbol_id": "delta-differenz",
+        "targets": [
+          "differentialrechnung"
+        ],
+        "reason": "An increment in the difference quotient."
+      },
+      {
+        "symbol_id": "nabla",
+        "targets": [
+          "mehrdimensionale-analysis"
+        ],
+        "reason": "The gradient operator acts on several coordinates."
+      },
+      {
+        "symbol_id": "delta-gross",
+        "targets": [
+          "differentialrechnung"
+        ],
+        "reason": "The retained differential-calculus reading denotes a finite change."
+      },
+      {
+        "symbol_id": "strich-akzent",
+        "targets": [
+          "differentialrechnung"
+        ],
+        "reason": "A prime denotes an ordinary derivative."
+      }
+    ],
+    "integralrechnung": [
+      {
+        "symbol_id": "unendlich",
+        "targets": [
+          "integralrechnung"
+        ],
+        "reason": "An infinite bound occurs in an improper one-variable integral."
+      },
+      {
+        "symbol_id": "differential-d",
+        "targets": [
+          "integralrechnung"
+        ],
+        "reason": "The differential accompanies the one-variable integration variable."
+      },
+      {
+        "symbol_id": "bestimmtes-integral",
+        "targets": [
+          "integralrechnung"
+        ],
+        "reason": "Explicit one-variable definite integral."
+      },
+      {
+        "symbol_id": "unbestimmtes-integral",
+        "targets": [
+          "integralrechnung"
+        ],
+        "reason": "Explicit one-variable indefinite integral."
+      },
+      {
+        "symbol_id": "integrationskonstante",
+        "targets": [
+          "integralrechnung"
+        ],
+        "reason": "The arbitrary constant belongs to an antiderivative."
+      },
+      {
+        "symbol_id": "doppelintegral",
+        "targets": [
+          "mehrdimensionale-analysis"
+        ],
+        "reason": "A double integral is multivariable domain integration."
+      },
+      {
+        "symbol_id": "dreifachintegral",
+        "targets": [
+          "mehrdimensionale-analysis"
+        ],
+        "reason": "A triple integral is multivariable domain integration."
+      },
+      {
+        "symbol_id": "kurvenintegral",
+        "targets": [
+          "vektoranalysis"
+        ],
+        "reason": "A contour integral belongs to the approved line-integral topic."
+      },
+      {
+        "symbol_id": "geschlossenes-flaechenintegral",
+        "targets": [
+          "vektoranalysis"
+        ],
+        "reason": "A closed-surface integral belongs to vector calculus."
+      },
+      {
+        "symbol_id": "geschlossenes-volumenintegral",
+        "targets": [
+          "mehrdimensionale-analysis"
+        ],
+        "reason": "Its current template and text denote volume/domain integration."
+      },
+      {
+        "symbol_id": "flaechenelement",
+        "targets": [
+          "vektoranalysis"
+        ],
+        "reason": "The surface element accompanies a surface integral."
+      },
+      {
+        "symbol_id": "volumenelement",
+        "targets": [
+          "mehrdimensionale-analysis"
+        ],
+        "reason": "The volume element accompanies a multivariable domain integral."
+      },
+      {
+        "symbol_id": "abstand-duenn",
+        "targets": [
+          "integralrechnung"
+        ],
+        "reason": "Spacing between integrand and differential in the one-variable template."
+      }
+    ],
+    "matrizen-und-determinanten": [
+      {
+        "symbol_id": "menge-reell-hoch-n",
+        "targets": [
+          "vektorraeume-und-lineare-abbildungen"
+        ],
+        "reason": "Real coordinate space is a vector space, not a matrix operation."
+      },
+      {
+        "symbol_id": "koerper-k",
+        "targets": [
+          "vektorraeume-und-lineare-abbildungen"
+        ],
+        "reason": "The base field of a vector space or linear map."
+      },
+      {
+        "symbol_id": "auslassungspunkte-senkrecht",
+        "targets": [
+          "matrizen-und-determinanten"
+        ],
+        "reason": "Continues rows in a matrix."
+      },
+      {
+        "symbol_id": "auslassungspunkte-diagonal",
+        "targets": [
+          "matrizen-und-determinanten"
+        ],
+        "reason": "Continues entries along a matrix diagonal."
+      },
+      {
+        "symbol_id": "spaltenvektor",
+        "targets": [
+          "matrizen-und-determinanten"
+        ],
+        "reason": "A column is also a one-column matrix."
+      },
+      {
+        "symbol_id": "matrix-runde-klammern",
+        "targets": [
+          "matrizen-und-determinanten"
+        ],
+        "reason": "Explicit matrix template."
+      },
+      {
+        "symbol_id": "matrix-eckige-klammern",
+        "targets": [
+          "matrizen-und-determinanten"
+        ],
+        "reason": "Explicit matrix template."
+      },
+      {
+        "symbol_id": "determinante-matrix",
+        "targets": [
+          "matrizen-und-determinanten"
+        ],
+        "reason": "Explicit determinant template."
+      },
+      {
+        "symbol_id": "determinante-operator",
+        "targets": [
+          "matrizen-und-determinanten"
+        ],
+        "reason": "Determinant of a matrix."
+      },
+      {
+        "symbol_id": "matrix-doppelstriche",
+        "targets": [
+          "matrizen-und-determinanten"
+        ],
+        "reason": "The norm measures a matrix as an object of calculation."
+      },
+      {
+        "symbol_id": "matrix-ohne-klammern",
+        "targets": [
+          "matrizen-und-determinanten"
+        ],
+        "reason": "Explicit matrix template without delimiters."
+      },
+      {
+        "symbol_id": "transponierte",
+        "targets": [
+          "matrizen-und-determinanten"
+        ],
+        "reason": "Matrix transpose."
+      },
+      {
+        "symbol_id": "inverse-matrix",
+        "targets": [
+          "matrizen-und-determinanten"
+        ],
+        "reason": "Matrix inverse."
+      },
+      {
+        "symbol_id": "einheitsmatrix",
+        "targets": [
+          "matrizen-und-determinanten"
+        ],
+        "reason": "Identity matrix."
+      },
+      {
+        "symbol_id": "rang",
+        "targets": [
+          "matrizen-und-determinanten"
+        ],
+        "reason": "Matrix rank."
+      },
+      {
+        "symbol_id": "dimension",
+        "targets": [
+          "vektorraeume-und-lineare-abbildungen"
+        ],
+        "reason": "Dimension of a vector space."
+      },
+      {
+        "symbol_id": "spur",
+        "targets": [
+          "matrizen-und-determinanten"
+        ],
+        "reason": "Matrix trace."
+      },
+      {
+        "symbol_id": "kern",
+        "targets": [
+          "vektorraeume-und-lineare-abbildungen"
+        ],
+        "reason": "Kernel of a linear map."
+      },
+      {
+        "symbol_id": "bild",
+        "targets": [
+          "vektorraeume-und-lineare-abbildungen"
+        ],
+        "reason": "Image of a linear map."
+      },
+      {
+        "symbol_id": "tabellenraster",
+        "targets": [
+          "matrizen-und-determinanten"
+        ],
+        "reason": "A row-and-column layout for matrices."
+      },
+      {
+        "symbol_id": "direkte-summe",
+        "targets": [
+          "vektorraeume-und-lineare-abbildungen"
+        ],
+        "reason": "Direct sum of spaces, with no specific matrix written."
+      },
+      {
+        "symbol_id": "tensorprodukt",
+        "targets": [
+          "vektorraeume-und-lineare-abbildungen"
+        ],
+        "reason": "Tensor product of linear objects, with no specific matrix written."
+      },
+      {
+        "symbol_id": "grosse-direkte-summe",
+        "targets": [
+          "vektorraeume-und-lineare-abbildungen"
+        ],
+        "reason": "The template explicitly sums vector spaces V_i."
+      },
+      {
+        "symbol_id": "lambda-klein",
+        "targets": [
+          "eigenwerte-und-normalformen"
+        ],
+        "reason": "The existing text explicitly identifies the eigenvalue meaning."
+      },
+      {
+        "symbol_id": "lambda-gross",
+        "targets": [
+          "eigenwerte-und-normalformen"
+        ],
+        "reason": "The existing text identifies a diagonal eigenvalue matrix."
+      },
+      {
+        "symbol_id": "kreis-schraegstrich",
+        "targets": [
+          "matrizen-und-determinanten"
+        ],
+        "reason": "The inherited matrix reading is elementwise division."
+      }
+    ],
+    "vektoranalysis": [
+      {
+        "symbol_id": "partielle-ableitung",
+        "targets": [
+          "mehrdimensionale-analysis"
+        ],
+        "reason": "Partial differentiation belongs to multivariable calculus."
+      },
+      {
+        "symbol_id": "partial-zeichen",
+        "targets": [
+          "mehrdimensionale-analysis"
+        ],
+        "reason": "Partial differentiation belongs to multivariable calculus."
+      },
+      {
+        "symbol_id": "nabla",
+        "targets": [
+          "mehrdimensionale-analysis"
+        ],
+        "reason": "The standalone gradient operator belongs to multivariable calculus."
+      },
+      {
+        "symbol_id": "doppelintegral",
+        "targets": [
+          "mehrdimensionale-analysis"
+        ],
+        "reason": "A double domain integral is multivariable calculus."
+      },
+      {
+        "symbol_id": "dreifachintegral",
+        "targets": [
+          "mehrdimensionale-analysis"
+        ],
+        "reason": "A triple domain integral is multivariable calculus."
+      },
+      {
+        "symbol_id": "kurvenintegral",
+        "targets": [
+          "vektoranalysis"
+        ],
+        "reason": "Line integrals remain in vector calculus."
+      },
+      {
+        "symbol_id": "geschlossenes-flaechenintegral",
+        "targets": [
+          "vektoranalysis"
+        ],
+        "reason": "Surface integrals remain in vector calculus."
+      },
+      {
+        "symbol_id": "geschlossenes-volumenintegral",
+        "targets": [
+          "mehrdimensionale-analysis"
+        ],
+        "reason": "The current volume-integral template belongs to domain integration."
+      },
+      {
+        "symbol_id": "gradient",
+        "targets": [
+          "mehrdimensionale-analysis"
+        ],
+        "reason": "The gradient is expressly assigned to multivariable calculus in order 42."
+      },
+      {
+        "symbol_id": "divergenz",
+        "targets": [
+          "vektoranalysis"
+        ],
+        "reason": "Divergence is an operator on vector fields."
+      },
+      {
+        "symbol_id": "rotation",
+        "targets": [
+          "vektoranalysis"
+        ],
+        "reason": "Curl is an operator on vector fields."
+      },
+      {
+        "symbol_id": "laplace-operator",
+        "targets": [
+          "vektoranalysis"
+        ],
+        "reason": "The Laplace operator is expressly included in the approved vector-calculus description."
+      },
+      {
+        "symbol_id": "flaechenelement",
+        "targets": [
+          "vektoranalysis"
+        ],
+        "reason": "The surface element accompanies a surface integral."
+      },
+      {
+        "symbol_id": "volumenelement",
+        "targets": [
+          "mehrdimensionale-analysis"
+        ],
+        "reason": "The volume element accompanies a multivariable domain integral."
+      }
+    ]
+  },
+  "additional_assignments": {
+    "index": [
+      {
+        "target": "notation-structure",
+        "reason": "A subscript labels a quantity; it must be findable among notation templates."
+      }
+    ],
+    "proportional": [
+      {
+        "target": "verhaeltnis-und-proportionalitaet",
+        "reason": "The symbol explicitly states proportionality."
+      }
+    ],
+    "entspricht": [
+      {
+        "target": "verhaeltnis-und-proportionalitaet",
+        "reason": "The current example explicitly relates a drawing scale to real measurements."
+      }
+    ],
+    "doppelpunkt-geteilt": [
+      {
+        "target": "verhaeltnis-und-proportionalitaet",
+        "reason": "The colon also writes a ratio; the glyph is unchanged."
+      }
+    ],
+    "quadrat": [
+      {
+        "target": "lineare-und-quadratische-funktionen",
+        "reason": "The explicit x-squared template is the basic quadratic function."
+      }
+    ],
+    "kehrwert": [
+      {
+        "target": "polynom-und-rationale-funktionen",
+        "reason": "The explicit reciprocal 1/x is a rational function."
+      }
+    ],
+    "negative-potenz": [
+      {
+        "target": "polynom-und-rationale-funktionen",
+        "reason": "The explicit x-to-minus-one template is the reciprocal rational function."
+      }
+    ],
+    "lambda-klein": [
+      {
+        "target": "eigenwerte-und-normalformen",
+        "reason": "The existing text explicitly names an eigenvalue."
+      }
+    ],
+    "lambda-gross": [
+      {
+        "target": "eigenwerte-und-normalformen",
+        "reason": "The existing text explicitly names a diagonal eigenvalue matrix."
+      }
+    ],
+    "kern": [
+      {
+        "target": "vektorraeume-und-lineare-abbildungen",
+        "reason": "The kernel of a linear map is expressly part of this approved topic."
+      }
+    ],
+    "bild": [
+      {
+        "target": "vektorraeume-und-lineare-abbildungen",
+        "reason": "The image of a linear map is expressly part of this approved topic."
+      }
+    ],
+    "skalarprodukt": [
+      {
+        "target": "skalarprodukt-und-bilinearformen",
+        "reason": "Explicit dot-product template."
+      }
+    ],
+    "inneres-produkt": [
+      {
+        "target": "skalarprodukt-und-bilinearformen",
+        "reason": "Explicit inner-product template."
+      }
+    ],
+    "senkrecht": [
+      {
+        "target": "skalarprodukt-und-bilinearformen",
+        "reason": "Orthogonality is expressly named in this approved topic."
+      }
+    ],
+    "partielle-ableitung": [
+      {
+        "target": "mehrdimensionale-analysis",
+        "reason": "Explicit partial derivative of a multivariable function."
+      },
+      {
+        "target": "differentialgleichungen",
+        "reason": "Partial derivatives are the operators of partial differential equations."
+      }
+    ],
+    "partial-zeichen": [
+      {
+        "target": "mehrdimensionale-analysis",
+        "reason": "Partial differentiation notation."
+      }
+    ],
+    "gradient": [
+      {
+        "target": "mehrdimensionale-analysis",
+        "reason": "The gradient is expressly named in the topic."
+      }
+    ],
+    "nabla": [
+      {
+        "target": "mehrdimensionale-analysis",
+        "reason": "The operator writes the gradient of a scalar function."
+      }
+    ],
+    "doppelintegral": [
+      {
+        "target": "mehrdimensionale-analysis",
+        "reason": "Explicit integral over a two-dimensional domain."
+      }
+    ],
+    "dreifachintegral": [
+      {
+        "target": "mehrdimensionale-analysis",
+        "reason": "Explicit integral over a three-dimensional domain."
+      }
+    ],
+    "ableitung-leibniz": [
+      {
+        "target": "differentialgleichungen",
+        "reason": "First derivative is an explicit differential-equation operator."
+      }
+    ],
+    "ableitung-strich": [
+      {
+        "target": "differentialgleichungen",
+        "reason": "First derivative is an explicit differential-equation operator."
+      }
+    ],
+    "zweite-ableitung-strich": [
+      {
+        "target": "differentialgleichungen",
+        "reason": "Second derivative is an explicit differential-equation operator."
+      }
+    ],
+    "zweite-ableitung-leibniz": [
+      {
+        "target": "differentialgleichungen",
+        "reason": "Second derivative is an explicit differential-equation operator."
+      }
+    ],
+    "punkt-ableitung": [
+      {
+        "target": "differentialgleichungen",
+        "reason": "Time derivative in a differential equation."
+      },
+      {
+        "target": "mechanik-und-bewegung",
+        "reason": "The existing text explicitly names time differentiation in physics."
+      }
+    ],
+    "doppelpunkt-ableitung": [
+      {
+        "target": "differentialgleichungen",
+        "reason": "Second time derivative in a differential equation."
+      },
+      {
+        "target": "mechanik-und-bewegung",
+        "reason": "The existing text explicitly names acceleration."
+      }
+    ],
+    "maximum": [
+      {
+        "target": "optimierung",
+        "reason": "The optimum sought can be a maximum."
+      }
+    ],
+    "minimum": [
+      {
+        "target": "optimierung",
+        "reason": "The optimum sought can be a minimum."
+      }
+    ],
+    "matrix-runde-klammern": [
+      {
+        "target": "lineare-gleichungssysteme",
+        "reason": "Coefficient matrices represent linear systems."
+      }
+    ],
+    "matrix-eckige-klammern": [
+      {
+        "target": "lineare-gleichungssysteme",
+        "reason": "Coefficient matrices represent linear systems."
+      }
+    ],
+    "spaltenvektor": [
+      {
+        "target": "lineare-gleichungssysteme",
+        "reason": "Columns represent the unknown vector and the right-hand side."
+      }
+    ],
+    "rang": [
+      {
+        "target": "lineare-gleichungssysteme",
+        "reason": "Rank determines solvability and freedom in a linear system."
+      }
+    ]
+  }
+}

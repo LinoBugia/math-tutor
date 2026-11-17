@@ -1,0 +1,1031 @@
+{
+  "$schema": "./schema/klassen-v2.schema.json",
+  "version": "2.0.0",
+  "stand": "2026-09-21",
+  "fallback_locale": "en",
+  "hinweis": "Separate order-47 delivery. Apply only through order 49. Topic parent_id references an approved superclass. Superclasses have parent_id null and are navigation only. Notation is art=notation. Legacy stage records are unchanged; their art is inferred from axis.",
+  "klassen": [
+    {
+      "id": "zahlen-und-groessen",
+      "name": "zahlen-und-groessen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": null,
+      "label": {
+        "de": "Zahlen und Größen",
+        "en": "Numbers and quantities"
+      },
+      "description": {
+        "de": "Zahlen, das Rechnen mit ihnen und die Größen, die damit gemessen werden.",
+        "en": "Numbers, calculating with them, and the quantities they measure."
+      }
+    },
+    {
+      "id": "algebra",
+      "name": "algebra",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": null,
+      "label": {
+        "de": "Algebra",
+        "en": "Algebra"
+      },
+      "description": {
+        "de": "Terme mit Variablen, Gleichungen, Ungleichungen und ihre Lösungsmengen.",
+        "en": "Terms with variables, equations, inequalities and their solution sets."
+      }
+    },
+    {
+      "id": "funktionen",
+      "name": "funktionen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": null,
+      "label": {
+        "de": "Funktionen",
+        "en": "Functions"
+      },
+      "description": {
+        "de": "Zuordnungen zwischen Größen, ihre Graphen und die einzelnen Funktionsklassen.",
+        "en": "Mappings between quantities, their graphs, and the individual families of functions."
+      }
+    },
+    {
+      "id": "analysis",
+      "name": "analysis",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": null,
+      "label": {
+        "de": "Analysis",
+        "en": "Calculus and analysis"
+      },
+      "description": {
+        "de": "Grenzwert, Ableitung, Integral und alles, was darauf aufbaut.",
+        "en": "Limits, derivatives, integrals and everything built on them."
+      }
+    },
+    {
+      "id": "geometrie",
+      "name": "geometrie",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": null,
+      "label": {
+        "de": "Geometrie",
+        "en": "Geometry"
+      },
+      "description": {
+        "de": "Figuren und Körper, ihre Maße, ihre Lage zueinander und ihre Beschreibung in Koordinaten.",
+        "en": "Figures and solids, their measures, how they lie relative to one another, and how coordinates describe them."
+      }
+    },
+    {
+      "id": "lineare-algebra",
+      "name": "lineare-algebra",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": null,
+      "label": {
+        "de": "Lineare Algebra",
+        "en": "Linear algebra"
+      },
+      "description": {
+        "de": "Matrizen, Vektorräume und lineare Abbildungen als eigene Gegenstände, nicht als Hilfsmittel der Geometrie.",
+        "en": "Matrices, vector spaces and linear maps as objects in their own right, not as tools of geometry."
+      }
+    },
+    {
+      "id": "stochastik",
+      "name": "stochastik",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": null,
+      "label": {
+        "de": "Stochastik",
+        "en": "Probability and statistics"
+      },
+      "description": {
+        "de": "Daten auswerten, Wahrscheinlichkeiten berechnen, aus Stichproben schließen.",
+        "en": "Evaluating data, computing probabilities, drawing conclusions from samples."
+      }
+    },
+    {
+      "id": "grundlagen-und-strukturen",
+      "name": "grundlagen-und-strukturen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": null,
+      "label": {
+        "de": "Grundlagen und Strukturen",
+        "en": "Foundations and structures"
+      },
+      "description": {
+        "de": "Logik, Mengen, Zahlentheorie, algebraische Strukturen und diskrete Objekte wie Graphen.",
+        "en": "Logic, sets, number theory, algebraic structures and discrete objects such as graphs."
+      }
+    },
+    {
+      "id": "numerik-und-optimierung",
+      "name": "numerik-und-optimierung",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": null,
+      "label": {
+        "de": "Numerik und Optimierung",
+        "en": "Numerics and optimisation"
+      },
+      "description": {
+        "de": "Näherungsweise rechnen, den Fehler dabei beherrschen und das Beste unter Nebenbedingungen suchen.",
+        "en": "Computing approximately, keeping the error under control, and searching for the best solution under constraints."
+      }
+    },
+    {
+      "id": "angewandte-mathematik",
+      "name": "angewandte-mathematik",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": null,
+      "label": {
+        "de": "Angewandte Mathematik",
+        "en": "Applied mathematics"
+      },
+      "description": {
+        "de": "Sachgebiete, die in den Quellen als eigener Stoff geführt werden: Finanzmathematik und Mechanik.",
+        "en": "Application areas the sources carry as subject matter of their own: financial mathematics and mechanics."
+      }
+    },
+    {
+      "id": "zahlen-und-rechenoperationen",
+      "name": "zahlen-und-rechenoperationen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "zahlen-und-groessen",
+      "label": {
+        "de": "Zahlen und Rechenoperationen",
+        "en": "Numbers and arithmetic operations"
+      },
+      "description": {
+        "de": "Natürliche und ganze Zahlen, Zählen, Stellenwert, die vier Grundrechenarten und die Regeln, nach denen sie verknüpft werden; dazu Zahlbereiche, Rundung, Schätzung und die Normalform.",
+        "en": "Natural numbers and integers, counting, place value, the four basic operations and the rules that combine them; also number sets, rounding, estimation and standard form."
+      }
+    },
+    {
+      "id": "bruch-und-dezimalzahlen",
+      "name": "bruch-und-dezimalzahlen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "zahlen-und-groessen",
+      "label": {
+        "de": "Bruch- und Dezimalzahlen",
+        "en": "Fractions and decimals"
+      },
+      "description": {
+        "de": "Brüche, gemischte Zahlen, Dezimalschreibweise und das Rechnen mit rationalen Zahlen.",
+        "en": "Fractions, mixed numbers, decimal notation and calculating with rational numbers."
+      }
+    },
+    {
+      "id": "potenzen-und-wurzeln",
+      "name": "potenzen-und-wurzeln",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "zahlen-und-groessen",
+      "label": {
+        "de": "Potenzen und Wurzeln",
+        "en": "Powers and roots"
+      },
+      "description": {
+        "de": "Potenzen mit ganzen und rationalen Exponenten, Quadrat- und n-te Wurzeln, Quadratzahlen und Wurzelterme.",
+        "en": "Powers with integer and rational exponents, square and nth roots, square numbers and surd expressions."
+      }
+    },
+    {
+      "id": "verhaeltnis-und-proportionalitaet",
+      "name": "verhaeltnis-und-proportionalitaet",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "zahlen-und-groessen",
+      "label": {
+        "de": "Verhältnis und Proportionalität",
+        "en": "Ratio and proportionality"
+      },
+      "description": {
+        "de": "Verhältnisse, Anteile, direkte und indirekte Proportionalität, Dreisatz und Maßstab als Zahlbeziehung.",
+        "en": "Ratios, shares, direct and inverse proportion, unitary method, and scale as a numerical relation."
+      }
+    },
+    {
+      "id": "prozent-und-zinsrechnung",
+      "name": "prozent-und-zinsrechnung",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "zahlen-und-groessen",
+      "label": {
+        "de": "Prozent- und Zinsrechnung",
+        "en": "Percentages and interest"
+      },
+      "description": {
+        "de": "Prozentwert, Prozentsatz, Grundwert, prozentuale Zu- und Abnahme sowie einfache Zinsrechnung.",
+        "en": "Percentage value, rate and base, percentage increase and decrease, and simple interest."
+      }
+    },
+    {
+      "id": "groessen-und-einheiten",
+      "name": "groessen-und-einheiten",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "zahlen-und-groessen",
+      "label": {
+        "de": "Größen und Einheiten",
+        "en": "Quantities and units"
+      },
+      "description": {
+        "de": "Länge, Masse, Zeit, Geld und andere Größen: messen, schätzen, umrechnen und mit Einheiten rechnen.",
+        "en": "Length, mass, time, money and other quantities: measuring, estimating, converting and calculating with units."
+      }
+    },
+    {
+      "id": "terme-und-umformungen",
+      "name": "terme-und-umformungen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "algebra",
+      "label": {
+        "de": "Terme und Umformungen",
+        "en": "Expressions and rearrangement"
+      },
+      "description": {
+        "de": "Terme mit Variablen aufstellen, zusammenfassen, ausmultiplizieren, faktorisieren; Bruchterme, Polynome und das Umstellen von Formeln.",
+        "en": "Writing, collecting, expanding and factorising expressions with variables; algebraic fractions, polynomials, and rearranging formulae."
+      }
+    },
+    {
+      "id": "gleichungen-und-ungleichungen",
+      "name": "gleichungen-und-ungleichungen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "algebra",
+      "label": {
+        "de": "Gleichungen und Ungleichungen",
+        "en": "Equations and inequalities"
+      },
+      "description": {
+        "de": "Lineare, quadratische, Bruch- und Wurzelgleichungen sowie Ungleichungen: aufstellen, lösen, Lösungsmenge angeben.",
+        "en": "Linear, quadratic, fractional and radical equations as well as inequalities: setting them up, solving them, stating the solution set."
+      }
+    },
+    {
+      "id": "lineare-gleichungssysteme",
+      "name": "lineare-gleichungssysteme",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "algebra",
+      "label": {
+        "de": "Lineare Gleichungssysteme",
+        "en": "Systems of linear equations"
+      },
+      "description": {
+        "de": "Mehrere lineare Gleichungen mit mehreren Unbekannten, ihre Lösungsverfahren und ihre Lösbarkeit.",
+        "en": "Several linear equations in several unknowns, the methods that solve them, and when they are solvable."
+      }
+    },
+    {
+      "id": "komplexe-zahlen",
+      "name": "komplexe-zahlen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "algebra",
+      "label": {
+        "de": "Komplexe Zahlen",
+        "en": "Complex numbers"
+      },
+      "description": {
+        "de": "Die imaginäre Einheit, Real- und Imaginärteil, Betrag und Argument, Gaußsche Zahlenebene und das Rechnen darin.",
+        "en": "The imaginary unit, real and imaginary parts, modulus and argument, the complex plane and arithmetic in it."
+      }
+    },
+    {
+      "id": "funktionsbegriff-und-darstellung",
+      "name": "funktionsbegriff-und-darstellung",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "funktionen",
+      "label": {
+        "de": "Funktionsbegriff und Darstellung",
+        "en": "The function concept and its representations"
+      },
+      "description": {
+        "de": "Funktionale Zusammenhänge erkennen und beschreiben: Zuordnung, Definitions- und Wertebereich, Graph, Tabelle, Term, Umkehrfunktion und allgemeine Funktionseigenschaften.",
+        "en": "Recognising and describing functional relationships: mapping, domain and range, graph, table, formula, inverse function and general properties of functions."
+      }
+    },
+    {
+      "id": "lineare-und-quadratische-funktionen",
+      "name": "lineare-und-quadratische-funktionen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "funktionen",
+      "label": {
+        "de": "Lineare und quadratische Funktionen",
+        "en": "Linear and quadratic functions"
+      },
+      "description": {
+        "de": "Geraden und Parabeln: Steigung, Achsenabschnitt, Scheitel, Nullstellen und die zugehörigen Modelle.",
+        "en": "Straight lines and parabolas: gradient, intercept, vertex, roots and the models built from them."
+      }
+    },
+    {
+      "id": "polynom-und-rationale-funktionen",
+      "name": "polynom-und-rationale-funktionen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "funktionen",
+      "label": {
+        "de": "Ganzrationale und gebrochenrationale Funktionen",
+        "en": "Polynomial and rational functions"
+      },
+      "description": {
+        "de": "Funktionen höheren Grades und Quotienten von Polynomen: Nullstellen, Pole, Asymptoten, Definitionslücken und Kurvenverlauf.",
+        "en": "Functions of higher degree and quotients of polynomials: roots, poles, asymptotes, gaps in the domain and the shape of the curve."
+      }
+    },
+    {
+      "id": "exponential-und-logarithmusfunktionen",
+      "name": "exponential-und-logarithmusfunktionen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "funktionen",
+      "label": {
+        "de": "Exponential- und Logarithmusfunktionen",
+        "en": "Exponential and logarithmic functions"
+      },
+      "description": {
+        "de": "Exponentielles Wachstum und exponentieller Zerfall, die e-Funktion, Logarithmen und die Umkehrung zwischen beiden.",
+        "en": "Exponential growth and decay, the natural exponential function, logarithms and the inverse relation between them."
+      }
+    },
+    {
+      "id": "trigonometrische-funktionen",
+      "name": "trigonometrische-funktionen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "funktionen",
+      "label": {
+        "de": "Trigonometrische Funktionen",
+        "en": "Trigonometric functions"
+      },
+      "description": {
+        "de": "Sinus, Kosinus und Tangens als Funktionen: Periode, Amplitude, Phasenverschiebung, Graphen und trigonometrische Gleichungen.",
+        "en": "Sine, cosine and tangent as functions: period, amplitude, phase shift, graphs and trigonometric equations."
+      }
+    },
+    {
+      "id": "folgen-reihen-und-grenzwerte",
+      "name": "folgen-reihen-und-grenzwerte",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "analysis",
+      "label": {
+        "de": "Folgen, Reihen und Grenzwerte",
+        "en": "Sequences, series and limits"
+      },
+      "description": {
+        "de": "Zahlenfolgen, unendliche Summen, Konvergenz und Divergenz, Grenzwerte von Folgen und Funktionen, Stetigkeit und Potenzreihen.",
+        "en": "Sequences of numbers, infinite sums, convergence and divergence, limits of sequences and functions, continuity and power series."
+      }
+    },
+    {
+      "id": "differentialrechnung",
+      "name": "differentialrechnung",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "analysis",
+      "label": {
+        "de": "Differentialrechnung",
+        "en": "Differential calculus"
+      },
+      "description": {
+        "de": "Ableitung und Ableitungsregeln, Tangente und Änderungsrate, Monotonie, Extrem- und Wendestellen und die vollständige Kurvendiskussion.",
+        "en": "The derivative and the rules of differentiation, tangents and rates of change, monotonicity, extrema and points of inflection, and full curve sketching."
+      }
+    },
+    {
+      "id": "integralrechnung",
+      "name": "integralrechnung",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "analysis",
+      "label": {
+        "de": "Integralrechnung",
+        "en": "Integral calculus"
+      },
+      "description": {
+        "de": "Stammfunktion, bestimmtes und unbestimmtes Integral, Integrationsverfahren sowie Flächen-, Volumen- und Mittelwertberechnung damit.",
+        "en": "Antiderivatives, definite and indefinite integrals, methods of integration, and the areas, volumes and mean values computed with them."
+      }
+    },
+    {
+      "id": "differentialgleichungen",
+      "name": "differentialgleichungen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "analysis",
+      "label": {
+        "de": "Differentialgleichungen",
+        "en": "Differential equations"
+      },
+      "description": {
+        "de": "Gewöhnliche und partielle Differentialgleichungen, ihre Lösungsverfahren, Systeme davon und Anfangs- und Randbedingungen.",
+        "en": "Ordinary and partial differential equations, the methods that solve them, systems of them, and initial and boundary conditions."
+      }
+    },
+    {
+      "id": "mehrdimensionale-analysis",
+      "name": "mehrdimensionale-analysis",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "analysis",
+      "label": {
+        "de": "Mehrdimensionale Analysis",
+        "en": "Multivariable calculus"
+      },
+      "description": {
+        "de": "Funktionen mehrerer Veränderlicher: partielle Ableitungen, Gradient, Extrema unter Nebenbedingungen, Mehrfach- und Gebietsintegrale.",
+        "en": "Functions of several variables: partial derivatives, the gradient, constrained extrema, multiple and domain integrals."
+      }
+    },
+    {
+      "id": "vektoranalysis",
+      "name": "vektoranalysis",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "analysis",
+      "label": {
+        "de": "Vektoranalysis",
+        "en": "Vector calculus"
+      },
+      "description": {
+        "de": "Vektorfelder: Divergenz, Rotation, Laplaceoperator, Kurven- und Flächenintegrale und die Integralsätze.",
+        "en": "Vector fields: divergence, curl, the Laplace operator, line and surface integrals, and the integral theorems."
+      }
+    },
+    {
+      "id": "funktionentheorie",
+      "name": "funktionentheorie",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "analysis",
+      "label": {
+        "de": "Funktionentheorie",
+        "en": "Complex analysis"
+      },
+      "description": {
+        "de": "Analysis im Komplexen: holomorphe Funktionen, komplexe Integration, Laurent-Reihen, Residuen und konforme Abbildungen.",
+        "en": "Calculus over the complex numbers: holomorphic functions, complex integration, Laurent series, residues and conformal maps."
+      }
+    },
+    {
+      "id": "analytische-grundlagen-und-raeume",
+      "name": "analytische-grundlagen-und-raeume",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "analysis",
+      "label": {
+        "de": "Grundlagen der Analysis und Räume",
+        "en": "Foundations of analysis and spaces"
+      },
+      "description": {
+        "de": "Das Fundament, auf dem die Analysis steht: Körper- und Ordnungsaxiome, Vollständigkeit, Supremum und Infimum, metrische und normierte Räume.",
+        "en": "The ground analysis stands on: field and order axioms, completeness, supremum and infimum, metric and normed spaces."
+      }
+    },
+    {
+      "id": "integraltransformationen",
+      "name": "integraltransformationen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "analysis",
+      "label": {
+        "de": "Integraltransformationen",
+        "en": "Integral transforms"
+      },
+      "description": {
+        "de": "Fourier-Reihen, Fourier- und Laplace-Transformation und ihr Gebrauch beim Lösen von Differentialgleichungen.",
+        "en": "Fourier series, the Fourier and Laplace transforms, and how they are used to solve differential equations."
+      }
+    },
+    {
+      "id": "figuren-koerper-und-lagebeziehungen",
+      "name": "figuren-koerper-und-lagebeziehungen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "geometrie",
+      "label": {
+        "de": "Figuren, Körper und Lagebeziehungen",
+        "en": "Figures, solids and positional relations"
+      },
+      "description": {
+        "de": "Ebene Figuren und räumliche Körper benennen, ordnen und konstruieren; Winkel, Symmetrie, Kreissätze, Ortslinien und die Lage von Geraden und Ebenen zueinander.",
+        "en": "Naming, classifying and constructing plane figures and solids; angles, symmetry, circle theorems, loci, and how lines and planes lie relative to one another."
+      }
+    },
+    {
+      "id": "umfang-flaeche-und-volumen",
+      "name": "umfang-flaeche-und-volumen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "geometrie",
+      "label": {
+        "de": "Umfang, Flächeninhalt und Volumen",
+        "en": "Perimeter, area and volume"
+      },
+      "description": {
+        "de": "Längen, Flächeninhalte, Oberflächen und Rauminhalte berechnen — von Rechteck und Dreieck bis Kreis, Prisma, Zylinder, Pyramide, Kegel und Kugel.",
+        "en": "Computing lengths, areas, surface areas and volumes — from rectangle and triangle to circle, prism, cylinder, pyramid, cone and sphere."
+      }
+    },
+    {
+      "id": "kongruenz-aehnlichkeit-und-abbildungen",
+      "name": "kongruenz-aehnlichkeit-und-abbildungen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "geometrie",
+      "label": {
+        "de": "Kongruenz, Ähnlichkeit und Abbildungen",
+        "en": "Congruence, similarity and transformations"
+      },
+      "description": {
+        "de": "Deckungsgleiche und ähnliche Figuren, Strahlensätze, zentrische Streckung, Spiegelung, Drehung, Verschiebung und Maßstabszeichnungen.",
+        "en": "Congruent and similar figures, intercept theorems, dilation, reflection, rotation, translation and scale drawings."
+      }
+    },
+    {
+      "id": "trigonometrie-und-dreiecksberechnung",
+      "name": "trigonometrie-und-dreiecksberechnung",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "geometrie",
+      "label": {
+        "de": "Trigonometrie und Dreiecksberechnung",
+        "en": "Trigonometry and triangle calculation"
+      },
+      "description": {
+        "de": "Rechnen im Dreieck: Satz des Pythagoras, Sinus, Kosinus und Tangens am rechtwinkligen Dreieck, Sinus- und Kosinussatz, Bogenmaß.",
+        "en": "Calculating in triangles: the Pythagorean theorem, sine, cosine and tangent in the right triangle, the sine and cosine rules, radian measure."
+      }
+    },
+    {
+      "id": "koordinatengeometrie",
+      "name": "koordinatengeometrie",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "geometrie",
+      "label": {
+        "de": "Koordinatengeometrie",
+        "en": "Coordinate geometry"
+      },
+      "description": {
+        "de": "Punkte, Geraden und Kreise im Koordinatensystem: Steigung, Achsenabschnitt, Geradengleichung, Abstand, Mittelpunkt, Parallelität und Orthogonalität.",
+        "en": "Points, lines and circles in the coordinate system: gradient, intercept, the equation of a line, distance, midpoint, parallelism and perpendicularity."
+      }
+    },
+    {
+      "id": "vektoren-und-geometrie-im-raum",
+      "name": "vektoren-und-geometrie-im-raum",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "geometrie",
+      "label": {
+        "de": "Vektoren und Geometrie im Raum",
+        "en": "Vectors and geometry in space"
+      },
+      "description": {
+        "de": "Vektoren als Pfeile im Anschauungsraum: Betrag, Skalar- und Vektorprodukt, Geraden- und Ebenengleichungen, Schnitt, Abstand und Winkel im Raum.",
+        "en": "Vectors as arrows in ordinary space: magnitude, dot and cross product, equations of lines and planes, intersections, distances and angles in space."
+      }
+    },
+    {
+      "id": "matrizen-und-determinanten",
+      "name": "matrizen-und-determinanten",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "lineare-algebra",
+      "label": {
+        "de": "Matrizen und Determinanten",
+        "en": "Matrices and determinants"
+      },
+      "description": {
+        "de": "Matrizen als Rechengegenstand: Addition und Multiplikation, Inverse, Transponierte, Rang, Determinante und das Gaußverfahren.",
+        "en": "Matrices as objects of calculation: addition and multiplication, inverse, transpose, rank, determinant and Gaussian elimination."
+      }
+    },
+    {
+      "id": "vektorraeume-und-lineare-abbildungen",
+      "name": "vektorraeume-und-lineare-abbildungen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "lineare-algebra",
+      "label": {
+        "de": "Vektorräume und lineare Abbildungen",
+        "en": "Vector spaces and linear maps"
+      },
+      "description": {
+        "de": "Vektorräume und Unterräume, lineare Unabhängigkeit, Basis und Dimension, lineare Abbildungen, Kern und Bild, Basiswechsel und Quotientenräume.",
+        "en": "Vector spaces and subspaces, linear independence, basis and dimension, linear maps, kernel and image, change of basis and quotient spaces."
+      }
+    },
+    {
+      "id": "eigenwerte-und-normalformen",
+      "name": "eigenwerte-und-normalformen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "lineare-algebra",
+      "label": {
+        "de": "Eigenwerte und Normalformen",
+        "en": "Eigenvalues and normal forms"
+      },
+      "description": {
+        "de": "Eigenwerte und Eigenvektoren, charakteristisches und Minimalpolynom, Diagonalisierung, Jordansche Normalform und Singulärwertzerlegung.",
+        "en": "Eigenvalues and eigenvectors, characteristic and minimal polynomials, diagonalisation, Jordan normal form and singular value decomposition."
+      }
+    },
+    {
+      "id": "skalarprodukt-und-bilinearformen",
+      "name": "skalarprodukt-und-bilinearformen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "lineare-algebra",
+      "label": {
+        "de": "Skalarprodukt und Bilinearformen",
+        "en": "Inner products and bilinear forms"
+      },
+      "description": {
+        "de": "Skalarprodukträume, Orthogonalität und Gram-Schmidt, Bilinear- und Sesquilinearformen, quadratische Formen und Hauptachsentransformation.",
+        "en": "Inner product spaces, orthogonality and Gram–Schmidt, bilinear and sesquilinear forms, quadratic forms and principal axis transformation."
+      }
+    },
+    {
+      "id": "beschreibende-statistik-und-daten",
+      "name": "beschreibende-statistik-und-daten",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "stochastik",
+      "label": {
+        "de": "Beschreibende Statistik und Daten",
+        "en": "Descriptive statistics and data"
+      },
+      "description": {
+        "de": "Daten erheben, ordnen und darstellen: Häufigkeiten, Diagramme, Mittelwert, Median, Spannweite und Streuungsmaße.",
+        "en": "Collecting, ordering and displaying data: frequencies, charts, mean, median, range and measures of spread."
+      }
+    },
+    {
+      "id": "wahrscheinlichkeitsrechnung",
+      "name": "wahrscheinlichkeitsrechnung",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "stochastik",
+      "label": {
+        "de": "Wahrscheinlichkeitsrechnung",
+        "en": "Probability"
+      },
+      "description": {
+        "de": "Zufallsexperimente und Ereignisse, Laplace-Wahrscheinlichkeit, mehrstufige Experimente, Baumdiagramm, bedingte Wahrscheinlichkeit und Unabhängigkeit.",
+        "en": "Random experiments and events, Laplace probability, multi-stage experiments, tree diagrams, conditional probability and independence."
+      }
+    },
+    {
+      "id": "zufallsgroessen-und-verteilungen",
+      "name": "zufallsgroessen-und-verteilungen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "stochastik",
+      "label": {
+        "de": "Zufallsgrößen und Verteilungen",
+        "en": "Random variables and distributions"
+      },
+      "description": {
+        "de": "Zufallsgrößen mit Erwartungswert und Varianz, Binomial-, Poisson- und Normalverteilung, Bernoulli-Ketten, diskrete und stetige Verteilungen.",
+        "en": "Random variables with expectation and variance, binomial, Poisson and normal distributions, Bernoulli trials, discrete and continuous distributions."
+      }
+    },
+    {
+      "id": "beurteilende-statistik",
+      "name": "beurteilende-statistik",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "stochastik",
+      "label": {
+        "de": "Beurteilende Statistik",
+        "en": "Inferential statistics"
+      },
+      "description": {
+        "de": "Von der Stichprobe auf die Gesamtheit schließen: Schätzen, Konfidenzintervall, Hypothesentest, Signifikanz und die Wahl eines zulässigen Verfahrens.",
+        "en": "Inferring from a sample to the population: estimation, confidence intervals, hypothesis tests, significance, and choosing a valid procedure."
+      }
+    },
+    {
+      "id": "stochastische-prozesse-und-simulation",
+      "name": "stochastische-prozesse-und-simulation",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "stochastik",
+      "label": {
+        "de": "Stochastische Prozesse und Simulation",
+        "en": "Stochastic processes and simulation"
+      },
+      "description": {
+        "de": "Zufall über die Zeit und am Rechner: Irrfahrten, Markovketten, Pseudozufallszahlen, Monte-Carlo-Verfahren und stochastische Modelle.",
+        "en": "Randomness over time and on the computer: random walks, Markov chains, pseudorandom numbers, Monte Carlo methods and stochastic models."
+      }
+    },
+    {
+      "id": "logik-und-beweise",
+      "name": "logik-und-beweise",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "grundlagen-und-strukturen",
+      "label": {
+        "de": "Logik und Beweise",
+        "en": "Logic and proof"
+      },
+      "description": {
+        "de": "Aussagen, Junktoren und Quantoren, Boolesche Algebra, Beweisverfahren wie direkter und indirekter Beweis und vollständige Induktion.",
+        "en": "Statements, connectives and quantifiers, Boolean algebra, and proof techniques such as direct proof, proof by contradiction and induction."
+      }
+    },
+    {
+      "id": "mengenlehre",
+      "name": "mengenlehre",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "grundlagen-und-strukturen",
+      "label": {
+        "de": "Mengenlehre",
+        "en": "Set theory"
+      },
+      "description": {
+        "de": "Mengen und ihre Schreibweise, Teilmenge, Vereinigung, Schnitt, Differenz, Komplement und Abbildungen zwischen Mengen.",
+        "en": "Sets and their notation, subset, union, intersection, difference, complement, and mappings between sets."
+      }
+    },
+    {
+      "id": "zahlentheorie",
+      "name": "zahlentheorie",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "grundlagen-und-strukturen",
+      "label": {
+        "de": "Zahlentheorie",
+        "en": "Number theory"
+      },
+      "description": {
+        "de": "Teilbarkeit, Primzahlen, ggT und kgV, Kongruenzen und Restklassen sowie ihre Anwendung in der Kryptologie.",
+        "en": "Divisibility, primes, gcd and lcm, congruences and residue classes, and their use in cryptology."
+      }
+    },
+    {
+      "id": "algebraische-strukturen",
+      "name": "algebraische-strukturen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "grundlagen-und-strukturen",
+      "label": {
+        "de": "Algebraische Strukturen",
+        "en": "Algebraic structures"
+      },
+      "description": {
+        "de": "Gruppen, Ringe und Körper, Untergruppen und Homomorphismen, Gruppenwirkungen und Symmetriegruppen.",
+        "en": "Groups, rings and fields, subgroups and homomorphisms, group actions and symmetry groups."
+      }
+    },
+    {
+      "id": "kombinatorik",
+      "name": "kombinatorik",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "grundlagen-und-strukturen",
+      "label": {
+        "de": "Kombinatorik",
+        "en": "Combinatorics"
+      },
+      "description": {
+        "de": "Zählen ohne Aufzählen: Permutationen, Variationen, Kombinationen, Binomialkoeffizient und die Zählprinzipien dahinter.",
+        "en": "Counting without listing: permutations, arrangements, combinations, the binomial coefficient and the counting principles behind them."
+      }
+    },
+    {
+      "id": "graphen-und-diskrete-strukturen",
+      "name": "graphen-und-diskrete-strukturen",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "grundlagen-und-strukturen",
+      "label": {
+        "de": "Graphen und diskrete Strukturen",
+        "en": "Graphs and discrete structures"
+      },
+      "description": {
+        "de": "Graphen und ihre Algorithmen — kürzeste Wege, Flüsse, Matchings — sowie Rekursion und andere diskrete Methoden.",
+        "en": "Graphs and their algorithms — shortest paths, flows, matchings — together with recursion and other discrete methods."
+      }
+    },
+    {
+      "id": "numerische-verfahren",
+      "name": "numerische-verfahren",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "numerik-und-optimierung",
+      "label": {
+        "de": "Numerische Verfahren",
+        "en": "Numerical methods"
+      },
+      "description": {
+        "de": "Näherungsweise rechnen: Iteration und Newton-Verfahren, Interpolation, numerische Integration und die Numerik linearer Systeme und Differentialgleichungen.",
+        "en": "Computing approximately: iteration and Newton's method, interpolation, numerical integration, and the numerics of linear systems and differential equations."
+      }
+    },
+    {
+      "id": "fehler-und-genauigkeit",
+      "name": "fehler-und-genauigkeit",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "numerik-und-optimierung",
+      "label": {
+        "de": "Fehler und Genauigkeit",
+        "en": "Error and accuracy"
+      },
+      "description": {
+        "de": "Wie genau ein gerechnetes Ergebnis ist: Gleitkommadarstellung, Rundungsfehler, Kondition und Stabilität, Fehlerfortpflanzung und Ausgleichsrechnung.",
+        "en": "How accurate a computed result is: floating point representation, rounding error, conditioning and stability, error propagation and least squares."
+      }
+    },
+    {
+      "id": "optimierung",
+      "name": "optimierung",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "numerik-und-optimierung",
+      "label": {
+        "de": "Optimierung",
+        "en": "Optimisation"
+      },
+      "description": {
+        "de": "Das Beste unter Nebenbedingungen suchen: lineare und nichtlineare Optimierung und kombinatorische Optimierungsprobleme.",
+        "en": "Searching for the best solution under constraints: linear and nonlinear programming and combinatorial optimisation problems."
+      }
+    },
+    {
+      "id": "algorithmen-und-rechnereinsatz",
+      "name": "algorithmen-und-rechnereinsatz",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "numerik-und-optimierung",
+      "label": {
+        "de": "Algorithmen und Rechnereinsatz",
+        "en": "Algorithms and computing"
+      },
+      "description": {
+        "de": "Mathematik als Verfahrensvorschrift: elementare Algorithmen, ihre Umsetzung am Rechner und computerorientierte Mathematik.",
+        "en": "Mathematics as a procedure: elementary algorithms, their implementation on a computer, and computer-oriented mathematics."
+      }
+    },
+    {
+      "id": "finanzmathematik",
+      "name": "finanzmathematik",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "angewandte-mathematik",
+      "label": {
+        "de": "Finanzmathematik",
+        "en": "Financial mathematics"
+      },
+      "description": {
+        "de": "Zinseszins, Renten, Tilgung und Abschreibung — das Rechnen mit Geld über die Zeit.",
+        "en": "Compound interest, annuities, amortisation and depreciation — calculating with money over time."
+      }
+    },
+    {
+      "id": "mechanik-und-bewegung",
+      "name": "mechanik-und-bewegung",
+      "axis": "fach",
+      "art": "fach",
+      "parent_id": "angewandte-mathematik",
+      "label": {
+        "de": "Mechanik und Bewegung",
+        "en": "Mechanics and motion"
+      },
+      "description": {
+        "de": "Der Mechanikteil der Mathematiklehrpläne: Kinematik, Kräfte und Gleichgewicht, Newtons Gesetze, Impuls, Arbeit und Energie.",
+        "en": "The mechanics part of mathematics syllabuses: kinematics, forces and equilibrium, Newton's laws, momentum, work and energy."
+      }
+    },
+    {
+      "id": "notation-structure",
+      "name": "notation-structure",
+      "axis": "fach",
+      "label": {
+        "de": "Notation und Aufbau",
+        "en": "Notation and layout"
+      },
+      "description": {
+        "de": "Klammern, Akzente, mehrzeilige Strukturen und Schriftarten, die Formeln zusammenhalten.",
+        "en": "Brackets, accents, multi-line structures and typefaces that hold a formula together."
+      },
+      "art": "notation"
+    },
+    {
+      "id": "notation-greek-letters",
+      "name": "notation-greek-letters",
+      "axis": "fach",
+      "label": {
+        "de": "Griechische Buchstaben",
+        "en": "Greek letters"
+      },
+      "description": {
+        "de": "Das griechische Alphabet, das in der Mathematik als Variablenvorrat dient.",
+        "en": "The Greek alphabet, which mathematics draws on for variable names."
+      },
+      "art": "notation"
+    },
+    {
+      "id": "notation-relations",
+      "name": "notation-relations",
+      "axis": "fach",
+      "label": {
+        "de": "Vergleiche und Relationen",
+        "en": "Comparison and relations"
+      },
+      "description": {
+        "de": "Gleich, ungleich, kleiner, groesser, ungefaehr und aehnliche Beziehungszeichen.",
+        "en": "Equal, not equal, less than, greater than, approximately, and similar signs that relate two quantities."
+      },
+      "art": "notation"
+    },
+    {
+      "id": "stufe-unterstufe",
+      "name": "stufe-unterstufe",
+      "axis": "stufe",
+      "label": {
+        "de": "Unterstufe",
+        "en": "Lower secondary"
+      },
+      "description": {
+        "de": "Etwa Klasse 5 bis 7: Rechnen mit Zahlen, Bruechen und einfachen Groessen.",
+        "en": "Roughly grades 5 to 7 of the German school system: calculating with numbers, fractions and simple quantities."
+      }
+    },
+    {
+      "id": "stufe-mittelstufe",
+      "name": "stufe-mittelstufe",
+      "axis": "stufe",
+      "label": {
+        "de": "Mittelstufe",
+        "en": "Intermediate secondary"
+      },
+      "description": {
+        "de": "Etwa Klasse 8 bis 10: Terme, Gleichungen, Funktionen, Satzgruppe des Pythagoras.",
+        "en": "Roughly grades 8 to 10 of the German school system: expressions, equations, functions, the Pythagorean theorem."
+      }
+    },
+    {
+      "id": "stufe-oberstufe",
+      "name": "stufe-oberstufe",
+      "axis": "stufe",
+      "label": {
+        "de": "Oberstufe",
+        "en": "Upper secondary"
+      },
+      "description": {
+        "de": "Etwa Klasse 11 bis 13: Analysis, analytische Geometrie und Stochastik.",
+        "en": "Roughly grades 11 to 13 of the German school system: calculus, analytic geometry and probability."
+      }
+    },
+    {
+      "id": "stufe-grundstudium",
+      "name": "stufe-grundstudium",
+      "axis": "stufe",
+      "label": {
+        "de": "Grundstudium",
+        "en": "Undergraduate"
+      },
+      "description": {
+        "de": "Erste Semester: Analysis 1/2, lineare Algebra, Beweistechnik.",
+        "en": "First university semesters: real analysis, linear algebra, and how to write a proof."
+      }
+    },
+    {
+      "id": "stufe-hoehere-mathematik",
+      "name": "stufe-hoehere-mathematik",
+      "axis": "stufe",
+      "label": {
+        "de": "Hoehere Mathematik",
+        "en": "Advanced mathematics"
+      },
+      "description": {
+        "de": "Darueber hinaus: Topologie, Funktionalanalysis, abstrakte Algebra, Vektoranalysis.",
+        "en": "Beyond that: topology, functional analysis, abstract algebra, vector calculus."
+      }
+    }
+  ]
+}

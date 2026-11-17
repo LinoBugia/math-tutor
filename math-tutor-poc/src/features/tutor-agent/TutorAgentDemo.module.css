@@ -1,0 +1,221 @@
+/*
+ * Eigene Datei statt `src/styles.css` — die steht unter Aenderungssperre (CLAUDE.md).
+ * Bewusst nuechtern: das hier ist ein Nachweiswerkzeug, kein Produktbildschirm.
+ */
+
+.root {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #1b1b1f;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.status {
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #495057;
+  background: #f1f3f5;
+  border-radius: 999px;
+}
+
+.status--connected {
+  color: #0b7a3b;
+  background: #e6f6ec;
+}
+
+.status--error {
+  color: #9b2226;
+  background: #fdecec;
+}
+
+.error {
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  font-size: 13px;
+  color: #9b2226;
+  background: #fdecec;
+  border-radius: 8px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+  margin-top: 18px;
+}
+
+@media (max-width: 860px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 420px;
+}
+
+.transcript {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  background: #fbfbfd;
+  border: 1px solid #e9ecef;
+  border-radius: 10px;
+}
+
+.empty {
+  margin: 0;
+  color: #868e96;
+}
+
+.line {
+  margin: 0 0 10px;
+}
+
+.line--user .who {
+  color: #6965db;
+}
+
+.who {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #868e96;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.composer {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 11px;
+  font: inherit;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+}
+
+.input:focus {
+  outline: 2px solid rgb(105 101 219 / 25%);
+  border-color: #6965db;
+}
+
+.btn {
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 600;
+  color: #495057;
+  background: #f1f3f5;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: #e9ecef;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  color: #fff;
+  background: #6965db;
+  border-color: #6965db;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: #5b57cc;
+}
+
+.panel {
+  padding: 14px;
+  background: #fbfbfd;
+  border: 1px solid #e9ecef;
+  border-radius: 10px;
+}
+
+.h2 {
+  margin: 0 0 8px;
+  font-size: 12px
+;
+  font-weight: 700;
+  color: #868e96;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.h2 + * {
+  margin-top: 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0 0 16px;
+}
+
+.facts dt {
+  color: #868e96;
+}
+
+.facts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.excerpt {
+  font-size: 13px;
+  color: #495057;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: #495057;
+  cursor: pointer;
+}
+
+.calls {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: #495057;
+  font-variant-numeric: tabular-nums;
+}

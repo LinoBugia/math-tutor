@@ -1,0 +1,2360 @@
+{
+  "rule": "Descending topic evidence count from order 42; ties use approved topic order, then legacy symbol order. Each symbol appears once at its highest-evidence topic. Notation-only symbols follow by notation group and legacy symbol order. Evidence counts are curriculum-index rows, not measured exercise frequencies.",
+  "symbols": [
+    {
+      "rank": 1,
+      "symbol_id": "bruch",
+      "priority_topic": "figuren-koerper-und-lagebeziehungen",
+      "evidence_count": 121
+    },
+    {
+      "rank": 2,
+      "symbol_id": "grad",
+      "priority_topic": "figuren-koerper-und-lagebeziehungen",
+      "evidence_count": 121
+    },
+    {
+      "rank": 3,
+      "symbol_id": "falsch",
+      "priority_topic": "figuren-koerper-und-lagebeziehungen",
+      "evidence_count": 121
+    },
+    {
+      "rank": 4,
+      "symbol_id": "senkrecht",
+      "priority_topic": "figuren-koerper-und-lagebeziehungen",
+      "evidence_count": 121
+    },
+    {
+      "rank": 5,
+      "symbol_id": "parallel",
+      "priority_topic": "figuren-koerper-und-lagebeziehungen",
+      "evidence_count": 121
+    },
+    {
+      "rank": 6,
+      "symbol_id": "winkel",
+      "priority_topic": "figuren-koerper-und-lagebeziehungen",
+      "evidence_count": 121
+    },
+    {
+      "rank": 7,
+      "symbol_id": "gemessener-winkel",
+      "priority_topic": "figuren-koerper-und-lagebeziehungen",
+      "evidence_count": 121
+    },
+    {
+      "rank": 8,
+      "symbol_id": "strecke",
+      "priority_topic": "figuren-koerper-und-lagebeziehungen",
+      "evidence_count": 121
+    },
+    {
+      "rank": 9,
+      "symbol_id": "dreieck",
+      "priority_topic": "figuren-koerper-und-lagebeziehungen",
+      "evidence_count": 121
+    },
+    {
+      "rank": 10,
+      "symbol_id": "kreis-symbol",
+      "priority_topic": "figuren-koerper-und-lagebeziehungen",
+      "evidence_count": 121
+    },
+    {
+      "rank": 11,
+      "symbol_id": "quadrat-figur",
+      "priority_topic": "figuren-koerper-und-lagebeziehungen",
+      "evidence_count": 121
+    },
+    {
+      "rank": 12,
+      "symbol_id": "pfeil-gerade",
+      "priority_topic": "figuren-koerper-und-lagebeziehungen",
+      "evidence_count": 121
+    },
+    {
+      "rank": 13,
+      "symbol_id": "alpha",
+      "priority_topic": "figuren-koerper-und-lagebeziehungen",
+      "evidence_count": 121
+    },
+    {
+      "rank": 14,
+      "symbol_id": "beta",
+      "priority_topic": "figuren-koerper-und-lagebeziehungen",
+      "evidence_count": 121
+    },
+    {
+      "rank": 15,
+      "symbol_id": "gamma-klein",
+      "priority_topic": "figuren-koerper-und-lagebeziehungen",
+      "evidence_count": 121
+    },
+    {
+      "rank": 16,
+      "symbol_id": "gruppenbogen-oben",
+      "priority_topic": "figuren-koerper-und-lagebeziehungen",
+      "evidence_count": 121
+    },
+    {
+      "rank": 17,
+      "symbol_id": "streckensymbol",
+      "priority_topic": "figuren-koerper-und-lagebeziehungen",
+      "evidence_count": 121
+    },
+    {
+      "rank": 18,
+      "symbol_id": "mal-punkt",
+      "priority_topic": "beschreibende-statistik-und-daten",
+      "evidence_count": 94
+    },
+    {
+      "rank": 19,
+      "symbol_id": "index",
+      "priority_topic": "beschreibende-statistik-und-daten",
+      "evidence_count": 94
+    },
+    {
+      "rank": 20,
+      "symbol_id": "wurzel",
+      "priority_topic": "beschreibende-statistik-und-daten",
+      "evidence_count": 94
+    },
+    {
+      "rank": 21,
+      "symbol_id": "prozent",
+      "priority_topic": "beschreibende-statistik-und-daten",
+      "evidence_count": 94
+    },
+    {
+      "rank": 22,
+      "symbol_id": "ungefaehr",
+      "priority_topic": "beschreibende-statistik-und-daten",
+      "evidence_count": 94
+    },
+    {
+      "rank": 23,
+      "symbol_id": "betrag",
+      "priority_topic": "beschreibende-statistik-und-daten",
+      "evidence_count": 94
+    },
+    {
+      "rank": 24,
+      "symbol_id": "summenzeichen",
+      "priority_topic": "beschreibende-statistik-und-daten",
+      "evidence_count": 94
+    },
+    {
+      "rank": 25,
+      "symbol_id": "varianz-sigma-quadrat",
+      "priority_topic": "beschreibende-statistik-und-daten",
+      "evidence_count": 94
+    },
+    {
+      "rank": 26,
+      "symbol_id": "mittelwert",
+      "priority_topic": "beschreibende-statistik-und-daten",
+      "evidence_count": 94
+    },
+    {
+      "rank": 27,
+      "symbol_id": "relative-haeufigkeit",
+      "priority_topic": "beschreibende-statistik-und-daten",
+      "evidence_count": 94
+    },
+    {
+      "rank": 28,
+      "symbol_id": "my",
+      "priority_topic": "beschreibende-statistik-und-daten",
+      "evidence_count": 94
+    },
+    {
+      "rank": 29,
+      "symbol_id": "rho",
+      "priority_topic": "beschreibende-statistik-und-daten",
+      "evidence_count": 94
+    },
+    {
+      "rank": 30,
+      "symbol_id": "sigma-klein",
+      "priority_topic": "beschreibende-statistik-und-daten",
+      "evidence_count": 94
+    },
+    {
+      "rank": 31,
+      "symbol_id": "population-standard-deviation",
+      "priority_topic": "beschreibende-statistik-und-daten",
+      "evidence_count": 94
+    },
+    {
+      "rank": 32,
+      "symbol_id": "potenz",
+      "priority_topic": "umfang-flaeche-und-volumen",
+      "evidence_count": 80
+    },
+    {
+      "rank": 33,
+      "symbol_id": "quadrat",
+      "priority_topic": "umfang-flaeche-und-volumen",
+      "evidence_count": 80
+    },
+    {
+      "rank": 34,
+      "symbol_id": "pi-kreiszahl",
+      "priority_topic": "umfang-flaeche-und-volumen",
+      "evidence_count": 80
+    },
+    {
+      "rank": 35,
+      "symbol_id": "unit-meter",
+      "priority_topic": "umfang-flaeche-und-volumen",
+      "evidence_count": 80
+    },
+    {
+      "rank": 36,
+      "symbol_id": "unit-centimeter",
+      "priority_topic": "umfang-flaeche-und-volumen",
+      "evidence_count": 80
+    },
+    {
+      "rank": 37,
+      "symbol_id": "circle-area",
+      "priority_topic": "umfang-flaeche-und-volumen",
+      "evidence_count": 80
+    },
+    {
+      "rank": 38,
+      "symbol_id": "plus",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 39,
+      "symbol_id": "minus",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 40,
+      "symbol_id": "mal-kreuz",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 41,
+      "symbol_id": "geteilt-durch",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 42,
+      "symbol_id": "doppelpunkt-geteilt",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 43,
+      "symbol_id": "plusminus",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 44,
+      "symbol_id": "minusplus",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 45,
+      "symbol_id": "zehnerpotenz",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 46,
+      "symbol_id": "menge-natuerlich",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 47,
+      "symbol_id": "menge-natuerlich-null",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 48,
+      "symbol_id": "menge-ganz",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 49,
+      "symbol_id": "menge-rational",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 50,
+      "symbol_id": "menge-reell",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 51,
+      "symbol_id": "menge-komplex",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 52,
+      "symbol_id": "menge-prim",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 53,
+      "symbol_id": "menge-reell-hoch-n",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 54,
+      "symbol_id": "menge-quaternionen",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 55,
+      "symbol_id": "koerper-k",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 56,
+      "symbol_id": "gleich",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 57,
+      "symbol_id": "kleiner",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 58,
+      "symbol_id": "kleiner-gleich",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 59,
+      "symbol_id": "element-von",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 60,
+      "symbol_id": "nicht-element-von",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 61,
+      "symbol_id": "kartesisches-produkt",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 62,
+      "symbol_id": "klammer-rund",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 63,
+      "symbol_id": "text-in-formel",
+      "priority_topic": "zahlen-und-rechenoperationen",
+      "evidence_count": 76
+    },
+    {
+      "rank": 64,
+      "symbol_id": "verknuepfungskreis",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 65,
+      "symbol_id": "groesser-gleich",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 66,
+      "symbol_id": "fallunterscheidung",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 67,
+      "symbol_id": "unbekannte-x",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 68,
+      "symbol_id": "aequivalenzumformung",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 69,
+      "symbol_id": "funktionswert",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 70,
+      "symbol_id": "zuordnungspfeil",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 71,
+      "symbol_id": "abbildungspfeil",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 72,
+      "symbol_id": "umkehrfunktion",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 73,
+      "symbol_id": "identitaet",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 74,
+      "symbol_id": "signum",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 75,
+      "symbol_id": "maximum",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 76,
+      "symbol_id": "minimum",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 77,
+      "symbol_id": "pfeil-gegen",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 78,
+      "symbol_id": "mengendifferenz",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 79,
+      "symbol_id": "folgt",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 80,
+      "symbol_id": "tabellenraster",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 81,
+      "symbol_id": "klammer-geschweift",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 82,
+      "symbol_id": "langer-pfeil",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 83,
+      "symbol_id": "beschrifteter-pfeil",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 84,
+      "symbol_id": "set-builder-notation",
+      "priority_topic": "funktionsbegriff-und-darstellung",
+      "evidence_count": 63
+    },
+    {
+      "rank": 85,
+      "symbol_id": "ungleich",
+      "priority_topic": "wahrscheinlichkeitsrechnung",
+      "evidence_count": 58
+    },
+    {
+      "rank": 86,
+      "symbol_id": "teilmenge-oder-gleich",
+      "priority_topic": "wahrscheinlichkeitsrechnung",
+      "evidence_count": 58
+    },
+    {
+      "rank": 87,
+      "symbol_id": "vereinigung",
+      "priority_topic": "wahrscheinlichkeitsrechnung",
+      "evidence_count": 58
+    },
+    {
+      "rank": 88,
+      "symbol_id": "schnitt",
+      "priority_topic": "wahrscheinlichkeitsrechnung",
+      "evidence_count": 58
+    },
+    {
+      "rank": 89,
+      "symbol_id": "komplement",
+      "priority_topic": "wahrscheinlichkeitsrechnung",
+      "evidence_count": 58
+    },
+    {
+      "rank": 90,
+      "symbol_id": "wahrscheinlichkeit",
+      "priority_topic": "wahrscheinlichkeitsrechnung",
+      "evidence_count": 58
+    },
+    {
+      "rank": 91,
+      "symbol_id": "bedingte-wahrscheinlichkeit",
+      "priority_topic": "wahrscheinlichkeitsrechnung",
+      "evidence_count": 58
+    },
+    {
+      "rank": 92,
+      "symbol_id": "gegenereignis",
+      "priority_topic": "wahrscheinlichkeitsrechnung",
+      "evidence_count": 58
+    },
+    {
+      "rank": 93,
+      "symbol_id": "fakultaet",
+      "priority_topic": "wahrscheinlichkeitsrechnung",
+      "evidence_count": 58
+    },
+    {
+      "rank": 94,
+      "symbol_id": "binomialkoeffizient",
+      "priority_topic": "wahrscheinlichkeitsrechnung",
+      "evidence_count": 58
+    },
+    {
+      "rank": 95,
+      "symbol_id": "omega-klein",
+      "priority_topic": "wahrscheinlichkeitsrechnung",
+      "evidence_count": 58
+    },
+    {
+      "rank": 96,
+      "symbol_id": "omega-gross",
+      "priority_topic": "wahrscheinlichkeitsrechnung",
+      "evidence_count": 58
+    },
+    {
+      "rank": 97,
+      "symbol_id": "laplace-probability",
+      "priority_topic": "wahrscheinlichkeitsrechnung",
+      "evidence_count": 58
+    },
+    {
+      "rank": 98,
+      "symbol_id": "negative-potenz",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 99,
+      "symbol_id": "soll-gleich",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 100,
+      "symbol_id": "e-funktion",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 101,
+      "symbol_id": "grenzwert",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 102,
+      "symbol_id": "unendlich",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 103,
+      "symbol_id": "ableitung-leibniz",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 104,
+      "symbol_id": "ableitung-strich",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 105,
+      "symbol_id": "zweite-ableitung-strich",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 106,
+      "symbol_id": "zweite-ableitung-leibniz",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 107,
+      "symbol_id": "differential-d",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 108,
+      "symbol_id": "punkt-ableitung",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 109,
+      "symbol_id": "doppelpunkt-ableitung",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 110,
+      "symbol_id": "delta-differenz",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 111,
+      "symbol_id": "delta-gross",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 112,
+      "symbol_id": "klammer-eckig",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 113,
+      "symbol_id": "strich-akzent",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 114,
+      "symbol_id": "nth-derivative",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 115,
+      "symbol_id": "difference-quotient",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 116,
+      "symbol_id": "tangent-line-equation",
+      "priority_topic": "differentialrechnung",
+      "evidence_count": 54
+    },
+    {
+      "rank": 117,
+      "symbol_id": "groesser",
+      "priority_topic": "gleichungen-und-ungleichungen",
+      "evidence_count": 46
+    },
+    {
+      "rank": 118,
+      "symbol_id": "pq-formel",
+      "priority_topic": "gleichungen-und-ungleichungen",
+      "evidence_count": 46
+    },
+    {
+      "rank": 119,
+      "symbol_id": "diskriminante",
+      "priority_topic": "gleichungen-und-ungleichungen",
+      "evidence_count": 46
+    },
+    {
+      "rank": 120,
+      "symbol_id": "gleichungskette",
+      "priority_topic": "gleichungen-und-ungleichungen",
+      "evidence_count": 46
+    },
+    {
+      "rank": 121,
+      "symbol_id": "folgt-daraus",
+      "priority_topic": "gleichungen-und-ungleichungen",
+      "evidence_count": 46
+    },
+    {
+      "rank": 122,
+      "symbol_id": "genau-dann-wenn",
+      "priority_topic": "gleichungen-und-ungleichungen",
+      "evidence_count": 46
+    },
+    {
+      "rank": 123,
+      "symbol_id": "quadratic-formula",
+      "priority_topic": "gleichungen-und-ungleichungen",
+      "evidence_count": 46
+    },
+    {
+      "rank": 124,
+      "symbol_id": "sinus",
+      "priority_topic": "trigonometrie-und-dreiecksberechnung",
+      "evidence_count": 43
+    },
+    {
+      "rank": 125,
+      "symbol_id": "kosinus",
+      "priority_topic": "trigonometrie-und-dreiecksberechnung",
+      "evidence_count": 43
+    },
+    {
+      "rank": 126,
+      "symbol_id": "tangens",
+      "priority_topic": "trigonometrie-und-dreiecksberechnung",
+      "evidence_count": 43
+    },
+    {
+      "rank": 127,
+      "symbol_id": "kotangens",
+      "priority_topic": "trigonometrie-und-dreiecksberechnung",
+      "evidence_count": 43
+    },
+    {
+      "rank": 128,
+      "symbol_id": "sekans",
+      "priority_topic": "trigonometrie-und-dreiecksberechnung",
+      "evidence_count": 43
+    },
+    {
+      "rank": 129,
+      "symbol_id": "kosekans",
+      "priority_topic": "trigonometrie-und-dreiecksberechnung",
+      "evidence_count": 43
+    },
+    {
+      "rank": 130,
+      "symbol_id": "arkussinus",
+      "priority_topic": "trigonometrie-und-dreiecksberechnung",
+      "evidence_count": 43
+    },
+    {
+      "rank": 131,
+      "symbol_id": "arkuskosinus",
+      "priority_topic": "trigonometrie-und-dreiecksberechnung",
+      "evidence_count": 43
+    },
+    {
+      "rank": 132,
+      "symbol_id": "arkustangens",
+      "priority_topic": "trigonometrie-und-dreiecksberechnung",
+      "evidence_count": 43
+    },
+    {
+      "rank": 133,
+      "symbol_id": "theta",
+      "priority_topic": "trigonometrie-und-dreiecksberechnung",
+      "evidence_count": 43
+    },
+    {
+      "rank": 134,
+      "symbol_id": "phi",
+      "priority_topic": "trigonometrie-und-dreiecksberechnung",
+      "evidence_count": 43
+    },
+    {
+      "rank": 135,
+      "symbol_id": "phi-variante",
+      "priority_topic": "trigonometrie-und-dreiecksberechnung",
+      "evidence_count": 43
+    },
+    {
+      "rank": 136,
+      "symbol_id": "pythagorean-theorem",
+      "priority_topic": "trigonometrie-und-dreiecksberechnung",
+      "evidence_count": 43
+    },
+    {
+      "rank": 137,
+      "symbol_id": "entspricht",
+      "priority_topic": "groessen-und-einheiten",
+      "evidence_count": 40
+    },
+    {
+      "rank": 138,
+      "symbol_id": "unit-kilometer",
+      "priority_topic": "groessen-und-einheiten",
+      "evidence_count": 40
+    },
+    {
+      "rank": 139,
+      "symbol_id": "unit-kilogram",
+      "priority_topic": "groessen-und-einheiten",
+      "evidence_count": 40
+    },
+    {
+      "rank": 140,
+      "symbol_id": "unit-gram",
+      "priority_topic": "groessen-und-einheiten",
+      "evidence_count": 40
+    },
+    {
+      "rank": 141,
+      "symbol_id": "unit-hour",
+      "priority_topic": "groessen-und-einheiten",
+      "evidence_count": 40
+    },
+    {
+      "rank": 142,
+      "symbol_id": "unit-minute",
+      "priority_topic": "groessen-und-einheiten",
+      "evidence_count": 40
+    },
+    {
+      "rank": 143,
+      "symbol_id": "vektorpfeil",
+      "priority_topic": "vektoren-und-geometrie-im-raum",
+      "evidence_count": 37
+    },
+    {
+      "rank": 144,
+      "symbol_id": "vektor-fett",
+      "priority_topic": "vektoren-und-geometrie-im-raum",
+      "evidence_count": 37
+    },
+    {
+      "rank": 145,
+      "symbol_id": "spaltenvektor",
+      "priority_topic": "vektoren-und-geometrie-im-raum",
+      "evidence_count": 37
+    },
+    {
+      "rank": 146,
+      "symbol_id": "norm",
+      "priority_topic": "vektoren-und-geometrie-im-raum",
+      "evidence_count": 37
+    },
+    {
+      "rank": 147,
+      "symbol_id": "skalarprodukt",
+      "priority_topic": "vektoren-und-geometrie-im-raum",
+      "evidence_count": 37
+    },
+    {
+      "rank": 148,
+      "symbol_id": "kreuzprodukt",
+      "priority_topic": "vektoren-und-geometrie-im-raum",
+      "evidence_count": 37
+    },
+    {
+      "rank": 149,
+      "symbol_id": "einheitsvektor",
+      "priority_topic": "vektoren-und-geometrie-im-raum",
+      "evidence_count": 37
+    },
+    {
+      "rank": 150,
+      "symbol_id": "verbindungsvektor",
+      "priority_topic": "vektoren-und-geometrie-im-raum",
+      "evidence_count": 37
+    },
+    {
+      "rank": 151,
+      "symbol_id": "fett-symbol",
+      "priority_topic": "vektoren-und-geometrie-im-raum",
+      "evidence_count": 37
+    },
+    {
+      "rank": 152,
+      "symbol_id": "dach-akzent",
+      "priority_topic": "vektoren-und-geometrie-im-raum",
+      "evidence_count": 37
+    },
+    {
+      "rank": 153,
+      "symbol_id": "pfeil-links-ueber",
+      "priority_topic": "vektoren-und-geometrie-im-raum",
+      "evidence_count": 37
+    },
+    {
+      "rank": 154,
+      "symbol_id": "point-coordinates",
+      "priority_topic": "vektoren-und-geometrie-im-raum",
+      "evidence_count": 37
+    },
+    {
+      "rank": 155,
+      "symbol_id": "line-parametric-form",
+      "priority_topic": "vektoren-und-geometrie-im-raum",
+      "evidence_count": 37
+    },
+    {
+      "rank": 156,
+      "symbol_id": "plane-coordinate-form",
+      "priority_topic": "vektoren-und-geometrie-im-raum",
+      "evidence_count": 37
+    },
+    {
+      "rank": 157,
+      "symbol_id": "n-te-wurzel",
+      "priority_topic": "potenzen-und-wurzeln",
+      "evidence_count": 36
+    },
+    {
+      "rank": 158,
+      "symbol_id": "aehnlich",
+      "priority_topic": "kongruenz-aehnlichkeit-und-abbildungen",
+      "evidence_count": 31
+    },
+    {
+      "rank": 159,
+      "symbol_id": "kongruent",
+      "priority_topic": "kongruenz-aehnlichkeit-und-abbildungen",
+      "evidence_count": 31
+    },
+    {
+      "rank": 160,
+      "symbol_id": "matrix-runde-klammern",
+      "priority_topic": "kongruenz-aehnlichkeit-und-abbildungen",
+      "evidence_count": 31
+    },
+    {
+      "rank": 161,
+      "symbol_id": "eulersche-zahl",
+      "priority_topic": "exponential-und-logarithmusfunktionen",
+      "evidence_count": 29
+    },
+    {
+      "rank": 162,
+      "symbol_id": "exp-funktion",
+      "priority_topic": "exponential-und-logarithmusfunktionen",
+      "evidence_count": 29
+    },
+    {
+      "rank": 163,
+      "symbol_id": "natuerlicher-logarithmus",
+      "priority_topic": "exponential-und-logarithmusfunktionen",
+      "evidence_count": 29
+    },
+    {
+      "rank": 164,
+      "symbol_id": "logarithmus",
+      "priority_topic": "exponential-und-logarithmusfunktionen",
+      "evidence_count": 29
+    },
+    {
+      "rank": 165,
+      "symbol_id": "zehner-logarithmus",
+      "priority_topic": "exponential-und-logarithmusfunktionen",
+      "evidence_count": 29
+    },
+    {
+      "rank": 166,
+      "symbol_id": "sinus-hyperbolicus",
+      "priority_topic": "exponential-und-logarithmusfunktionen",
+      "evidence_count": 29
+    },
+    {
+      "rank": 167,
+      "symbol_id": "kosinus-hyperbolicus",
+      "priority_topic": "exponential-und-logarithmusfunktionen",
+      "evidence_count": 29
+    },
+    {
+      "rank": 168,
+      "symbol_id": "tangens-hyperbolicus",
+      "priority_topic": "exponential-und-logarithmusfunktionen",
+      "evidence_count": 29
+    },
+    {
+      "rank": 169,
+      "symbol_id": "imaginaere-einheit",
+      "priority_topic": "exponential-und-logarithmusfunktionen",
+      "evidence_count": 29
+    },
+    {
+      "rank": 170,
+      "symbol_id": "eulersche-formel",
+      "priority_topic": "exponential-und-logarithmusfunktionen",
+      "evidence_count": 29
+    },
+    {
+      "rank": 171,
+      "symbol_id": "compound-interest",
+      "priority_topic": "exponential-und-logarithmusfunktionen",
+      "evidence_count": 29
+    },
+    {
+      "rank": 172,
+      "symbol_id": "exponential-function-form",
+      "priority_topic": "exponential-und-logarithmusfunktionen",
+      "evidence_count": 29
+    },
+    {
+      "rank": 173,
+      "symbol_id": "bruch-gross",
+      "priority_topic": "bruch-und-dezimalzahlen",
+      "evidence_count": 27
+    },
+    {
+      "rank": 174,
+      "symbol_id": "gemischte-zahl",
+      "priority_topic": "bruch-und-dezimalzahlen",
+      "evidence_count": 27
+    },
+    {
+      "rank": 175,
+      "symbol_id": "kehrwert",
+      "priority_topic": "bruch-und-dezimalzahlen",
+      "evidence_count": 27
+    },
+    {
+      "rank": 176,
+      "symbol_id": "auslassungspunkte",
+      "priority_topic": "bruch-und-dezimalzahlen",
+      "evidence_count": 27
+    },
+    {
+      "rank": 177,
+      "symbol_id": "ggt",
+      "priority_topic": "bruch-und-dezimalzahlen",
+      "evidence_count": 27
+    },
+    {
+      "rank": 178,
+      "symbol_id": "kgv",
+      "priority_topic": "bruch-und-dezimalzahlen",
+      "evidence_count": 27
+    },
+    {
+      "rank": 179,
+      "symbol_id": "repeating-decimal",
+      "priority_topic": "bruch-und-dezimalzahlen",
+      "evidence_count": 27
+    },
+    {
+      "rank": 180,
+      "symbol_id": "percent-part-base",
+      "priority_topic": "prozent-und-zinsrechnung",
+      "evidence_count": 26
+    },
+    {
+      "rank": 181,
+      "symbol_id": "interest-factor",
+      "priority_topic": "prozent-und-zinsrechnung",
+      "evidence_count": 26
+    },
+    {
+      "rank": 182,
+      "symbol_id": "polynomial-function-form",
+      "priority_topic": "polynom-und-rationale-funktionen",
+      "evidence_count": 26
+    },
+    {
+      "rank": 183,
+      "symbol_id": "rational-function-form",
+      "priority_topic": "polynom-und-rationale-funktionen",
+      "evidence_count": 26
+    },
+    {
+      "rank": 184,
+      "symbol_id": "unterklammer",
+      "priority_topic": "terme-und-umformungen",
+      "evidence_count": 24
+    },
+    {
+      "rank": 185,
+      "symbol_id": "oberklammer",
+      "priority_topic": "terme-und-umformungen",
+      "evidence_count": 24
+    },
+    {
+      "rank": 186,
+      "symbol_id": "bestimmtes-integral",
+      "priority_topic": "zufallsgroessen-und-verteilungen",
+      "evidence_count": 23
+    },
+    {
+      "rank": 187,
+      "symbol_id": "erwartungswert",
+      "priority_topic": "zufallsgroessen-und-verteilungen",
+      "evidence_count": 23
+    },
+    {
+      "rank": 188,
+      "symbol_id": "varianz",
+      "priority_topic": "zufallsgroessen-und-verteilungen",
+      "evidence_count": 23
+    },
+    {
+      "rank": 189,
+      "symbol_id": "normalverteilung",
+      "priority_topic": "zufallsgroessen-und-verteilungen",
+      "evidence_count": 23
+    },
+    {
+      "rank": 190,
+      "symbol_id": "verteilt-wie",
+      "priority_topic": "zufallsgroessen-und-verteilungen",
+      "evidence_count": 23
+    },
+    {
+      "rank": 191,
+      "symbol_id": "kovarianz",
+      "priority_topic": "zufallsgroessen-und-verteilungen",
+      "evidence_count": 23
+    },
+    {
+      "rank": 192,
+      "symbol_id": "lambda-klein",
+      "priority_topic": "zufallsgroessen-und-verteilungen",
+      "evidence_count": 23
+    },
+    {
+      "rank": 193,
+      "symbol_id": "chi",
+      "priority_topic": "zufallsgroessen-und-verteilungen",
+      "evidence_count": 23
+    },
+    {
+      "rank": 194,
+      "symbol_id": "phi-gross",
+      "priority_topic": "zufallsgroessen-und-verteilungen",
+      "evidence_count": 23
+    },
+    {
+      "rank": 195,
+      "symbol_id": "binomial-probability",
+      "priority_topic": "zufallsgroessen-und-verteilungen",
+      "evidence_count": 23
+    },
+    {
+      "rank": 196,
+      "symbol_id": "uniform-distribution",
+      "priority_topic": "zufallsgroessen-und-verteilungen",
+      "evidence_count": 23
+    },
+    {
+      "rank": 197,
+      "symbol_id": "unbestimmtes-integral",
+      "priority_topic": "integralrechnung",
+      "evidence_count": 22
+    },
+    {
+      "rank": 198,
+      "symbol_id": "integrationskonstante",
+      "priority_topic": "integralrechnung",
+      "evidence_count": 22
+    },
+    {
+      "rank": 199,
+      "symbol_id": "abstand-duenn",
+      "priority_topic": "integralrechnung",
+      "evidence_count": 22
+    },
+    {
+      "rank": 200,
+      "symbol_id": "antiderivative-evaluation",
+      "priority_topic": "integralrechnung",
+      "evidence_count": 22
+    },
+    {
+      "rank": 201,
+      "symbol_id": "linear-function-form",
+      "priority_topic": "lineare-und-quadratische-funktionen",
+      "evidence_count": 20
+    },
+    {
+      "rank": 202,
+      "symbol_id": "quadratic-function-form",
+      "priority_topic": "lineare-und-quadratische-funktionen",
+      "evidence_count": 20
+    },
+    {
+      "rank": 203,
+      "symbol_id": "quadratic-vertex-form",
+      "priority_topic": "lineare-und-quadratische-funktionen",
+      "evidence_count": 20
+    },
+    {
+      "rank": 204,
+      "symbol_id": "quadratic-factored-form",
+      "priority_topic": "lineare-und-quadratische-funktionen",
+      "evidence_count": 20
+    },
+    {
+      "rank": 205,
+      "symbol_id": "proportional",
+      "priority_topic": "verhaeltnis-und-proportionalitaet",
+      "evidence_count": 18
+    },
+    {
+      "rank": 206,
+      "symbol_id": "sample-standard-deviation",
+      "priority_topic": "beurteilende-statistik",
+      "evidence_count": 18
+    },
+    {
+      "rank": 207,
+      "symbol_id": "matrix-eckige-klammern",
+      "priority_topic": "lineare-gleichungssysteme",
+      "evidence_count": 16
+    },
+    {
+      "rank": 208,
+      "symbol_id": "inverse-matrix",
+      "priority_topic": "lineare-gleichungssysteme",
+      "evidence_count": 16
+    },
+    {
+      "rank": 209,
+      "symbol_id": "rang",
+      "priority_topic": "lineare-gleichungssysteme",
+      "evidence_count": 16
+    },
+    {
+      "rank": 210,
+      "symbol_id": "linear-system-two-variables",
+      "priority_topic": "lineare-gleichungssysteme",
+      "evidence_count": 16
+    },
+    {
+      "rank": 211,
+      "symbol_id": "augmented-matrix",
+      "priority_topic": "lineare-gleichungssysteme",
+      "evidence_count": 16
+    },
+    {
+      "rank": 212,
+      "symbol_id": "limes-superior",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 213,
+      "symbol_id": "limes-inferior",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 214,
+      "symbol_id": "supremum",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 215,
+      "symbol_id": "infimum",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 216,
+      "symbol_id": "epsilon",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 217,
+      "symbol_id": "delta-klein",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 218,
+      "symbol_id": "produktzeichen",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 219,
+      "symbol_id": "folgenglied",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 220,
+      "symbol_id": "auslassungspunkte-mitte",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 221,
+      "symbol_id": "auslassungspunkte-senkrecht",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 222,
+      "symbol_id": "fuer-alle",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 223,
+      "symbol_id": "es-existiert",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 224,
+      "symbol_id": "pi-gross",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 225,
+      "symbol_id": "sigma-gross",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 226,
+      "symbol_id": "pfeil-oben",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 227,
+      "symbol_id": "pfeil-unten",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 228,
+      "symbol_id": "sequence-notation",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 229,
+      "symbol_id": "defined-as",
+      "priority_topic": "folgen-reihen-und-grenzwerte",
+      "evidence_count": 16
+    },
+    {
+      "rank": 230,
+      "symbol_id": "partielle-ableitung",
+      "priority_topic": "differentialgleichungen",
+      "evidence_count": 16
+    },
+    {
+      "rank": 231,
+      "symbol_id": "determinante-operator",
+      "priority_topic": "differentialgleichungen",
+      "evidence_count": 16
+    },
+    {
+      "rank": 232,
+      "symbol_id": "second-partial-derivative",
+      "priority_topic": "differentialgleichungen",
+      "evidence_count": 16
+    },
+    {
+      "rank": 233,
+      "symbol_id": "auslassungspunkte-diagonal",
+      "priority_topic": "matrizen-und-determinanten",
+      "evidence_count": 12
+    },
+    {
+      "rank": 234,
+      "symbol_id": "determinante-matrix",
+      "priority_topic": "matrizen-und-determinanten",
+      "evidence_count": 12
+    },
+    {
+      "rank": 235,
+      "symbol_id": "matrix-doppelstriche",
+      "priority_topic": "matrizen-und-determinanten",
+      "evidence_count": 12
+    },
+    {
+      "rank": 236,
+      "symbol_id": "matrix-ohne-klammern",
+      "priority_topic": "matrizen-und-determinanten",
+      "evidence_count": 12
+    },
+    {
+      "rank": 237,
+      "symbol_id": "transponierte",
+      "priority_topic": "matrizen-und-determinanten",
+      "evidence_count": 12
+    },
+    {
+      "rank": 238,
+      "symbol_id": "einheitsmatrix",
+      "priority_topic": "matrizen-und-determinanten",
+      "evidence_count": 12
+    },
+    {
+      "rank": 239,
+      "symbol_id": "spur",
+      "priority_topic": "matrizen-und-determinanten",
+      "evidence_count": 12
+    },
+    {
+      "rank": 240,
+      "symbol_id": "kreis-schraegstrich",
+      "priority_topic": "matrizen-und-determinanten",
+      "evidence_count": 12
+    },
+    {
+      "rank": 241,
+      "symbol_id": "asymptotisch-gleich",
+      "priority_topic": "numerische-verfahren",
+      "evidence_count": 12
+    },
+    {
+      "rank": 242,
+      "symbol_id": "doteq",
+      "priority_topic": "numerische-verfahren",
+      "evidence_count": 12
+    },
+    {
+      "rank": 243,
+      "symbol_id": "tilde-akzent",
+      "priority_topic": "numerische-verfahren",
+      "evidence_count": 12
+    },
+    {
+      "rank": 244,
+      "symbol_id": "gleich-mit-punkten",
+      "priority_topic": "numerische-verfahren",
+      "evidence_count": 12
+    },
+    {
+      "rank": 245,
+      "symbol_id": "newton-step",
+      "priority_topic": "numerische-verfahren",
+      "evidence_count": 12
+    },
+    {
+      "rank": 246,
+      "symbol_id": "euler-step",
+      "priority_topic": "numerische-verfahren",
+      "evidence_count": 12
+    },
+    {
+      "rank": 247,
+      "symbol_id": "iteration-superscript",
+      "priority_topic": "numerische-verfahren",
+      "evidence_count": 12
+    },
+    {
+      "rank": 248,
+      "symbol_id": "inneres-produkt",
+      "priority_topic": "vektorraeume-und-lineare-abbildungen",
+      "evidence_count": 10
+    },
+    {
+      "rank": 249,
+      "symbol_id": "dimension",
+      "priority_topic": "vektorraeume-und-lineare-abbildungen",
+      "evidence_count": 10
+    },
+    {
+      "rank": 250,
+      "symbol_id": "kern",
+      "priority_topic": "vektorraeume-und-lineare-abbildungen",
+      "evidence_count": 10
+    },
+    {
+      "rank": 251,
+      "symbol_id": "bild",
+      "priority_topic": "vektorraeume-und-lineare-abbildungen",
+      "evidence_count": 10
+    },
+    {
+      "rank": 252,
+      "symbol_id": "direkte-summe",
+      "priority_topic": "vektorraeume-und-lineare-abbildungen",
+      "evidence_count": 10
+    },
+    {
+      "rank": 253,
+      "symbol_id": "tensorprodukt",
+      "priority_topic": "vektorraeume-und-lineare-abbildungen",
+      "evidence_count": 10
+    },
+    {
+      "rank": 254,
+      "symbol_id": "grosse-direkte-summe",
+      "priority_topic": "vektorraeume-und-lineare-abbildungen",
+      "evidence_count": 10
+    },
+    {
+      "rank": 255,
+      "symbol_id": "erzeugnis",
+      "priority_topic": "vektorraeume-und-lineare-abbildungen",
+      "evidence_count": 10
+    },
+    {
+      "rank": 256,
+      "symbol_id": "kalligrafisch",
+      "priority_topic": "vektorraeume-und-lineare-abbildungen",
+      "evidence_count": 10
+    },
+    {
+      "rank": 257,
+      "symbol_id": "annuity-future-value",
+      "priority_topic": "finanzmathematik",
+      "evidence_count": 10
+    },
+    {
+      "rank": 258,
+      "symbol_id": "potenzmenge",
+      "priority_topic": "kombinatorik",
+      "evidence_count": 9
+    },
+    {
+      "rank": 259,
+      "symbol_id": "maechtigkeit",
+      "priority_topic": "kombinatorik",
+      "evidence_count": 9
+    },
+    {
+      "rank": 260,
+      "symbol_id": "abrunden",
+      "priority_topic": "kombinatorik",
+      "evidence_count": 9
+    },
+    {
+      "rank": 261,
+      "symbol_id": "aufrunden",
+      "priority_topic": "kombinatorik",
+      "evidence_count": 9
+    },
+    {
+      "rank": 262,
+      "symbol_id": "realteil",
+      "priority_topic": "komplexe-zahlen",
+      "evidence_count": 7
+    },
+    {
+      "rank": 263,
+      "symbol_id": "imaginaerteil",
+      "priority_topic": "komplexe-zahlen",
+      "evidence_count": 7
+    },
+    {
+      "rank": 264,
+      "symbol_id": "konjugiert-komplex",
+      "priority_topic": "komplexe-zahlen",
+      "evidence_count": 7
+    },
+    {
+      "rank": 265,
+      "symbol_id": "betrag-komplex",
+      "priority_topic": "komplexe-zahlen",
+      "evidence_count": 7
+    },
+    {
+      "rank": 266,
+      "symbol_id": "argument-komplex",
+      "priority_topic": "komplexe-zahlen",
+      "evidence_count": 7
+    },
+    {
+      "rank": 267,
+      "symbol_id": "realteil-fraktur",
+      "priority_topic": "komplexe-zahlen",
+      "evidence_count": 7
+    },
+    {
+      "rank": 268,
+      "symbol_id": "imaginaerteil-fraktur",
+      "priority_topic": "komplexe-zahlen",
+      "evidence_count": 7
+    },
+    {
+      "rank": 269,
+      "symbol_id": "sinusoid-general-form",
+      "priority_topic": "trigonometrische-funktionen",
+      "evidence_count": 7
+    },
+    {
+      "rank": 270,
+      "symbol_id": "identisch",
+      "priority_topic": "logik-und-beweise",
+      "evidence_count": 7
+    },
+    {
+      "rank": 271,
+      "symbol_id": "es-existiert-nicht",
+      "priority_topic": "logik-und-beweise",
+      "evidence_count": 7
+    },
+    {
+      "rank": 272,
+      "symbol_id": "und",
+      "priority_topic": "logik-und-beweise",
+      "evidence_count": 7
+    },
+    {
+      "rank": 273,
+      "symbol_id": "oder",
+      "priority_topic": "logik-und-beweise",
+      "evidence_count": 7
+    },
+    {
+      "rank": 274,
+      "symbol_id": "nicht",
+      "priority_topic": "logik-und-beweise",
+      "evidence_count": 7
+    },
+    {
+      "rank": 275,
+      "symbol_id": "folgt-aus",
+      "priority_topic": "logik-und-beweise",
+      "evidence_count": 7
+    },
+    {
+      "rank": 276,
+      "symbol_id": "beweisbar",
+      "priority_topic": "logik-und-beweise",
+      "evidence_count": 7
+    },
+    {
+      "rank": 277,
+      "symbol_id": "modelliert",
+      "priority_topic": "logik-und-beweise",
+      "evidence_count": 7
+    },
+    {
+      "rank": 278,
+      "symbol_id": "folglich",
+      "priority_topic": "logik-und-beweise",
+      "evidence_count": 7
+    },
+    {
+      "rank": 279,
+      "symbol_id": "weil",
+      "priority_topic": "logik-und-beweise",
+      "evidence_count": 7
+    },
+    {
+      "rank": 280,
+      "symbol_id": "beweisende",
+      "priority_topic": "logik-und-beweise",
+      "evidence_count": 7
+    },
+    {
+      "rank": 281,
+      "symbol_id": "wahr",
+      "priority_topic": "logik-und-beweise",
+      "evidence_count": 7
+    },
+    {
+      "rank": 282,
+      "symbol_id": "pfeil-links",
+      "priority_topic": "logik-und-beweise",
+      "evidence_count": 7
+    },
+    {
+      "rank": 283,
+      "symbol_id": "doppelpfeil-links-rechts",
+      "priority_topic": "logik-und-beweise",
+      "evidence_count": 7
+    },
+    {
+      "rank": 284,
+      "symbol_id": "entweder-oder",
+      "priority_topic": "logik-und-beweise",
+      "evidence_count": 7
+    },
+    {
+      "rank": 285,
+      "symbol_id": "nicht-und",
+      "priority_topic": "logik-und-beweise",
+      "evidence_count": 7
+    },
+    {
+      "rank": 286,
+      "symbol_id": "gegen-ableitung",
+      "priority_topic": "logik-und-beweise",
+      "evidence_count": 7
+    },
+    {
+      "rank": 287,
+      "symbol_id": "lambda-gross",
+      "priority_topic": "eigenwerte-und-normalformen",
+      "evidence_count": 6
+    },
+    {
+      "rank": 288,
+      "symbol_id": "eigenvalue-equation",
+      "priority_topic": "eigenwerte-und-normalformen",
+      "evidence_count": 6
+    },
+    {
+      "rank": 289,
+      "symbol_id": "diagonal-matrix",
+      "priority_topic": "eigenwerte-und-normalformen",
+      "evidence_count": 6
+    },
+    {
+      "rank": 290,
+      "symbol_id": "nabla",
+      "priority_topic": "vektoranalysis",
+      "evidence_count": 5
+    },
+    {
+      "rank": 291,
+      "symbol_id": "doppelintegral",
+      "priority_topic": "vektoranalysis",
+      "evidence_count": 5
+    },
+    {
+      "rank": 292,
+      "symbol_id": "dreifachintegral",
+      "priority_topic": "vektoranalysis",
+      "evidence_count": 5
+    },
+    {
+      "rank": 293,
+      "symbol_id": "kurvenintegral",
+      "priority_topic": "vektoranalysis",
+      "evidence_count": 5
+    },
+    {
+      "rank": 294,
+      "symbol_id": "geschlossenes-flaechenintegral",
+      "priority_topic": "vektoranalysis",
+      "evidence_count": 5
+    },
+    {
+      "rank": 295,
+      "symbol_id": "gradient",
+      "priority_topic": "vektoranalysis",
+      "evidence_count": 5
+    },
+    {
+      "rank": 296,
+      "symbol_id": "divergenz",
+      "priority_topic": "vektoranalysis",
+      "evidence_count": 5
+    },
+    {
+      "rank": 297,
+      "symbol_id": "rotation",
+      "priority_topic": "vektoranalysis",
+      "evidence_count": 5
+    },
+    {
+      "rank": 298,
+      "symbol_id": "laplace-operator",
+      "priority_topic": "vektoranalysis",
+      "evidence_count": 5
+    },
+    {
+      "rank": 299,
+      "symbol_id": "flaechenelement",
+      "priority_topic": "vektoranalysis",
+      "evidence_count": 5
+    },
+    {
+      "rank": 300,
+      "symbol_id": "volumenelement",
+      "priority_topic": "vektoranalysis",
+      "evidence_count": 5
+    },
+    {
+      "rank": 301,
+      "symbol_id": "rand-menge",
+      "priority_topic": "vektoranalysis",
+      "evidence_count": 5
+    },
+    {
+      "rank": 302,
+      "symbol_id": "line-integral",
+      "priority_topic": "vektoranalysis",
+      "evidence_count": 5
+    },
+    {
+      "rank": 303,
+      "symbol_id": "vector-line-element",
+      "priority_topic": "vektoranalysis",
+      "evidence_count": 5
+    },
+    {
+      "rank": 304,
+      "symbol_id": "vector-surface-element",
+      "priority_topic": "vektoranalysis",
+      "evidence_count": 5
+    },
+    {
+      "rank": 305,
+      "symbol_id": "partial-zeichen",
+      "priority_topic": "analytische-grundlagen-und-raeume",
+      "evidence_count": 5
+    },
+    {
+      "rank": 306,
+      "symbol_id": "teilmenge",
+      "priority_topic": "analytische-grundlagen-und-raeume",
+      "evidence_count": 5
+    },
+    {
+      "rank": 307,
+      "symbol_id": "grosse-vereinigung",
+      "priority_topic": "analytische-grundlagen-und-raeume",
+      "evidence_count": 5
+    },
+    {
+      "rank": 308,
+      "symbol_id": "grosser-schnitt",
+      "priority_topic": "analytische-grundlagen-und-raeume",
+      "evidence_count": 5
+    },
+    {
+      "rank": 309,
+      "symbol_id": "aleph",
+      "priority_topic": "analytische-grundlagen-und-raeume",
+      "evidence_count": 5
+    },
+    {
+      "rank": 310,
+      "symbol_id": "abschluss",
+      "priority_topic": "analytische-grundlagen-und-raeume",
+      "evidence_count": 5
+    },
+    {
+      "rank": 311,
+      "symbol_id": "inneres",
+      "priority_topic": "analytische-grundlagen-und-raeume",
+      "evidence_count": 5
+    },
+    {
+      "rank": 312,
+      "symbol_id": "maschinengenauigkeit",
+      "priority_topic": "analytische-grundlagen-und-raeume",
+      "evidence_count": 5
+    },
+    {
+      "rank": 313,
+      "symbol_id": "tau",
+      "priority_topic": "analytische-grundlagen-und-raeume",
+      "evidence_count": 5
+    },
+    {
+      "rank": 314,
+      "symbol_id": "geschlossenes-volumenintegral",
+      "priority_topic": "mehrdimensionale-analysis",
+      "evidence_count": 4
+    },
+    {
+      "rank": 315,
+      "symbol_id": "complex-contour-integral",
+      "priority_topic": "funktionentheorie",
+      "evidence_count": 4
+    },
+    {
+      "rank": 316,
+      "symbol_id": "residue",
+      "priority_topic": "funktionentheorie",
+      "evidence_count": 4
+    },
+    {
+      "rank": 317,
+      "symbol_id": "laplace-transform",
+      "priority_topic": "integraltransformationen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 318,
+      "symbol_id": "inverse-laplace-transform",
+      "priority_topic": "integraltransformationen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 319,
+      "symbol_id": "fourier-transform",
+      "priority_topic": "integraltransformationen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 320,
+      "symbol_id": "fourier-series",
+      "priority_topic": "integraltransformationen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 321,
+      "symbol_id": "convolution",
+      "priority_topic": "integraltransformationen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 322,
+      "symbol_id": "dirac-delta",
+      "priority_topic": "integraltransformationen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 323,
+      "symbol_id": "verknuepfungsstern",
+      "priority_topic": "algebraische-strukturen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 324,
+      "symbol_id": "punkt-operator",
+      "priority_topic": "algebraische-strukturen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 325,
+      "symbol_id": "stern-operator",
+      "priority_topic": "algebraische-strukturen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 326,
+      "symbol_id": "kreis-punkt",
+      "priority_topic": "algebraische-strukturen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 327,
+      "symbol_id": "faktorgruppe",
+      "priority_topic": "algebraische-strukturen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 328,
+      "symbol_id": "fraktur-algebra",
+      "priority_topic": "algebraische-strukturen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 329,
+      "symbol_id": "verband-oder",
+      "priority_topic": "algebraische-strukturen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 330,
+      "symbol_id": "verband-und",
+      "priority_topic": "algebraische-strukturen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 331,
+      "symbol_id": "kreis-im-kreis",
+      "priority_topic": "algebraische-strukturen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 332,
+      "symbol_id": "residue-class",
+      "priority_topic": "algebraische-strukturen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 333,
+      "symbol_id": "finite-field",
+      "priority_topic": "algebraische-strukturen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 334,
+      "symbol_id": "normal-subgroup",
+      "priority_topic": "algebraische-strukturen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 335,
+      "symbol_id": "graph-vertex-edge-pair",
+      "priority_topic": "graphen-und-diskrete-strukturen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 336,
+      "symbol_id": "vertex-degree",
+      "priority_topic": "graphen-und-diskrete-strukturen",
+      "evidence_count": 4
+    },
+    {
+      "rank": 337,
+      "symbol_id": "teilt",
+      "priority_topic": "algorithmen-und-rechnereinsatz",
+      "evidence_count": 4
+    },
+    {
+      "rank": 338,
+      "symbol_id": "modulo",
+      "priority_topic": "algorithmen-und-rechnereinsatz",
+      "evidence_count": 4
+    },
+    {
+      "rank": 339,
+      "symbol_id": "landau-o",
+      "priority_topic": "algorithmen-und-rechnereinsatz",
+      "evidence_count": 4
+    },
+    {
+      "rank": 340,
+      "symbol_id": "theta-gross",
+      "priority_topic": "algorithmen-und-rechnereinsatz",
+      "evidence_count": 4
+    },
+    {
+      "rank": 341,
+      "symbol_id": "linear-congruential-generator",
+      "priority_topic": "algorithmen-und-rechnereinsatz",
+      "evidence_count": 4
+    },
+    {
+      "rank": 342,
+      "symbol_id": "markov-transition-probability",
+      "priority_topic": "stochastische-prozesse-und-simulation",
+      "evidence_count": 3
+    },
+    {
+      "rank": 343,
+      "symbol_id": "stationary-distribution",
+      "priority_topic": "stochastische-prozesse-und-simulation",
+      "evidence_count": 3
+    },
+    {
+      "rank": 344,
+      "symbol_id": "monte-carlo-integration",
+      "priority_topic": "stochastische-prozesse-und-simulation",
+      "evidence_count": 3
+    },
+    {
+      "rank": 345,
+      "symbol_id": "enthaelt-element",
+      "priority_topic": "mengenlehre",
+      "evidence_count": 3
+    },
+    {
+      "rank": 346,
+      "symbol_id": "echte-teilmenge",
+      "priority_topic": "mengenlehre",
+      "evidence_count": 3
+    },
+    {
+      "rank": 347,
+      "symbol_id": "obermenge",
+      "priority_topic": "mengenlehre",
+      "evidence_count": 3
+    },
+    {
+      "rank": 348,
+      "symbol_id": "obermenge-oder-gleich",
+      "priority_topic": "mengenlehre",
+      "evidence_count": 3
+    },
+    {
+      "rank": 349,
+      "symbol_id": "keine-teilmenge",
+      "priority_topic": "mengenlehre",
+      "evidence_count": 3
+    },
+    {
+      "rank": 350,
+      "symbol_id": "leere-menge",
+      "priority_topic": "mengenlehre",
+      "evidence_count": 3
+    },
+    {
+      "rank": 351,
+      "symbol_id": "leere-menge-variante",
+      "priority_topic": "mengenlehre",
+      "evidence_count": 3
+    },
+    {
+      "rank": 352,
+      "symbol_id": "keine-obermenge",
+      "priority_topic": "mengenlehre",
+      "evidence_count": 3
+    },
+    {
+      "rank": 353,
+      "symbol_id": "echte-obermenge",
+      "priority_topic": "mengenlehre",
+      "evidence_count": 3
+    },
+    {
+      "rank": 354,
+      "symbol_id": "viel-kleiner",
+      "priority_topic": "fehler-und-genauigkeit",
+      "evidence_count": 2
+    },
+    {
+      "rank": 355,
+      "symbol_id": "viel-groesser",
+      "priority_topic": "fehler-und-genauigkeit",
+      "evidence_count": 2
+    },
+    {
+      "rank": 356,
+      "symbol_id": "kappa",
+      "priority_topic": "fehler-und-genauigkeit",
+      "evidence_count": 2
+    },
+    {
+      "rank": 357,
+      "symbol_id": "teilt-nicht",
+      "priority_topic": "zahlentheorie",
+      "evidence_count": 1
+    },
+    {
+      "rank": 358,
+      "symbol_id": "kongruenz-modulo",
+      "priority_topic": "zahlentheorie",
+      "evidence_count": 1
+    },
+    {
+      "rank": 359,
+      "symbol_id": "eulersche-phi",
+      "priority_topic": "zahlentheorie",
+      "evidence_count": 1
+    },
+    {
+      "rank": 360,
+      "symbol_id": "argmin",
+      "priority_topic": "optimierung",
+      "evidence_count": 1
+    },
+    {
+      "rank": 361,
+      "symbol_id": "argmax",
+      "priority_topic": "optimierung",
+      "evidence_count": 1
+    },
+    {
+      "rank": 362,
+      "symbol_id": "abstand-quad",
+      "priority_topic": null,
+      "notation_class": "notation-structure",
+      "evidence_count": 0
+    },
+    {
+      "rank": 363,
+      "symbol_id": "abstand-doppelquad",
+      "priority_topic": null,
+      "notation_class": "notation-structure",
+      "evidence_count": 0
+    },
+    {
+      "rank": 364,
+      "symbol_id": "tilde-breit",
+      "priority_topic": null,
+      "notation_class": "notation-structure",
+      "evidence_count": 0
+    },
+    {
+      "rank": 365,
+      "symbol_id": "dach-breit",
+      "priority_topic": null,
+      "notation_class": "notation-structure",
+      "evidence_count": 0
+    },
+    {
+      "rank": 366,
+      "symbol_id": "akut-akzent",
+      "priority_topic": null,
+      "notation_class": "notation-structure",
+      "evidence_count": 0
+    },
+    {
+      "rank": 367,
+      "symbol_id": "gravis-akzent",
+      "priority_topic": null,
+      "notation_class": "notation-structure",
+      "evidence_count": 0
+    },
+    {
+      "rank": 368,
+      "symbol_id": "breve-akzent",
+      "priority_topic": null,
+      "notation_class": "notation-structure",
+      "evidence_count": 0
+    },
+    {
+      "rank": 369,
+      "symbol_id": "haken-akzent",
+      "priority_topic": null,
+      "notation_class": "notation-structure",
+      "evidence_count": 0
+    },
+    {
+      "rank": 370,
+      "symbol_id": "unterstrich",
+      "priority_topic": null,
+      "notation_class": "notation-structure",
+      "evidence_count": 0
+    },
+    {
+      "rank": 371,
+      "symbol_id": "kappa-gross",
+      "priority_topic": null,
+      "notation_class": "notation-structure",
+      "evidence_count": 0
+    },
+    {
+      "rank": 372,
+      "symbol_id": "zeta",
+      "priority_topic": null,
+      "notation_class": "notation-greek-letters",
+      "evidence_count": 0
+    },
+    {
+      "rank": 373,
+      "symbol_id": "eta",
+      "priority_topic": null,
+      "notation_class": "notation-greek-letters",
+      "evidence_count": 0
+    },
+    {
+      "rank": 374,
+      "symbol_id": "theta-variante",
+      "priority_topic": null,
+      "notation_class": "notation-greek-letters",
+      "evidence_count": 0
+    },
+    {
+      "rank": 375,
+      "symbol_id": "iota",
+      "priority_topic": null,
+      "notation_class": "notation-greek-letters",
+      "evidence_count": 0
+    },
+    {
+      "rank": 376,
+      "symbol_id": "kappa-variante",
+      "priority_topic": null,
+      "notation_class": "notation-greek-letters",
+      "evidence_count": 0
+    },
+    {
+      "rank": 377,
+      "symbol_id": "ny",
+      "priority_topic": null,
+      "notation_class": "notation-greek-letters",
+      "evidence_count": 0
+    },
+    {
+      "rank": 378,
+      "symbol_id": "xi-klein",
+      "priority_topic": null,
+      "notation_class": "notation-greek-letters",
+      "evidence_count": 0
+    },
+    {
+      "rank": 379,
+      "symbol_id": "omicron",
+      "priority_topic": null,
+      "notation_class": "notation-greek-letters",
+      "evidence_count": 0
+    },
+    {
+      "rank": 380,
+      "symbol_id": "rho-variante",
+      "priority_topic": null,
+      "notation_class": "notation-greek-letters",
+      "evidence_count": 0
+    },
+    {
+      "rank": 381,
+      "symbol_id": "sigma-variante",
+      "priority_topic": null,
+      "notation_class": "notation-greek-letters",
+      "evidence_count": 0
+    },
+    {
+      "rank": 382,
+      "symbol_id": "ypsilon-klein",
+      "priority_topic": null,
+      "notation_class": "notation-greek-letters",
+      "evidence_count": 0
+    },
+    {
+      "rank": 383,
+      "symbol_id": "psi",
+      "priority_topic": null,
+      "notation_class": "notation-greek-letters",
+      "evidence_count": 0
+    },
+    {
+      "rank": 384,
+      "symbol_id": "pi-variante",
+      "priority_topic": null,
+      "notation_class": "notation-greek-letters",
+      "evidence_count": 0
+    },
+    {
+      "rank": 385,
+      "symbol_id": "gamma-gross",
+      "priority_topic": null,
+      "notation_class": "notation-greek-letters",
+      "evidence_count": 0
+    },
+    {
+      "rank": 386,
+      "symbol_id": "xi-gross",
+      "priority_topic": null,
+      "notation_class": "notation-greek-letters",
+      "evidence_count": 0
+    },
+    {
+      "rank": 387,
+      "symbol_id": "ypsilon-gross",
+      "priority_topic": null,
+      "notation_class": "notation-greek-letters",
+      "evidence_count": 0
+    },
+    {
+      "rank": 388,
+      "symbol_id": "psi-gross",
+      "priority_topic": null,
+      "notation_class": "notation-greek-letters",
+      "evidence_count": 0
+    }
+  ]
+}

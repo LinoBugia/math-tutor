@@ -1,0 +1,80 @@
+[project]
+name = "tutor-intelligence-host"
+version = "0.1.0"
+description = "Tutor Intelligence Host — Oracle, Sessions und Zustand des AI Math Tutor."
+requires-python = ">=3.12"
+dependencies = [
+    # HTTP-Rahmen und Validierung.
+    "fastapi>=0.115",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.5",
+    "uvicorn>=0.32",
+    # Der Providertransport — mit Auftrag 25a §3.1 und §5 ausdruecklich
+    # freigegeben, nicht nebenbei hinzugekommen.
+    #
+    # WARUM ES EINE LAUFZEIT-DEPENDENCY SEIN MUSS und nicht Testabhaengigkeit
+    # bleiben kann: Das Dockerfile baut mit `uv sync --frozen --no-dev`. Eine
+    # Dev-Group-Abhaengigkeit liegt im Laufzeitbild also nicht vor. Der Zweig
+    # `TIH_ORACLE_BRANCH=anthropic` importiert `app/oracle/http_transport.py`
+    # und scheiterte dort mit `ModuleNotFoundError` — im Container, beim ersten
+    # echten Lauf, nach dem Deployment.
+    #
+    # Es ist **keine neue** Abhaengigkeit: `httpx` steht seit Auftrag 13 in
+    # `uv.lock` und wird vom ASGI-Transport der Tests benutzt. Geaendert hat
+    # sich, in welcher Gruppe sie steht.
+    "httpx>=0.27",
+]
+
+[project.scripts]
+tutor-host = "app.server:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    # `httpx` steht seit Auftrag 25a bei den Laufzeitabhaengigkeiten (siehe dort);
+    # der ASGI-Transport der Tests benutzt dieselbe Installation.
+    "ruff>=0.7",
+    "mypy>=1.13",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+# --- Ruff ----------------------------------------------------------------------
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "S", "A", "C4", "SIM", "RUF", "BLE"]
+ignore = [
+    "S104",  # Bind auf 0.0.0.0 ist im Container gewollt und per Env steuerbar.
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests duerfen assert benutzen (S101) und Fixture-Konstanten hart setzen (S105/S106).
+"tests/**" = ["S101", "S105", "S106"]
+
+# --- mypy ----------------------------------------------------------------------
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+disallow_any_generics = true
+plugins = []
+
+# --- pytest --------------------------------------------------------------------
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q --strict-markers --strict-config"
+filterwarnings = ["error"]

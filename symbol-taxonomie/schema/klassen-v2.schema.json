@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-math-tutor.local/schema/klassen-v2.schema.json",
+  "title": "Order-47 symbol classes",
+  "type": "object",
+  "required": ["version", "stand", "fallback_locale", "klassen"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "version": {"const": "2.0.0"},
+    "stand": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "fallback_locale": {"$ref": "#/$defs/locale"},
+    "hinweis": {"type": "string"},
+    "klassen": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/class"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40},
+    "locale": {"type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$"},
+    "label": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/locale"},
+      "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 80}
+    },
+    "description": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/locale"},
+      "additionalProperties": {"type": "string", "minLength": 10}
+    },
+    "class": {
+      "type": "object",
+      "required": ["id", "name", "axis", "label", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/id"},
+        "axis": {"enum": ["fach", "stufe"]},
+        "art": {"enum": ["fach", "notation"]},
+        "parent_id": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "label": {"$ref": "#/$defs/label"},
+        "description": {"$ref": "#/$defs/description"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"axis": {"const": "stufe"}}},
+          "then": {"not": {"anyOf": [{"required": ["art"]}, {"required": ["parent_id"]}]}},
+          "else": {"required": ["art"]}
+        },
+        {
+          "if": {"required": ["art"], "properties": {"art": {"const": "fach"}}},
+          "then": {"required": ["parent_id"]}
+        },
+        {
+          "if": {"required": ["art"], "properties": {"art": {"const": "notation"}}},
+          "then": {"not": {"required": ["parent_id"]}}
+        }
+      ]
+    }
+  }
+}

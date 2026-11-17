@@ -1,0 +1,172 @@
+/*
+ * Aussehen des pausierten OCR-Pfades — Auftrag 19, §4.4.
+ *
+ * Geladen wird diese Datei ausschliesslich von `OcrLayer.tsx`, also nur mit
+ * `VITE_OCR_ENABLED=1`. Im Standardbau kommt sie nicht vor; `styles.css` traegt
+ * seither keine einzige `.ocr-`Regel mehr.
+ *
+ * Grundform, Lage und Auge der Kaesten stehen weiterhin in `styles.css`
+ * (`.region-box`, `.region-eye-layer`) — sie gehoeren der Darstellung ungelesener
+ * Ink und gelten mit wie ohne Erkennung. Hier steht nur, was ein
+ * Erkennungszustand daran aendert.
+ */
+
+/* --- Kaesten: was der Zustand am Strich aendert --- */
+
+.region-box--detected {
+  border-style: solid;
+}
+
+.region-box--pending {
+  border-style: dashed;
+  opacity: 0.65;
+}
+
+.region-box--stale {
+  border-style: dotted;
+  background: rgb(120 125 135 / 4%);
+}
+
+.region-box--failed {
+  border-color: rgb(150 90 90 / 60%);
+}
+
+/* --- OCR: Bedienleiste oben rechts --- */
+
+.ocr-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+}
+
+.ocr-controls__row {
+  display: flex;
+  gap: 6px;
+  /* Wird es zu eng, weicht die Reihe nach unten aus statt die Knoepfe zu stauchen. */
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.ocr-controls__run {
+  height: 32px;
+  /*
+   * Nicht umbrechen. Der Knopf hat eine feste Hoehe; bricht die Beschriftung um,
+   * wird die zweite Zeile abgeschnitten und es steht „OCR ausfuehr…" auf der
+   * Flaeche. Frueher fiel das nicht auf, weil die Zeichenflaeche das ganze
+   * Fenster hatte — seit sie ein Panel neben dem Chat ist, wird Excalidraws
+   * obere rechte Ecke schmaler, und die Beschriftung passte nicht mehr.
+   */
+  white-space: nowrap;
+  flex: none;
+}
+
+.ocr-controls__status {
+  max-width: 230px;
+  font-size: 11px;
+  line-height: 1.35;
+  text-align: right;
+  color: var(--ex-muted);
+}
+
+.ocr-controls__status--failed {
+  color: #c92a2a;
+}
+
+/* --- OCR: Dev-Vorschau des Gesendeten --- */
+
+.ocr-inspector {
+  top: 108px;
+  width: 380px;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+}
+
+.ocr-inspector__counters {
+  font-family: var(--ex-mono);
+  font-size: 11px;
+  color: var(--ex-text);
+}
+
+.ocr-inspector__tuning {
+  margin-top: 8px;
+  max-height: none;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.ocr-inspector__simulate {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
+  font-size: 11px;
+  color: var(--ex-muted);
+}
+
+.ocr-inspector__simulate select {
+  font: inherit;
+  font-size: 11px;
+  padding: 2px 4px;
+  border: 1px solid var(--ex-border);
+  border-radius: 4px;
+  background: var(--ex-surface);
+}
+
+.ocr-inspector__reduced-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
+  font-size: 11px;
+  color: var(--ex-muted);
+  cursor: pointer;
+}
+
+.ocr-inspector__empty {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--ex-muted);
+}
+
+.ocr-inspector__item + .ocr-inspector__item {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ex-border);
+}
+
+/*
+ * Das gesendete Bild in Originalfarben auf kariertem Grund: so faellt sofort auf,
+ * wenn der Hintergrund nicht deckend weiss waere oder etwas anderes als Ink drin ist.
+ */
+.ocr-inspector__image {
+  display: block;
+  max-width: 100%;
+  margin-bottom: 6px;
+  border: 1px solid var(--ex-border);
+  border-radius: 6px;
+  background-color: var(--ex-subtle);
+  background-image: linear-gradient(45deg, #eceef0 25%, transparent 25%),
+    linear-gradient(-45deg, #eceef0 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #eceef0 75%),
+    linear-gradient(-45deg, transparent 75%, #eceef0 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+}
+
+.ocr-inspector__meta {
+  max-height: none;
+  font-size: 10px;
+}
+
+.ocr-inspector__check {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: #2b8a3e;
+}
+
+.ocr-inspector__check--bad {
+  color: #c92a2a;
+  font-weight: 700;
+}
+

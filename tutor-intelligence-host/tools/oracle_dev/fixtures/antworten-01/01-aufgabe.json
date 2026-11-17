@@ -1,0 +1,25 @@
+{
+  "subexercises": [
+    {
+      "label": "1a",
+      "subexerciseMd": "Loese die Gleichung $2x + 5 = 13$ nach $x$ auf.",
+      "ambiguity": null,
+      "symbolClasses": [
+        "gleichungen-und-ungleichungen",
+        "zahlen-und-rechenoperationen",
+        "stufe-mittelstufe"
+      ]
+    },
+    {
+      "label": "1b",
+      "subexerciseMd": "Bestimme die Loesungsmenge von $x^2 - 9 = 0$ ueber $\\mathbb{R}$.",
+      "ambiguity": null,
+      "symbolClasses": [
+        "gleichungen-und-ungleichungen",
+        "mengenlehre",
+        "zahlen-und-rechenoperationen",
+        "stufe-mittelstufe"
+      ]
+    }
+  ]
+}

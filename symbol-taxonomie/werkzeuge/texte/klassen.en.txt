@@ -1,0 +1,38 @@
+# Anzeigetexte der Symbolklassen, Sprache: en. Pipe-getrennt.
+# Spalten: id | label | description
+#
+grundrechenarten|Basic arithmetic|Plus, minus, times, divided by, and the other signs used when calculating with numbers.
+bruchrechnung|Fractions|Fractions, mixed numbers, reciprocals and percentages written as fractions.
+potenzen-und-wurzeln|Powers and roots|Exponents, subscripts, square roots and nth roots.
+prozent-und-einheiten|Percent and units|Percent, per mille, the degree sign and other units of measurement.
+zahlenmengen|Number sets|The standard sets N, Z, Q, R, C and how they are written.
+vergleiche-und-relationen|Comparison and relations|Equal, not equal, less than, greater than, approximately, and similar signs that relate two quantities.
+algebra-und-gleichungen|Algebra and equations|Rearranging expressions, solving equations, solution formulas, and steps that keep both sides equal.
+funktionen|Functions and mappings|Function notation, mapping arrows, inverse functions and composition.
+exponential-und-logarithmus|Exponentials and logarithms|The exponential function, power functions and logarithms to any base.
+trigonometrie|Trigonometry|Sine, cosine, tangent, their inverses, and the hyperbolic functions.
+grenzwerte|Limits and continuity|Limits, infinity, supremum and infimum.
+differentialrechnung|Differential calculus|Derivatives in prime and Leibniz notation, and partial derivatives.
+integralrechnung|Integral calculus|Definite and indefinite integrals, multiple integrals and line integrals.
+folgen-und-reihen|Sequences and series|Sum and product signs, terms of a sequence, and the dots that stand for omitted terms.
+mengenlehre|Set theory|Element, subset, union, intersection, difference and the empty set.
+logik|Logic and proof|Quantifiers, and/or/not, implication, equivalence and proof symbols.
+vektorrechnung|Vectors|Vector arrows, magnitude and norm, dot product and cross product.
+matrizen-und-determinanten|Matrices and determinants|Matrix brackets, determinant, transpose, rank, kernel and image.
+geometrie|Geometry|Angles, segments, perpendicular and parallel, congruence and similarity.
+stochastik|Probability and statistics|Probabilities, expected value, variance, mean and distributions.
+kombinatorik|Combinatorics|Factorial, binomial coefficient, and the counting formulas for selections.
+zahlentheorie|Number theory|Divisibility, remainders and modulo, greatest common divisor, prime numbers.
+komplexe-zahlen|Complex numbers|The imaginary unit, real and imaginary part, conjugate and modulus.
+vektoranalysis|Vector calculus|Nabla, gradient, divergence, curl, and integrals over surfaces and volumes.
+abstrakte-algebra|Abstract algebra|Operations, groups and rings, isomorphism, kernel and image.
+topologie-und-analysis|Topology and higher analysis|Closure and boundary, neighborhoods, epsilon-delta, and cardinalities.
+numerik|Numerics and approximation|Approximation signs, rounding, error bounds and Landau symbols.
+griechische-buchstaben|Greek letters|The Greek alphabet, which mathematics draws on for variable names.
+notation-und-struktur|Notation and layout|Brackets, accents, multi-line structures and typefaces that hold a formula together.
+
+stufe-unterstufe|Lower secondary|Roughly grades 5 to 7 of the German school system: calculating with numbers, fractions and simple quantities.
+stufe-mittelstufe|Intermediate secondary|Roughly grades 8 to 10 of the German school system: expressions, equations, functions, the Pythagorean theorem.
+stufe-oberstufe|Upper secondary|Roughly grades 11 to 13 of the German school system: calculus, analytic geometry and probability.
+stufe-grundstudium|Undergraduate|First university semesters: real analysis, linear algebra, and how to write a proof.
+stufe-hoehere-mathematik|Advanced mathematics|Beyond that: topology, functional analysis, abstract algebra, vector calculus.
