@@ -212,7 +212,7 @@ class LoesungsModul:
 
     def branch_for(self, teilaufgabe: Teilaufgabe) -> tuple[SolutionBranch, Loesung | None]:
         """Which of the three branches a call for this subexercise takes — **decided
-        here, taken in `_beantworte`**.
+        here, taken in `hole()`** through the read path (`read_solution()`).
 
         Order 44 needs the decision without the consequence: the workshop of the
         admin console must know whether `GET /get-solution/{subexerciseId}` would
@@ -314,10 +314,10 @@ class LoesungsModul:
         verdeckte, dass die Eigenschaft an der Abwesenheit von `await` haengt.
 
         **Ein abgeschlossener Lauf wird nicht wiederverwendet.** War er
-        erfolgreich, steht seine Loesung in der Datenbank und `_beantworte` ist
-        gar nicht bis hierher gekommen. War er es nicht, ist ein neuer Versuch
-        die richtige Antwort auf eine neue Frage — bezahlt wird er, und der
-        Kostendeckel ist die Stelle, an der das begrenzt wird.
+        erfolgreich, steht seine Loesung in der Datenbank und der Leseweg
+        (`read_solution()`) ist gar nicht bis hierher gekommen. War er es nicht,
+        ist ein neuer Versuch die richtige Antwort auf eine neue Frage — bezahlt
+        wird er, und der Kostendeckel ist die Stelle, an der das begrenzt wird.
         """
         vorhanden = self._laeufe.get(teilaufgabe.id)
         if vorhanden is not None and not vorhanden.done():
