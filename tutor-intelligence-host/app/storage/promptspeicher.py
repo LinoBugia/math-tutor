@@ -50,7 +50,19 @@ from datetime import datetime
 from app.storage.datenbank import Datenbank
 
 #: Die drei Module. Dieselben Kennungen wie in der Einzellauf-CLI und in `runs`.
+#:
+#: The **readable** set: every module a stored prompt version may belong to —
+#: the same set as the `CHECK` of `prompts.module`. Old versions stay readable,
+#: also of a module that no longer runs; `runs` rows name them.
 MODULE: tuple[str, ...] = ("a", "b", "c")
+
+#: The modules that **run** and therefore need exactly one active prompt — a
+#: non-empty subset of `MODULE`. It feeds `fuer_modul()`, `alle_aktiven()`, the
+#: prompt import and the prompt lines of the state report (`tools/datenbank`).
+#:
+#: Today the same value as `MODULE`. The two are apart so that a module can stop
+#: running while its versions stay readable.
+ACTIVE_PROMPT_MODULES: tuple[str, ...] = ("a", "b", "c")
 
 #: Wie viele Hexstellen ein Kurz-Hash zeigt. Genug, um Fassungen zu unterscheiden.
 KURZ_HASH_LAENGE = 12
@@ -99,8 +111,10 @@ class PromptResolver:
         self._datenbank = datenbank
 
     def fuer_modul(self, modul: str) -> Promptzeile:
-        if modul not in MODULE:
-            raise PromptError(f"Unbekanntes Modul {modul!r}; bekannt sind {', '.join(MODULE)}.")
+        if modul not in ACTIVE_PROMPT_MODULES:
+            raise PromptError(
+                f"Unbekanntes Modul {modul!r}; bekannt sind {', '.join(ACTIVE_PROMPT_MODULES)}."
+            )
 
         zeilen = [
             _zu_zeile(roh)
@@ -134,7 +148,7 @@ class PromptResolver:
 
     def alle_aktiven(self) -> dict[str, Promptzeile]:
         """Die drei aktiven Fassungen. Bricht ab, sobald eine nicht eindeutig ist."""
-        return {modul: self.fuer_modul(modul) for modul in MODULE}
+        return {modul: self.fuer_modul(modul) for modul in ACTIVE_PROMPT_MODULES}
 
     def nach_hash(self, hash_wert: str) -> Promptzeile | None:
         """Die Zeile zu einem Prompt-Hash — der Weg des Transkriptschreibers.
