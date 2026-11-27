@@ -22,6 +22,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 import httpx
+import pytest
 from pydantic import SecretStr
 
 from app.admin import router as admin_router_module
@@ -31,7 +32,7 @@ from app.core.config import Settings
 from app.core.middleware import ADMIN_KEY_HEADER
 from app.storage.datenbank import Datenbank
 from tests.catalog_support import SYMBOL_DOCUMENT, documents, facts
-from tests.conftest import TEST_AGENT_SECRET, agent_headers
+from tests.conftest import SOLVES_THROUGH_MODULE_B, TEST_AGENT_SECRET, agent_headers
 from tests.routen import Routeneintrag
 
 #: The admin key of the suite — long enough to count as configured, and spelled
@@ -150,7 +151,29 @@ def comparable(answer: httpx.Response) -> tuple[int, str, tuple[tuple[str, str],
     return answer.status_code, body, headers
 
 
-async def solve_once(
+async def solve_once(app: Any, subexercise_id: str = SUBEXERCISE) -> None:
+    """One stored solution for the subexercise — **without** a run of module B.
+
+    The version is written the way a test writes the starting point of module C
+    (`builders.lege_loesung_an()`), so the console has a solved subexercise to
+    show and no provider is asked. A test that needs the run itself — its row in
+    `runs`, its costs, its transcript — takes `solve_through_module_b()`.
+    """
+    from tests.oracle import builders
+
+    builders.lege_loesung_an(
+        app.state.datenbank, teilaufgabe_id=subexercise_id, loesung_id=f"sol_{subexercise_id}"
+    )
+
+
+def wants_module_b(request: pytest.FixtureRequest) -> bool:
+    """Whether the test this fixture is built for carries the marker
+    `solves_through_module_b` — then its solution comes from a real run.
+    """
+    return request.node.get_closest_marker(SOLVES_THROUGH_MODULE_B) is not None
+
+
+async def solve_through_module_b(
     app: Any, subexercise_id: str = SUBEXERCISE, secret: str = TEST_AGENT_SECRET
 ) -> None:
     """One real module B run through the agent route — so that `runs` holds a row
@@ -158,6 +181,9 @@ async def solve_once(
 
     `secret` is the agent secret **in effect** — since order 45 that can be one
     the key store holds instead of the suite's exported one.
+
+    Until the stored solution of `solve_once()` came, every admin test solved
+    this way. The tests that still do are the ones that need the run itself.
     """
     headers = dict.fromkeys(agent_headers(), secret)
     assert len(headers) == 1, "the suite sends the agent secret in exactly one header"
@@ -277,6 +303,7 @@ async def built_admin_app(
     *,
     solve_with: str | None = TEST_AGENT_SECRET,
     provider: Any | None = None,
+    through_module_b: bool = False,
     **overrides: Any,
 ) -> AsyncIterator[Any]:
     """The app `app/server.py` builds with all three doors — with a real oracle
@@ -284,7 +311,12 @@ async def built_admin_app(
     show and a leak would be a leak of real content.
 
     `solve_with` is the agent secret the fixture's one solve is sent with —
-    `None` where nobody outside the process knows it (a generated one).
+    `None` where nobody outside the process knows it (a generated one): then
+    nothing is solved.
+
+    The solution is a stored one (`solve_once()`), unless `through_module_b`
+    asks for a real module B run (`solve_through_module_b()`) — for the tests
+    that need the run itself.
     """
     from app.main import create_app
     from app.oracle.composition import install_oracle_module
@@ -308,7 +340,10 @@ async def built_admin_app(
     builders.lege_teilaufgabe_an(app.state.datenbank, teilaufgabe_id=SUBEXERCISE)
     async with run_lifespan(app):
         if solve_with is not None:
-            await solve_once(app, secret=solve_with)
+            if through_module_b:
+                await solve_through_module_b(app, secret=solve_with)
+            else:
+                await solve_once(app)
         # The probes of the workshop (order 44) go where a real request would
         # go — through the gate the host serves, not past it.
         app.state.admin_workshop_client_factory = workshop_clients(app)
@@ -741,8 +776,10 @@ __all__ = [
     "route_label",
     "row_changes",
     "solve_once",
+    "solve_through_module_b",
     "symbol_check_bodies",
     "symbol_label",
     "table_fingerprints",
+    "wants_module_b",
     "workshop_clients",
 ]

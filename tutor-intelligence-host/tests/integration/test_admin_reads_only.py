@@ -85,6 +85,7 @@ from tests.admin_support import (
     inner_door,
     key_headers,
     table_fingerprints,
+    wants_module_b,
 )
 
 #: Floor of the tables the fingerprint runs over: the nine of the data model.
@@ -117,9 +118,14 @@ PLANTED_METHODS = ("GET", "POST")
 
 @pytest.fixture
 async def built(
-    eingerichteter_pfad: pathlib.Path, clock: FixedClock, id_factory: SequenceIdFactory
+    eingerichteter_pfad: pathlib.Path,
+    clock: FixedClock,
+    id_factory: SequenceIdFactory,
+    request: pytest.FixtureRequest,
 ) -> AsyncIterator[Any]:
-    async with built_admin_app(eingerichteter_pfad, clock, id_factory) as app:
+    async with built_admin_app(
+        eingerichteter_pfad, clock, id_factory, through_module_b=wants_module_b(request)
+    ) as app:
         # The lamps knock at the outer way **through the gate the host serves**.
         gate = aussen_app(app)
 
@@ -239,9 +245,11 @@ async def assert_the_exception_set_is_narrow(
 
 
 class TestNoAdminRouteWrites:
+    @pytest.mark.solves_through_module_b
     async def test_the_fingerprint_is_identical_after_every_route(self, built: Any) -> None:
         assert await assert_every_admin_route_reads_only(built) >= READING_ROUTES_AT_LEAST
 
+    @pytest.mark.solves_through_module_b
     async def test_twice_in_a_row_as_well(self, built: Any) -> None:
         """A first read could create something a second one then finds."""
         await assert_every_admin_route_reads_only(built)
@@ -292,6 +300,7 @@ class TestTheExceptionSetIsNamedAndNarrow:
             assert WRITING_ROUTES[path] is (RUNNING_ROUTES.get(path) or SETTING_ROUTES[path])
             assert len(entry.reason) >= 80 and entry.tables, path
 
+    @pytest.mark.solves_through_module_b
     async def test_every_entry_changes_something_and_only_what_it_names(
         self, built: Any
     ) -> None:
@@ -303,6 +312,7 @@ class TestTheExceptionSetIsNamedAndNarrow:
         assert "runs" in changed[START_RECONSULT_PATH]
         assert changed[SINGLE_RUN_PATH] == ["runs"]
 
+    @pytest.mark.solves_through_module_b
     async def test_the_routes_under_the_check_are_all_the_others(self, built: Any) -> None:
         driven = await assert_every_admin_route_reads_only(built)
 
@@ -311,6 +321,7 @@ class TestTheExceptionSetIsNamedAndNarrow:
             SETTING_ROUTES
         )
 
+    @pytest.mark.solves_through_module_b
     async def test_the_free_probes_stay_under_the_check_also_after_the_writing_ones_ran(
         self, built: Any
     ) -> None:
@@ -331,6 +342,7 @@ class TestCounterProbeBAnEntryThatChangesNothingIsReported:
     Ausnahme ein Freibrief und kein Schnitt."
     """
 
+    @pytest.mark.solves_through_module_b
     async def test_a_reading_route_in_the_exception_set_is_named(self, built: Any) -> None:
         planted = {
             **RUNNING_ROUTES,
@@ -348,6 +360,7 @@ class TestCounterProbeBAnEntryThatChangesNothingIsReported:
         ):
             await assert_the_exception_set_is_narrow(built, planted, bodies)
 
+    @pytest.mark.solves_through_module_b
     async def test_an_entry_that_writes_outside_its_tables_is_named_too(self, built: Any) -> None:
         too_narrow = {
             **RUNNING_ROUTES,
@@ -358,6 +371,7 @@ class TestCounterProbeBAnEntryThatChangesNothingIsReported:
         with pytest.raises(AssertionError, match=r"start-solve changed tables .* does not name"):
             await assert_the_exception_set_is_narrow(built, too_narrow)
 
+    @pytest.mark.solves_through_module_b
     async def test_an_entry_nobody_can_drive_is_no_silent_pass(self, built: Any) -> None:
         unknown = {
             **RUNNING_ROUTES,
@@ -396,6 +410,7 @@ class TestTheFingerprintSeesAWrite:
         app.state.admin_realm_paths = app.state.admin_realm_paths | {path}
         return path
 
+    @pytest.mark.solves_through_module_b
     @pytest.mark.parametrize("method", PLANTED_METHODS)
     async def test_a_route_that_writes_a_row_turns_the_check_red(
         self, built: Any, method: str
@@ -411,6 +426,7 @@ class TestTheFingerprintSeesAWrite:
         with pytest.raises(AssertionError, match=r"The database changed.*users"):
             await assert_every_admin_route_reads_only(built)
 
+    @pytest.mark.solves_through_module_b
     async def test_naming_the_route_is_what_takes_it_out_of_the_check(self, built: Any) -> None:
         """The other direction of A: the same planted route, **named** — and the
         read-only check passes. The check depends on the list, not on luck.

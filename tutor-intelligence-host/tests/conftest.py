@@ -95,6 +95,23 @@ def agent_headers() -> dict[str, str]:
     return {AGENT_SECRET_HEADER: TEST_AGENT_SECRET}
 
 
+#: The marker of a test whose admin fixture solves through a real module B run —
+#: a request through the agent route, with its row in `runs`. Every other admin
+#: fixture stores the solution without a run (`tests/admin_support.solve_once`).
+#: The marked tests are the ones that need the run itself; the marker is how they
+#: are found when module B goes.
+SOLVES_THROUGH_MODULE_B = "solves_through_module_b"
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    """Registers the one marker of this suite — `--strict-markers` refuses any other."""
+    config.addinivalue_line(
+        "markers",
+        f"{SOLVES_THROUGH_MODULE_B}: the admin fixture of this test solves through a "
+        "real module B run, because the test needs the run itself.",
+    )
+
+
 def make_png(width: int, height: int) -> bytes:
     """Erzeugt ein echtes, minimales Graustufen-PNG.
 

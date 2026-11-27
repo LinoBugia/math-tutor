@@ -75,6 +75,7 @@ from tests.admin_support import (
     database_fingerprint,
     key_headers,
     row_changes,
+    wants_module_b,
 )
 from tests.baum import python_dateien
 from tests.catalog_support import documents, facts, symbol_record
@@ -179,9 +180,14 @@ def test_the_ground_sets_of_this_file_are_not_empty() -> None:
 
 @pytest.fixture
 async def built(
-    eingerichteter_pfad: pathlib.Path, clock: FixedClock, id_factory: SequenceIdFactory
+    eingerichteter_pfad: pathlib.Path,
+    clock: FixedClock,
+    id_factory: SequenceIdFactory,
+    request: pytest.FixtureRequest,
 ) -> AsyncIterator[Any]:
-    async with built_admin_app(eingerichteter_pfad, clock, id_factory) as app:
+    async with built_admin_app(
+        eingerichteter_pfad, clock, id_factory, through_module_b=wants_module_b(request)
+    ) as app:
         yield app
 
 
@@ -1376,6 +1382,7 @@ class TestInitIsNotReachable:
 
         assert calls == ["['--pfad', str(datenbank.pfad), 'stand']"]
 
+    @pytest.mark.solves_through_module_b
     async def test_no_parameter_of_any_route_reaches_it(
         self, built: Any, clock: FixedClock
     ) -> None:

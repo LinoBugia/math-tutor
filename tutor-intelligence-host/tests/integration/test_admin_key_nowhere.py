@@ -78,7 +78,9 @@ class TestTheKeyStandsNowhere:
         self, eingerichteter_pfad: pathlib.Path, clock: FixedClock, id_factory: SequenceIdFactory
     ) -> None:
         with every_log_line() as lines:
-            async with built_admin_app(eingerichteter_pfad, clock, id_factory) as app:
+            async with built_admin_app(
+                eingerichteter_pfad, clock, id_factory, through_module_b=True
+            ) as app:
                 bodies, errors = await knock_everywhere(app)
 
         # The ground sets: real lines, the rejection among them, real error bodies.
@@ -144,7 +146,9 @@ class TestTheSearchTurnsRedWhenTheKeyIsWrittenOut:
         monkeypatch.setattr(AdminRealmMiddleware, "_reject", leaking_reject)
 
         with every_log_line() as lines:
-            async with built_admin_app(eingerichteter_pfad, clock, id_factory) as app:
+            async with built_admin_app(
+                eingerichteter_pfad, clock, id_factory, through_module_b=True
+            ) as app:
                 await knock_everywhere(app)
 
         assert places_that_carry(TEST_ADMIN_KEY, lines) != []
@@ -167,7 +171,9 @@ class TestTheSearchTurnsRedWhenTheKeyIsWrittenOut:
         monkeypatch.setattr(AdminRealmMiddleware, "_reject", leaking_reject)
 
         with every_log_line() as lines:
-            async with built_admin_app(eingerichteter_pfad, clock, id_factory) as app:
+            async with built_admin_app(
+                eingerichteter_pfad, clock, id_factory, through_module_b=True
+            ) as app:
                 await knock_everywhere(app)
 
         assert places_that_carry(TEST_ADMIN_KEY, lines) != []
@@ -187,7 +193,9 @@ class TestTheSearchTurnsRedWhenTheKeyIsWrittenOut:
 
         monkeypatch.setattr(AdminRealmMiddleware, "_reject", echoing_reject)
 
-        async with built_admin_app(eingerichteter_pfad, clock, id_factory) as app:
+        async with built_admin_app(
+            eingerichteter_pfad, clock, id_factory, through_module_b=True
+        ) as app:
             bodies, _ = await knock_everywhere(app)
 
         assert places_that_carry(TEST_ADMIN_KEY, bodies) != []
