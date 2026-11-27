@@ -26,9 +26,10 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 from typing import Final
 
 from app.core.logging import get_logger
@@ -42,10 +43,15 @@ logger = get_logger("tih.inhalte")
 #: operator** — no model produced it and no `runs` row belongs to it. That the
 #: two places agree is asked of the database, not read off two literals
 #: (`tests/storage/test_solutions_rebuild.py`).
-HERKUENFTE: Final = ("solver", "reconsult", "curated")
+HERKUENFTE: Final = ("solver", "reconsult", "curated", "agent")
 
 #: The origin of a version no model wrote (order 46 §3).
 CURATED: Final = "curated"
+
+#: The origin of a version the oracle sub-agent saved through `POST /save-solution`
+#: (order W1-02, migration step 12). Such a version always carries the id of the
+#: sub-conversation that saved it; the database holds that in a `CHECK`.
+AGENT: Final = "agent"
 
 #: How a **sheet** came in — `exercises.origin` (order 54 §1). The same set as
 #: the `CHECK` of migration step 8; `tests/storage/test_sheet_origin.py` asks
@@ -358,6 +364,35 @@ class Loesung:
     solution_json: str | None
     origin: str
     created_at: str
+    #: The sub-conversation that saved this version — set exactly when `origin`
+    #: is `agent` (migration step 12), `None` for every other origin.
+    sub_conversation_id: str | None = None
+
+
+class AgentSaveOutcome(StrEnum):
+    """What became of one save of the oracle sub-agent (order W1-02 §6.2)."""
+
+    #: A new version was written; it is the one in effect.
+    SAVED = "saved"
+    #: A version with the same sub-conversation and the same text exists already.
+    #: Nothing was written — the platform repeats a request after a 503.
+    REPEAT = "repeat"
+    #: A curated version is in effect and `reconsult.revise_curated` is off.
+    #: Nothing was written; the curated version stays in effect.
+    CURATED_KEPT = "curated_kept"
+
+
+@dataclass(frozen=True)
+class AgentSave:
+    """The answer of `Inhalte.save_agent_version()`: the outcome and its version.
+
+    `version` is the number of the version the outcome is about: the one just
+    written (`SAVED`), the one that already held this text (`REPEAT`), or the
+    curated one that stays in effect (`CURATED_KEPT`).
+    """
+
+    outcome: AgentSaveOutcome
+    version: int
 
 
 class Inhalte:
@@ -771,8 +806,8 @@ class Inhalte:
         """
         zeile = self._datenbank.eine_zeile(
             "SELECT id, subexercise_id, version, solution_md, solution_json, origin, "
-            "created_at FROM solutions WHERE subexercise_id = ? AND origin = ? "
-            "ORDER BY version DESC LIMIT 1",
+            "created_at, sub_conversation_id FROM solutions WHERE subexercise_id = ? "
+            "AND origin = ? ORDER BY version DESC LIMIT 1",
             (teilaufgabe_id, CURATED),
         )
         return None if zeile is None else _zu_loesung(zeile)
@@ -879,6 +914,12 @@ class Inhalte:
             raise InhaltNichtGefundenError(
                 f"origin {origin!r} ist unbekannt; zulaessig sind {', '.join(HERKUENFTE)}."
             )
+        if origin == AGENT:
+            # An agent version carries its sub-conversation, and the rule of
+            # order W1-02 §6.2 (repetition, curated) — `save_agent_version()`.
+            raise InhaltNichtGefundenError(
+                "origin 'agent' is written by save_agent_version() only."
+            )
         with self._datenbank.transaktion() as verbindung:
             zeile = verbindung.execute(
                 "SELECT sol_counter FROM subexercises WHERE id = ?", (teilaufgabe_id,)
@@ -913,11 +954,94 @@ class Inhalte:
             created_at=jetzt.isoformat(),
         )
 
+    def save_agent_version(
+        self,
+        *,
+        loesung_id: str,
+        teilaufgabe_id: str,
+        solution_md: str,
+        sub_conversation_id: str,
+        jetzt: datetime,
+        may_revise_curated: Callable[[], bool],
+    ) -> AgentSave:
+        """**The write path of `POST /save-solution`** — the rule of order W1-02 §6.2.
+
+        Every accepted save becomes a new version, and the youngest is in effect.
+        Two cases write nothing, and both are decided **here, in the transaction
+        that would write** — not by a caller that reads first and writes later:
+
+        1. **A repetition.** A version with the same `sub_conversation_id` and
+           the same text exists — any version, not only the youngest. The
+           platform repeats a request it got a 503 for (spike W0-03); the
+           repetition must not count twice, and a late repetition must not put an
+           older text back in front of a correction that came after it. A
+           different text from the same sub-conversation is a new version (a
+           correction, a reconsult).
+        2. **A curated version in effect.** The youngest version is `curated`
+           and `may_revise_curated()` says no — the configuration row
+           `reconsult.revise_curated`, the same one module C reads. It is asked
+           only in that case, inside the transaction, so a value outside its
+           range ends the save loudly and leaves nothing behind.
+
+        The repetition is decided first: the answer to a repeated request is the
+        answer the first one got.
+
+        **Concurrent saves** of one subexercise are serialized by the
+        transaction (`BEGIN IMMEDIATE`, `Datenbank.transaktion`): each reads the
+        counter after the previous one committed, so versions are numbered
+        without a gap and without a double. There is no `erwarteter_stand`: an
+        agent save is not a run that began earlier — it **is** the newest word.
+
+        The text is cut to `MAX_SOLUTION_MD` first, like every model output
+        (`kuerze`), and compared after the cut: a repeated over-long text meets
+        the cut text it left the first time.
+
+        `InhaltNichtGefundenError` for an unknown subexercise; nothing is written.
+        """
+        solution_md = kuerze(solution_md, MAX_SOLUTION_MD, feld="solution_md")
+        with self._datenbank.transaktion() as verbindung:
+            zeile = verbindung.execute(
+                "SELECT sol_counter FROM subexercises WHERE id = ?", (teilaufgabe_id,)
+            ).fetchone()
+            if zeile is None:
+                raise InhaltNichtGefundenError(f"Teilaufgabe {teilaufgabe_id!r} gibt es nicht.")
+            stand = int(zeile["sol_counter"])
+            same = verbindung.execute(
+                "SELECT version FROM solutions WHERE subexercise_id = ? "
+                "AND sub_conversation_id = ? AND solution_md = ? "
+                "ORDER BY version DESC LIMIT 1",
+                (teilaufgabe_id, sub_conversation_id, solution_md),
+            ).fetchone()
+            if same is not None:
+                return AgentSave(outcome=AgentSaveOutcome.REPEAT, version=int(same["version"]))
+            in_effect = verbindung.execute(
+                "SELECT origin FROM solutions WHERE subexercise_id = ? AND version = ?",
+                (teilaufgabe_id, stand),
+            ).fetchone()
+            if (
+                in_effect is not None
+                and str(in_effect["origin"]) == CURATED
+                and not may_revise_curated()
+            ):
+                return AgentSave(outcome=AgentSaveOutcome.CURATED_KEPT, version=stand)
+            _insert_version(
+                verbindung,
+                loesung_id=loesung_id,
+                teilaufgabe_id=teilaufgabe_id,
+                version=stand + 1,
+                solution_md=solution_md,
+                solution_json=None,
+                origin=AGENT,
+                created_at=jetzt.isoformat(),
+                sub_conversation_id=sub_conversation_id,
+            )
+        return AgentSave(outcome=AgentSaveOutcome.SAVED, version=stand + 1)
+
     def juengste_loesung(self, teilaufgabe_id: str) -> Loesung | None:
         """Die geltende Fassung. Mehrere sind vorgesehen; die juengste gilt (§5)."""
         zeile = self._datenbank.eine_zeile(
             "SELECT id, subexercise_id, version, solution_md, solution_json, origin, "
-            "created_at FROM solutions WHERE subexercise_id = ? "
+            "created_at, sub_conversation_id FROM solutions WHERE subexercise_id = ? "
             "ORDER BY version DESC LIMIT 1",
             (teilaufgabe_id,),
         )
@@ -928,7 +1052,8 @@ class Inhalte:
             _zu_loesung(zeile)
             for zeile in self._datenbank.abfragen(
                 "SELECT id, subexercise_id, version, solution_md, solution_json, origin, "
-                "created_at FROM solutions WHERE subexercise_id = ? ORDER BY version",
+                "created_at, sub_conversation_id FROM solutions WHERE subexercise_id = ? "
+                "ORDER BY version",
                 (teilaufgabe_id,),
             )
         ]
@@ -944,6 +1069,7 @@ def _insert_version(
     solution_json: str | None,
     origin: str,
     created_at: str,
+    sub_conversation_id: str | None = None,
 ) -> None:
     """**The one place a version comes into being** — the row and the counter.
 
@@ -951,13 +1077,36 @@ def _insert_version(
     a curated sheet and a roll-back all write a version, and each of them has
     something else that must stand or fall with it. Since order 46 there are four
     callers; two statements copied four times would be four chances for the
-    counter and the chain to disagree.
+    counter and the chain to disagree. Since order W1-02 a fifth, the agent save,
+    and the only one that passes `sub_conversation_id`.
+
+    The column of step 12 is named only when it is set: every other writer
+    inserts the columns it inserted before that step, so an older schema a
+    proof builds by hand takes their rows as it did (the column reads `NULL`,
+    which is what the `CHECK` of step 12 demands for them anyway).
     """
-    verbindung.execute(
-        "INSERT INTO solutions (id, subexercise_id, version, solution_md, "
-        "solution_json, origin, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (loesung_id, teilaufgabe_id, version, solution_md, solution_json, origin, created_at),
-    )
+    if sub_conversation_id is None:
+        verbindung.execute(
+            "INSERT INTO solutions (id, subexercise_id, version, solution_md, "
+            "solution_json, origin, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (loesung_id, teilaufgabe_id, version, solution_md, solution_json, origin, created_at),
+        )
+    else:
+        verbindung.execute(
+            "INSERT INTO solutions (id, subexercise_id, version, solution_md, "
+            "solution_json, origin, created_at, sub_conversation_id) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                loesung_id,
+                teilaufgabe_id,
+                version,
+                solution_md,
+                solution_json,
+                origin,
+                created_at,
+                sub_conversation_id,
+            ),
+        )
     verbindung.execute(
         "UPDATE subexercises SET sol_counter = ? WHERE id = ?", (version, teilaufgabe_id)
     )
@@ -998,6 +1147,7 @@ def _zu_loesung(zeile: sqlite3.Row) -> Loesung:
         solution_json=_text_oder_none(zeile["solution_json"]),
         origin=str(zeile["origin"]),
         created_at=str(zeile["created_at"]),
+        sub_conversation_id=_text_oder_none(zeile["sub_conversation_id"]),
     )
 
 

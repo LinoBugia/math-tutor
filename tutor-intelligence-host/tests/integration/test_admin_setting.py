@@ -503,6 +503,8 @@ def _sheet_rows(
                     "solution_json": None,
                     "origin": "curated",
                     "created_at": now,
+                    # Migration step 12 (order W1-02): set for agent saves only.
+                    "sub_conversation_id": None,
                 },
             )
         )
@@ -573,6 +575,7 @@ def _rolled_back(now: str) -> Callable[[Rows, Any], list[Any]]:
                         "solution_json": None,
                         "origin": "curated",
                         "created_at": now,
+                        "sub_conversation_id": None,
                     },
                 ),
                 ("changed", "subexercises", (ROLL_BACK_SUBEXERCISE,), {"sol_counter": (2, 3)}),
