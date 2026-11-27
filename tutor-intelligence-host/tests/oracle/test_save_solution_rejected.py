@@ -162,6 +162,22 @@ class TestARefusedBodyHasItsLine:
 
         assert [text for text in lines if MARKER in text] != []
 
+    async def test_the_count_is_the_true_one_past_the_twenty_of_the_answer(
+        self, client: httpx.AsyncClient
+    ) -> None:
+        """The answer lists at most 20 findings; the line counts all of them."""
+        many = {**refused_body(), **{f"extra_{number}_{MARKER}": MARKER for number in range(41)}}
+
+        with every_log_line() as lines:
+            answer = await post_save(client, many)
+
+        assert answer.status_code == 422
+        assert len(answer.json()["error"]["details"]["fields"]) == 20
+        [line] = save_lines(lines)
+        # Four findings of `refused_body()` and 41 unknown fields.
+        assert line["error_count"] == 45
+        assert [text for text in lines if MARKER in text] == []
+
     async def test_malformed_json_is_one_line_too(self, client: httpx.AsyncClient) -> None:
         with every_log_line() as lines:
             answer = await client.post(

@@ -590,6 +590,12 @@ export type Vertragslese = {
   clientResponseFields: Map<string, string[]>;
   /** Uebersetzt der Host wirklich nach camelCase? */
   camelIstVertrag: boolean;
+  /**
+   * The lists of contract modules this reading was made from — all of them, and
+   * the agent realm's. Carried with the reading so that the check over the two
+   * lists (`UNLISTED` below) can be handed other lists by a test.
+   */
+  contractModules: { all: readonly string[]; agent: readonly string[] };
 };
 
 export function liesVertrag(): Vertragslese {
@@ -608,6 +614,7 @@ export function liesVertrag(): Vertragslese {
     },
     clientResponseFields: responseFields(clientModelle),
     camelIstVertrag: /alias_generator\s*=\s*to_camel/.test(hostQuelle(ALIASMODUL)),
+    contractModules: { all: VERTRAGSMODULE, agent: AGENT_VERTRAGSMODULE },
   };
 }
 
@@ -770,8 +777,8 @@ export function pruefeSpuren(liste: readonly Spur[], lese: Vertragslese): Spuren
   // Every agent contract module is a contract module as well. Otherwise its
   // field names would be missing from the union above, and taking a module out
   // of the first list alone would leave every check here green.
-  for (const modul of AGENT_VERTRAGSMODULE) {
-    if (!VERTRAGSMODULE.includes(modul)) {
+  for (const modul of lese.contractModules.agent) {
+    if (!lese.contractModules.all.includes(modul)) {
       meldungen.push(
         `UNLISTED: ${modul} is an agent contract module and not among the contract ` +
           "modules. Both lists name it, or its field names are not read.",

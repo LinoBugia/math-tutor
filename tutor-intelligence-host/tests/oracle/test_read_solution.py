@@ -62,6 +62,19 @@ MOVED_NAMES = frozenset({"Loesungsantwort", "Loesungsstand", "LOESUNGSTRAGENDE_F
 #: The module B packages that may still take the names from `app.oracle.solver`.
 MODULE_B = "app/oracle/solver/"
 
+#: Planted sources that take a moved name through module B's package or one of
+#: its modules as an attribute — each with the names that must be found.
+PLANTED_ATTRIBUTE_REFERENCES: dict[str, set[str]] = {
+    "from app.oracle import solver as _pkg\n_X = _pkg.Loesungsstand\n": {"Loesungsstand"},
+    "from app.oracle import solver\nx = solver.Loesungsantwort\n": {"Loesungsantwort"},
+    "from app.oracle.solver import contracts\nx = contracts.Loesungsstand\n": {"Loesungsstand"},
+    "import app.oracle.solver as b\nx = b.LOESUNGSTRAGENDE_FELDER\n": {"LOESUNGSTRAGENDE_FELDER"},
+    "import app.oracle.solver.contracts\nx = app.oracle.solver.contracts.Loesungsantwort\n": {
+        "Loesungsantwort"
+    },
+    "import app.oracle.solver\nx = app.oracle.solver.Loesungsstand\n": {"Loesungsstand"},
+}
+
 
 def read_lines(lines: list[str]) -> list[dict[str, Any]]:
     """The JSON lines of the read event among everything captured."""
@@ -266,18 +279,47 @@ def classes_defined(datei: pathlib.Path) -> set[str]:
     return {knoten.name for knoten in baum.body if isinstance(knoten, ast.ClassDef)}
 
 
+#: The package of module B, and the one module of it that offered the contract.
+MODULE_B_PACKAGE = "app.oracle.solver"
+
+
 def names_taken_from_module_b(source: str, filename: str = "<planted>") -> set[str]:
-    """The moved names a source imports from `app.oracle.solver` or below."""
+    """The moved names a source takes from module B — in every form Python offers.
+
+    - `from app.oracle.solver import Loesungsantwort` (or from a module below it)
+    - the package or one of its modules bound to a name — `from app.oracle import
+      solver`, `from app.oracle.solver import contracts`, `import app.oracle.solver
+      as b` — and a moved name read from it as an attribute (`solver.Loesungsstand`)
+    - `import app.oracle.solver…` and the dotted path itself
+      (`app.oracle.solver.contracts.Loesungsantwort`)
+    """
     baum = ast.parse(source, filename=filename)
-    return {
-        alias.name
-        for knoten in ast.walk(baum)
-        if isinstance(knoten, ast.ImportFrom)
-        and knoten.level == 0
-        and (knoten.module or "").startswith("app.oracle.solver")
-        for alias in knoten.names
-        if alias.name in MOVED_NAMES
-    }
+    found: set[str] = set()
+    #: Names bound to module B's package or to one of its modules.
+    bound: set[str] = set()
+    for knoten in ast.walk(baum):
+        if isinstance(knoten, ast.ImportFrom) and knoten.level == 0:
+            module = knoten.module or ""
+            for alias in knoten.names:
+                full = f"{module}.{alias.name}"
+                if module.startswith(MODULE_B_PACKAGE) and alias.name in MOVED_NAMES:
+                    found.add(alias.name)
+                elif full == MODULE_B_PACKAGE or (
+                    module.startswith(MODULE_B_PACKAGE) and alias.name not in MOVED_NAMES
+                    and alias.name[:1].islower()
+                ):
+                    bound.add(alias.asname or alias.name)
+        elif isinstance(knoten, ast.Import):
+            for alias in knoten.names:
+                if alias.name.startswith(MODULE_B_PACKAGE) and alias.asname:
+                    bound.add(alias.asname)
+    for knoten in ast.walk(baum):
+        if not (isinstance(knoten, ast.Attribute) and knoten.attr in MOVED_NAMES):
+            continue
+        holder = ast.unparse(knoten.value)
+        if holder in bound or holder.startswith(MODULE_B_PACKAGE):
+            found.add(knoten.attr)
+    return found
 
 
 class TestTheReadContractLivesOutsideModuleB:
@@ -345,6 +387,26 @@ class TestTheReadContractLivesOutsideModuleB:
         )
 
         assert names_taken_from_module_b(planted) == {"Loesungsantwort", "Loesungsstand"}
+
+    @pytest.mark.parametrize("planted", sorted(PLANTED_ATTRIBUTE_REFERENCES))
+    def test_counter_probe_a_reference_through_the_package_is_found(self, planted: str) -> None:
+        """Not only a from-import: the package bound to a name, then read as an
+        attribute — the form the review planted in `app/oracle/prepare.py`."""
+        assert names_taken_from_module_b(planted) == PLANTED_ATTRIBUTE_REFERENCES[planted]
+
+    def test_every_planted_form_is_tried(self) -> None:
+        assert len(PLANTED_ATTRIBUTE_REFERENCES) == 6
+
+    def test_module_b_bound_to_a_name_without_a_moved_name_is_no_finding(self) -> None:
+        """The other direction: `composition.py` may keep its `LoesungsModul`."""
+        planted = (
+            "from app.oracle import solver\n"
+            "from app.oracle.solver import LoesungsModul\n"
+            "MODUL = solver.LoesungsModul\n"
+            "STAND = other.Loesungsstand\n"
+        )
+
+        assert names_taken_from_module_b(planted) == set()
 
     def test_the_log_line_of_the_read_path_passes_the_formatter_whole(self) -> None:
         """Every field of the read line is one the formatter lets through."""
