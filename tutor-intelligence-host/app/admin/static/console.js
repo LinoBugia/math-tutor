@@ -899,6 +899,7 @@
 
   function costCell(costs, costNote) {
     if (costNote === FROM_MARKDOWN) return FROM_MARKDOWN_TEXT;
+    if (costNote === SAVED_BY_AGENT) return SAVED_BY_AGENT_TEXT;
     return costNote === HAND_MAINTAINED ? HAND_MAINTAINED_TEXT : tokens(costs);
   }
 

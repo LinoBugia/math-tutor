@@ -1048,6 +1048,9 @@ class TestTheConsoleShowsAnAgentVersion:
         assert [(v["version"], v["origin"], v["run"], v["runId"]) for v in part["versions"]] == [
             (1, "agent", curated.SAVED_BY_AGENT, None)
         ]
+        # The cost column says why it is empty, as for a curated version: the run
+        # took place on the agent platform — not "no run yet".
+        assert (part["costs"], part["costNote"]) == ({}, curated.SAVED_BY_AGENT)
         assert versions.status_code == 200, versions.text
         [version] = versions.json()["versions"]
         assert (version["origin"], version["curated"], version["solutionMd"]) == (
@@ -1063,6 +1066,7 @@ class TestTheConsoleShowsAnAgentVersion:
 
         assert f'const SAVED_BY_AGENT = "{curated.SAVED_BY_AGENT}";' in script
         assert "if (version.run === SAVED_BY_AGENT)" in script
+        assert "if (costNote === SAVED_BY_AGENT) return SAVED_BY_AGENT_TEXT;" in script
         assert 'agent: "Oracle-Agent"' in script
 
 

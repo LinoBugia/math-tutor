@@ -56,7 +56,7 @@ from app.admin import curated, setting
 from app.oracle.tutor_voice import AGENT_ID_ROW
 from app.oracle.zeitschichten import TOOL_FENSTER_SECONDS
 from app.storage.datenbank import Datenbank
-from app.storage.inhalte import SHEET_FROM_MARKDOWN
+from app.storage.inhalte import AGENT, SHEET_FROM_MARKDOWN
 from app.storage.konfiguration import ZEILEN, Konfiguration, KonfigurationsError
 from app.storage.transkript import Laufzeile, Transkripte
 
@@ -235,7 +235,13 @@ def _costs(kosten: dict[str, Kosten]) -> dict[str, dict[str, Any]]:
 FROM_MARKDOWN: Final = "from_markdown_no_run"
 
 
-def _cost_note(*, has_costs: bool, hand_made: bool, from_markdown: bool = False) -> str | None:
+def _cost_note(
+    *,
+    has_costs: bool,
+    hand_made: bool,
+    from_markdown: bool = False,
+    saved_by_agent: bool = False,
+) -> str | None:
     """Why a cost column is empty — **said, where the reason is that nobody ran**.
 
     `None` where there are costs to show, and where there are none for another
@@ -246,11 +252,18 @@ def _cost_note(*, has_costs: bool, hand_made: bool, from_markdown: bool = False)
     Since order 54 a second reason nobody ran: the sheet came in as Markdown,
     and module A never read it. Only for the **sheet** — its subexercises are
     solved by module B like any other, so theirs is the ordinary "no run yet".
+
+    Since order W1-02 a third, for a **subexercise**: every version of it was
+    saved by the oracle sub-agent. Its run took place on the agent platform,
+    so there is none in this host — said with `curated.SAVED_BY_AGENT`, not
+    left to read like a subexercise nobody solved yet.
     """
     if has_costs:
         return None
     if hand_made:
         return curated.HAND_MAINTAINED
+    if saved_by_agent:
+        return curated.SAVED_BY_AGENT
     return FROM_MARKDOWN if from_markdown else None
 
 
@@ -318,6 +331,8 @@ def catalog(datenbank: Datenbank, *, limit: int) -> dict[str, Any]:
                             and all(
                                 fassung.origin == curated.CURATED for fassung in teil.fassungen
                             ),
+                            saved_by_agent=bool(teil.fassungen)
+                            and all(fassung.origin == AGENT for fassung in teil.fassungen),
                         ),
                         "symbolClassesLocked": teil.teilaufgabe.symbol_classes_locked,
                         "refusedByLatch": curated.latch_refusals(datenbank, teil.teilaufgabe.id),

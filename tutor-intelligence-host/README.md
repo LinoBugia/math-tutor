@@ -214,6 +214,10 @@ eine abgewiesene Datei kostet nichts und hinterlässt keine `runs`-Zeile.
 > Payload-Repository und das Manifest sind mit Auftrag 30 entfallen
 > (Redesign §9.1). Adressiert wird über `exercise_id` und `subexercise_id`;
 > beide sind Zeilen in der Datenbank und überleben einen Neustart.
+>
+> **Seit Auftrag W1-02 hat der Agent-Realm vier Routen** (Tabelle darunter): Zu
+> den zwei aus Redesign §9 kommen die zwei des Oracle-Subagenten,
+> `GET /symbol-classes` und `POST /save-solution`.
 
 ### Agent-Realm — Server zu Server, die einzige Stelle mit Lösungsinhalt
 
