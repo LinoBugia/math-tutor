@@ -136,6 +136,13 @@ from tests.baum import BAUM, python_dateien
 #: read from the tables of the catalog and from `config`. Four join the admin
 #: realm, the view "Symbole". **None of the five delivers a `runs` row**, none
 #: reads the transcript store, and none knows a sheet or a solution.
+#:
+#: **ORDER W1-02: fifty-six.** Two routes join the **agent** realm, the way back
+#: of the oracle sub-agent: `POST /save-solution` (the oracle hands its solution
+#: in) and `GET /symbol-classes` (the class list it names classes from). **Neither
+#: delivers a `runs` row** and neither reads the transcript store: the first
+#: answers a status, the second master data. Their endpoints are read below like
+#: every other one, and this equality turned red twice.
 ERWARTETE_ROUTEN = {
     "/admin/api/symbols",
     "/admin/api/symbols/check",
@@ -188,6 +195,8 @@ ERWARTETE_ROUTEN = {
     "/api/tutor/tts",
     "/get-solution/{subexerciseId}",
     "/reconsult",
+    "/save-solution",
+    "/symbol-classes",
     "/docs",
     "/docs/oauth2-redirect",
     "/health/live",
@@ -206,6 +215,9 @@ ERWARTETE_ENDPUNKTE = {
     "app.core.health.ready",
     "app.oracle.router_agent.reconsult",
     "app.oracle.router_agent.solution",
+    # Since order W1-02 — the oracle sub-agent's way back.
+    "app.oracle.router_agent.save_solution",
+    "app.oracle.router_agent.symbol_classes",
     "app.oracle.router_client.exercise",
     "app.oracle.router_client.exercise_list",
     "app.oracle.router_client.instance",
@@ -401,7 +413,7 @@ class TestDieRoutenlisteIstDieBekannte:
         assert len(ERWARTETE_ADMIN_ENDPUNKTE) == 40
         # Both sets are iterated below, so both carry their number
         # (`tests/grundmengen.py` reported the second one while this was built).
-        assert len(ERWARTETE_ENDPUNKTE) == 13
+        assert len(ERWARTETE_ENDPUNKTE) == 15
         assert not ERWARTETE_ENDPUNKTE & ERWARTETE_ADMIN_ENDPUNKTE
         assert all(name.startswith(f"{ADMIN_MODUL}.") for name in ERWARTETE_ADMIN_ENDPUNKTE)
         assert not any(name.startswith(f"{ADMIN_MODUL}.") for name in ERWARTETE_ENDPUNKTE)
@@ -426,11 +438,14 @@ class TestKeinEndpunktLiefertEinTranskript:
         endpoints are not counted: they are the realm that may.
 
         **From 8 to 12 with order 54** — the four routes of the client flow.
+
+        **From 13 to 15 with order W1-02** — the two agent routes of the oracle
+        sub-agent (the step from 12 to 13 was order 49's symbol catalog).
         """
         _, geprueft = verdaechtige_endpunkte(baue_app(eingerichteter_pfad))
 
         assert geprueft == len(ERWARTETE_ENDPUNKTE)
-        assert geprueft >= 12
+        assert geprueft >= 15
 
     def test_keiner_der_endpunkte_kennt_die_transkripte(
         self, eingerichteter_pfad: pathlib.Path

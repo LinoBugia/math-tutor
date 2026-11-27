@@ -96,7 +96,7 @@ TIH_PUBLIC_PORT=8081 python -m app.server
 Der Grund: `POST /api/exercises` startet einen Vision-Lauf, kostet Geld und
 verlangt keinen Nachweis, wer ruft — auf `127.0.0.1` richtig, hinter einer
 öffentlichen Adresse eine unauthentifizierte Route, die auf Zuruf Geld ausgibt.
-Alles außer den zwei Agent-Routen beantwortet der äußere Weg mit `404`, in einer
+Alles außer den Agent-Routen beantwortet der äußere Weg mit `404`, in einer
 Antwort, die von „falsches Secret" nicht zu unterscheiden ist. `/health` und
 `/openapi.json` bleiben ebenfalls drinnen: Sie beschreiben die Sicherheits- und
 Kostenlage dieses Hosts.
@@ -221,6 +221,20 @@ eine abgewiesene Datei kostet nichts und hinterlässt keine `runs`-Zeile.
 |---|---|---|
 | `GET` | `/get-solution/{subexerciseId}` | **Modul B.** Liefert die Lösung — vorhandene zurück, sonst **jetzt** eine erzeugen. Regel Z: wartet bis 240 s, antwortet immer selbst, immer `200`. |
 | `POST` | `/reconsult` | **Modul C.** Beantwortet eine Rückfrage zu einer Teilaufgabe und **schreibt die Lösung neu, wenn sie falsch ist**. Antwortet immer `200`: `answered`, `no_solution` oder `failed`. |
+| `GET` | `/symbol-classes` | **Oracle-Subagent (seit Auftrag W1-02).** Die Klassenliste, aus der der Oracle die Symbolklassen seiner Lösung wählt: dieselben Klassen, Bezeichnungen, Sprache und Reihenfolge wie im Klassenblock von Modul B, je Klasse eine Zeile `<id>: <label>`, als **ein** Feld `symbolClassesMd`. |
+| `POST` | `/save-solution` | **Oracle-Subagent (seit Auftrag W1-02).** Der Oracle legt seine Lösung ab: Körper `{subexerciseId, solutionMd, subConversationId, symbolClasses?}`, flach, camelCase. Antwort `200` mit `status` `saved` oder `kept`, **nie mit Lösungstext**; `404` bei unbekannter Teilaufgabe, `422` bei einem Körper außerhalb des Vertrags. |
+
+**Welche Lösung gilt, wenn der Oracle speichert** (`app/oracle/save_solution.py`,
+`Inhalte.save_agent_version`): Jede angenommene Speicherung wird eine neue Fassung
+mit der Herkunft `agent` und der ID des Untergesprächs; die jüngste gilt, und
+`GET /get-solution/{subexerciseId}` liefert sie danach mit `ready`, ohne Lauf.
+Dieselbe `subConversationId` mit demselben Text schreibt nichts (die Plattform
+wiederholt eine Anfrage nach einer `503`) und antwortet trotzdem `saved`. Gilt
+eine **kuratierte** Fassung, entscheidet die Zeile `reconsult.revise_curated`:
+bei `off` bleibt sie, nichts wird geschrieben, die Antwort ist `kept`. Die
+Symbolklassen werden gegen die bekannten geprüft, Unbekanntes verworfen, höchstens
+acht ergänzen die Palette — und der Riegel gilt. Je Speicherung eine Logzeile
+`oracle_save_solution`, ohne Text (`docs/betrieb.md` §13).
 
 **Invariante S.** `solution.md` erreicht den Browser nie — kein Client-Realm-Körper
 trägt Lösungsinhalt, auch nicht unter einem anderen Feldnamen

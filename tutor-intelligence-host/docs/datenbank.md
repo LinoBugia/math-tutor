@@ -16,7 +16,7 @@ aus Auftrag 27, und seit Auftrag 49 die des Symbolkatalogs:
 | `users` | Nutzer. Vorerst leer, aber von Anfang an vorhanden. |
 | `exercises` | Ein Eintrag je hochgeladener Datei. **Kein `exercise_md`.** |
 | `subexercises` | Die adressierbare Einheit des Systems, mit `symbol_classes` und `sol_counter`. |
-| `solutions` | Eine Zeile je erzeugter oder geaenderter Loesung, `origin ∈ {solver, reconsult}`. |
+| `solutions` | Eine Zeile je erzeugter oder geaenderter Loesung, `origin ∈ {solver, reconsult, curated, agent}`; seit Schritt 12 mit `sub_conversation_id` fuer Speicherungen des Oracle-Subagenten. |
 | `runs` | Je Providerlauf eine Zeile: Transkript **und Zaehler des Kostendeckels** (`user_id`, `created_at`). |
 | `prompts` | Die vollstaendigen Prompttexte, versioniert, `active` je Modul. |
 | `config` | Zahlen und Schalter mit `value_type`, `min`, `max`. |
@@ -42,7 +42,7 @@ dieselbe (`tests/oracle/test_zwei_schreiber.py`).
 Das alte In-Memory-Modell ist mit Auftrag 30 **fort**: keine Tutor-Sitzung, keine
 Oracle-Sitzung, kein Payload-Repository, kein Manifest (Redesign §9.1).
 
-**Schemastand: 5.** Die Schritte, in `app/storage/migrationen.py`:
+**Schemastand: 12.** Die Schritte, in `app/storage/migrationen.py`:
 
 | Schritt | Zweck |
 |---|---|
@@ -51,6 +51,13 @@ Oracle-Sitzung, kein Payload-Repository, kein Manifest (Redesign §9.1).
 | 3 | `runs.notes` — Beobachtungen ueber einen Lauf, getrennt von `error` (Auftrag 28) |
 | 4 | `runs.user_id` — der Kostendeckel zaehlt ueber Prozessgrenzen (Auftrag 28a) |
 | 5 | `runs.request_id` and `runs.exercise_id` — from the log line to the run, and costs per sheet including module A (task 38; how an existing database takes the step: §2, what the columns mean: §5) |
+| 6 | `secrets` — die in der Konsole eingegebenen Schluessel (Auftrag 45; §2) |
+| 7 | Kuratierte Inhalte: `solutions` neu gebaut fuer die Herkunft `curated`, `exercises.curated`, `subexercises.symbol_classes_locked` (Auftrag 46; §2) |
+| 8 | `exercises.origin` — wie ein Blatt hereinkam: `upload`, `curated`, `markdown` (Auftrag 54) |
+| 9 | Kuratierte Blaetter verlieren das Praefix `curated: ` im Namen (Auftrag 54a) |
+| 10 | Der Symbolkatalog und das Klassenvokabular einer Teilaufgabe (Auftrag 49; §4) |
+| 11 | Die Zeilen `tts.voice_id` und `tts.model_id` entfallen (Auftrag 56c) |
+| 12 | Speicherungen des Oracle-Subagenten: `solutions` neu gebaut fuer die Herkunft `agent`, dazu `solutions.sub_conversation_id` (Auftrag W1-02; §2) |
 
 Ein spaeterer Schritt ist **immer** ein neuer Eintrag und niemals eine Aenderung
 an einem alten: Zwei Datenbanken mit derselben `user_version` haetten sonst
@@ -166,6 +173,40 @@ python -m tools.datenbank konfiguration-anlegen    # reconsult.revise_curated = 
 - **From this step on `runs.solution_id` is written** (`link_solution()`): a
   solve and a reconsult attach their successful run to the version it produced.
   Rows from before keep `NULL` — no backfill.
+
+### Schritt 12 (Auftrag W1-02): Speicherungen des Oracle-Subagenten — `solutions` wird noch einmal neu gebaut
+
+```bash
+cp "$TIH_DB_PATH" "$TIH_DB_PATH.before-step-12"    # zuerst die Kopie: der Schritt baut eine Tabelle neu
+python -m tools.datenbank migrieren                # Migration 12: agent saves ...  Schema 11 -> 12.
+```
+
+- **Warum ein Neubau.** Seit Welle 1 legt der Oracle als Subagent seine Loesung
+  ueber `POST /save-solution` ab. Eine solche Fassung hat weder Modul B noch
+  Modul C geschrieben, und getippt hat sie auch niemand — `solutions.origin`
+  bekommt deshalb einen vierten Wert, **`agent`**. Einen `CHECK` kann SQLite nicht
+  aendern; also wie in Schritt 7: neue Tabelle, Kopie mit benannten Spalten in
+  `rowid`-Reihenfolge, Drop, Umbenennen, Index, `foreign_key_check` — als Neubau
+  erklaert (`rebuilds_referenced_table`), weil `runs.solution_id` auf die Tabelle
+  zeigt.
+- **Die neue Spalte.** `solutions.sub_conversation_id` haelt die ID des
+  Untergespraechs, das gespeichert hat. Ein zweiter `CHECK` bindet sie an die
+  Herkunft: Eine Fassung `agent` traegt sie immer, jede andere nie. Sie macht die
+  Speicherung **idempotent** — dieselbe ID mit demselben Text ergibt keine
+  zweite Fassung (`Inhalte.save_agent_version()`).
+- **Keine Zeile aendert sich.** Jede vorhandene Fassung liest danach `NULL` in
+  der neuen Spalte; alle anderen Werte und alle Anker in `runs` bleiben.
+  Bewiesen Zeile fuer Zeile in `tests/storage/test_agent_origin_migration.py`,
+  dort auch die Gegenprobe mit eingeschalteten Fremdschluesseln, die jeden Anker
+  verliert; und in `tests/storage/test_solutions_rebuild.py`, das die ganze
+  Kette ab Schritt 6 faehrt.
+- **Eine frisch angelegte Datei hat dasselbe Schema wie eine migrierte** — beide
+  laufen durch dieselben Schritte; die Gleichheit prueft derselbe Test.
+- **Ein dritter Schreiber.** Neben Modul B und C schreibt seit diesem Schritt der
+  Schreibweg von `POST /save-solution` in `solutions`: jede angenommene
+  Speicherung eine neue Fassung, die juengste gilt; eine geltende kuratierte
+  Fassung bleibt, solange `reconsult.revise_curated` auf `off` steht
+  (`docs/betrieb.md` §13).
 
 ### The symbol palette: complete unless the operator restricts it
 

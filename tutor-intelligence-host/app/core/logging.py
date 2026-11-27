@@ -53,6 +53,29 @@ SAFE_FIELDS: frozenset[str] = frozenset(
         # Ob dieser Prozess Transkripte schreibt. Zwei Zustaende, kein Pfad:
         # Der Dateiname der Datenbank gehoert nicht ins Log.
         "transkripte",
+        # Since order W1-02: the one line per `POST /save-solution`. The
+        # sub-agent's own errors never reach anyone (measured in spike W0-03) — this
+        # line is the only record of what the oracle handed back.
+        #
+        # The id of the sub-conversation that saved: an id the platform assigns,
+        # opaque, no text of anybody's.
+        "sub_conversation_id",
+        # The length of the text that arrived, in characters — the unit of the
+        # limit it is cut to. A number, never the text.
+        "char_count",
+        # What became of the save: `saved`, `repeat`, `curated_kept`, or
+        # `not_found` / `failed` for a request that wrote nothing. A code.
+        "outcome",
+        # Whether the text was cut to the limit before it was stored. A flag.
+        "truncated",
+        # The number of the version the outcome is about. A number.
+        "version",
+        # The symbol classes of the save, counted: handed to the palette, thrown
+        # away (unknown, or over the cap), turned away by the latch. Counts only
+        # — the class ids stay where module B records them, out of this line.
+        "accepted_class_count",
+        "dropped_class_count",
+        "refused_class_count",
     }
 )
 
