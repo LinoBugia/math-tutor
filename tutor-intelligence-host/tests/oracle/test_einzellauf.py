@@ -574,7 +574,13 @@ class TestDerSchnittStimmt:
         Modul A hat seit Auftrag 28 **keine** Beispieleingabe mehr: Seine
         Eingabe ist ein echtes Aufgabenblatt, und eines mitzuliefern hiesse, ein
         Blatt in den Quellbaum zu legen, das niemand bestellt hat.
+
+        The two loops below run over sets that shrink when module B and C go —
+        `JSON_MODULE` to nothing. Over an empty set they would pass without
+        looking at a file, so each set must hold something first.
         """
+        assert JSON_MODULE, "no module with a JSON input: the loop below would check nothing"
+        assert MODULE, "no module at all: the loop below would check nothing"
         for modul in JSON_MODULE:
             assert BEISPIELEINGABE[modul].is_file(), modul
         for modul in MODULE:

@@ -292,6 +292,18 @@ async def assert_a_curated_sheet_says_what_it_is(app: Any) -> None:
     """
     sheet = await sheet_in_catalog(app, CURATED_EXERCISE)
     part = sheet["subexercises"][0]
+    # The counterpart in the same catalog: the subexercise the fixture solved
+    # through a run has costs. Without it "no costs" would hold for every
+    # subexercise and say nothing about this one.
+    row = app.state.datenbank.eine_zeile(
+        "SELECT exercise_id FROM subexercises WHERE id = ?", (SUBEXERCISE,)
+    )
+    assert row is not None
+    solved_sheet = await sheet_in_catalog(app, str(row["exercise_id"]))
+    [solved] = [p for p in solved_sheet["subexercises"] if p["subexerciseId"] == SUBEXERCISE]
+    assert solved["costs"], (
+        "the solved subexercise has no costs: 'a curated version has no run' says nothing"
+    )
 
     # Said by the columns, not by the name: since order 54a the name is the bare
     # title, because the client realm hands it to the browser.
@@ -309,9 +321,11 @@ async def assert_a_curated_sheet_says_what_it_is(app: Any) -> None:
 
 
 class TestCuratedIsRecognizable:
+    @pytest.mark.solves_through_module_b
     async def test_the_catalog_says_hand_maintained_no_run(self, built: Any) -> None:
         await assert_a_curated_sheet_says_what_it_is(built)
 
+    @pytest.mark.solves_through_module_b
     async def test_counter_probe_without_the_note_the_check_is_red(
         self, built: Any, monkeypatch: pytest.MonkeyPatch
     ) -> None:
