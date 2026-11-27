@@ -54,6 +54,7 @@ from app.storage.inhalte import (
     MAX_SOLUTION_MD,
     AgentSaveOutcome,
     Inhalte,
+    InhaltNichtGefundenError,
 )
 from app.storage.konfiguration import setze
 from app.storage.symbolstammdaten import Symbolstammdaten
@@ -176,6 +177,34 @@ async def agent(saving_app: Any) -> AsyncIterator[httpx.AsyncClient]:
         yield client
 
 
+@pytest.fixture
+def roomy_app(
+    settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory, provider: RoutedProvider
+) -> Any:
+    """`saving_app` with room for a body over `MAX_SOLUTION_MD` characters: the
+    body limit of the test settings (64 KiB) would refuse such a body first."""
+    roomy = settings.model_copy(update={"max_request_bytes": 1024 * 1024})
+    app = create_app(roomy, clock=clock, id_factory=id_factory)
+    install_oracle_module(app, make_module(roomy, provider, id_factory, app.state.datenbank))
+    builders.lege_teilaufgabe_an(app.state.datenbank, teilaufgabe_id=SUB, aufgabe_id=EXERCISE)
+    return app
+
+
+@pytest.fixture
+async def roomy_agent(roomy_app: Any) -> AsyncIterator[httpx.AsyncClient]:
+    async with run_lifespan(roomy_app), httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=roomy_app),
+        base_url="http://host.test",
+        headers=agent_headers(),
+    ) as client:
+        yield client
+
+
+def over_long(text: str) -> str:
+    """`text`, padded past `MAX_SOLUTION_MD` — what the host cuts before it stores it."""
+    return text + "x" * (MAX_SOLUTION_MD + 500)
+
+
 async def save(client: httpx.AsyncClient, **overrides: Any) -> httpx.Response:
     return await client.post(ORACLE_SAVE_SOLUTION_PATH, json=body(**overrides))
 
@@ -221,6 +250,29 @@ class TestTheSavedSolutionComesBack:
         await save(agent)
 
         assert chain(saving_app) == [(1, "agent", CONVERSATION)]
+
+    def test_the_older_write_path_refuses_the_agent_origin_itself(self, saving_app: Any) -> None:
+        """`schreibe_loesung()` turns `agent` away before the database's `CHECK`
+        would: an agent version comes from `save_agent_version()` only — with its
+        sub-conversation and the rule of which version holds. Nothing is written,
+        and the counter stays.
+        """
+        inhalte = Inhalte(saving_app.state.datenbank)
+
+        with pytest.raises(InhaltNichtGefundenError, match=r"save_agent_version\(\) only"):
+            inhalte.schreibe_loesung(
+                loesung_id="sol_older_way",
+                teilaufgabe_id=SUB,
+                solution_md=TEXT,
+                origin="agent",
+                jetzt=JETZT,
+            )
+
+        assert chain(saving_app) == []
+        counter = saving_app.state.datenbank.eine_zeile(
+            "SELECT sol_counter FROM subexercises WHERE id = ?", (SUB,)
+        )
+        assert int(counter["sol_counter"]) == 0
 
     async def test_an_over_long_text_is_cut_with_a_visible_mark(
         self, eingerichteter_pfad: pathlib.Path, clock: FixedClock, settings: Settings
@@ -311,6 +363,38 @@ class TestRepetitionAndNewVersions:
 
         assert chain(saving_app) == [(1, "solver", None), (2, "agent", CONVERSATION)]
         assert (await get_solution(agent))["solutionMd"] == TEXT
+
+    async def test_the_same_over_long_request_twice_is_one_version_and_saved_both_times(
+        self, roomy_agent: httpx.AsyncClient, roomy_app: Any
+    ) -> None:
+        """The text is cut before it is compared: the repetition of an over-long
+        text meets the cut text the first request left behind.
+        """
+        long_text = over_long(TEXT)
+
+        with every_log_line() as lines:
+            first = await save(roomy_agent, solutionMd=long_text)
+            second = await save(roomy_agent, solutionMd=long_text)
+
+        assert first.json() == second.json() == {"subexerciseId": SUB, "status": "saved"}
+        assert chain(roomy_app) == [(1, "agent", CONVERSATION)]
+        assert [
+            (line["outcome"], line["version"], line["truncated"]) for line in save_lines(lines)
+        ] == [("saved", 1, True), ("repeat", 1, True)]
+
+    async def test_a_late_repetition_of_an_over_long_text_stays_behind_the_correction(
+        self, roomy_agent: httpx.AsyncClient, roomy_app: Any
+    ) -> None:
+        long_text = over_long(TEXT)
+        corrected = TEXT.replace("geprüft", "korrigiert")
+
+        await save(roomy_agent, solutionMd=long_text)
+        await save(roomy_agent, solutionMd=corrected)
+        late = await save(roomy_agent, solutionMd=long_text)
+
+        assert late.json() == {"subexerciseId": SUB, "status": "saved"}
+        assert chain(roomy_app) == [(1, "agent", CONVERSATION), (2, "agent", CONVERSATION)]
+        assert (await get_solution(roomy_agent))["solutionMd"] == corrected
 
 
 # --- A3 ------------------------------------------------------------------------------------
@@ -405,6 +489,68 @@ class TestACuratedVersionInEffect:
         assert outcome.outcome is AgentSaveOutcome.CURATED_KEPT
         assert outcome.version == 1
         assert chain(saving_app) == [(1, "curated", None)]
+
+    def test_the_switch_is_asked_only_while_a_curated_version_is_in_effect(
+        self, saving_app: Any
+    ) -> None:
+        """No version, the agent's, module B's: the switch is not asked. On a
+        curated version in effect it is — the counter-probe that the record can
+        fill —, and once the agent's version follows the curated one, it is not
+        asked again.
+        """
+        asked: list[str] = []
+        inhalte = Inhalte(saving_app.state.datenbank)
+
+        def switch() -> bool:
+            asked.append("asked")
+            return True
+
+        def save_directly(text: str) -> AgentSaveOutcome:
+            return inhalte.save_agent_version(
+                loesung_id=f"sol_direct_{len(chain(saving_app)) + 1}",
+                teilaufgabe_id=SUB,
+                solution_md=text,
+                sub_conversation_id=CONVERSATION,
+                jetzt=JETZT,
+                may_revise_curated=switch,
+            ).outcome
+
+        outcomes = [save_directly(TEXT)]
+        outcomes.append(save_directly(TEXT + "\nafter the agent's"))
+        builders.lege_loesung_an(saving_app.state.datenbank, teilaufgabe_id=SUB, loesung_id="sol_b")
+        outcomes.append(save_directly(TEXT + "\nafter module B's"))
+
+        assert outcomes == [AgentSaveOutcome.SAVED] * 3
+        assert asked == []
+
+        lay_down_curated(saving_app)
+        outcomes.append(save_directly(TEXT + "\non a curated one"))
+
+        assert outcomes[-1] is AgentSaveOutcome.SAVED
+        assert asked == ["asked"]
+
+        outcomes.append(save_directly(TEXT + "\nafter the curated one"))
+
+        assert outcomes[-1] is AgentSaveOutcome.SAVED
+        assert asked == ["asked"]
+        assert [origin for _, origin, _ in chain(saving_app)] == [
+            "agent", "agent", "solver", "agent", "curated", "agent", "agent",
+        ]
+
+    async def test_a_value_outside_the_range_is_not_read_while_no_curated_version_holds(
+        self, agent: httpx.AsyncClient, saving_app: Any
+    ) -> None:
+        """The row is read only when a curated version is in effect: an invalid
+        value stops nothing else."""
+        saving_app.state.datenbank.ausfuehren(
+            "UPDATE config SET value = 'maybe' WHERE key = 'reconsult.revise_curated'"
+        )
+
+        first = await save(agent)
+        second = await save(agent, solutionMd=TEXT + "\nAnd once more.")
+
+        assert [first.status_code, second.status_code] == [200, 200], second.text
+        assert chain(saving_app) == [(1, "agent", CONVERSATION), (2, "agent", CONVERSATION)]
 
 
 # --- A4 ------------------------------------------------------------------------------------
@@ -800,6 +946,23 @@ class TestSymbolClasses:
 
         assert palette(saving_app) == (*before, *new[:MAX_SAVED_CLASSES])
 
+    async def test_a_repeated_id_takes_one_place_under_the_cap(
+        self, agent: httpx.AsyncClient, saving_app: Any
+    ) -> None:
+        """A known id sent as often as the cap allows, then one more known id: both
+        are taken. A repeated id counts once — and, as in module B's check, a
+        repeated **known** id is no drop.
+        """
+        before = palette(saving_app)
+        first, second = [c for c in known_classes(saving_app) if c not in before][:2]
+
+        with every_log_line() as lines:
+            await save(agent, symbolClasses=[first] * MAX_SAVED_CLASSES + [second])
+
+        assert palette(saving_app) == (*before, first, second)
+        [line] = save_lines(lines)
+        assert (line["accepted_class_count"], line["dropped_class_count"]) == (2, 0)
+
     def test_the_cap_is_module_bs_number(self) -> None:
         """Written out in `app/oracle/save_solution.py` so that it outlives module B."""
         assert MAX_SAVED_CLASSES == MAX_SYMBOLKLASSEN == 8
@@ -852,6 +1015,30 @@ class TestTheLogLine:
             "refused_class_count": 0,
         }
         assert line["request_id"]
+
+    async def test_truncated_turns_true_one_character_past_the_limit(
+        self, roomy_agent: httpx.AsyncClient
+    ) -> None:
+        """Exactly `MAX_SOLUTION_MD` characters are kept as they are; one more is cut."""
+        at_the_limit = TEXT + "x" * (MAX_SOLUTION_MD - len(TEXT))
+        one_past = at_the_limit + "y"
+        assert len(at_the_limit) == MAX_SOLUTION_MD
+
+        with every_log_line() as lines:
+            await save(roomy_agent, solutionMd=at_the_limit)
+            kept_whole = (await get_solution(roomy_agent))["solutionMd"]
+            await save(roomy_agent, solutionMd=one_past)
+            cut = (await get_solution(roomy_agent))["solutionMd"]
+
+        assert [
+            (line["char_count"], line["truncated"], line["version"]) for line in save_lines(lines)
+        ] == [(MAX_SOLUTION_MD, False, 1), (MAX_SOLUTION_MD + 1, True, 2)]
+        assert kept_whole == at_the_limit
+        assert len(cut) == MAX_SOLUTION_MD
+        assert cut.endswith(
+            f"[truncated by the host: {MAX_SOLUTION_MD + 1} characters exceeded the limit of "
+            f"{MAX_SOLUTION_MD}]"
+        )
 
     async def test_a_repetition_a_kept_version_and_the_latch_say_so(
         self, agent: httpx.AsyncClient, saving_app: Any
