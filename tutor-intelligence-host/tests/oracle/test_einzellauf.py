@@ -579,3 +579,20 @@ class TestDerSchnittStimmt:
             assert BEISPIELEINGABE[modul].is_file(), modul
         for modul in MODULE:
             assert STANDARDANTWORT[modul].is_file(), modul
+
+
+class TestTheModulesOfTheSingleRunByValue:
+    """The modules the single run knows, held as equalities over their values.
+
+    Several tests here run once per module (`MODULE`, `JSON_MODULE`). A
+    parametrization over a shrinking tuple shrinks with it and stays green; when
+    module B and C go, `MODULE` becomes one module and `JSON_MODULE` none. These
+    equalities make that a change someone makes here, on purpose.
+    """
+
+    def test_the_modules_are_these(self) -> None:
+        assert MODULE == ("a", "b", "c")
+
+    def test_the_modules_with_a_json_input_are_these(self) -> None:
+        assert JSON_MODULE == ("b", "c")
+        assert set(JSON_MODULE) <= set(MODULE)

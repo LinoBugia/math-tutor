@@ -106,6 +106,17 @@ READING_ROUTES_AT_LEAST = 20
 #: other invariants, in `tests/integration/test_admin_setting.py`; their equality
 #: stands there.
 THE_WRITING_ROUTES = {START_SOLVE_PATH, START_RECONSULT_PATH, SINGLE_RUN_PATH}
+#: The routes that run something, **by name** — written out, not imported. The
+#: set above is built from the router's own constants: a route taken out of the
+#: router together with its constant would leave it a smaller set, and the
+#: equality with `RUNNING_ROUTES` green. Here the names stand as text, so that
+#: every change to what runs — when module B and C go, three becomes one — is
+#: an edit in this file.
+RUNNING_ROUTE_NAMES = (
+    "/admin/api/workshop/single-run",
+    "/admin/api/workshop/start-reconsult",
+    "/admin/api/workshop/start-solve",
+)
 #: How many routes set something (order 45: six; order 46: four more, curated
 #: content; order 49: one, a symbol of the catalog). The number here, the names
 #: there.
@@ -211,6 +222,11 @@ async def assert_the_exception_set_is_narrow(
     to the refused value instead (`test_admin_setting.py`).
     """
     writing = RUNNING_ROUTES if writing is None else writing
+    # Over an empty set every "changed something, and only what it names" holds.
+    assert writing, (
+        "the exception set is empty: the check that it is narrow would run over "
+        "nothing and hold for anything."
+    )
     bodies = confirming_bodies() if bodies is None else bodies
     by_template = {request.template: request for request in admin_request_plan(app)}
     changed_by: dict[str, list[str]] = {}
@@ -242,6 +258,42 @@ async def assert_the_exception_set_is_narrow(
             )
             changed_by[template] = changed
     return changed_by
+
+
+def assert_the_running_routes_are_the_named_ones(running: Mapping[str, WritingRoute]) -> None:
+    """The routes that run, compared by their names as text."""
+    assert tuple(sorted(running)) == RUNNING_ROUTE_NAMES, (
+        f"The routes that run something are {sorted(running)}, and this file names "
+        f"{list(RUNNING_ROUTE_NAMES)}. A route that runs is a decision taken here too."
+    )
+
+
+class TestTheRunningRoutesByName:
+    def test_they_are_exactly_the_named_routes(self) -> None:
+        assert_the_running_routes_are_the_named_ones(RUNNING_ROUTES)
+        assert sorted(THE_WRITING_ROUTES) == list(RUNNING_ROUTE_NAMES)
+
+    def test_counter_probe_a_planted_running_route_is_red(self) -> None:
+        planted = {
+            **RUNNING_ROUTES,
+            "/admin/api/workshop/start-planted": WritingRoute(
+                reason="planted by the counter-probe: it runs and is named nowhere",
+                tables=frozenset({"runs"}),
+            ),
+        }
+
+        with pytest.raises(AssertionError, match="start-planted"):
+            assert_the_running_routes_are_the_named_ones(planted)
+
+    def test_counter_probe_a_running_route_gone_is_red(self) -> None:
+        fewer = {path: entry for path, entry in RUNNING_ROUTES.items() if path != START_SOLVE_PATH}
+
+        with pytest.raises(AssertionError, match="A route that runs is a decision"):
+            assert_the_running_routes_are_the_named_ones(fewer)
+
+    async def test_counter_probe_the_narrow_check_over_nothing_is_red(self, built: Any) -> None:
+        with pytest.raises(AssertionError, match="would run over nothing"):
+            await assert_the_exception_set_is_narrow(built, {})
 
 
 class TestNoAdminRouteWrites:

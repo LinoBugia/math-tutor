@@ -216,6 +216,20 @@ const MIN_FELDNAMEN = 15;
 const MIN_PFADE = 3;
 
 /**
+ * Floors of the agent realm alone — for the second direction.
+ *
+ * The two floors above hold over both realms together, and the client realm
+ * fills them on its own: with nothing read from the agent router or the agent
+ * contracts they would still hold, and "the list covers what the agent realm
+ * offers" would be a statement about nothing. Today the agent realm declares
+ * four paths and 14 field names; after module B and C go it is three and about
+ * ten. The floors lie well below that and well above zero — they catch a
+ * failed reading, not a contract that legitimately shrinks.
+ */
+const MIN_AGENT_PFADE = 2;
+const MIN_AGENT_FELDNAMEN = 5;
+
+/**
  * Floors for the response models read from `ANTWORTMODELLE`, per realm.
  *
  * Today four agent models (`Loesungsantwort`, `Reconsultantwort`, and since
@@ -635,6 +649,20 @@ export function pruefeSpuren(liste: readonly Spur[], lese: Vertragslese): Spuren
     meldungen.push(
       `die Vertragslese fand nur ${lese.pfade.size} Pfade (mindestens ${MIN_PFADE} ` +
         "erwartet) — dann prueft sie nichts, statt etwas zu finden.",
+    );
+  }
+  if (lese.agentPfade.size < MIN_AGENT_PFADE) {
+    meldungen.push(
+      `the contract reader found only ${lese.agentPfade.size} paths of the agent realm ` +
+        `(at least ${MIN_AGENT_PFADE} expected) — then the coverage of the agent realm ` +
+        "below holds over nothing.",
+    );
+  }
+  if (lese.agentFeldnamen.size < MIN_AGENT_FELDNAMEN) {
+    meldungen.push(
+      `the contract reader found only ${lese.agentFeldnamen.size} field names of the agent ` +
+        `realm (at least ${MIN_AGENT_FELDNAMEN} expected) — then the coverage of the agent ` +
+        "realm below holds over nothing.",
     );
   }
   if (!lese.camelIstVertrag) {

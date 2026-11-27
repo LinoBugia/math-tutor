@@ -102,6 +102,65 @@ def _zeilen(strom: io.StringIO, ereignis: str) -> list[dict[str, Any]]:
 # --- 1. Der Long-Poll darf nicht von der Zeitgrenze abgeschnitten werden ---------
 
 
+#: The paths the host-wide time limit makes an exception for, **by name** — the
+#: long poll of rule Z and the two workshop routes that wait on it. Written out
+#: as text: when module B and C go, all three go, and the set becomes empty.
+#: That is a change someone makes here, not one that passes unseen.
+TIME_LIMIT_EXCEPTIONS = frozenset(
+    {
+        "/get-solution/{subexerciseId}",
+        "/admin/api/workshop/start-reconsult",
+        "/admin/api/workshop/start-solve",
+    }
+)
+
+
+def path_limits_of(app: Any) -> dict[str, float]:
+    """The `pfadgrenzen` the built app hands its `TimeoutMiddleware` — read from
+    the app's own middleware list, not rebuilt here."""
+    found = [
+        middleware.kwargs["pfadgrenzen"]
+        for middleware in app.user_middleware
+        if middleware.cls is TimeoutMiddleware
+    ]
+    assert len(found) == 1, f"{len(found)} TimeoutMiddleware in the app"
+    limits: dict[str, float] = found[0]
+    return limits
+
+
+def assert_the_exceptions_are_the_named_ones(limits: dict[str, float]) -> None:
+    assert frozenset(limits) == TIME_LIMIT_EXCEPTIONS, (
+        f"The time limit makes exceptions for {sorted(limits)}, and this file names "
+        f"{sorted(TIME_LIMIT_EXCEPTIONS)}."
+    )
+
+
+class TestTheExceptionsOfTheTimeLimitByName:
+    def test_they_are_exactly_the_named_paths_and_each_one_raises_the_limit(
+        self, settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory
+    ) -> None:
+        app = create_app(settings, clock=clock, id_factory=id_factory)
+        limits = path_limits_of(app)
+
+        assert_the_exceptions_are_the_named_ones(limits)
+        assert ORACLE_SOLUTION_PATH in limits
+        assert all(
+            limit > app.state.zeitstaffel.routengrenze_sekunden for limit in limits.values()
+        )
+
+    def test_counter_probe_a_planted_and_a_missing_exception_are_red(
+        self, settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory
+    ) -> None:
+        limits = path_limits_of(create_app(settings, clock=clock, id_factory=id_factory))
+        planted = {**limits, "/api/exercises": 999.0}
+        missing = {path: limit for path, limit in limits.items() if path != ORACLE_SOLUTION_PATH}
+
+        with pytest.raises(AssertionError, match="/api/exercises"):
+            assert_the_exceptions_are_the_named_ones(planted)
+        with pytest.raises(AssertionError, match="get-solution"):
+            assert_the_exceptions_are_the_named_ones(missing)
+
+
 class TestDieZeitgrenzeSchneidetRegelZNichtAb:
     def test_die_ausnahme_gilt_genau_fuer_die_long_poll_route(
         self, settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory

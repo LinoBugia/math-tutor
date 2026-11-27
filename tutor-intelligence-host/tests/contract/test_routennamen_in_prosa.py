@@ -109,6 +109,17 @@ NENNUNG = re.compile(r"\b(GET|POST|PUT|PATCH|DELETE)\s+`?(/[A-Za-z0-9_.{}][A-Za-
 #: Eine Zeile, die einen Routenkatalog eröffnet.
 KATALOGZEILE = re.compile(r"^\s*(?:GET|POST|PUT|PATCH|DELETE)\s+/\S*")
 
+#: A row of a Markdown table whose first two cells are a method and a path — the
+#: form of the route tables in `README.md` (`| \`GET\` | \`/health/live\` | … |`).
+#:
+#: `NENNUNG` above does not see such a row: a cell border stands between method
+#: and path. Until this was added, a table row naming a route that is gone stayed
+#: green — and the route tables are exactly where an operator looks a route up.
+TABELLENZEILE = re.compile(
+    r"^\|\s*`?(GET|POST|PUT|PATCH|DELETE)`?\s*\|\s*`?(/[A-Za-z0-9_.{}][A-Za-z0-9_.\-{}/]*)",
+    re.MULTILINE,
+)
+
 #: **Nennungen, die eine Route führen, die es nicht gibt — mit Grund.**
 #:
 #: Heute leer, und das ist die Aussage. Eine Ausnahme hier ist eine Handlung:
@@ -122,6 +133,9 @@ PROSA_AUSNAHMEN: dict[str, str] = {}
 MINDESTENS_NENNUNGEN_DOKU = 6
 MINDESTENS_NENNUNGEN_KATALOG = 5
 MINDESTENS_KATALOGDATEIEN = 3
+#: Floor of the table rows of the operator docs: 48 rows in `README.md` on
+#: 2026-11-27, and still more than 40 when module B and C go.
+MINDESTENS_TABELLENZEILEN_DOKU = 20
 
 
 def gueltige_pfade(app: Any) -> Pfadmuster:
@@ -132,6 +146,17 @@ def gueltige_pfade(app: Any) -> Pfadmuster:
 def nennungen(text: str) -> list[str]:
     """Jede `METHODE /pfad`-Nennung eines Textes, ohne anhängende Satzzeichen."""
     return [pfad.rstrip("./,;:)`") for _methode, pfad in NENNUNG.findall(text)]
+
+
+def tabellennennungen(text: str) -> list[str]:
+    """Every path in a table row of the form `| METHOD | /path | … |`."""
+    return [pfad.rstrip("./,;:)`") for _methode, pfad in TABELLENZEILE.findall(text)]
+
+
+def betreiberdoku_nennungen(name: str) -> list[str]:
+    """What rule A reads in one operator file: the prose mentions and the table rows."""
+    text = (BAUM / name).read_text(encoding="utf-8")
+    return nennungen(text) + tabellennennungen(text)
 
 
 def docstrings(datei: pathlib.Path) -> list[str]:
@@ -189,6 +214,16 @@ class TestDieGrundmengeTraegt:
 
         assert len(gefunden) >= MINDESTENS_NENNUNGEN_DOKU, gefunden
 
+    def test_die_betreiberdoku_fuehrt_routen_in_tabellen(self) -> None:
+        """The floor of the table rows: the reading finds them at all."""
+        gefunden = [
+            pfad
+            for name in BETREIBERDOKU
+            for pfad in tabellennennungen((BAUM / name).read_text(encoding="utf-8"))
+        ]
+
+        assert len(gefunden) >= MINDESTENS_TABELLENZEILEN_DOKU, gefunden
+
     def test_es_gibt_ueberhaupt_routenkataloge(self) -> None:
         dateien = [
             datei for datei in python_dateien(*PROSA_CODEBEREICHE) if routenkataloge(datei)
@@ -209,6 +244,16 @@ class TestDieGrundmengeTraegt:
             "/api/oracle/reconsult"
         ]
         assert nennungen("`POST /api/exercises`, danach") == ["/api/exercises"]
+
+    def test_die_erkennung_liest_tabellenzeilen(self) -> None:
+        """A table row is read — and the prose expression alone would not read it."""
+        zeile = "| `POST` | `/reconsult` | **Modul C.** Beantwortet eine Rueckfrage. |"
+
+        assert tabellennennungen(zeile) == ["/reconsult"]
+        assert nennungen(zeile) == []
+        assert tabellennennungen("| GET | /health/live | lebt |") == ["/health/live"]
+        # A row whose first cell is no method is no route row.
+        assert tabellennennungen("| `subexerciseId` | `/x` |") == []
 
     def test_die_erkennung_liest_keinen_dateipfad_als_route(self) -> None:
         """Sonst waere `app/oracle/router_agent.py` eine Route ohne Registrierung."""
@@ -233,9 +278,7 @@ class TestKeineRouteInDerDokuDieEsNichtGibt:
         Zeile daneben beschreibt die CORS-Freiheit des Agent-Realms, also genau
         die Zusicherung, die man nachschlaegt, wenn man ihr nicht traut.
         """
-        gefunden = unbekannte(
-            nennungen((BAUM / name).read_text(encoding="utf-8")), gueltige_pfade(app)
-        )
+        gefunden = unbekannte(betreiberdoku_nennungen(name), gueltige_pfade(app))
 
         assert not gefunden, (
             f"{name} fuehrt Routen, die dieser Host nicht hat: {gefunden}. "
@@ -288,6 +331,21 @@ class TestDieGegenprobe:
             "/api/oracle/reconsult",
             "/api/oracle/solution",
         ]
+
+    def test_eine_tabellenzeile_mit_einer_entfallenen_route_wird_erkannt(
+        self, app: Any
+    ) -> None:
+        """The case rule A did not see before: a route gone, its table row left.
+
+        Planted in a copy of the real README text, so that the table it stands
+        in is the real one: the route is found, and nothing else is.
+        """
+        text = (BAUM / "README.md").read_text(encoding="utf-8")
+        gepflanzt = text + "\n| `POST` | `/api/oracle/reconsult` | a route that is gone |\n"
+
+        assert unbekannte(
+            nennungen(gepflanzt) + tabellennennungen(gepflanzt), gueltige_pfade(app)
+        ) == ["/api/oracle/reconsult"]
 
     def test_eine_route_aus_der_zukunft_wird_ebenfalls_erkannt(self, app: Any) -> None:
         """Eine Route, die ein spaeterer Auftrag anlegen wuerde.
