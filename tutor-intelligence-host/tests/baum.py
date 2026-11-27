@@ -280,3 +280,15 @@ def python_dateien(*bereiche: str) -> list[pathlib.Path]:
     for bereich in bereiche:
         dateien.extend(sammle(BAUM, bereich, MINDESTENS[bereich]))
     return dateien
+
+
+#: **The area the read contract of the agent realm lives in, and so its floor.**
+#:
+#: The answer of `GET /get-solution/{subexerciseId}` and its read path left
+#: module B for `app/oracle/read_solution.py` — a file directly in `app/oracle`,
+#: whose floor stands in `MINDESTENS` above. Until then the floor of their place
+#: was that of `app/oracle/solver`, and that entry goes when module B goes; this
+#: area stays. `tests/oracle/test_read_solution.py` collects over it and demands
+#: the contract be defined in exactly that one file: with the area's entry taken
+#: out of `MINDESTENS`, the collection refuses, and the test is red.
+READ_CONTRACT_AREA = "app/oracle"

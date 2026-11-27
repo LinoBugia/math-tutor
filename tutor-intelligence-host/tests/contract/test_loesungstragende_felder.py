@@ -69,6 +69,7 @@ from typing import Any
 import pytest
 from pydantic import BaseModel, Field
 
+from app.oracle import read_solution as read_solution_contracts
 from app.oracle import save_solution as save_solution_contracts
 from app.oracle.models import (
     LOESUNGSTRAGEND,
@@ -81,7 +82,6 @@ from app.oracle.models import (
 from app.oracle.router_agent import ANTWORTMODELLE, alle_pfade
 from app.oracle.router_agent import router as agent_router
 from app.oracle.rueckfrage import contracts as rueckfrage_contracts
-from app.oracle.solver import contracts as solver_contracts
 from tests.baum import BAUM
 
 #: Der Wortstamm, an dem die Client-Suite ein loesungstragendes Feld erkennt.
@@ -103,8 +103,12 @@ LOESUNGSSTAMM = re.compile(r"solution|loesung", re.IGNORECASE)
 #: contract of the oracle sub-agent's way back. Its solution-bearing field is
 #: the one of a **request** (`SaveSolutionRequest.solution_md`) — hence the body
 #: models below.
+#:
+#: The answer of `GET /get-solution/{subexerciseId}` is read from
+#: `app/oracle/read_solution.py`, where it moved out of module B
+#: (`app/oracle/solver/contracts.py` hands the names on and declares nothing).
 VERTRAGSMODULE: dict[str, Any] = {
-    "app/oracle/solver/contracts.py": solver_contracts,
+    "app/oracle/read_solution.py": read_solution_contracts,
     "app/oracle/rueckfrage/contracts.py": rueckfrage_contracts,
     "app/oracle/save_solution.py": save_solution_contracts,
 }
@@ -463,7 +467,7 @@ class TestBeideFormenSagenDasselbe:
         Prosa. Dieselbe Lehre wie in `scripts/spuren.ts`: „Wer die Prosa
         mitliest, belegt jeden Geist."
         """
-        aus_solver = literal_aus_text("app/oracle/solver/contracts.py")
+        aus_solver = literal_aus_text("app/oracle/read_solution.py")
 
         assert aus_solver == {"solution_md"}
         # `solution_update` steht im Kommentarblock des anderen Moduls und im

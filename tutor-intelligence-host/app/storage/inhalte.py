@@ -110,7 +110,7 @@ def refused_by_latch(notes: Sequence[str]) -> tuple[str, ...]:
 # `app/oracle` nicht importieren (`tests/contract/test_module_boundaries.py`) —
 # also muss die Abhaengigkeit andersherum laufen, und das ist auch die richtige
 # Richtung: Was in der Spalte stehen darf, entscheidet die Spalte. Die
-# Antwortmodelle in `app/oracle/solver/contracts.py` und
+# Antwortmodelle in `app/oracle/read_solution.py` und
 # `app/oracle/aufgabe/contracts.py` lesen dieselbe Zahl von hier, so dass
 # Schreib- und Leseseite **eine** Grenze haben und nicht zwei, die auseinander
 # laufen koennen.

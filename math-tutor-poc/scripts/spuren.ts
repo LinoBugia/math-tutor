@@ -169,7 +169,10 @@ const AGENT_ROUTER = "app/oracle/router_agent.py";
 const VERTRAGSMODULE = [
   "app/contracts/common.py",
   "app/oracle/aufgabe/contracts.py",
-  "app/oracle/solver/contracts.py",
+  // The answer of `GET /get-solution/{subexerciseId}` and its read path. It
+  // stood in `app/oracle/solver/contracts.py` until the read contract left
+  // module B; that file now only hands the names on and declares no field.
+  "app/oracle/read_solution.py",
   "app/oracle/rueckfrage/contracts.py",
   // Since order W1-02: the oracle sub-agent's way back (`POST /save-solution`,
   // `GET /symbol-classes`) — request, answers and the write path in one file.
@@ -178,7 +181,7 @@ const VERTRAGSMODULE = [
 
 /** Die Antwortvertraege des Agent-Realms — fuer die zweite Richtung. */
 const AGENT_VERTRAGSMODULE = [
-  "app/oracle/solver/contracts.py",
+  "app/oracle/read_solution.py",
   "app/oracle/rueckfrage/contracts.py",
   "app/oracle/save_solution.py",
 ];
@@ -733,6 +736,17 @@ export function pruefeSpuren(liste: readonly Spur[], lese: Vertragslese): Spuren
         `FORBIDDEN: a client-realm contract carries the field "${feld}". A field ` +
           "with the solution stem in a response the browser receives must not " +
           "exist at all (invariant S) — this is not a gap in the list, it is the leak.",
+      );
+    }
+  }
+  // Every agent contract module is a contract module as well. Otherwise its
+  // field names would be missing from the union above, and taking a module out
+  // of the first list alone would leave every check here green.
+  for (const modul of AGENT_VERTRAGSMODULE) {
+    if (!VERTRAGSMODULE.includes(modul)) {
+      meldungen.push(
+        `UNLISTED: ${modul} is an agent contract module and not among the contract ` +
+          "modules. Both lists name it, or its field names are not read.",
       );
     }
   }
