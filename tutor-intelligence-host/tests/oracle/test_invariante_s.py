@@ -38,7 +38,12 @@ from app.core.config import Settings
 from app.core.ids import FixedClock, SequenceIdFactory
 from app.main import create_app
 from app.oracle.composition import install_oracle_module
-from app.oracle.router_agent import ORACLE_RECONSULT_PATH, ORACLE_SOLUTION_PATH
+from app.oracle.router_agent import (
+    ORACLE_RECONSULT_PATH,
+    ORACLE_SAVE_SOLUTION_PATH,
+    ORACLE_SOLUTION_PATH,
+    ORACLE_SYMBOL_CLASSES_PATH,
+)
 from app.oracle.router_client import (
     EXERCISE_LIST_PATH,
     EXERCISE_PATH,
@@ -495,6 +500,12 @@ class TestRealmZuordnung:
         ("GET", SYMBOL_CATALOG_PATH): ("client", False),
         ("GET", ORACLE_SOLUTION_PATH): ("agent", True),
         ("POST", ORACLE_RECONSULT_PATH): ("agent", True),
+        # **Order W1-02: the oracle sub-agent's way back.** `save-solution`
+        # carries solution content — **into** the host, in its body; its answer
+        # is a status. `symbol-classes` carries master data only: the ids and
+        # labels of the class block. Both stand behind the secret.
+        ("POST", ORACLE_SAVE_SOLUTION_PATH): ("agent", True),
+        ("GET", ORACLE_SYMBOL_CLASSES_PATH): ("agent", False),
         # **The third realm** (order 43 §2): its own door, its own key, its own
         # listener — reachable from neither of the two above. Solution content
         # flows at exactly one of its routes: the transcript, which is
@@ -652,7 +663,12 @@ class TestRealmZuordnung:
                 traegt[realm].add(pfad)
 
         assert traegt["client"] == set()
-        assert traegt["agent"] == {ORACLE_SOLUTION_PATH, ORACLE_RECONSULT_PATH}
+        # Since order W1-02 also the route the oracle hands its solution in at.
+        assert traegt["agent"] == {
+            ORACLE_SOLUTION_PATH,
+            ORACLE_RECONSULT_PATH,
+            ORACLE_SAVE_SOLUTION_PATH,
+        }
         # Since order 44 also the six workshop routes that show a raw answer.
         assert traegt["admin"] == {
             admin_router.TRANSCRIPT_PATH,
@@ -685,17 +701,19 @@ class TestRealmZuordnung:
 #: oracle routes (order 43 added `/api/instance`) and two health routes. The
 #: built app has ten more — the admin realm, which the schema never names.
 #: **Twelve since order 54**: the four routes of the client flow. **Thirteen
-#: since order 49**: the symbol catalog.
+#: since order 49**: the symbol catalog. **Fifteen since order W1-02**: the two
+#: agent routes of the oracle sub-agent.
 #:
 #: A literal and not `len(ZUORDNUNG) + …`: a floor computed from the table it
 #: guards would shrink with the table.
-OWN_ROUTES_AT_LEAST = 13
+OWN_ROUTES_AT_LEAST = 15
 
 #: Floor for the (method, path) pairs of the realm routers together — since
 #: order 43 three of them: four client, two agent, ten admin — and since order
 #: 44 nineteen admin. **Since order 54 eight client**: 8 + 2 + 36 = 46.
-#: **Since order 49 nine client and forty admin**: 9 + 2 + 40 = 51 today.
-ORACLE_ROUTES_AT_LEAST = 51
+#: **Since order 49 nine client and forty admin**: 9 + 2 + 40 = 51.
+#: **Since order W1-02 four agent**: 9 + 4 + 40 = 53 today.
+ORACLE_ROUTES_AT_LEAST = 53
 
 #: Routes nobody thought of — for the standing counter-probe of order 37a, D-1.
 #:

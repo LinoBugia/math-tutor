@@ -884,7 +884,13 @@
   // like a model run that cost nothing.
   const HAND_MAINTAINED = "hand_maintained_no_run";
   const HAND_MAINTAINED_TEXT = "handgepflegt, kein Lauf";
-  const ORIGIN_LABEL = { curated: "kuratiert", reconsult: "Modellrevision", solver: "Modelllösung" };
+  const ORIGIN_LABEL = {
+    curated: "kuratiert", reconsult: "Modellrevision", solver: "Modelllösung", agent: "Oracle-Agent",
+  };
+  // Order W1-02: a version the oracle sub-agent saved. Its run took place on the
+  // agent platform — there is no run in this host to point at.
+  const SAVED_BY_AGENT = "saved_by_agent_no_run";
+  const SAVED_BY_AGENT_TEXT = "saved by the oracle sub-agent, no run in this host";
   // Order 54 §1: a sheet that came in as Markdown — module A never read a file.
   const FROM_MARKDOWN = "from_markdown_no_run";
   const FROM_MARKDOWN_TEXT = "aus Markdown angelegt, kein Lauf";
@@ -893,12 +899,14 @@
 
   function costCell(costs, costNote) {
     if (costNote === FROM_MARKDOWN) return FROM_MARKDOWN_TEXT;
+    if (costNote === SAVED_BY_AGENT) return SAVED_BY_AGENT_TEXT;
     return costNote === HAND_MAINTAINED ? HAND_MAINTAINED_TEXT : tokens(costs);
   }
 
   function versionLabel(version) {
     const label = (ORIGIN_LABEL[version.origin] || version.origin) + " (v" + version.version + ")";
     if (version.run === HAND_MAINTAINED) return el("span", { class: "kuratiert" }, label);
+    if (version.run === SAVED_BY_AGENT) return el("span", {}, label + " — " + SAVED_BY_AGENT_TEXT);
     if (version.run === "run" && version.requestId) {
       return el("span", {}, label + " ← ",
         jump("suche/" + encodeURIComponent(version.requestId), version.requestId));

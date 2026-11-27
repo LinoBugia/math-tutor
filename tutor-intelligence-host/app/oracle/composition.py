@@ -45,6 +45,7 @@ from app.oracle.cost_guard import Nutzerdeckel
 from app.oracle.provider import NotConfiguredOracleProvider, OracleProvider
 from app.oracle.provider_runner import ProviderGateway
 from app.oracle.rueckfrage import RueckfrageModul
+from app.oracle.save_solution import AgentSaves
 from app.oracle.solver import LoesungsModul
 from app.oracle.unpaid import UNPAID_REASONS
 from app.oracle.zeitschichten import Zeitstaffel, zeitstaffel_aus_konfiguration
@@ -91,6 +92,9 @@ class OracleModule:
     staffel: Zeitstaffel
     #: Fuer Zeilen, die **je Anfrage** gelesen werden (Grundsatz K: ohne Cache).
     konfiguration: Konfiguration
+    #: The write path of the oracle sub-agent: `POST /save-solution` and the
+    #: class list of `GET /symbol-classes` (order W1-02).
+    saves: AgentSaves
 
     def liste(self) -> AufgabenListe:
         """Die vorhandenen Aufgaben, die juengste zuerst — Auftrag 37 §2.
@@ -317,6 +321,19 @@ def build_oracle_module(
         # outside `off|on` ends the request loudly instead of reading as "off".
         may_revise_curated=lambda: konfiguration.auswahl("reconsult.revise_curated") == "on",
     )
+    saves = AgentSaves(
+        inhalte=inhalte,
+        stammdaten=Symbolstammdaten(datenbank, konfiguration=konfiguration),
+        ids=id_factory,
+        clock=uhr,
+        # The class block module B gets, in the language module B asks for:
+        # `GET /symbol-classes` hands the oracle exactly that list.
+        sprache=KLASSENBLOCK_SPRACHE,
+        # The row module C reads, read the same way and at the same moment: when
+        # a curated version is in effect and a save would write over it. The
+        # check itself stands in the write path (`Inhalte.save_agent_version`).
+        may_revise_curated=lambda: konfiguration.auswahl("reconsult.revise_curated") == "on",
+    )
     return OracleModule(
         aufgaben=aufgaben,
         loesungen=loesungen,
@@ -326,6 +343,7 @@ def build_oracle_module(
         inhalte=inhalte,
         staffel=staffel,
         konfiguration=konfiguration,
+        saves=saves,
     )
 
 

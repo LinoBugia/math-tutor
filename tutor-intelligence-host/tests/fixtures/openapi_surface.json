@@ -9,6 +9,7 @@
     "ModuleState",
     "ReadyResponse",
     "Reconsultanfrage",
+    "SaveSolutionRequest",
     "SpeechRequest"
   ],
   "openapi": "3.1.0",
@@ -21,11 +22,13 @@
     "GET /get-solution/{subexerciseId}",
     "GET /health/live",
     "GET /health/ready",
+    "GET /symbol-classes",
     "POST /api/exercises",
     "POST /api/exercises/markdown",
     "POST /api/subexercises/{subexerciseId}/prepare",
     "POST /api/tutor/tts",
-    "POST /reconsult"
+    "POST /reconsult",
+    "POST /save-solution"
   ],
   "vertragsschemata": {
     "ErrorBody": {

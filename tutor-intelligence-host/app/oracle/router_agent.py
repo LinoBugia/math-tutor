@@ -1,9 +1,15 @@
-"""**Agent-Realm.** Die zwei Routen, die der ElevenLabs-Server aufruft.
+"""**Agent-Realm.** Die Routen, die der ElevenLabs-Server aufruft.
 
 ```text
 GET  /get-solution/{subexerciseId}   Modul B   Loesung liefern (Regel Z)
 POST /reconsult                      Modul C   Rueckfrage, mit Schreibrecht
+GET  /symbol-classes                 Oracle    Klassenliste fuer den Oracle-Subagenten
+POST /save-solution                  Oracle    Loesung des Oracle-Subagenten ablegen
 ```
+
+The last two came with order W1-02: the oracle runs as a sub-agent on the agent
+platform and hands its solution back through this host
+(`app/oracle/save_solution.py`).
 
 **Dies ist die einzige Stelle des Hosts, an der Loesungsinhalt die HTTP-Grenze
 ueberschreitet.** Invariante S sagt: `solution_md` erreicht den Browser nie.
@@ -80,6 +86,7 @@ from app.core.logging import get_logger
 from app.oracle.composition import get_oracle_module
 from app.oracle.http import antwort
 from app.oracle.rueckfrage import Reconsultanfrage, Reconsultantwort
+from app.oracle.save_solution import SaveSolutionRequest, SaveSolutionResponse, SymbolClassList
 from app.oracle.solver import Loesungsantwort, Loesungsstand
 
 logger = get_logger("tih.oracle")
@@ -89,6 +96,10 @@ router = APIRouter(tags=["oracle-agent"])
 #: Routen des Agent-Realms.
 ORACLE_SOLUTION_PATH = "/get-solution/{subexerciseId}"
 ORACLE_RECONSULT_PATH = "/reconsult"
+#: Since order W1-02: the oracle sub-agent saves its solution, and reads the
+#: class list it names the solution's classes from.
+ORACLE_SAVE_SOLUTION_PATH = "/save-solution"
+ORACLE_SYMBOL_CLASSES_PATH = "/symbol-classes"
 
 
 class AgentRealmError(RuntimeError):
@@ -283,6 +294,43 @@ async def reconsult(request: Request, payload: Reconsultanfrage) -> Response:
     return antwort(ergebnis.model_dump(mode="json", by_alias=True, exclude_none=True))
 
 
+@router.get(
+    ORACLE_SYMBOL_CLASSES_PATH,
+    summary="Lists the symbol classes the oracle may name, one line per class.",
+)
+async def symbol_classes(request: Request) -> Response:
+    """The class list of the oracle sub-agent (order W1-02).
+
+    The same classes, labels, language and order module B gets in its class
+    block — read from the master data at every call, so a change to the catalog
+    reaches the oracle without a change to its prompt. One flat field, so the
+    platform can assign it to a dynamic variable.
+    """
+    modul = get_oracle_module(request.app)
+    return antwort(modul.saves.symbol_classes().model_dump(mode="json", by_alias=True))
+
+
+@router.post(
+    ORACLE_SAVE_SOLUTION_PATH,
+    summary="Saves the oracle's solution as a new version, unless a curated one stays.",
+    responses=error_responses(ErrorCode.VALIDATION_FAILED, ErrorCode.NOT_FOUND),
+)
+async def save_solution(request: Request, payload: SaveSolutionRequest) -> Response:
+    """The oracle sub-agent hands its solution back (order W1-02).
+
+    `saved` when the solution stands as a version — also for a repeated request
+    —, `kept` when a curated version is in effect and stays. Which solution
+    holds is decided in the write path (`Inhalte.save_agent_version`), not here.
+
+    The refusals are the ones of every agent route: `404` for an unknown
+    subexercise, `422` for a body outside the contract. The answer never
+    carries a word of the solution.
+    """
+    modul = get_oracle_module(request.app)
+    ergebnis = modul.saves.save(payload)
+    return antwort(ergebnis.model_dump(mode="json", by_alias=True))
+
+
 #: **Welches Antwortmodell zu welcher Route dieses Realms gehoert** (Auftrag 31 §5).
 #:
 #: Dieselbe Bauform wie `ANTWORTMODELLE` in `app/oracle/router_client.py`, und
@@ -301,7 +349,12 @@ async def reconsult(request: Request, payload: Reconsultanfrage) -> Response:
 #: gehoert. Dass **jede** Route dieses Routers hier steht, ist Teil der Pruefung
 #: — sonst pruefte sie genau die Modelle, die jemand einmal von Hand eingetragen
 #: hat, und wuechse nicht mit dem, was sie prueft.
-ANTWORTMODELLE: dict[str, type[Loesungsantwort | Reconsultantwort]] = {
+ANTWORTMODELLE: dict[
+    str,
+    type[Loesungsantwort | Reconsultantwort | SaveSolutionResponse | SymbolClassList],
+] = {
     ORACLE_SOLUTION_PATH: Loesungsantwort,
     ORACLE_RECONSULT_PATH: Reconsultantwort,
+    ORACLE_SAVE_SOLUTION_PATH: SaveSolutionResponse,
+    ORACLE_SYMBOL_CLASSES_PATH: SymbolClassList,
 }

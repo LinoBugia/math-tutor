@@ -59,7 +59,12 @@ from app.aussen import (
     pruefe_realmgrenze,
     routeneintraege,
 )
-from app.oracle.router_agent import ORACLE_RECONSULT_PATH, ORACLE_SOLUTION_PATH
+from app.oracle.router_agent import (
+    ORACLE_RECONSULT_PATH,
+    ORACLE_SAVE_SOLUTION_PATH,
+    ORACLE_SOLUTION_PATH,
+    ORACLE_SYMBOL_CLASSES_PATH,
+)
 from app.oracle.router_client import EXERCISE_PATH, UPLOAD_EXERCISE_PATH
 from tests.baum import BAUM, python_dateien
 from tests.conftest import agent_headers, run_lifespan
@@ -222,7 +227,13 @@ class TestPositivGenauDerAgentRealm:
         }
 
         assert aus_dem_host == aus_dem_test
-        assert aus_dem_host == {ORACLE_SOLUTION_PATH, ORACLE_RECONSULT_PATH}
+        # Since order W1-02 four: the oracle sub-agent's way back joined.
+        assert aus_dem_host == {
+            ORACLE_SOLUTION_PATH,
+            ORACLE_RECONSULT_PATH,
+            ORACLE_SAVE_SOLUTION_PATH,
+            ORACLE_SYMBOL_CLASSES_PATH,
+        }
 
     async def test_jede_agent_route_antwortet_von_aussen_mit_secret(
         self, aussen_client: httpx.AsyncClient

@@ -470,13 +470,28 @@ class TestNotThereFromTheOtherDoors:
                 )
                 assert comparable(answer) == comparable(nowhere), path
 
-    async def test_the_outer_way_still_offers_exactly_the_two_agent_routes(
+    async def test_the_outer_way_still_offers_exactly_the_agent_routes(
         self, built: Any
     ) -> None:
-        """No line of order 43 widens what the open net reaches."""
-        from app.oracle.router_agent import ORACLE_RECONSULT_PATH, ORACLE_SOLUTION_PATH
+        """No line of order 43 widens what the open net reaches.
 
-        assert aussen_erreichbare_pfade(built) == {ORACLE_SOLUTION_PATH, ORACLE_RECONSULT_PATH}
+        Since order W1-02 the agent routes are four: the oracle sub-agent's way
+        back (`/save-solution`, `/symbol-classes`) joined them — agent realm,
+        behind the secret, and nothing of the admin realm with them.
+        """
+        from app.oracle.router_agent import (
+            ORACLE_RECONSULT_PATH,
+            ORACLE_SAVE_SOLUTION_PATH,
+            ORACLE_SOLUTION_PATH,
+            ORACLE_SYMBOL_CLASSES_PATH,
+        )
+
+        assert aussen_erreichbare_pfade(built) == {
+            ORACLE_SOLUTION_PATH,
+            ORACLE_RECONSULT_PATH,
+            ORACLE_SAVE_SOLUTION_PATH,
+            ORACLE_SYMBOL_CLASSES_PATH,
+        }
 
     async def test_the_mark_is_an_object_a_caller_cannot_send(self, built: Any) -> None:
         """A header or a query parameter named like the mark opens nothing."""

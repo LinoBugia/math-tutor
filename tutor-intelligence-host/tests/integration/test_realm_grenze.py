@@ -39,7 +39,12 @@ import httpx
 import pytest
 
 from app.core.middleware import AGENT_SECRET_HEADER
-from app.oracle.router_agent import ORACLE_RECONSULT_PATH, ORACLE_SOLUTION_PATH
+from app.oracle.router_agent import (
+    ORACLE_RECONSULT_PATH,
+    ORACLE_SAVE_SOLUTION_PATH,
+    ORACLE_SOLUTION_PATH,
+    ORACLE_SYMBOL_CLASSES_PATH,
+)
 from app.oracle.router_client import EXERCISE_PATH, UPLOAD_EXERCISE_PATH
 from tests.baum import BAUM, python_dateien
 from tests.conftest import TEST_AGENT_SECRET, agent_headers, make_png, run_lifespan
@@ -255,15 +260,22 @@ class TestKeinCorsImAgentRealm:
         aus_dem_router = {getattr(route, "path", "") for route in agent_router.routes}
 
         assert app.state.agent_realm_paths == aus_dem_router
+        # Since order W1-02 four: the oracle sub-agent saves its solution and
+        # reads the class list — two more paths to enter in the agent
+        # platform's tools, which is why they are spelled out here as well.
         assert app.state.agent_realm_paths == {
             "/get-solution/{subexerciseId}",
             "/reconsult",
+            "/save-solution",
+            "/symbol-classes",
         }
         # Und die Konstanten sagen dasselbe: Ohne diese zwei Zeilen wäre der
         # Test über die Zeichenketten von den Namen entkoppelt, mit denen die
         # übrigen Tests dieser Datei arbeiten.
         assert ORACLE_SOLUTION_PATH == "/get-solution/{subexerciseId}"
         assert ORACLE_RECONSULT_PATH == "/reconsult"
+        assert ORACLE_SAVE_SOLUTION_PATH == "/save-solution"
+        assert ORACLE_SYMBOL_CLASSES_PATH == "/symbol-classes"
 
     @pytest.mark.parametrize("pfad", [UPLOAD_EXERCISE_PATH, EXERCISE_PATH])
     def test_keine_client_route_liegt_in_der_geschuetzten_liste(
@@ -547,7 +559,12 @@ PARAMETERWERT = TEILAUFGABE
 #:
 #: Ohne die Schranke waere jede Zusicherung darunter still gruen, sobald der
 #: Routenabstieg nichts mehr findet (`tests/routen.py`).
-MINDESTENS_AGENT_ROUTEN = 2
+#:
+#: **Since order W1-02: four.** Two agent routes **came**, they did not move:
+#: `POST /save-solution` and `GET /symbol-classes`, the oracle sub-agent's way
+#: back. The rule above holds as written — the number
+#: rises when a route joins.
+MINDESTENS_AGENT_ROUTEN = 4
 
 #: Methoden, die eine eigene Anfrage wert sind.
 #:
@@ -612,10 +629,12 @@ class TestJedeAgentRouteVerlangtDasSecret:
         Zwei ist der Bestand aus Redesign §9 — `get-solution` und `reconsult` —,
         und er hat sich mit Auftrag 30 nicht geaendert: Die zweite Route ist
         umgezogen, nicht dazugekommen (siehe `MINDESTENS_AGENT_ROUTEN`).
+
+        **Four since order W1-02** — `save-solution` and `symbol-classes` joined.
         """
         gefunden = anzufahrende_agent_routen(agent_client.app)  # type: ignore[attr-defined]
 
-        assert len(gefunden) >= 2, f"nur {gefunden} gefunden"
+        assert len(gefunden) >= MINDESTENS_AGENT_ROUTEN, f"nur {gefunden} gefunden"
 
     async def test_jede_agent_route_ohne_secret_endet_in_404(
         self, agent_client: httpx.AsyncClient, geloeste_teilaufgabe: str

@@ -116,9 +116,12 @@ class TestStep5IsAdditive:
         # `exercises.origin`, which every sheet of step 4 reads as `upload`.
         # Order 49 added step 10: a subexercise that was there before it names
         # symbol classes of the first vocabulary, and the step says so (`1`).
+        # Order W1-02 added step 12: `solutions` is rebuilt again and gains the
+        # sub-conversation of an agent save — `NULL` for every row of step 4.
         added = {
             "exercises": {"curated": 0, "origin": "upload"},
             "subexercises": {"symbol_classes_locked": 0, "symbol_class_vocabulary": 1},
+            "solutions": {"sub_conversation_id": None},
         }
         for table in ("exercises", "subexercises", "solutions"):
             new_columns = added.get(table, {})

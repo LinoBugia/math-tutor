@@ -69,9 +69,15 @@ ANCHORS_AT_LEAST = 4
 #: which reads `1` for every row that was there — its class list is written in
 #: the first vocabulary. The step also adds five tables of the symbol catalog;
 #: `assert_nothing_was_lost()` holds them to "created by a later step, and empty".
+#:
+#: **And since order W1-02 what step 12 adds**: `solutions.sub_conversation_id`,
+#: which reads `NULL` for every row that was there — none of them was saved by
+#: the oracle sub-agent. Step 12 rebuilds `solutions` a second time, so the
+#: anchors of `runs` cross two rebuilds in this proof.
 NEW_COLUMNS = {
     "exercises": {"curated": 0, "origin": "upload"},
     "subexercises": {"symbol_classes_locked": 0, "symbol_class_vocabulary": 1},
+    "solutions": {"sub_conversation_id": None},
 }
 
 NOW = "2026-09-20T10:00:00+00:00"
@@ -236,7 +242,7 @@ def test_the_ground_sets_of_this_file_are_not_empty() -> None:
     assert len(RUNS) == 6
     assert len([run for run in RUNS if run[3] is not None]) >= ANCHORS_AT_LEAST
     assert {solution[5] for solution in SOLUTIONS} == {"solver", "reconsult"}
-    assert len(NEW_COLUMNS) == 2
+    assert len(NEW_COLUMNS) == 3
 
 
 def _insert(datenbank: Datenbank, table: str, columns: str, rows: tuple[tuple[Any, ...], ...]):
@@ -540,21 +546,41 @@ class TestARebuildHasToBeDeclared:
                 assert step.rebuilds_referenced_table, step.version
             migriere(leere_datenbank, migrationen=MIGRATIONEN[: index + 1])
 
-        assert rebuilding == [7]
+        # Step 12 (order W1-02) rebuilds `solutions` once more, for the fourth
+        # origin — and declares it, like step 7.
+        assert rebuilding == [7, 12]
         # Steps 2 and 10 drop the two symbol tables; nothing points at them when
         # they do — the tables that point at them are created by step 10 itself.
-        assert dropping == [2, 7, 10]
-        assert [step.version for step in MIGRATIONEN if step.rebuilds_referenced_table] == [7]
+        assert dropping == [2, 7, 10, 12]
+        assert [step.version for step in MIGRATIONEN if step.rebuilds_referenced_table] == [
+            7,
+            12,
+        ]
 
 
 # --- Criterion 5: the CHECK holds, in both directions -------------------------------------------
 
 
-def insert_solution(datenbank: Datenbank, solution_id: str, version: int, origin: str) -> None:
+def insert_solution(
+    datenbank: Datenbank,
+    solution_id: str,
+    version: int,
+    origin: str,
+    sub_conversation_id: str | None = None,
+) -> None:
+    """One row by hand. `sub_conversation_id` only where given: the column comes
+    with step 12, and the rows of the steps before it cannot name it."""
+    if sub_conversation_id is None:
+        datenbank.ausfuehren(
+            "INSERT INTO solutions (id, subexercise_id, version, solution_md, origin, created_at) "
+            "VALUES (?, 'sub_2', ?, 'typed by hand', ?, ?)",
+            (solution_id, version, origin, NOW),
+        )
+        return
     datenbank.ausfuehren(
-        "INSERT INTO solutions (id, subexercise_id, version, solution_md, origin, created_at) "
-        "VALUES (?, 'sub_2', ?, 'typed by hand', ?, ?)",
-        (solution_id, version, origin, NOW),
+        "INSERT INTO solutions (id, subexercise_id, version, solution_md, origin, created_at, "
+        "sub_conversation_id) VALUES (?, 'sub_2', ?, 'typed by hand', ?, ?, ?)",
+        (solution_id, version, origin, NOW, sub_conversation_id),
     )
 
 
@@ -582,14 +608,18 @@ class TestTheCheckHolds:
         """
         migriere(at_step_6)
         accepted = []
-        for version, origin in enumerate((*HERKUENFTE, "fourth"), start=10):
+        for version, origin in enumerate((*HERKUENFTE, "fifth"), start=10):
+            # Since step 12 an `agent` row carries its sub-conversation, and no
+            # other row does: the second `CHECK` of that step. Each value is
+            # offered the way its writer would offer it.
+            conversation = "invk_probe" if origin == "agent" else None
             try:
-                insert_solution(at_step_6, f"sol_{version}", version, origin)
+                insert_solution(at_step_6, f"sol_{version}", version, origin, conversation)
             except sqlite3.IntegrityError:
                 continue
             accepted.append(origin)
 
-        assert tuple(accepted) == HERKUENFTE and len(HERKUENFTE) == 3
+        assert tuple(accepted) == HERKUENFTE and len(HERKUENFTE) == 4
 
     def test_the_two_new_columns_take_zero_and_one_only(self, at_step_6: Datenbank) -> None:
         migriere(at_step_6)

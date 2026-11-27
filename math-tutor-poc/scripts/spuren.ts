@@ -171,12 +171,16 @@ const VERTRAGSMODULE = [
   "app/oracle/aufgabe/contracts.py",
   "app/oracle/solver/contracts.py",
   "app/oracle/rueckfrage/contracts.py",
+  // Since order W1-02: the oracle sub-agent's way back (`POST /save-solution`,
+  // `GET /symbol-classes`) — request, answers and the write path in one file.
+  "app/oracle/save_solution.py",
 ];
 
 /** Die Antwortvertraege des Agent-Realms — fuer die zweite Richtung. */
 const AGENT_VERTRAGSMODULE = [
   "app/oracle/solver/contracts.py",
   "app/oracle/rueckfrage/contracts.py",
+  "app/oracle/save_solution.py",
 ];
 
 /**
@@ -211,8 +215,9 @@ const MIN_PFADE = 3;
 /**
  * Floors for the response models read from `ANTWORTMODELLE`, per realm.
  *
- * Today two agent models (`Loesungsantwort`, `Reconsultantwort`) and three
- * client models (`AufgabeAnsicht`, `AufgabenListe`, and since order 43
+ * Today four agent models (`Loesungsantwort`, `Reconsultantwort`, and since
+ * order W1-02 `SaveSolutionResponse`, `SymbolClassList`) and three client
+ * models (`AufgabeAnsicht`, `AufgabenListe`, and since order 43
  * `InstanceView`). Below that, the reading of the tables failed — and the
  * UNREAD bound above would hold over nothing.
  */
@@ -338,6 +343,60 @@ export const SPUREN: readonly Spur[] = [
     beleg: "/reconsult",
     gestalt: "pfad",
     art: "aktuell",
+  },
+  // --- Since order W1-02: the oracle sub-agent's way back --------------------
+  //
+  // Two agent routes and the two field names only the agent realm has. The
+  // second direction below would report the paths as NOT COVERED without these
+  // entries; the field names carry no solution stem, so nothing here would
+  // notice them — they are listed because a client that named them would be
+  // talking to the agent realm, and nothing in the browser has any business
+  // there. `solutionMd` (the body of `save-solution`) is covered above, and
+  // `symbolClasses` is not listed: the client realm names it too, the palette of
+  // a subexercise (`TeilaufgabeAnsicht.symbol_classes`).
+  {
+    name: "POST /save-solution (the oracle saves its solution, order W1-02)",
+    muster: /\/save-solution/,
+    beleg: "/save-solution",
+    gestalt: "pfad",
+    art: "aktuell",
+  },
+  {
+    name: "GET /symbol-classes (the oracle's class list, order W1-02)",
+    muster: /\/symbol-classes/,
+    beleg: "/symbol-classes",
+    gestalt: "pfad",
+    art: "aktuell",
+  },
+  {
+    name: "sub_conversation_id (the saving sub-conversation, agent realm only)",
+    muster: /sub_conversation_id/,
+    beleg: "sub_conversation_id",
+    gestalt: "feld",
+    art: "aktuell",
+  },
+  {
+    name: "subConversationId (the same field on the wire)",
+    muster: /subConversationId/,
+    beleg: "subConversationId",
+    gestalt: "feld",
+    art: "schreibweise",
+    aus: "sub_conversation_id",
+  },
+  {
+    name: "symbol_classes_md (the class list for the oracle, agent realm only)",
+    muster: /symbol_classes_md/,
+    beleg: "symbol_classes_md",
+    gestalt: "feld",
+    art: "aktuell",
+  },
+  {
+    name: "symbolClassesMd (the same field on the wire)",
+    muster: /symbolClassesMd/,
+    beleg: "symbolClassesMd",
+    gestalt: "feld",
+    art: "schreibweise",
+    aus: "symbol_classes_md",
   },
 ];
 

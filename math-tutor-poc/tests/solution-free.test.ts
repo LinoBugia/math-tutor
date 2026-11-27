@@ -790,6 +790,48 @@ test("ein Geisterbegriff macht die Pruefung rot", () => {
 });
 
 /**
+ * **Order W1-02 — the oracle sub-agent's way back is a trace.**
+ *
+ * The host gained two agent routes, `POST /save-solution` and
+ * `GET /symbol-classes`, and two field names only the agent realm has. A client
+ * that named any of them would be talking to the agent realm. They are traces,
+ * read from the host's contract like every other one, and the second direction
+ * reports a route the list does not cover — shown below on a copy of the list.
+ */
+test("the oracle's way back is a trace the client never names — order W1-02", () => {
+  const lese = liesVertrag();
+  const belege = SPUREN.map((spur) => spur.beleg);
+  const neu = [
+    "/save-solution",
+    "/symbol-classes",
+    "sub_conversation_id",
+    "subConversationId",
+    "symbol_classes_md",
+    "symbolClassesMd",
+  ];
+  for (const name of neu) {
+    assert.ok(belege.includes(name), `${name} is not a trace`);
+  }
+  assert.ok(lese.agentPfade.has("/save-solution"), [...lese.agentPfade].join(", "));
+  assert.ok(lese.agentPfade.has("/symbol-classes"), [...lese.agentPfade].join(", "));
+  for (const feld of ["sub_conversation_id", "symbol_classes_md"]) {
+    assert.ok(lese.agentFeldnamen.has(feld), `${feld} is not read from the agent contracts`);
+    // Agent realm only: no client-realm contract declares it.
+    assert.ok(!lese.clientFeldnamen.has(feld), `${feld} is a client-realm field`);
+  }
+  for (const pfad of ["/save-solution", "/symbol-classes"]) {
+    const luecke = pruefeSpuren(
+      SPUREN.filter((spur) => spur.beleg !== pfad),
+      lese,
+    );
+    assert.ok(
+      luecke.meldungen.some((meldung) => meldung.startsWith("NICHT GEDECKT") && meldung.includes(pfad)),
+      luecke.meldungen.join("\n"),
+    );
+  }
+});
+
+/**
  * **Order 37a, E-1 — the list also reads the client realm's responses.**
  *
  * REVIEW-37 P7c put `solution_hint` into the exercise list and let the client
@@ -852,9 +894,16 @@ test("the reader covers the fields of the new response — and of every client r
       "TutorToken",
     ],
   );
+  /*
+   * **Two more agent models, entered — order W1-02.** The oracle sub-agent saves
+   * its solution (`SaveSolutionResponse`: id and status) and reads the class
+   * list (`SymbolClassList`: one string of class ids and labels). Both live in
+   * `app/oracle/save_solution.py`, which the contract reader now reads; their
+   * paths and agent-only field names are traces in `scripts/spuren.ts`.
+   */
   assert.deepEqual(
     [...lese.antwortmodelle.agent.keys()].sort(),
-    ["Loesungsantwort", "Reconsultantwort"],
+    ["Loesungsantwort", "Reconsultantwort", "SaveSolutionResponse", "SymbolClassList"],
   );
 });
 

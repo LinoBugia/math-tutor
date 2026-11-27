@@ -155,20 +155,32 @@ def assert_exactly_the_curated_marks_went(
 #: vocabulary.
 ADDED_AFTER_STEP_9 = {"symbol_class_vocabulary": 1}
 
+#: What the steps behind step 9 add to a row of `solutions`. Order W1-02, step
+#: 12: the sub-conversation of an agent save — none of these rows is one.
+ADDED_TO_SOLUTIONS_AFTER_STEP_9 = {"sub_conversation_id": None}
+
 
 def as_step_9_left_it(
     before: dict[str, list[dict[str, Any]]], after: dict[str, list[dict[str, Any]]]
 ) -> dict[str, list[dict[str, Any]]]:
     """`after` without what later steps added — each removal asserted, none silent."""
     assert len(ADDED_AFTER_STEP_9) == 1
+    assert len(ADDED_TO_SOLUTIONS_AFTER_STEP_9) == 1
     came = set(after) - set(before)
     assert all(after[table] == [] for table in came), sorted(came)
     for row in after["subexercises"]:
         assert {name: row[name] for name in ADDED_AFTER_STEP_9} == ADDED_AFTER_STEP_9, row["id"]
+    for row in after["solutions"]:
+        added = {name: row[name] for name in ADDED_TO_SOLUTIONS_AFTER_STEP_9}
+        assert added == ADDED_TO_SOLUTIONS_AFTER_STEP_9, row["id"]
     reduced = {table: rows for table, rows in after.items() if table not in came}
     reduced["subexercises"] = [
         {name: value for name, value in row.items() if name not in ADDED_AFTER_STEP_9}
         for row in after["subexercises"]
+    ]
+    reduced["solutions"] = [
+        {name: value for name, value in row.items() if name not in ADDED_TO_SOLUTIONS_AFTER_STEP_9}
+        for row in after["solutions"]
     ]
     return reduced
 

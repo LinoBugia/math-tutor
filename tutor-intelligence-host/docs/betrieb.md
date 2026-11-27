@@ -3,7 +3,8 @@
 **Für wen:** Lino, an seinem Rechner, vor dem ersten echten Providerlauf.
 **Was am Ende steht:** ein Host, den die ElevenLabs-Infrastruktur server-zu-server
 erreicht, mit gesetztem Kostendeckel, mit nachgewiesener Realm-Grenze — und mit
-genau **zwei** Routen im offenen Netz.
+genau den Routen des Agent-Realms im offenen Netz (seit Auftrag W1-02 **vier**,
+§13), alle nur mit Secret.
 
 Diese Datei ist von oben nach unten abzuarbeiten. Jeder Schritt nennt den Befehl
 und die Ausgabe, die man erwarten darf. Was hier an Namen steht — Variablen,
@@ -14,8 +15,8 @@ Datei, den es nicht gibt.
 > **Die eine Regel, die alles trägt.**
 > Nach außen ist **genau der Agent-Realm** erreichbar. Der Client-Realm ist von
 > außen nicht ungeschützt, sondern **nicht vorhanden**. Der Browser spricht mit
-> `127.0.0.1`, der Tunnel mit einem zweiten Port, an dem nur zwei Routen
-> antworten.
+> `127.0.0.1`, der Tunnel mit einem zweiten Port, an dem nur die Agent-Routen
+> antworten (seit Auftrag W1-02 vier, §13).
 >
 > Der Grund: `POST /api/exercises` startet einen Vision-Lauf. Er kostet Geld und
 > verlangt keinen Nachweis, wer ruft — auf `127.0.0.1` richtig und harmlos,
@@ -463,7 +464,7 @@ Eine App, eine Datenbank, ein Kostendeckel, ein Ratengrenzenzähler. In der
 Startzeile steht, was der äußere Weg anbietet:
 
 ```text
-aussenweg 127.0.0.1:8081 bietet /get-solution/{subexerciseId}, /reconsult an
+aussenweg 127.0.0.1:8081 bietet /get-solution/{subexerciseId}, /reconsult, /save-solution, /symbol-classes an
 ```
 
 Die Ports dürfen nicht gleich sein; der Start bricht sonst ab. Ohne
@@ -615,9 +616,9 @@ dieser Reihenfolge, gegen die **neue** Adresse:
    wichtigere: Jede Zeile `404`, auch mit gültigem Secret. Steht dort bei
    `/api/exercises` etwas anderes, zeigt die neue Adresse auf den falschen Port.
    **Hier abbrechen**, die Adresse umstellen, von vorn.
-3. **Schritt 4.3 noch einmal** — beide Agent-Routen `200` mit Secret, `404`
+3. **Schritt 4.3 noch einmal** — die Agent-Routen antworten mit Secret, `404`
    ohne. Dabei die Antwortzeit messen (Bedingung 4).
-4. **Schritt 5:** die zwei Werkzeug-URLs in ElevenLabs auf die neue Adresse
+4. **Schritt 5:** die Werkzeug-URLs in ElevenLabs auf die neue Adresse
    ändern — **einmal**, danach nicht mehr.
 5. **Schritt 6** vor dem nächsten bezahlten Lauf, wie immer.
 
@@ -628,12 +629,12 @@ first red stage ends the list, and nothing after it is sent (§9.5).
 
 **Ein Satz zur Schlüsselhygiene.** Eine feste Adresse ist dauerhaft im Netz
 auffindbar. An der Sicherheit ändert sie nichts — von außen antworten genau
-zwei Routen, beide nur mit Secret —, aber sie macht ein **schwaches** Secret
+die Agent-Routen, alle nur mit Secret —, aber sie macht ein **schwaches** Secret
 dauerhaft angreifbar statt nur bis zum nächsten Neustart. Das Secret aus
 Schritt 2 hat 43 Zeichen aus `secrets.token_urlsafe(32)`; mit einer festen
 Adresse ist ein kürzeres oder von Hand ausgedachtes keine Option mehr.
 
-### 4.3 Nachweis 1 (positiv): die zwei Agent-Routen antworten
+### 4.3 Nachweis 1 (positiv): die Agent-Routen antworten
 
 **Zuerst braucht dieser Nachweis eine Teilaufgabenkennung — und vor dem ersten
 bezahlten Lauf gibt es keine.** `init` legt keine an, ein Upload von außen geht
@@ -690,6 +691,26 @@ Lauf**. Wer 4.3 nach dem Umschalten aus Schritt 6 wiederholt (4.2.3 verlangt
 das), bezahlt diesen einen Lauf. Kostenlos antwortet `/reconsult` mit
 `no_solution` nur auf einer Teilaufgabe **ohne** Lösung oder mit einer
 Unklarheit.
+
+**Seit Auftrag W1-02 die zwei Routen des Oracle-Subagenten** (§13) — beide
+kostenlos, und die zweite schreibt dabei nichts:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' \
+  -H "X-Oracle-Agent-Secret: $SECRET" \
+  "$OEFFENTLICH/symbol-classes"
+
+curl -s -o /dev/null -w '%{http_code}\n' \
+  -X POST -H 'content-type: application/json' \
+  -H "X-Oracle-Agent-Secret: $SECRET" \
+  -d '{}' \
+  "$OEFFENTLICH/save-solution"
+```
+
+Erwartet: **`200`**, dann **`422`**. Die `422` ist hier der Nachweis: Die Anfrage
+ist am Secret vorbei bis zur Route gekommen, und ihr leerer Körper verletzt den
+Vertrag — gespeichert wird nichts. Eine echte Speicherung legte auf der
+Beispielaufgabe eine neue, geltende Fassung ab; das gehört zu §13.2, nicht hierher.
 
 **Und ohne Secret dieselbe Route:**
 
@@ -803,6 +824,11 @@ vorangestelltes `Bearer ` im Wert wird toleriert.
 Eine erneute Frage nach einem `failed` startet einen **neuen, bezahlten** Lauf.
 `pending` ist der Gegenfall: Dort dockt die Wiederholung an denselben Lauf an und
 kostet nichts — nach `retryAfterSeconds` erneut fragen ist dort richtig.
+
+**Seit Auftrag W1-02 zwei weitere Werkzeuge für den Oracle-Subagenten:**
+`GET $OEFFENTLICH/symbol-classes` (die Klassenliste) und
+`POST $OEFFENTLICH/save-solution` (die Lösung ablegen), mit demselben Header.
+Körper, Antworten und Regeln stehen in §13.
 
 ## 6. Was man prüft, **bevor** man Geld ausgibt
 
@@ -1017,6 +1043,7 @@ sucht:
 | `internal_error` | a request ended in an exception the host did not expect; `reason` is the **type** of the exception, `path` the request. On `GET /get-solution/{subexerciseId}` the answer is then `200` with `failed` (since order 54c, see the top of this section); on every other route `500` |
 | `tutor_token` / `tutor_signed_url` | one line per call of `GET /api/tutor/token` — voice or text —: `reason` is `ok` or why not, with the duration. **Never** the token, the signed URL or the agent id |
 | `oracle_reconsult_ueberholt` | eine Revision wurde verworfen, weil ein anderer Lauf inzwischen geschrieben hat |
+| `oracle_save_solution` | eine Speicherung des Oracle-Subagenten (seit Auftrag W1-02, §13.4): Teilaufgabe, `sub_conversation_id`, Länge, `outcome`, Fassung, Zahl der Klassen — **nie der Text** |
 
 ### Die Konfiguration
 
@@ -2480,3 +2507,176 @@ does not say that the key may speak. If the read-aloud answers
 speak in ElevenLabs — in the settings of that API key; ElevenLabs' answer calls
 it `text_to_speech` — or enter a key that has it (§10.2); a key entered in the
 console applies at the next start.
+
+## 13. Der Rückweg des Oracle-Subagenten — `save-solution` und `symbol-classes` (Auftrag W1-02)
+
+**Warum:** Seit Welle 1 läuft der Oracle als Subagent auf der Agentenplattform
+(ElevenLabs). Er liest die Teilaufgabe aus einer gebundenen Variablen, löst sie
+und gibt die Lösung **über diesen Host** zurück. Der Host entscheidet, welche
+Lösung gilt, und merkt sich die ID des Untergesprächs; danach liefert
+`GET /get-solution/{subexerciseId}` die abgelegte Lösung mit `ready` aus, ohne
+einen Lauf zu starten. Dazu kommen zwei Routen im Agent-Realm — hinter demselben
+Secret und derselben Ratengrenze wie die beiden anderen, ohne CORS, auf dem
+äußeren Listener und von der Konsole aus nicht vorhanden:
+
+| Methode | Route | Zweck |
+|---|---|---|
+| `GET` | `/symbol-classes` | die Klassenliste, aus der der Oracle die Symbolklassen seiner Lösung wählt |
+| `POST` | `/save-solution` | die Lösung ablegen, samt der Symbolklassen, die sie braucht |
+
+Code: `app/oracle/save_solution.py` (Vertrag und Schreibweg),
+`Inhalte.save_agent_version()` in `app/storage/inhalte.py` (die Regel aus §13.3).
+
+### 13.1 Einmal, auf einer Datenbank von vor Auftrag W1-02
+
+```bash
+cp "$TIH_DB_PATH" "$TIH_DB_PATH.before-step-12"
+python -m tools.datenbank migrieren
+python -m tools.datenbank stand --strict
+```
+
+Erwartet, in dieser Reihenfolge (gemessen am 2026-11-27 auf einer
+Wegwerf-Datenbank mit Schema 11, Beispielaufgabe darin):
+
+```text
+  Migration 12: agent saves (order W1-02): solutions.origin accepts 'agent' and solutions.sub_conversation_id holds the id of the saving sub-conversation (table rebuilt)
+Schema 11 -> 12.
+Schemaversion        : 12 (Code erwartet 12)
+Konfiguration        : in Ordnung
+```
+
+**Bis dahin startet der Host nicht:** `stand --strict` meldet
+`Schemaversion        : 11 (Code erwartet 12)`, und `./start.sh` nennt
+`python -m tools.datenbank migrieren` als nächsten Befehl. Eine neue
+`config`-Zeile gibt es nicht; `konfiguration-anlegen` ist für diesen Schritt
+nicht nötig.
+
+**Was der Schritt tut — und was er stehen lässt:**
+
+- Er baut `solutions` neu, wie Schritt 7: Die Herkunft `agent` kommt zu
+  `solver`, `reconsult` und `curated` hinzu, und die neue Spalte
+  `sub_conversation_id` hält die ID des Untergesprächs. Ein `CHECK` bindet beide
+  aneinander: eine Fassung mit Herkunft `agent` trägt immer eine ID, jede andere
+  nie.
+- **Keine Zeile ändert sich.** Verglichen auf der Wegwerf-Datenbank, Kopie gegen
+  migrierte Datei, jede Zeile jeder der 15 Tabellen: gleich, bis auf die neue
+  Spalte, die bei jeder vorhandenen Fassung leer (`NULL`) ist.
+- `runs.solution_id` zeigt auf diese Tabelle. Der Schritt ist deshalb als Neubau
+  erklärt (`rebuilds_referenced_table`): Fremdschlüssel aus, Neubau in **einer**
+  Transaktion, `PRAGMA foreign_key_check` leer vor dem Commit, Fremdschlüssel
+  wieder an — dieselbe Falle und derselbe Schutz wie bei Schritt 7
+  (`docs/datenbank.md`). Ein Abbruch lässt die Datei auf Schema 11 stehen.
+- **Die Kopie zuerst**, wie bei jedem Schritt, der eine Tabelle neu baut.
+
+### 13.2 Die zwei Routen, auf `127.0.0.1` gefahren
+
+Gegen den äußeren Listener (Vorgabe `8081`), mit dem Secret aus der Umgebung und
+der Beispielaufgabe aus §4.3. **Kostenlos:** keine der beiden Routen startet
+einen Providerlauf.
+
+```bash
+curl -s -H "X-Oracle-Agent-Secret: $SECRET" \
+  "http://127.0.0.1:8081/symbol-classes"
+```
+
+Erwartet: `200` mit **einem** Feld, `symbolClassesMd` — je Klasse eine Zeile
+`<id>: <label>`, in derselben Sprache und Reihenfolge wie im Klassenblock von
+Modul B (Themen und Stufen, englische Bezeichnungen). Gemessen: 56 Zeilen, die
+erste `zahlen-und-rechenoperationen: Numbers and arithmetic operations`. Ein
+flaches Feld, damit die Plattform es einer Variablen zuweisen kann.
+
+```bash
+curl -s -X POST -H 'content-type: application/json' \
+  -H "X-Oracle-Agent-Secret: $SECRET" \
+  -d '{"subexerciseId":"'"$TEILAUFGABE"'","solutionMd":"**Final answer**\n\n$x = 2$","subConversationId":"invk_probe_1","symbolClasses":["groessen-und-einheiten"]}' \
+  "http://127.0.0.1:8081/save-solution"
+```
+
+Erwartet: `{"subexerciseId": "sub_beispiel", "status": "saved"}` — und danach
+liefert `GET /get-solution/{subexerciseId}` mit Secret `ready` und **genau diesen
+Text**. Derselbe Aufruf ein zweites Mal antwortet wieder `saved` und schreibt
+nichts. **Auf der Beispielaufgabe gilt danach die gespeicherte Fassung**, nicht
+mehr die des Werkzeugs; wer das nicht will, fährt diesen Schritt auf einer
+Wegwerf-Datenbank.
+
+Der Vertrag, Feld für Feld (der Körper ist flach, camelCase; ein unbekanntes
+Feld wird mit `422` abgewiesen):
+
+| Feld | Regel |
+|---|---|
+| `subexerciseId` | Pflicht; 1 bis 200 Zeichen, wie der Pfadparameter von `get-solution` |
+| `solutionMd` | Pflicht; weder leer noch nur Leerzeichen. Über 80 000 Zeichen wird sie gekürzt wie die Ausgabe von Modul B — mit sichtbarem Vermerk am Ende |
+| `subConversationId` | Pflicht; nur `A–Z a–z 0–9 _ -`, 1 bis 200 Zeichen (die Plattform vergibt `invk_…`) |
+| `symbolClasses` | wahlfrei; eine Liste mit höchstens 64 Kennungen zu je höchstens 200 Zeichen. Fehlt sie oder ist sie leer, bleibt die Palette unverändert |
+
+Antworten: `200` mit `status` `saved` oder `kept`, **nie mit Lösungstext**;
+`404` bei unbekannter Teilaufgabe und — nicht davon zu unterscheiden — ohne oder
+mit falschem Secret; `422` bei einem Körper außerhalb des Vertrags, mit Ort und
+Art des Mangels, nie mit dem Wert; `413` bei einem Körper über der Grenze, wie an
+jeder Route.
+
+### 13.3 Welche Lösung gilt
+
+- **Jede angenommene Speicherung wird eine neue Fassung**, Herkunft `agent`,
+  mit der ID des Untergesprächs. Die jüngste gilt.
+- **Wiederholung:** Gibt es schon eine Fassung mit derselben
+  `subConversationId` und demselben Text — irgendeine, nicht nur die jüngste —,
+  wird nichts geschrieben, und die Antwort ist trotzdem `saved`. Die Plattform
+  wiederholt eine Anfrage, auf die sie eine `503` bekam; eine verspätete
+  Wiederholung schiebt keinen älteren Text vor eine Korrektur.
+- **Anderer Text, dieselbe `subConversationId`:** eine neue Fassung (Korrektur,
+  Rückfrage).
+- **Kuratiert:** Gilt eine Fassung mit Herkunft `curated`, entscheidet dieselbe
+  Zeile wie bei Modul C, `reconsult.revise_curated`. Bei `off` (Vorgabe) wird
+  nichts geschrieben, die Palette bleibt, die Antwort ist `kept`. Bei `on`
+  entsteht die neue Fassung, und die kuratierte bleibt in der Kette sichtbar.
+  Die Zeile wird bei jeder Speicherung gelesen, an der sie zählt:
+
+  ```bash
+  python -m tools.datenbank konfiguration-setzen --key reconsult.revise_curated --wert on
+  ```
+
+  Ein Wert außerhalb von `off|on` beendet die Speicherung laut (`500`), und
+  nichts wird geschrieben.
+- **Gleichzeitig:** Mehrere Speicherungen derselben Teilaufgabe zur selben Zeit
+  enden nie in einem 5xx; die Fassungen sind lückenlos und ohne Doppel
+  nummeriert (eine Transaktion je Speicherung, `BEGIN IMMEDIATE`).
+- **Neben Modul B:** Läuft für dieselbe Teilaufgabe gerade ein Solve von
+  Modul B, während der Oracle speichert, verwirft Modul B seine Fassung beim
+  Schreiben (`oracle_solve_ueberholt`): Sie begann vor der Speicherung. Der
+  Wartende bekommt die gespeicherte Fassung; der Lauf ist trotzdem bezahlt.
+- **Die Symbolklassen** werden geprüft wie bei Modul B: Unbekanntes wird
+  verworfen, eine Kennung zählt einmal, höchstens acht ergänzen die Palette —
+  über `extend_symbol_classes`, und ein gesetzter Riegel weist sie ab. Ergänzt
+  wird nur bei einer neuen Fassung, nicht bei einer Wiederholung und nicht bei
+  `kept`.
+
+### 13.4 Die Logzeile
+
+Je Speicherung **eine** Zeile, `event: oracle_save_solution` — die einzige
+Spur, die der Oracle hinterlässt: Fehler seiner Werkzeuge erreichen sonst
+niemanden, auch nicht das Elterngespräch. Gemessen bei der Probe aus §13.2
+(Instanzfelder ausgelassen):
+
+```text
+{"level":"INFO","logger":"tih.oracle","message":"save-solution","event":"oracle_save_solution","request_id":"req_…","subexercise_id":"sub_beispiel","sub_conversation_id":"invk_runthrough_1","char_count":51,"truncated":false,"accepted_class_count":1,"dropped_class_count":1,"refused_class_count":0,"outcome":"saved","version":2}
+```
+
+| Feld | heißt |
+|---|---|
+| `outcome` | `saved`, `repeat`, `curated_kept` — oder `not_found` (unbekannte Teilaufgabe) und `failed` (ein Fehler im Schreibweg; `reason` nennt dann den **Typ** der Ausnahme) |
+| `char_count`, `truncated` | Länge des angekommenen Texts in Zeichen; ob er gekürzt wurde |
+| `version` | die Fassung, um die es geht: die geschriebene, die schon vorhandene, die kuratierte, die bleibt |
+| `accepted_class_count`, `dropped_class_count`, `refused_class_count` | Klassen: angenommen, verworfen (unbekannt oder über acht), vom Riegel abgewiesen |
+
+**Der Lösungstext steht in keiner Zeile** — auch nicht bei `422` (dort gibt es
+nur die Zeile `http_request` mit Pfad und Status) und nicht bei einem Fehler im
+Schreibweg.
+
+### 13.5 In der Konsole
+
+Eine Fassung mit Herkunft `agent` erscheint im Katalog und in der Kette der
+kuratierten Ansicht als **„Oracle-Agent (vN)"** mit dem Vermerk
+*saved by the oracle sub-agent, no run in this host*: Der Lauf fand auf der
+Agentenplattform statt, eine `runs`-Zeile gibt es dazu nicht. Neue Funktionen hat
+die Konsole damit nicht.

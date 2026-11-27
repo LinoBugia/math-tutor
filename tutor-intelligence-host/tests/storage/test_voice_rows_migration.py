@@ -262,7 +262,10 @@ class TestADatabaseAtStep10:
         with pytest.raises(DatenbankVersionError) as refusal:
             pruefe_version(at_step_10)
 
-        assert "Fehlende Schritte: 11." in str(refusal.value)
+        # Every step from 11 to the code's version is missing — since order
+        # W1-02 that is 11 and 12.
+        missing = ", ".join(str(version) for version in range(11, SCHEMA_VERSION + 1))
+        assert f"Fehlende Schritte: {missing}." in str(refusal.value)
         assert "python -m tools.datenbank migrieren" in str(refusal.value)
         assert lies_version(at_step_10.verbindung) == 10
 
@@ -279,7 +282,7 @@ class TestADatabaseAtStep10:
 
         assert code == EXIT_OK, lines
         assert f"  Migration 11: {SCHRITT_11.zweck}" in lines
-        assert lines[-1] == "Schema 10 -> 11."
+        assert lines[-1] == f"Schema 10 -> {SCHEMA_VERSION}."
         with verbinde(datenbankpfad, anlegen=False) as migrated:
             assert_exactly_the_two_voice_rows_went(before, every_row(migrated))
 

@@ -69,6 +69,7 @@ from typing import Any
 import pytest
 from pydantic import BaseModel, Field
 
+from app.oracle import save_solution as save_solution_contracts
 from app.oracle.models import (
     LOESUNGSTRAGEND,
     LOESUNGSTRAGEND_SCHLUESSEL,
@@ -78,6 +79,7 @@ from app.oracle.models import (
     markierte_felder,
 )
 from app.oracle.router_agent import ANTWORTMODELLE, alle_pfade
+from app.oracle.router_agent import router as agent_router
 from app.oracle.rueckfrage import contracts as rueckfrage_contracts
 from app.oracle.solver import contracts as solver_contracts
 from tests.baum import BAUM
@@ -92,13 +94,19 @@ LOESUNGSSTAMM = re.compile(r"solution|loesung", re.IGNORECASE)
 
 #: Die Vertragsmodule des Agent-Realms und ihr Literal.
 #:
-#: **Genau die zwei Dateien, die die Client-Suite als `AGENT_VERTRAGSMODULE`
+#: **Genau die Dateien, die die Client-Suite als `AGENT_VERTRAGSMODULE`
 #: liest.** Zoege eine dritte hinzu, muesste sie dort und hier stehen — und
 #: `test_jede_route_hat_ihr_modell` faellt, wenn ein Antwortmodell aus einem
 #: Modul kaeme, das hier fehlt.
+#:
+#: **The third came with order W1-02**: `app/oracle/save_solution.py`, the
+#: contract of the oracle sub-agent's way back. Its solution-bearing field is
+#: the one of a **request** (`SaveSolutionRequest.solution_md`) — hence the body
+#: models below.
 VERTRAGSMODULE: dict[str, Any] = {
     "app/oracle/solver/contracts.py": solver_contracts,
     "app/oracle/rueckfrage/contracts.py": rueckfrage_contracts,
+    "app/oracle/save_solution.py": save_solution_contracts,
 }
 
 #: Das Literal, so wie ein Textleser es findet.
@@ -125,6 +133,38 @@ MINDESTENS_MARKIERTE = 2
 #: Zwei, weil es heute **null** sind und eine Zahl, die den Bestand nicht
 #: ueberschreitet, nichts erlaubt.
 HOECHSTENS_AUSNAHMEN = 2
+
+#: Floor of the body models of the agent routes: `Reconsultanfrage` (module C)
+#: and, since order W1-02, `SaveSolutionRequest`. Below it the reading of the
+#: router failed, and the request side would be checked over nothing.
+MINDESTENS_KOERPERMODELLE = 2
+
+
+def koerpermodelle() -> list[type[BaseModel]]:
+    """The models the agent routes bind their JSON body to — **since order W1-02**.
+
+    Until then every solution-bearing field of the agent realm was a field of an
+    **answer**, and `ANTWORTMODELLE` named every model there was to check. Since
+    `POST /save-solution` the solution also comes **in**: the oracle hands it to
+    the host in `SaveSolutionRequest.solution_md`. The client must never name
+    that field either, so it is marked like the others, and every rule of this
+    file reads the request models as well.
+
+    Read from the router itself, like `alle_pfade()`: a route added there brings
+    its body model here without a line in this file. The reading is the one of
+    `tests/routen.py` (`body_field`).
+    """
+    gefunden: list[type[BaseModel]] = []
+    for route in agent_router.routes:
+        feld = getattr(route, "body_field", None)
+        if feld is not None:
+            gefunden.append(feld.field_info.annotation)
+    return gefunden
+
+
+def agent_vertragsmodelle() -> list[type[BaseModel]]:
+    """Every model of the agent realm's wire: the answers and the request bodies."""
+    return list(dict.fromkeys([*ANTWORTMODELLE.values(), *koerpermodelle()]))
 
 
 def literal_aus_text(relativ: str) -> frozenset[str]:
@@ -161,7 +201,7 @@ def modelle_je_modul() -> dict[str, list[type[BaseModel]]]:
     faellt unten auf.
     """
     geordnet: dict[str, list[type[BaseModel]]] = {name: [] for name in VERTRAGSMODULE}
-    for modell in ANTWORTMODELLE.values():
+    for modell in agent_vertragsmodelle():
         for name, modul in VERTRAGSMODULE.items():
             if modell.__module__ == modul.__name__:
                 geordnet[name].append(modell)
@@ -173,11 +213,18 @@ class TestDieGrundmengeTraegt:
 
     def test_es_gibt_ueberhaupt_markierte_felder(self) -> None:
         markiert = {
-            feld for modell in ANTWORTMODELLE.values() for feld in markierte_felder(modell)
+            feld for modell in agent_vertragsmodelle() for feld in markierte_felder(modell)
         }
 
         assert len(markiert) >= MINDESTENS_MARKIERTE, markiert
-        assert len(VERTRAGSMODULE) == 2
+        assert len(VERTRAGSMODULE) == 3
+
+    def test_die_koerpermodelle_werden_wirklich_gelesen(self) -> None:
+        """Without this floor the request side of every rule below holds over nothing."""
+        gefunden = koerpermodelle()
+
+        assert len(gefunden) >= MINDESTENS_KOERPERMODELLE, gefunden
+        assert save_solution_contracts.SaveSolutionRequest in gefunden
 
     def test_jede_route_des_agent_realms_hat_ihr_antwortmodell(self) -> None:
         """Sonst pruefte alles darueber die Modelle von 2026 und nicht die von heute.
@@ -195,10 +242,13 @@ class TestDieGrundmengeTraegt:
         )
 
     def test_jedes_antwortmodell_liegt_in_einem_bekannten_vertragsmodul(self) -> None:
-        """Ein drittes Vertragsmodul muss hier **und** in der Client-Suite stehen."""
+        """Ein drittes Vertragsmodul muss hier **und** in der Client-Suite stehen.
+
+        Since order W1-02 the body models of the agent routes as well.
+        """
         zugeordnet = {modell for modelle in modelle_je_modul().values() for modell in modelle}
 
-        assert zugeordnet == set(ANTWORTMODELLE.values()), (
+        assert zugeordnet == set(agent_vertragsmodelle()), (
             f"Nicht jedes Antwortmodell liegt in einem Modul aus VERTRAGSMODULE. "
             f"Zugeordnet: {sorted(m.__name__ for m in zugeordnet)}"
         )
@@ -216,7 +266,7 @@ class TestGegenrichtung:
     def test_jedes_markierte_feld_traegt_den_loesungsstamm(self) -> None:
         ohne_stamm = sorted(
             f"{modell.__name__}.{name}"
-            for modell in ANTWORTMODELLE.values()
+            for modell in agent_vertragsmodelle()
             for name in markierte_felder(modell)
             if not LOESUNGSSTAMM.search(name)
         )
@@ -262,7 +312,7 @@ class TestGegenrichtung:
         Ausnahme ohne Feld stillschweigend ein Feld ohne Ausnahme."""
         echte = {
             f"{modell.__name__}.{name}"
-            for modell in ANTWORTMODELLE.values()
+            for modell in agent_vertragsmodelle()
             for name in modell.model_fields
         }
         geister = sorted(set(MARKIERUNG_OHNE_STAMM) - echte)
@@ -288,7 +338,7 @@ class TestVollstaendigkeit:
     def test_jedes_feld_mit_loesungsstamm_ist_markiert(self) -> None:
         unmarkiert = sorted(
             f"{modell.__name__}.{name}"
-            for modell in ANTWORTMODELLE.values()
+            for modell in agent_vertragsmodelle()
             for name, feld in modell.model_fields.items()
             if LOESUNGSSTAMM.search(name) and not ist_loesungstragend(feld)
         )

@@ -926,6 +926,78 @@ SCHRITT_11 = Migration(
     anweisungen=("DELETE FROM config WHERE key = 'tts.voice_id' OR key = 'tts.model_id'",),
 )
 
+#: A fourth origin and the id of the sub-conversation (wave 1, order W1-02).
+#:
+#: ## Why `solutions` is rebuilt again
+#:
+#: The oracle runs as a sub-agent on the agent platform and hands its solution
+#: back through `POST /save-solution`. Such a version was written neither by
+#: module B (`solver`) nor by module C (`reconsult`), and no person typed it
+#: (`curated`). `solutions.origin` carries a `CHECK` with exactly those three
+#: values, and SQLite cannot alter a `CHECK` — so the table is built anew, by the
+#: procedure step 7 introduced and for the same reason: a fourth origin instead
+#: of a quiet lie.
+#:
+#: ## The new column
+#:
+#: `solutions.sub_conversation_id` — the id of the sub-conversation that saved
+#: this version (the platform's own id of the oracle's run). It is what makes a
+#: save **idempotent**: the platform repeats a request it got a 503 for, and a
+#: second request with the same id and the same text must not become a second
+#: version. It is also the one handle on the oracle's run the host can keep: the
+#: platform does not show the sub-conversation itself.
+#:
+#: **It is there exactly when the origin is `agent`.** The `CHECK` says so in
+#: both directions: an agent version without the id could not be told apart from
+#: its own repetition, and an id on a version module B wrote would claim a
+#: sub-conversation that never wrote it. Every row of this step is `solver`,
+#: `reconsult` or `curated` and reads `NULL` — the condition holds for all of them
+#: when the copy runs.
+#:
+#: ## Nothing else changes
+#:
+#: Same columns, same order of the copy (`ORDER BY rowid`), the copy names its
+#: columns, the one index again. `rebuilds_referenced_table=True`, because
+#: `runs.solution_id` points at this table: `migriere()` switches foreign keys off
+#: before the transaction, demands an empty `foreign_key_check` before the commit
+#: and switches them on again. `tests/storage/test_agent_origin_migration.py`
+#: compares every row of every table before and after.
+SCHRITT_12 = Migration(
+    version=12,
+    zweck=(
+        "agent saves (order W1-02): solutions.origin accepts 'agent' and "
+        "solutions.sub_conversation_id holds the id of the saving sub-conversation "
+        "(table rebuilt)"
+    ),
+    rebuilds_referenced_table=True,
+    anweisungen=(
+        """
+        CREATE TABLE solutions_rebuilt (
+            id                  TEXT PRIMARY KEY,
+            subexercise_id      TEXT NOT NULL REFERENCES subexercises(id) ON DELETE CASCADE,
+            version             INTEGER NOT NULL,
+            solution_md         TEXT NOT NULL,
+            solution_json       TEXT,
+            origin              TEXT NOT NULL
+                                CHECK (origin IN ('solver', 'reconsult', 'curated', 'agent')),
+            created_at          TEXT NOT NULL,
+            sub_conversation_id TEXT,
+            CHECK ((origin = 'agent') = (sub_conversation_id IS NOT NULL)),
+            UNIQUE (subexercise_id, version)
+        )
+        """,
+        """
+        INSERT INTO solutions_rebuilt
+            (id, subexercise_id, version, solution_md, solution_json, origin, created_at)
+        SELECT id, subexercise_id, version, solution_md, solution_json, origin, created_at
+        FROM solutions ORDER BY rowid
+        """,
+        "DROP TABLE solutions",
+        "ALTER TABLE solutions_rebuilt RENAME TO solutions",
+        "CREATE INDEX idx_solutions_subexercise ON solutions(subexercise_id)",
+    ),
+)
+
 #: Alle Schritte in aufsteigender Reihenfolge.
 MIGRATIONEN: tuple[Migration, ...] = (
     SCHRITT_1,
@@ -939,6 +1011,7 @@ MIGRATIONEN: tuple[Migration, ...] = (
     SCHRITT_9,
     SCHRITT_10,
     SCHRITT_11,
+    SCHRITT_12,
 )
 
 #: Der Stand, den dieser Code erwartet.

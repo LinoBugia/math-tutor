@@ -98,6 +98,8 @@ ERWARTETE_FELDER = {
         "solution_json",
         "origin",
         "created_at",
+        # Migration step 12 (order W1-02): the sub-conversation of an agent save.
+        "sub_conversation_id",
     },
     "runs": {
         "id",

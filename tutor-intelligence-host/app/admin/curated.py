@@ -58,6 +58,7 @@ from app.oracle.aufgabe.contracts import MAX_SYMBOLKLASSEN
 from app.oracle.limits import MAX_MEDIUM_MARKDOWN, MAX_SHORT_TEXT
 from app.storage.datenbank import Datenbank
 from app.storage.inhalte import (
+    AGENT,
     CURATED,
     MAX_SOLUTION_MD,
     CuratedContentError,
@@ -111,6 +112,13 @@ SHEET_FILE: Final = "sheet.json"
 #: What the console says where a run would stand (order 46 §3) — the **code**;
 #: the German sentence "handgepflegt, kein Lauf" is the page's.
 HAND_MAINTAINED: Final = "hand_maintained_no_run"
+
+#: What the console says where a run would stand for a version the oracle
+#: sub-agent saved (order W1-02) — the **code**; the sentence is the page's. That
+#: run happened on the agent platform, not in this host: there is no `runs` row,
+#: and without this code the page would call the version a row from before
+#: order 46 whose run was never recorded.
+SAVED_BY_AGENT: Final = "saved_by_agent_no_run"
 
 
 def _refuse(reason: str, *findings: str, missing: bool = False) -> SettingRefusedError:
@@ -309,6 +317,10 @@ def version_facts(datenbank: Datenbank, subexercise_id: str) -> list[dict[str, A
     (order 46 §3). A model version names its run and, through it, the request
     (`runs.request_id`, order 38). A model version **without** a known run is a
     row older than order 46 — nobody wrote that anchor before — and says that.
+
+    Since order W1-02 a fourth case: a version the oracle sub-agent saved
+    (`origin = agent`). Its run took place on the agent platform; it says so with
+    its own code (`SAVED_BY_AGENT`) instead of passing for an old row.
     """
     runs = {
         run.solution_id: run
@@ -328,6 +340,8 @@ def version_facts(datenbank: Datenbank, subexercise_id: str) -> list[dict[str, A
                 "createdAt": version.created_at,
                 "run": HAND_MAINTAINED
                 if curated
+                else SAVED_BY_AGENT
+                if version.origin == AGENT
                 else ("run_not_recorded" if run is None else "run"),
                 "runId": None if run is None else run.id,
                 "requestId": None if run is None else run.request_id,
@@ -583,6 +597,7 @@ __all__ = [
     "PACKAGE_DIRECTORY",
     "PACKAGE_FORMAT",
     "PACKAGE_INDEX",
+    "SAVED_BY_AGENT",
     "create_sheet",
     "export_package",
     "import_package",

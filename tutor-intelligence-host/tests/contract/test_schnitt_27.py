@@ -87,6 +87,12 @@ ERLAUBTE_VERBRAUCHER = {
     # steht in dieser Liste.
     "app/oracle/rueckfrage/service.py",
     "app/oracle/rueckfrage/contracts.py",
+    # Since order W1-02: the write path of the oracle sub-agent — subexercise and
+    # class block read, a version written, the palette extended. The **third**
+    # writer in `solutions`, and the reason it stands here is the one above: who
+    # writes, stands in this list. Its contract shares the column's numbers
+    # (`MAX_SOLUTION_MD`, `MAX_SUBEXERCISE_CLASSES`) from the same import.
+    "app/oracle/save_solution.py",
     # Seit Auftrag 29a: die beiden Antwortvertraege. Sie lesen aus
     # `app/storage/inhalte.py` **genau zwei Zahlen** — die Laengengrenzen von
     # `ambiguity` und `solution_md` — und keine Persistenzfunktion.

@@ -72,7 +72,12 @@ LITERALE_PARAMETRISIERUNGEN: dict[str, int] = {
     "tests.oracle.test_einzellauf": 4,
     "tests.oracle.test_http_transport": 5,
     "tests.oracle.test_modulgrenze_gegenprobe": 7,
+    # New with order W1-02: the refusals of `POST /save-solution` (missing and
+    # empty fields, inadmissible ids, wrong secrets, absent class lists).
+    "tests.oracle.test_save_solution": 20,
     "tests.oracle.test_zeitschichten": 3,
+    # New with order W1-02: what the CHECKs of migration step 12 refuse.
+    "tests.storage.test_agent_origin_migration": 6,
     "tests.storage.test_datenbank_und_migration": 4,
 }
 
