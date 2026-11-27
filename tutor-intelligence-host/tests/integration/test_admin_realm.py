@@ -64,6 +64,8 @@ from tests.admin_support import (
     outer_door,
     route_label,
     solve_once,
+    solve_through_module_b,
+    wants_module_b,
     workshop_clients,
 )
 from tests.admin_support import drive as drive_the_way_it_is_meant
@@ -114,7 +116,10 @@ def test_the_ground_sets_of_this_file_are_not_empty() -> None:
 
 @pytest.fixture
 async def built(
-    eingerichteter_pfad: pathlib.Path, clock: FixedClock, id_factory: SequenceIdFactory
+    eingerichteter_pfad: pathlib.Path,
+    clock: FixedClock,
+    id_factory: SequenceIdFactory,
+    request: pytest.FixtureRequest,
 ) -> AsyncIterator[Any]:
     """The app `app/server.py` builds with all three doors — with a real oracle
     module and one solved subexercise, so that the admin routes have something
@@ -130,7 +135,10 @@ async def built(
     )
     builders.lege_teilaufgabe_an(app.state.datenbank, teilaufgabe_id=SUBEXERCISE)
     async with run_lifespan(app):
-        await solve_once(app)
+        if wants_module_b(request):
+            await solve_through_module_b(app)
+        else:
+            await solve_once(app)
         # Order 44: the probes of the workshop go through the gate the host serves.
         app.state.admin_workshop_client_factory = workshop_clients(app)
         add_open_and_blocked(app)
@@ -415,6 +423,7 @@ class TestAnAdminRouteInTheClientRouterStopsTheStart:
 
 
 class TestNotThereFromTheOtherDoors:
+    @pytest.mark.solves_through_module_b
     async def test_every_admin_route_answers_through_its_own_door(self, built: Any) -> None:
         """The control: otherwise the 404s below only show that the routes are broken."""
         # Since order 44 each route with **its** method and body: nine of them
@@ -436,6 +445,7 @@ class TestNotThereFromTheOtherDoors:
                         answer.text[:200],
                     )
 
+    @pytest.mark.solves_through_module_b
     @pytest.mark.parametrize("door", OTHER_DOORS)
     async def test_every_admin_route_is_the_404_of_a_path_that_exists_nowhere(
         self, built: Any, door: str
@@ -508,6 +518,7 @@ class TestNotThereFromTheOtherDoors:
 
 
 class TestNoCorsOnAnyAnswer:
+    @pytest.mark.solves_through_module_b
     async def test_not_on_success_not_on_error_not_on_options(self, built: Any) -> None:
         requests = admin_requests(built)
         assert len(requests) >= ADMIN_ROUTES_AT_LEAST
@@ -564,6 +575,7 @@ WRONG_KEYS: dict[str, str | None] = {
 
 
 class TestAWrongKeyLearnsNothing:
+    @pytest.mark.solves_through_module_b
     @pytest.mark.parametrize("kind", sorted(WRONG_KEYS))
     @pytest.mark.parametrize("carrier", KEY_CARRIERS)
     async def test_the_answer_is_that_of_an_unknown_path(

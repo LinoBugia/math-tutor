@@ -85,6 +85,7 @@ from tests.admin_support import (
     inner_door,
     key_headers,
     table_fingerprints,
+    wants_module_b,
 )
 
 #: Floor of the tables the fingerprint runs over: the nine of the data model.
@@ -105,6 +106,17 @@ READING_ROUTES_AT_LEAST = 20
 #: other invariants, in `tests/integration/test_admin_setting.py`; their equality
 #: stands there.
 THE_WRITING_ROUTES = {START_SOLVE_PATH, START_RECONSULT_PATH, SINGLE_RUN_PATH}
+#: The routes that run something, **by name** — written out, not imported. The
+#: set above is built from the router's own constants: a route taken out of the
+#: router together with its constant would leave it a smaller set, and the
+#: equality with `RUNNING_ROUTES` green. Here the names stand as text, so that
+#: every change to what runs — when module B and C go, three becomes one — is
+#: an edit in this file.
+RUNNING_ROUTE_NAMES = (
+    "/admin/api/workshop/single-run",
+    "/admin/api/workshop/start-reconsult",
+    "/admin/api/workshop/start-solve",
+)
 #: How many routes set something (order 45: six; order 46: four more, curated
 #: content; order 49: one, a symbol of the catalog). The number here, the names
 #: there.
@@ -117,9 +129,14 @@ PLANTED_METHODS = ("GET", "POST")
 
 @pytest.fixture
 async def built(
-    eingerichteter_pfad: pathlib.Path, clock: FixedClock, id_factory: SequenceIdFactory
+    eingerichteter_pfad: pathlib.Path,
+    clock: FixedClock,
+    id_factory: SequenceIdFactory,
+    request: pytest.FixtureRequest,
 ) -> AsyncIterator[Any]:
-    async with built_admin_app(eingerichteter_pfad, clock, id_factory) as app:
+    async with built_admin_app(
+        eingerichteter_pfad, clock, id_factory, through_module_b=wants_module_b(request)
+    ) as app:
         # The lamps knock at the outer way **through the gate the host serves**.
         gate = aussen_app(app)
 
@@ -205,6 +222,11 @@ async def assert_the_exception_set_is_narrow(
     to the refused value instead (`test_admin_setting.py`).
     """
     writing = RUNNING_ROUTES if writing is None else writing
+    # Over an empty set every "changed something, and only what it names" holds.
+    assert writing, (
+        "the exception set is empty: the check that it is narrow would run over "
+        "nothing and hold for anything."
+    )
     bodies = confirming_bodies() if bodies is None else bodies
     by_template = {request.template: request for request in admin_request_plan(app)}
     changed_by: dict[str, list[str]] = {}
@@ -238,10 +260,48 @@ async def assert_the_exception_set_is_narrow(
     return changed_by
 
 
+def assert_the_running_routes_are_the_named_ones(running: Mapping[str, WritingRoute]) -> None:
+    """The routes that run, compared by their names as text."""
+    assert tuple(sorted(running)) == RUNNING_ROUTE_NAMES, (
+        f"The routes that run something are {sorted(running)}, and this file names "
+        f"{list(RUNNING_ROUTE_NAMES)}. A route that runs is a decision taken here too."
+    )
+
+
+class TestTheRunningRoutesByName:
+    def test_they_are_exactly_the_named_routes(self) -> None:
+        assert_the_running_routes_are_the_named_ones(RUNNING_ROUTES)
+        assert sorted(THE_WRITING_ROUTES) == list(RUNNING_ROUTE_NAMES)
+
+    def test_counter_probe_a_planted_running_route_is_red(self) -> None:
+        planted = {
+            **RUNNING_ROUTES,
+            "/admin/api/workshop/start-planted": WritingRoute(
+                reason="planted by the counter-probe: it runs and is named nowhere",
+                tables=frozenset({"runs"}),
+            ),
+        }
+
+        with pytest.raises(AssertionError, match="start-planted"):
+            assert_the_running_routes_are_the_named_ones(planted)
+
+    def test_counter_probe_a_running_route_gone_is_red(self) -> None:
+        fewer = {path: entry for path, entry in RUNNING_ROUTES.items() if path != START_SOLVE_PATH}
+
+        with pytest.raises(AssertionError, match="A route that runs is a decision"):
+            assert_the_running_routes_are_the_named_ones(fewer)
+
+    async def test_counter_probe_the_narrow_check_over_nothing_is_red(self, built: Any) -> None:
+        with pytest.raises(AssertionError, match="would run over nothing"):
+            await assert_the_exception_set_is_narrow(built, {})
+
+
 class TestNoAdminRouteWrites:
+    @pytest.mark.solves_through_module_b
     async def test_the_fingerprint_is_identical_after_every_route(self, built: Any) -> None:
         assert await assert_every_admin_route_reads_only(built) >= READING_ROUTES_AT_LEAST
 
+    @pytest.mark.solves_through_module_b
     async def test_twice_in_a_row_as_well(self, built: Any) -> None:
         """A first read could create something a second one then finds."""
         await assert_every_admin_route_reads_only(built)
@@ -292,6 +352,7 @@ class TestTheExceptionSetIsNamedAndNarrow:
             assert WRITING_ROUTES[path] is (RUNNING_ROUTES.get(path) or SETTING_ROUTES[path])
             assert len(entry.reason) >= 80 and entry.tables, path
 
+    @pytest.mark.solves_through_module_b
     async def test_every_entry_changes_something_and_only_what_it_names(
         self, built: Any
     ) -> None:
@@ -303,6 +364,7 @@ class TestTheExceptionSetIsNamedAndNarrow:
         assert "runs" in changed[START_RECONSULT_PATH]
         assert changed[SINGLE_RUN_PATH] == ["runs"]
 
+    @pytest.mark.solves_through_module_b
     async def test_the_routes_under_the_check_are_all_the_others(self, built: Any) -> None:
         driven = await assert_every_admin_route_reads_only(built)
 
@@ -311,6 +373,7 @@ class TestTheExceptionSetIsNamedAndNarrow:
             SETTING_ROUTES
         )
 
+    @pytest.mark.solves_through_module_b
     async def test_the_free_probes_stay_under_the_check_also_after_the_writing_ones_ran(
         self, built: Any
     ) -> None:
@@ -331,6 +394,7 @@ class TestCounterProbeBAnEntryThatChangesNothingIsReported:
     Ausnahme ein Freibrief und kein Schnitt."
     """
 
+    @pytest.mark.solves_through_module_b
     async def test_a_reading_route_in_the_exception_set_is_named(self, built: Any) -> None:
         planted = {
             **RUNNING_ROUTES,
@@ -348,6 +412,7 @@ class TestCounterProbeBAnEntryThatChangesNothingIsReported:
         ):
             await assert_the_exception_set_is_narrow(built, planted, bodies)
 
+    @pytest.mark.solves_through_module_b
     async def test_an_entry_that_writes_outside_its_tables_is_named_too(self, built: Any) -> None:
         too_narrow = {
             **RUNNING_ROUTES,
@@ -358,6 +423,7 @@ class TestCounterProbeBAnEntryThatChangesNothingIsReported:
         with pytest.raises(AssertionError, match=r"start-solve changed tables .* does not name"):
             await assert_the_exception_set_is_narrow(built, too_narrow)
 
+    @pytest.mark.solves_through_module_b
     async def test_an_entry_nobody_can_drive_is_no_silent_pass(self, built: Any) -> None:
         unknown = {
             **RUNNING_ROUTES,
@@ -396,6 +462,7 @@ class TestTheFingerprintSeesAWrite:
         app.state.admin_realm_paths = app.state.admin_realm_paths | {path}
         return path
 
+    @pytest.mark.solves_through_module_b
     @pytest.mark.parametrize("method", PLANTED_METHODS)
     async def test_a_route_that_writes_a_row_turns_the_check_red(
         self, built: Any, method: str
@@ -411,6 +478,7 @@ class TestTheFingerprintSeesAWrite:
         with pytest.raises(AssertionError, match=r"The database changed.*users"):
             await assert_every_admin_route_reads_only(built)
 
+    @pytest.mark.solves_through_module_b
     async def test_naming_the_route_is_what_takes_it_out_of_the_check(self, built: Any) -> None:
         """The other direction of A: the same planted route, **named** — and the
         read-only check passes. The check depends on the list, not on luck.

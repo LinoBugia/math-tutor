@@ -187,7 +187,9 @@ class TestTheValueStandsNowhere:
         self, eingerichteter_pfad: pathlib.Path, clock: FixedClock, id_factory: SequenceIdFactory
     ) -> None:
         with every_log_line() as lines:
-            async with built_admin_app(eingerichteter_pfad, clock, id_factory) as app:
+            async with built_admin_app(
+                eingerichteter_pfad, clock, id_factory, through_module_b=True
+            ) as app:
                 bodies = await use_every_key_route(app)
                 stored = KeyStore(app.state.datenbank).stored()
 
@@ -309,7 +311,9 @@ class TestTheSearchTurnsRedWhenAValueIsWrittenOut:
 
         monkeypatch.setattr(setting, "set_key", echoes)
         with every_log_line() as lines:
-            async with built_admin_app(eingerichteter_pfad, clock, id_factory) as app:
+            async with built_admin_app(
+                eingerichteter_pfad, clock, id_factory, through_module_b=True
+            ) as app:
                 bodies = await use_every_key_route(app)
 
         assert places_that_carry(STORED_AGENT_SECRET, [*lines, *bodies]) != []
@@ -328,7 +332,9 @@ class TestTheSearchTurnsRedWhenAValueIsWrittenOut:
 
         monkeypatch.setattr(keystore, "check_value", talkative)
         with every_log_line() as lines:
-            async with built_admin_app(eingerichteter_pfad, clock, id_factory) as app:
+            async with built_admin_app(
+                eingerichteter_pfad, clock, id_factory, through_module_b=True
+            ) as app:
                 bodies = await use_every_key_route(app)
 
         assert places_that_carry(REFUSED_VALUE, [*lines, *bodies]) != []
@@ -350,7 +356,9 @@ class TestTheSearchTurnsRedWhenAValueIsWrittenOut:
 
         monkeypatch.setattr(setting, "set_key", logs_it)
         with every_log_line() as lines:
-            async with built_admin_app(eingerichteter_pfad, clock, id_factory) as app:
+            async with built_admin_app(
+                eingerichteter_pfad, clock, id_factory, through_module_b=True
+            ) as app:
                 await use_every_key_route(app)
 
         assert places_that_carry(STORED_PROVIDER_KEY, lines) != []

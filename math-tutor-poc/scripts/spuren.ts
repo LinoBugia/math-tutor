@@ -169,7 +169,10 @@ const AGENT_ROUTER = "app/oracle/router_agent.py";
 const VERTRAGSMODULE = [
   "app/contracts/common.py",
   "app/oracle/aufgabe/contracts.py",
-  "app/oracle/solver/contracts.py",
+  // The answer of `GET /get-solution/{subexerciseId}` and its read path. It
+  // stood in `app/oracle/solver/contracts.py` until the read contract left
+  // module B; that file now only hands the names on and declares no field.
+  "app/oracle/read_solution.py",
   "app/oracle/rueckfrage/contracts.py",
   // Since order W1-02: the oracle sub-agent's way back (`POST /save-solution`,
   // `GET /symbol-classes`) — request, answers and the write path in one file.
@@ -178,7 +181,7 @@ const VERTRAGSMODULE = [
 
 /** Die Antwortvertraege des Agent-Realms — fuer die zweite Richtung. */
 const AGENT_VERTRAGSMODULE = [
-  "app/oracle/solver/contracts.py",
+  "app/oracle/read_solution.py",
   "app/oracle/rueckfrage/contracts.py",
   "app/oracle/save_solution.py",
 ];
@@ -211,6 +214,20 @@ const HOST_APP = "app";
  */
 const MIN_FELDNAMEN = 15;
 const MIN_PFADE = 3;
+
+/**
+ * Floors of the agent realm alone — for the second direction.
+ *
+ * The two floors above hold over both realms together, and the client realm
+ * fills them on its own: with nothing read from the agent router or the agent
+ * contracts they would still hold, and "the list covers what the agent realm
+ * offers" would be a statement about nothing. Today the agent realm declares
+ * four paths and 14 field names; after module B and C go it is three and about
+ * ten. The floors lie well below that and well above zero — they catch a
+ * failed reading, not a contract that legitimately shrinks.
+ */
+const MIN_AGENT_PFADE = 2;
+const MIN_AGENT_FELDNAMEN = 5;
 
 /**
  * Floors for the response models read from `ANTWORTMODELLE`, per realm.
@@ -573,6 +590,12 @@ export type Vertragslese = {
   clientResponseFields: Map<string, string[]>;
   /** Uebersetzt der Host wirklich nach camelCase? */
   camelIstVertrag: boolean;
+  /**
+   * The lists of contract modules this reading was made from — all of them, and
+   * the agent realm's. Carried with the reading so that the check over the two
+   * lists (`UNLISTED` below) can be handed other lists by a test.
+   */
+  contractModules: { all: readonly string[]; agent: readonly string[] };
 };
 
 export function liesVertrag(): Vertragslese {
@@ -591,6 +614,7 @@ export function liesVertrag(): Vertragslese {
     },
     clientResponseFields: responseFields(clientModelle),
     camelIstVertrag: /alias_generator\s*=\s*to_camel/.test(hostQuelle(ALIASMODUL)),
+    contractModules: { all: VERTRAGSMODULE, agent: AGENT_VERTRAGSMODULE },
   };
 }
 
@@ -632,6 +656,20 @@ export function pruefeSpuren(liste: readonly Spur[], lese: Vertragslese): Spuren
     meldungen.push(
       `die Vertragslese fand nur ${lese.pfade.size} Pfade (mindestens ${MIN_PFADE} ` +
         "erwartet) — dann prueft sie nichts, statt etwas zu finden.",
+    );
+  }
+  if (lese.agentPfade.size < MIN_AGENT_PFADE) {
+    meldungen.push(
+      `the contract reader found only ${lese.agentPfade.size} paths of the agent realm ` +
+        `(at least ${MIN_AGENT_PFADE} expected) — then the coverage of the agent realm ` +
+        "below holds over nothing.",
+    );
+  }
+  if (lese.agentFeldnamen.size < MIN_AGENT_FELDNAMEN) {
+    meldungen.push(
+      `the contract reader found only ${lese.agentFeldnamen.size} field names of the agent ` +
+        `realm (at least ${MIN_AGENT_FELDNAMEN} expected) — then the coverage of the agent ` +
+        "realm below holds over nothing.",
     );
   }
   if (!lese.camelIstVertrag) {
@@ -733,6 +771,17 @@ export function pruefeSpuren(liste: readonly Spur[], lese: Vertragslese): Spuren
         `FORBIDDEN: a client-realm contract carries the field "${feld}". A field ` +
           "with the solution stem in a response the browser receives must not " +
           "exist at all (invariant S) — this is not a gap in the list, it is the leak.",
+      );
+    }
+  }
+  // Every agent contract module is a contract module as well. Otherwise its
+  // field names would be missing from the union above, and taking a module out
+  // of the first list alone would leave every check here green.
+  for (const modul of lese.contractModules.agent) {
+    if (!lese.contractModules.all.includes(modul)) {
+      meldungen.push(
+        `UNLISTED: ${modul} is an agent contract module and not among the contract ` +
+          "modules. Both lists name it, or its field names are not read.",
       );
     }
   }

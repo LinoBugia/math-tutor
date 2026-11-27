@@ -43,6 +43,7 @@ from tests.admin_support import (
     every_log_line,
     inner_door,
     key_headers,
+    wants_module_b,
 )
 from tests.baum import BAUM, python_dateien
 from tests.conftest import JETZT, run_lifespan
@@ -71,9 +72,14 @@ def test_the_ground_sets_of_this_file_are_not_empty() -> None:
 
 @pytest.fixture
 async def built(
-    eingerichteter_pfad: pathlib.Path, clock: FixedClock, id_factory: SequenceIdFactory
+    eingerichteter_pfad: pathlib.Path,
+    clock: FixedClock,
+    id_factory: SequenceIdFactory,
+    request: pytest.FixtureRequest,
 ) -> AsyncIterator[Any]:
-    async with built_admin_app(eingerichteter_pfad, clock, id_factory) as app:
+    async with built_admin_app(
+        eingerichteter_pfad, clock, id_factory, through_module_b=wants_module_b(request)
+    ) as app:
         yield app
 
 
@@ -146,6 +152,7 @@ class TestTheConsoleShowsWhatTheCommandLineShows:
         assert rows["instance.id"]["default"] == "local"
         assert {"min", "max", "outerMin", "outerMax", "purpose"} <= set(rows["instance.id"])
 
+    @pytest.mark.solves_through_module_b
     async def test_the_catalog_is_baue_katalog_reshaped(self, built: Any) -> None:
         from tools.datenbank.katalog import baue_katalog
 
@@ -164,6 +171,7 @@ class TestTheConsoleShowsWhatTheCommandLineShows:
         assert sub["costs"]["b"]["summary"] == str(teil.kosten["b"])
         assert sub["costs"]["b"]["paidRuns"] == teil.kosten["b"].bezahlt == 1
 
+    @pytest.mark.solves_through_module_b
     async def test_the_catalog_carries_no_solution_text_and_the_transcript_does(
         self, built: Any
     ) -> None:
@@ -183,6 +191,7 @@ class TestTheConsoleShowsWhatTheCommandLineShows:
         assert marker not in json.dumps(catalog, ensure_ascii=False)
         assert transcript["rawResponse"] is not None and transcript["requestBlocks"]
 
+    @pytest.mark.solves_through_module_b
     async def test_from_a_log_line_to_its_run_and_back(self, built: Any) -> None:
         """Log line → run → sheet → subexercise → transcript → costs, and back."""
         found = (await fetch(built, "/admin/api/runs", requestId=REQUEST_ID))["runs"]
@@ -330,6 +339,7 @@ class TestTheSevenLamps:
             "upload_closed_from_outside", "cap", "clean_start",
         ]
 
+    @pytest.mark.solves_through_module_b
     async def test_with_a_real_gate_the_first_six_hold(self, built: Any) -> None:
         calls: list[tuple[str, str]] = []
         built.state.admin_outer_probe = gate_probe(aussen_app(built), calls)
@@ -456,7 +466,9 @@ class TestTheInstanceHasAName:
         self, eingerichteter_pfad: pathlib.Path, clock: FixedClock, id_factory: SequenceIdFactory
     ) -> None:
         with every_log_line() as lines:
-            async with built_admin_app(eingerichteter_pfad, clock, id_factory) as app:
+            async with built_admin_app(
+                eingerichteter_pfad, clock, id_factory, through_module_b=True
+            ) as app:
                 await fetch(app, "/admin/api/overview")
         json_lines = [json.loads(line) for line in lines if line.startswith('{"level"')]
 

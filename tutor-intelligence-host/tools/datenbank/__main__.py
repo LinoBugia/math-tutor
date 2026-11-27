@@ -56,7 +56,12 @@ from app.storage.migrationen import (
     migriere,
     pruefe_version,
 )
-from app.storage.promptspeicher import PromptError, PromptResolver, Promptspeicher
+from app.storage.promptspeicher import (
+    ACTIVE_PROMPT_MODULES,
+    PromptError,
+    PromptResolver,
+    Promptspeicher,
+)
 from app.storage.schemapruefung import LieferungUngueltigError
 from app.storage.symbol_catalog import (
     BASE_SYMBOLS_ROW,
@@ -326,6 +331,10 @@ def _prompts_import(datenbank: Datenbank, quelle: pathlib.Path, schreiben: Schre
     speicher = Promptspeicher(datenbank)
     jetzt = datetime.now(UTC)
     for prompt_id, modul in sorted(MODUL_JE_PROMPT.items()):
+        if modul not in ACTIVE_PROMPT_MODULES:
+            # A module that no longer runs gets no new version; the versions it
+            # has stay readable. Today every module runs.
+            continue
         datei = quelle / f"{prompt_id}.md"
         try:
             text = datei.read_text(encoding="utf-8")
@@ -543,7 +552,7 @@ def _stand(datenbank: Datenbank, schreiben: Schreiber) -> list[tuple[str, str | 
         raise WerkzeugError(fremde_datei_meldung(version, fehlend))
 
     schreiben("")
-    for modul in ("a", "b", "c"):
+    for modul in ACTIVE_PROMPT_MODULES:
         try:
             aktiv = PromptResolver(datenbank).fuer_modul(modul)
             schreiben(f"  Prompt {modul}: {aktiv.prompt_id}@{aktiv.version} {aktiv.short_hash}")

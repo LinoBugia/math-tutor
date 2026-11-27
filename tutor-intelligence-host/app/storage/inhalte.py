@@ -43,7 +43,24 @@ logger = get_logger("tih.inhalte")
 #: operator** — no model produced it and no `runs` row belongs to it. That the
 #: two places agree is asked of the database, not read off two literals
 #: (`tests/storage/test_solutions_rebuild.py`).
-HERKUENFTE: Final = ("solver", "reconsult", "curated", "agent")
+#:
+#: This is the **readable** set: every origin a stored version may carry, and so
+#: every origin a reader has to understand. An origin stays here as long as old
+#: versions carry it, also when nothing writes it any more. Who writes through
+#: `schreibe_loesung()` is `WRITABLE_ORIGINS` below; both sets are held in
+#: `tests/storage/test_origin_sets.py`.
+READABLE_ORIGINS: Final = ("solver", "reconsult", "curated", "agent")
+
+#: The name of the readable set from before it was split from the writable one.
+HERKUENFTE: Final = READABLE_ORIGINS
+
+#: The origins `schreibe_loesung()` writes — a subset of `READABLE_ORIGINS`.
+#:
+#: `agent` is not among them: a version of the oracle sub-agent carries its
+#: sub-conversation and follows the rules of `save_agent_version()` (repetition,
+#: curated versions), so it has a write path of its own. Each origin here has a
+#: writer behind it; one whose writer goes leaves this set and stays readable.
+WRITABLE_ORIGINS: Final = ("solver", "reconsult", "curated")
 
 #: The origin of a version no model wrote (order 46 §3).
 CURATED: Final = "curated"
@@ -110,7 +127,7 @@ def refused_by_latch(notes: Sequence[str]) -> tuple[str, ...]:
 # `app/oracle` nicht importieren (`tests/contract/test_module_boundaries.py`) —
 # also muss die Abhaengigkeit andersherum laufen, und das ist auch die richtige
 # Richtung: Was in der Spalte stehen darf, entscheidet die Spalte. Die
-# Antwortmodelle in `app/oracle/solver/contracts.py` und
+# Antwortmodelle in `app/oracle/read_solution.py` und
 # `app/oracle/aufgabe/contracts.py` lesen dieselbe Zahl von hier, so dass
 # Schreib- und Leseseite **eine** Grenze haben und nicht zwei, die auseinander
 # laufen koennen.
@@ -910,15 +927,22 @@ class Inhalte:
         Solve begann, ueberschreibt ihn nicht.
         """
         solution_md = kuerze(solution_md, MAX_SOLUTION_MD, feld="solution_md")
-        if origin not in HERKUENFTE:
+        if origin not in READABLE_ORIGINS:
             raise InhaltNichtGefundenError(
-                f"origin {origin!r} ist unbekannt; zulaessig sind {', '.join(HERKUENFTE)}."
+                f"origin {origin!r} ist unbekannt; zulaessig sind {', '.join(READABLE_ORIGINS)}."
             )
-        if origin == AGENT:
-            # An agent version carries its sub-conversation, and the rule of
-            # order W1-02 §6.2 (repetition, curated) — `save_agent_version()`.
+        if origin not in WRITABLE_ORIGINS:
+            if origin == AGENT:
+                # An agent version carries its sub-conversation, and the rule of
+                # order W1-02 §6.2 (repetition, curated) — `save_agent_version()`.
+                raise InhaltNichtGefundenError(
+                    "origin 'agent' is written by save_agent_version() only."
+                )
+            # Readable, because old versions carry it — but nothing writes it
+            # any more. Today no origin takes this branch.
             raise InhaltNichtGefundenError(
-                "origin 'agent' is written by save_agent_version() only."
+                f"origin {origin!r} is readable only; nothing writes it through "
+                f"schreibe_loesung()."
             )
         with self._datenbank.transaktion() as verbindung:
             zeile = verbindung.execute(

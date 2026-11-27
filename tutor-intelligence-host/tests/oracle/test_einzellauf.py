@@ -574,8 +574,31 @@ class TestDerSchnittStimmt:
         Modul A hat seit Auftrag 28 **keine** Beispieleingabe mehr: Seine
         Eingabe ist ein echtes Aufgabenblatt, und eines mitzuliefern hiesse, ein
         Blatt in den Quellbaum zu legen, das niemand bestellt hat.
+
+        The two loops below run over sets that shrink when module B and C go —
+        `JSON_MODULE` to nothing. Over an empty set they would pass without
+        looking at a file, so each set must hold something first.
         """
+        assert JSON_MODULE, "no module with a JSON input: the loop below would check nothing"
+        assert MODULE, "no module at all: the loop below would check nothing"
         for modul in JSON_MODULE:
             assert BEISPIELEINGABE[modul].is_file(), modul
         for modul in MODULE:
             assert STANDARDANTWORT[modul].is_file(), modul
+
+
+class TestTheModulesOfTheSingleRunByValue:
+    """The modules the single run knows, held as equalities over their values.
+
+    Several tests here run once per module (`MODULE`, `JSON_MODULE`). A
+    parametrization over a shrinking tuple shrinks with it and stays green; when
+    module B and C go, `MODULE` becomes one module and `JSON_MODULE` none. These
+    equalities make that a change someone makes here, on purpose.
+    """
+
+    def test_the_modules_are_these(self) -> None:
+        assert MODULE == ("a", "b", "c")
+
+    def test_the_modules_with_a_json_input_are_these(self) -> None:
+        assert JSON_MODULE == ("b", "c")
+        assert set(JSON_MODULE) <= set(MODULE)

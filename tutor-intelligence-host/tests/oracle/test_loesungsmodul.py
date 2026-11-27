@@ -29,6 +29,7 @@ from app.oracle.provider import (
 )
 from app.oracle.solver import Loesungsstand
 from app.oracle.solver.contracts import MAX_LOESUNG_MARKDOWN
+from app.server import SOLVE_TASK_PREFIX
 from app.storage.datenbank import Datenbank
 from app.storage.inhalte import MAX_AMBIGUITY, Inhalte
 from app.storage.transkript import REGISTER, Laufzaehler, oeffne_schreiber
@@ -81,6 +82,26 @@ class LangsamerProvider:
             latency_ms=1.0,
             usage=ProviderUsage(input_tokens=10, output_tokens=20),
         )
+
+
+def laufender_solve(subexercise_id: str) -> asyncio.Task[Any]:
+    """The background run of module B for this subexercise, while it runs.
+
+    Found by the name the module gives its task — the name `app/server.py`
+    counts at shutdown (`SOLVE_TASK_PREFIX`). Exactly one, and not done: a run
+    that was cancelled together with its waiter is no longer here, and then
+    this says so instead of letting the next call start a second, paid run.
+    """
+    laeufe = [
+        task
+        for task in asyncio.all_tasks()
+        if task.get_name() == f"{SOLVE_TASK_PREFIX}{subexercise_id}" and not task.done()
+    ]
+    assert len(laeufe) == 1, (
+        f"expected exactly one running solve for {subexercise_id}, found {len(laeufe)}: "
+        f"the run did not outlive its waiter"
+    )
+    return laeufe[0]
 
 
 @pytest.fixture
@@ -382,7 +403,14 @@ class TestRegelZ:
         erste = await modul.hole(teilaufgabe.id)
         assert erste.status is Loesungsstand.PENDING
 
+        # The run outlived its waiter: it is still there. The second call waits
+        # for **this** run to end — an event, not a window. Until then it asked
+        # within the module's 10 ms, and on a slow runner the run took longer
+        # after the release: `pending` instead of `ready`, a test that depended
+        # on the speed of the machine. The 30 s are only a backstop.
+        lauf = laufender_solve(teilaufgabe.id)
         provider.freigabe.set()
+        await asyncio.wait_for(asyncio.shield(lauf), timeout=30)
         zweite = await modul.hole(teilaufgabe.id)
 
         assert zweite.status is Loesungsstand.READY

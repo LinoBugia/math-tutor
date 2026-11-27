@@ -1028,6 +1028,74 @@ test("counter-probe, standing: a response model in an unread module is UNREAD", 
   assert.ok(unread[0].includes("Blattarchiv") && unread[1].includes("Nirgends"), unread.join("\n"));
 });
 
+test("counter-probe, standing: the agent realm has floors of its own", () => {
+  /*
+   * The floors of the whole reading are filled by the client realm alone. With
+   * the agent router and the agent contracts read as nothing, the coverage of
+   * the agent realm would hold over nothing and stay green — so it has floors
+   * of its own, and an empty agent reading is reported, the client side intact.
+   */
+  const lese = liesVertrag();
+  assert.ok(lese.agentPfade.size >= 2, [...lese.agentPfade].join(", "));
+  assert.ok(lese.agentFeldnamen.size >= 5, [...lese.agentFeldnamen].join(", "));
+  assert.deepEqual(pruefeSpuren(SPUREN, lese).meldungen, []);
+
+  const ohneAgent = pruefeSpuren(SPUREN, {
+    ...lese,
+    agentPfade: new Set<string>(),
+    agentFeldnamen: new Set<string>(),
+  });
+  const floors = ohneAgent.meldungen.filter((meldung) =>
+    meldung.startsWith("the contract reader found only"),
+  );
+  assert.equal(floors.length, 2, ohneAgent.meldungen.join("\n"));
+  assert.ok(floors[0].includes("paths of the agent realm"), floors.join("\n"));
+  assert.ok(floors[1].includes("field names of the agent realm"), floors.join("\n"));
+  // The union of both realms still holds: the client realm fills it alone.
+  assert.ok(ohneAgent.lese.pfade.size >= 3 && ohneAgent.lese.feldnamen.size >= 15);
+});
+
+test("counter-probe, standing: an agent contract module missing from all contract modules is UNLISTED", () => {
+  /*
+   * Without this check, taking a module out of the first list alone would drop
+   * its field names from the reading and leave every other check green. Handed
+   * the real lists it reports nothing; handed a first list without the read
+   * module, or an agent list with a module nobody listed, it names the module.
+   */
+  const lese = liesVertrag();
+  const unlisted = (befund: { meldungen: string[] }) =>
+    befund.meldungen.filter((meldung) => meldung.startsWith("UNLISTED"));
+  assert.ok(lese.contractModules.agent.includes("app/oracle/read_solution.py"));
+  assert.ok(lese.contractModules.agent.length >= 2, lese.contractModules.agent.join(", "));
+  assert.deepEqual(unlisted(pruefeSpuren(SPUREN, lese)), []);
+
+  const ohneLesemodul = pruefeSpuren(SPUREN, {
+    ...lese,
+    contractModules: {
+      all: lese.contractModules.all.filter((modul) => modul !== "app/oracle/read_solution.py"),
+      agent: lese.contractModules.agent,
+    },
+  });
+  const gepflanzt = pruefeSpuren(SPUREN, {
+    ...lese,
+    contractModules: {
+      all: lese.contractModules.all,
+      agent: [...lese.contractModules.agent, "app/oracle/planted_contracts.py"],
+    },
+  });
+
+  assert.deepEqual(
+    unlisted(ohneLesemodul).map((meldung) => meldung.split(" ")[1]),
+    ["app/oracle/read_solution.py"],
+    ohneLesemodul.meldungen.join("\n"),
+  );
+  assert.deepEqual(
+    unlisted(gepflanzt).map((meldung) => meldung.split(" ")[1]),
+    ["app/oracle/planted_contracts.py"],
+    gepflanzt.meldungen.join("\n"),
+  );
+});
+
 test("es gibt nur EINE Spurenliste — und die Gegenprobe nimmt ihren Namen daraus", () => {
   const skript = read("scripts/verify-solution-free.mjs");
   /*

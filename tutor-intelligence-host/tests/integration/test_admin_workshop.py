@@ -1054,7 +1054,9 @@ class TestTheSameCounters:
         # so the window is read with that clock here; nothing else is changed.
         monkeypatch.setattr(composition, "SystemClock", lambda: clock)
 
-        async with built_admin_app(eingerichteter_pfad, clock, id_factory) as app:
+        async with built_admin_app(
+            eingerichteter_pfad, clock, id_factory, through_module_b=True
+        ) as app:
             add_open_and_blocked(app)
             # One paid run stands in `runs` (the fixture solved once). A cap of
             # one is therefore reached — for the workshop as for ElevenLabs.

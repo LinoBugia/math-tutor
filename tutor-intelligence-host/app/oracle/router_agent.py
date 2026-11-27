@@ -85,9 +85,9 @@ from app.core.errors import ErrorCode, HostError, error_responses
 from app.core.logging import get_logger
 from app.oracle.composition import get_oracle_module
 from app.oracle.http import antwort
+from app.oracle.read_solution import Loesungsantwort, Loesungsstand
 from app.oracle.rueckfrage import Reconsultanfrage, Reconsultantwort
 from app.oracle.save_solution import SaveSolutionRequest, SaveSolutionResponse, SymbolClassList
-from app.oracle.solver import Loesungsantwort, Loesungsstand
 
 logger = get_logger("tih.oracle")
 

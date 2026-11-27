@@ -53,11 +53,14 @@ from app.core.rate_limit import Gleichzeitigkeit
 from app.oracle.model_output import OracleOutputError
 from app.oracle.provider import OracleProviderResult
 from app.oracle.provider_runner import ProviderGateway
-from app.oracle.solver.contracts import (
-    MAX_LOESUNG_MARKDOWN,
+from app.oracle.read_solution import (
     Loesungsantwort,
     Loesungsstand,
+    StoredState,
+    read_solution,
+    stored_state,
 )
+from app.oracle.solver.contracts import MAX_LOESUNG_MARKDOWN
 from app.oracle.solver.markdown import render_loesung_markdown
 from app.oracle.solver.modellausgabe import (
     SCHEMA_NAME,
@@ -195,70 +198,38 @@ class LoesungsModul:
 
         Die einzige Ausnahme ist die unbekannte Kennung: Sie ist ein echter
         Transportfehler und bekommt den normalen Fehlerumschlag.
-        """
-        beginn = time.perf_counter()
-        teilaufgabe = self._inhalte.teilaufgabe(subexercise_id)
-        if teilaufgabe is None:
-            raise HostError(
-                ErrorCode.NOT_FOUND, {"module": "oracle", "reason": "no_subexercise"}
-            )
 
-        antwort = await self._beantworte(teilaufgabe)
-        logger.info(
-            "oracle solution read",
-            extra={
-                "event": "oracle_solution_read",
-                "subexercise_id": teilaufgabe.id,
-                "duration_ms": round((time.perf_counter() - beginn) * 1000, 1),
-                "reason": antwort.status.value,
-            },
+        **Ambiguity first, then the store, then the run.** The first two and
+        the log line `oracle_solution_read` are the read path in
+        `app/oracle/read_solution.py`; this module adds the third: a run when
+        the store holds nothing. The stored version before the run is the place
+        where the second request costs nothing — a database query, not a cache
+        in the process, so a restart triggers no second paid run.
+        """
+        return await read_solution(
+            self._inhalte, subexercise_id, when_absent=self._loese_und_warte
         )
-        return antwort
-
-    async def _beantworte(self, teilaufgabe: Teilaufgabe) -> Loesungsantwort:
-        """Die drei Zweige aus §3 — und ihre Reihenfolge ist eine Entscheidung.
-
-        **Erst die Unklarheit, dann der Bestand, dann der Lauf.** Andersherum
-        koennte eine blockierte Teilaufgabe eine frueher geschriebene Loesung
-        ausliefern; die Unklarheit ist aber eine Aussage darueber, dass die
-        Aufgabe nicht verlaesslich lesbar ist, und die gilt auch rueckwirkend.
-
-        **Der Bestand vor dem Lauf ist die Stelle, an der die zweite Anfrage
-        nichts kostet** (Kriterium 2). Sie ist bewusst eine Datenbankabfrage und
-        keine Zwischenspeicherung im Prozess: Der Speicher ist die Datenbank, und
-        ein Neustart darf keinen zweiten bezahlten Lauf ausloesen.
-        """
-        zweig, vorhanden = self.branch_for(teilaufgabe)
-        if zweig is SolutionBranch.BLOCKED:
-            return Loesungsantwort(
-                subexercise_id=teilaufgabe.id,
-                status=Loesungsstand.BLOCKED,
-                ambiguity=teilaufgabe.ambiguity,
-            )
-        if vorhanden is not None:
-            return self._fertig(teilaufgabe.id, vorhanden)
-
-        return await self._loese_und_warte(teilaufgabe)
 
     def branch_for(self, teilaufgabe: Teilaufgabe) -> tuple[SolutionBranch, Loesung | None]:
         """Which of the three branches a call for this subexercise takes — **decided
-        here, taken in `_beantworte`**.
+        here, taken in `hole()`** through the read path (`read_solution()`).
 
         Order 44 needs the decision without the consequence: the workshop of the
         admin console must know whether `GET /get-solution/{subexerciseId}` would
         start a provider run *before* it sends the request, because a run costs
         money. A second copy of these three lines in `app/admin/` would be a
-        second truth about when this host spends money — so `_beantworte` asks
-        this method itself, and there is one.
+        second truth about when this host spends money — so this method and the
+        read path both ask `stored_state()` in `app/oracle/read_solution.py`,
+        and there is one.
 
         No `await` in here, and that is part of the assurance of
         `_starte_oder_finde`: the way from `hole()` to the run table stays free
         of suspension points.
         """
-        if teilaufgabe.ambiguity:
+        zustand, vorhanden = stored_state(self._inhalte, teilaufgabe)
+        if zustand is StoredState.BLOCKED:
             return SolutionBranch.BLOCKED, None
-        vorhanden = self._inhalte.juengste_loesung(teilaufgabe.id)
-        if vorhanden is not None:
+        if zustand is StoredState.STORED:
             return SolutionBranch.STORED, vorhanden
         return SolutionBranch.RUN, None
 
@@ -332,20 +303,21 @@ class LoesungsModul:
         Diese Methode enthaelt kein `await`, und das ist die ganze Zusicherung:
         Zwischen dem Blick in `self._laeufe` und dem Eintrag kann kein anderer
         Task laufen, weil die Event-Loop nur an Await-Punkten wechselt. Auch der
-        Weg hierher ist frei von Await — von `hole()` ueber `_beantworte()` bis
-        hierher wird nur die Datenbank synchron gelesen. Zwei gleichzeitige
-        Erstanfragen sehen deshalb entweder beide keinen Lauf und **eine** von
-        ihnen legt ihn an, oder die zweite findet den Lauf der ersten.
+        Weg hierher ist frei von Await — von `hole()` ueber den Leseweg
+        (`read_solution()`) bis hierher wird nur die Datenbank synchron gelesen.
+        Zwei gleichzeitige Erstanfragen sehen deshalb entweder beide keinen
+        Lauf und **eine** von ihnen legt ihn an, oder die zweite findet den Lauf
+        der ersten.
 
         Ein `asyncio.Lock` waere hier nicht falsch, aber er waere eine Zusage
         ueber eine Stelle, an der ohnehin nichts passieren kann — und er
         verdeckte, dass die Eigenschaft an der Abwesenheit von `await` haengt.
 
         **Ein abgeschlossener Lauf wird nicht wiederverwendet.** War er
-        erfolgreich, steht seine Loesung in der Datenbank und `_beantworte` ist
-        gar nicht bis hierher gekommen. War er es nicht, ist ein neuer Versuch
-        die richtige Antwort auf eine neue Frage — bezahlt wird er, und der
-        Kostendeckel ist die Stelle, an der das begrenzt wird.
+        erfolgreich, steht seine Loesung in der Datenbank und der Leseweg
+        (`read_solution()`) ist gar nicht bis hierher gekommen. War er es nicht,
+        ist ein neuer Versuch die richtige Antwort auf eine neue Frage — bezahlt
+        wird er, und der Kostendeckel ist die Stelle, an der das begrenzt wird.
         """
         vorhanden = self._laeufe.get(teilaufgabe.id)
         if vorhanden is not None and not vorhanden.done():

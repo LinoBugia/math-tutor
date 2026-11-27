@@ -56,55 +56,21 @@ from app.core.config import Settings
 from app.core.ids import FixedClock, SequenceIdFactory
 from app.main import create_app
 from app.oracle.composition import install_oracle_module
-from app.oracle.provider import OracleProviderRequest, OracleProviderResult
 from app.oracle.router_agent import ORACLE_SOLUTION_PATH
 from app.oracle.solver import Loesungsstand
 from app.oracle.zeitschichten import TOOL_FENSTER_SECONDS
 from app.storage.konfiguration import ZEILEN
 from tests.conftest import agent_headers, konfiguriere, run_lifespan
 from tests.oracle import builders
-from tests.oracle.builders import RoutedProvider
+from tests.oracle.builders import RoutedProvider, TorProvider, warte_auf_lauf
 from tests.oracle.conftest import make_module
 
 #: Die Kennung der Teilaufgabe dieses Moduls.
 TEILAUFGABE = "sub_regel_z"
 
 
-class TorProvider(RoutedProvider):
-    """Ein Provider, dessen Solverlauf erst auf ein Signal hin antwortet.
-
-    Damit lässt sich der Zustand `pending` beliebig lange halten, ohne dass ein
-    Test auf eine Uhr angewiesen wäre.
-    """
-
-    def __init__(self, **kwargs: object) -> None:
-        super().__init__(**kwargs)  # type: ignore[arg-type]
-        self.tor = asyncio.Event()
-        #: Wird gesetzt, sobald der Solverlauf wirklich am Tor steht.
-        #:
-        #: Nicht `calls` abfragen: Die Liste fuellt `RoutedProvider.complete()`,
-        #: und die laeuft erst **nach** dem Tor. Ein Test, der darauf wartete,
-        #: wartete auf etwas, das genau dann nicht passiert.
-        self.angefangen = asyncio.Event()
-
-    async def complete(self, request: OracleProviderRequest) -> OracleProviderResult:
-        if request.schema_name == RoutedProvider.SOLVER_SCHEMA:
-            self.angefangen.set()
-            await self.tor.wait()
-        return await super().complete(request)
-
-
 def loesungspfad(subexercise_id: str = TEILAUFGABE) -> str:
     return ORACLE_SOLUTION_PATH.format(subexerciseId=subexercise_id)
-
-
-async def warte_auf_lauf(provider: TorProvider) -> None:
-    """Gibt der Event-Loop so lange nach, bis der Solverlauf wirklich haengt.
-
-    Kein `sleep` mit einer geratenen Zahl: Der Test wartet auf einen
-    **Zustand** — den ersten Aufruf des Providers — und nicht auf eine Zeit.
-    """
-    await asyncio.wait_for(provider.angefangen.wait(), timeout=5)
 
 
 class TestDieGrenzeSelbst:

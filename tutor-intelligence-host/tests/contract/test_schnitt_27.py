@@ -175,6 +175,11 @@ ERLAUBTE_VERBRAUCHER = {
     # table by table and row by row, is held by
     # `tests/integration/test_admin_setting.py` (`symbol_cases`).
     "app/admin/symbols.py",
+    # The read path of `GET /get-solution/{subexerciseId}`, moved out of module
+    # B so that it stays when module B goes. It **reads** only — the subexercise
+    # and its youngest version, through `Inhalte` — and takes the two length
+    # bounds of its answer from the column. No SQL of its own, no write.
+    "app/oracle/read_solution.py",
 }
 
 #: Die Dateien, die dieser Auftrag ausdruecklich **nicht** anfasst (§4, Sperrliste).
