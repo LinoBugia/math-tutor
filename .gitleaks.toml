@@ -49,14 +49,3 @@ condition = "AND"
 paths = ['''^tutor-intelligence-host/tests/integration/test_tutor_reply_wait\.py$''']
 regexTarget = "line"
 regexes = ['''"a key by mistake": "tst''']
-
-# --- Exception: the counter-probe of this scan ----------------------------------
-# One commit added an invented value to show that the scan turns red; the next
-# commit removed the file. The commit stays in the history of its branch, so this
-# entry names that commit and that file. The file exists in no other commit.
-
-[[allowlists]]
-description = "Counter-probe of the secret scan: invented value, added in one commit and removed in the next."
-condition = "AND"
-commits = ["ba2d2a2e7f0addf57c3b4d6bb4ad07ad639733e1"]
-paths = ['''^secret-scan-probe\.txt$''']

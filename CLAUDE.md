@@ -9,8 +9,9 @@ An AI math tutor. A learner works on an exercise on a canvas and talks or writes
 | `math-tutor-poc/` | Client: React, Vite, TypeScript, Excalidraw, MathLive, ElevenLabs SDK |
 | `tutor-intelligence-host/` | Host: Python 3.12, FastAPI, SQLite, uv |
 | `symbol-taxonomie/` | Master data for symbols and classes, with build and check scripts |
+| `ux-prototype/` | Clickable static prototype of the target user interface: plain HTML, CSS and JavaScript, no dependency, invented data |
 
-The three trees must stay siblings under these names. Each test suite reads files from the neighbouring trees through relative paths, so a change in one tree can turn the suite of another red.
+The three trees must stay siblings under these names. Each test suite reads files from the neighbouring trees through relative paths, so a change in one tree can turn the suite of another red. `ux-prototype/` reads no other tree.
 
 ## Checks
 
@@ -44,6 +45,12 @@ npm run verify:ocr-free
 npm run verify:solution-free
 npm run verify:catalog-free
 npm run build
+```
+
+Prototype, from the repository root, with the Node version of the client:
+
+```bash
+node ux-prototype/check.mjs
 ```
 
 Notes:
