@@ -65,6 +65,9 @@ SAFE_FIELDS: frozenset[str] = frozenset(
         "char_count",
         # What became of the save: `saved`, `repeat`, `curated_kept`, or
         # `not_found` / `failed` for a request that wrote nothing. A code.
+        # `rejected` for a body the route refused with `422` — that line counts
+        # its findings in `error_count` and names their pydantic error types in
+        # `reason`, never a value or a field name (`app/main.py`).
         "outcome",
         # Whether the text was cut to the limit before it was stored. A flag.
         "truncated",

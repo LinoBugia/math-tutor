@@ -55,9 +55,15 @@ from app.core.rate_limit import Fensterzaehler
 from app.core.version import HOST_VERSION
 from app.oracle.composition import ProviderZweigError, shutdown_oracle_module
 from app.oracle.engine import NotConfiguredOracleEngine, OracleEngine
-from app.oracle.router_agent import ORACLE_SOLUTION_PATH, alle_pfade, geschuetzte_pfade
+from app.oracle.router_agent import (
+    ORACLE_SAVE_SOLUTION_PATH,
+    ORACLE_SOLUTION_PATH,
+    alle_pfade,
+    geschuetzte_pfade,
+)
 from app.oracle.router_agent import router as oracle_agent_router
 from app.oracle.router_client import router as oracle_client_router
+from app.oracle.save_solution import SAVE_EVENT
 from app.oracle.symbol_catalog_view import catalog_speech
 from app.oracle.tutor_voice import TutorAccess, TutorVoiceProvider, build_tutor_voice
 from app.oracle.zeitschichten import Zeitstaffel, zeitstaffel_aus_konfiguration
@@ -75,6 +81,10 @@ from app.storage.symbol_catalog import demand_catalog
 from app.storage.transkript import REGISTER, oeffne_schreiber
 
 logger = get_logger("tih.app")
+
+#: The logger the oracle's lines go to — the one `app/oracle/save_solution.py`
+#: writes its line per save with. A rejected save goes to the same place.
+oracle_logger = get_logger("tih.oracle")
 
 #: `LONG_POLL_ZUSCHLAG_SECONDS` stand bis Auftrag 25a hier. Er gehoert zur
 #: Zeitstaffel und steht jetzt bei ihr (`app/oracle/zeitschichten.py`) — samt der
@@ -772,6 +782,8 @@ def _register_error_handlers(application: FastAPI) -> None:
 
     @application.exception_handler(RequestValidationError)
     async def _validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+        if _is_save_solution(request):
+            _log_rejected_save(exc)
         # Nur Ort und Art des Mangels, nie der empfangene Wert: `exc.errors()`
         # enthält unter `input` die Eingabe — hier wäre das das Canvasbild.
         fields = [
@@ -809,6 +821,42 @@ def _register_error_handlers(application: FastAPI) -> None:
             },
         )
         return _envelope_response(ErrorCode.INTERNAL_ERROR)
+
+
+def _is_save_solution(request: Request) -> bool:
+    """Whether the request was routed to `POST /save-solution`.
+
+    Asked of the route the request matched, not of its path: only a request
+    that got that far — past the agent secret, which the middleware checks
+    before any route — can have its body refused there.
+    """
+    route = request.scope.get("route")
+    return getattr(route, "path", None) == ORACLE_SAVE_SOLUTION_PATH
+
+
+def _log_rejected_save(exc: RequestValidationError) -> None:
+    """One line `oracle_save_solution` for a body the route refused with `422`.
+
+    The oracle sub-agent's own errors reach no one; without this line a refused
+    save would leave only `http_request` with path and status behind. The line
+    says `rejected`, how many findings there were and of which kinds — the
+    error types of pydantic (`missing`, `extra_forbidden`, …), a fixed
+    vocabulary. **Nothing of the body:** no value, no field name, no location
+    of a finding. An unknown field carries a name the sender chose, and even
+    `subexerciseId` and `subConversationId` come from a body that was just
+    refused.
+    """
+    errors = exc.errors()
+    oracle_logger.warning(
+        "save-solution rejected",
+        extra={
+            "event": SAVE_EVENT,
+            "request_id": get_request_id(),
+            "outcome": "rejected",
+            "error_count": len(errors),
+            "reason": ",".join(sorted({str(error.get("type", "")) for error in errors})),
+        },
+    )
 
 
 def _register_openapi(application: FastAPI) -> None:

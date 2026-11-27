@@ -1100,7 +1100,17 @@ class TestTheLogLine:
         assert failed.json()["error"]["code"] == "internal_error"
         assert MARKER not in failed.text
         outcomes = [line["outcome"] for line in save_lines(lines)]
-        assert outcomes == ["saved", "repeat", "not_found", "curated_kept", "failed"]
+        # The two bodies refused with 422 have a line of their own since a refused
+        # save is logged (`tests/oracle/test_save_solution_rejected.py`).
+        assert outcomes == [
+            "saved",
+            "repeat",
+            "rejected",
+            "rejected",
+            "not_found",
+            "curated_kept",
+            "failed",
+        ]
         assert save_lines(lines)[-1]["reason"] == "RuntimeError"
         assert len(lines) >= 40, len(lines)
         assert carrying(MARKER, lines) == []
