@@ -17,7 +17,7 @@ Deshalb:
 ## Deterministisch, ohne `sleep`
 
 Die Uhr des Zählers ist einsetzbar, und der Long-Poll wird über ein Ereignis
-angehalten (`TorProvider` aus `test_regel_z.py`). Kein Test wartet, und keiner
+angehalten (`TorProvider` aus `tests/oracle/builders.py`). Kein Test wartet, und keiner
 misst.
 """
 
@@ -40,8 +40,8 @@ from app.oracle.solver import Loesungsstand
 from app.storage.datenbank import Datenbank
 from tests.conftest import agent_headers, konfiguriere, run_lifespan
 from tests.oracle import builders
+from tests.oracle.builders import TorProvider, warte_auf_lauf
 from tests.oracle.conftest import make_loesungsmodul, make_module
-from tests.oracle.test_regel_z import TorProvider, warte_auf_lauf
 
 #: Die Teilaufgabe, an der dieses Modul arbeitet.
 TEILAUFGABE = "sub_rate"

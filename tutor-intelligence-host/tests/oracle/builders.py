@@ -31,6 +31,7 @@ Die Bausteine des alten Eingabevertrags von Modul A sind entfallen;
 
 from __future__ import annotations
 
+import asyncio
 from collections import deque
 from typing import Any
 
@@ -342,6 +343,45 @@ class RoutedProvider:
             latency_ms=1.5,
             usage=ProviderUsage(input_tokens=1200, output_tokens=800),
         )
+
+
+# --- A provider that holds the solve until the test lets it go -------------------
+#
+# Moved here from `tests/oracle/test_regel_z.py`, so that no test module takes
+# a helper from another test module.
+
+
+class TorProvider(RoutedProvider):
+    """Ein Provider, dessen Solverlauf erst auf ein Signal hin antwortet.
+
+    Damit lässt sich der Zustand `pending` beliebig lange halten, ohne dass ein
+    Test auf eine Uhr angewiesen wäre.
+    """
+
+    def __init__(self, **kwargs: object) -> None:
+        super().__init__(**kwargs)  # type: ignore[arg-type]
+        self.tor = asyncio.Event()
+        #: Wird gesetzt, sobald der Solverlauf wirklich am Tor steht.
+        #:
+        #: Nicht `calls` abfragen: Die Liste fuellt `RoutedProvider.complete()`,
+        #: und die laeuft erst **nach** dem Tor. Ein Test, der darauf wartete,
+        #: wartete auf etwas, das genau dann nicht passiert.
+        self.angefangen = asyncio.Event()
+
+    async def complete(self, request: OracleProviderRequest) -> OracleProviderResult:
+        if request.schema_name == RoutedProvider.SOLVER_SCHEMA:
+            self.angefangen.set()
+            await self.tor.wait()
+        return await super().complete(request)
+
+
+async def warte_auf_lauf(provider: TorProvider) -> None:
+    """Gibt der Event-Loop so lange nach, bis der Solverlauf wirklich haengt.
+
+    Kein `sleep` mit einer geratenen Zahl: Der Test wartet auf einen
+    **Zustand** — den ersten Aufruf des Providers — und nicht auf eine Zeit.
+    """
+    await asyncio.wait_for(provider.angefangen.wait(), timeout=5)
 
 
 # --- Ausgangslage von Modul B ---------------------------------------------------
