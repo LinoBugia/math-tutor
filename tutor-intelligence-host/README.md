@@ -6,33 +6,39 @@ OCR-Übersetzerdienst liegt im Schwesterbaum `ocr-translator-service/`.
 
 > **Was dieser Host heute ist und was nicht.**
 > Er ist ein startbarer, getesteter und containerisierter Dienst mit Verträgen,
-> Session- und Payloadzustand, Security- und Fehlergrenzen und der vollständigen
-> Oracle-Fachlogik.
-> Er enthält **kein OCR**, **keine Transkription** und — bis zur Freigabe eines
-> Providertransports — **keinen echten Modell- oder Vision-Aufruf**: das Oracle
-> antwortet ohne Provider ausdrücklich mit `provider_not_configured`, statt
-> Mathematik zu erfinden.
+> einer SQLite-Datenbank als Zustand, Security- und Fehlergrenzen und drei
+> HTTP-Realms (Client, Agent, Konsole). Er ruft genau ein Modell selbst: Modul A
+> liest ein hochgeladenes Blatt, mit `TIH_ORACLE_BRANCH=anthropic` über den
+> echten Transport (das **kostet Geld**), sonst offline im Replay. Ohne
+> konfigurierten Provider antwortet er ausdrücklich mit
+> `provider_not_configured`, statt Mathematik zu erfinden.
+> **Gelöst wird im Host nichts:** Die Lösung bringt der Oracle-Subagent auf der
+> Agentenplattform über `POST /save-solution` (§13 in `docs/betrieb.md`).
+> Er enthält **kein OCR** und **keine Transkription**.
 
 ## Architektur
 
 ```text
 Tutor Intelligence Host
 ├── app/core/        Config, HTTP, Fehler, Security, Observability
-├── app/contracts/   Session-Verträge, camelCase-Grenze
-├── app/storage/     Session-Ports + In-Memory-Referenz
-└── app/oracle/      Drei Fachmodule, zwei Realms, Prompts, Payloadzustand
-    ├── exercise/    Modul A — Blatt lesen (Vision)
-    └── solver/      Modul B — loesen (kein Bild)
+├── app/contracts/   gemeinsame Vertragsteile, camelCase-Grenze
+├── app/storage/     SQLite: Schema, Konfiguration, Prompts, Inhalte, Läufe
+├── app/admin/       die Konsole — eigener Listener, nur 127.0.0.1
+└── app/oracle/      ein Fachmodul, Client- und Agent-Realm, Prompts
+    └── aufgabe/     Modul A — Blatt lesen (Vision)
 ```
+
+Modul B (lösen) und Modul C (Rückfrage) sind entfernt; der Stand davor steht am
+Git-Tag `archive/oracle-modules-b-c`.
 
 Der Kern kennt das Fachmodul nicht; nur `app/main.py` setzt beides zusammen.
 Das ist keine Absprache, sondern geprüft in
 `tests/contract/test_module_boundaries.py` — dort steht auch die Invariante, die
 die Trennung von OCR schützt.
 
-Der leichte ElevenLabs-Token-Service bleibt ein **getrennter** Dienst und gehört
-nicht in diesen Host. Der Browser spricht per WebRTC direkt mit ElevenLabs;
-dieser Host ist kein Audio- oder Chat-Relay.
+Den Zugang zum Gespräch gibt der Host selbst aus (`GET /api/tutor/token`, seit
+Auftrag 54); der frühere getrennte Token-Dienst ist entfernt. Der Browser spricht
+per WebRTC direkt mit ElevenLabs; dieser Host ist kein Audio- oder Chat-Relay.
 
 ## Lokaler Start
 
@@ -122,7 +128,7 @@ TIH_UPDATE_SNAPSHOT=1 uv run pytest tests/contract/test_openapi_snapshot.py
 |---|---|
 | `tests/contract/` | Fehlerumschlag, OpenAPI-Fläche, Modulgrenzen und die Trennungsinvariante |
 | `tests/integration/` | Lebenszyklus, Health, Fehlerpfade, CORS, Request-ID, Logging, Sessions, Env |
-| `tests/oracle/` | Aufgabe, Lösung, Reconsultation, Prompts, Evals, Security, Dev-CLI |
+| `tests/oracle/` | Aufgabe, Leseweg und Rückweg der Lösung (`get-solution`, `save-solution`), Prompts, Evals, Security, Dev-CLI |
 | `tests/fixtures/` | OpenAPI-Snapshot (`tests/fixtures/README.md`) |
 
 ## Container
@@ -134,9 +140,9 @@ docker run -d --name tih -p 8080:8080 \
   -e TIH_AGENT_SECRET="$(python -c 'import secrets;print(secrets.token_urlsafe(32))')" \
   tutor-intelligence-host:0.1.0
 
-# Die Prompts muessen im Image liegen, sonst scheitert jeder Modullauf:
+# Die Promptdatei muss im Image liegen, sonst hat `init` nichts einzuspielen:
 docker exec tih python -c \
-  "from app.oracle.prompts import PromptLoader; print(PromptLoader().exercise().short_hash)"
+  "from app.oracle.prompts import AUFGABE_PROMPT_ID, PROMPT_ROOT; print((PROMPT_ROOT / f'{AUFGABE_PROMPT_ID}.md').is_file())"
 
 docker inspect --format '{{.State.Health.Status}}' tih   # -> healthy
 docker exec tih id                                       # -> uid=10001(tutor)
@@ -177,7 +183,6 @@ niemand füllt. Der Modullauf scheiterte dann mit `service_not_ready` /
 | `GET` | `/api/exercise-list` | **Seit Auftrag 37.** Die vorhandenen Aufgaben, die jüngste zuerst: Kennung, Dateiname, Zeitpunkt, Zahl der Teilaufgaben. Höchstens `exercise_list.max_entries`. **Kein Feld ändert sich, wenn eine Lösung geschrieben wird.** |
 | `GET` | `/api/instance` | **Since order 43.** The name of this instance, for the learner: exactly two fields, `id` and `label` (`instance.id`, `instance.label` in the `config` table). Nothing about exercises or solutions. |
 | `POST` | `/api/exercises/markdown` | **Since order 54.** A sheet from Markdown — `## <label>` begins a subexercise. **No** vision run, **no** provider run, **no** solution, no `runs` row. Answers like an upload. |
-| `POST` | `/api/subexercises/{subexerciseId}/prepare` | **Since order 54.** Starts in the background what `GET /get-solution/{subexerciseId}` would start (ambiguity, stock, run) — and answers **the same bytes in every state**, before it looks: `202`, `{"contract": "ai-math-tutor-prepare@v1"}`. |
 | `GET` | `/api/tutor/token` | **Since order 54.** A short-lived way into a conversation with this instance's agent; the key stays on the host. **Since order 54c two modes:** `?mode=voice` — and the route asked without a parameter, as before — answers `{ token, voiceIdleSeconds, voiceReplyWaitSeconds }` (a conversation token, WebRTC); `?mode=text` answers `{ signedUrl, voiceIdleSeconds, voiceReplyWaitSeconds }` (a signed URL, WebSocket). Any other `mode` is `422`. **Since order 56b** both carry `voiceReplyWaitSeconds`: the longest the client lets the silence limit rest while the learner waits for the tutor's reply — `solution_wait_seconds + long_poll_zuschlag_seconds`, in whole seconds, rounded up, read per request; no row of its own. The agent id has no field in either answer and the browser does not choose the agent; the signed URL names the agent in its query, because ElevenLabs issues it that way. The signed URL stands in no log line. |
 | `POST` | `/api/tutor/tts` | **Since order 54.** `{"text": …}` in, `{"mediaType": "audio/mpeg", "audio": <base64>}` out. **Since order 56c** the body may name the session's `language`, and the voice and the model are the ones this instance's **agent** has for it, read from ElevenLabs — one voice per language, no voice in this host. Without `language`: the agent's base language. A language the agent does not have: `422`, `language_not_available`. `docs/betrieb.md` §12. |
 | `GET` | `/api/symbol-catalog` | **Since order 49.** The whole symbol catalog of this instance — classes, symbols with their explanation cards and speech in every language, writing order, base symbols, stage rule, fallback language — and a `revision` that changes with every change of what it carries. Read from the database at every request; no solution field, like every route of this realm. Contract: `ai-math-tutor-symbol-catalog@v1` (`docs/betrieb.md` §11.6). |
@@ -195,37 +200,28 @@ gelöst ist, sagt nur die Konsole: `python -m tools.datenbank katalog`.
 werden **vor** dem Providerlauf geprüft (`upload.*` in der `config`-Tabelle) —
 eine abgewiesene Datei kostet nichts und hinterlässt keine `runs`-Zeile.
 
-> **Stand nach Auftrag 37.** Der Client-Realm hat drei Routen — die zwei aus
-> Redesign §9 und die Aufgabenliste —, der Agent-Realm die zwei darunter. Die
-> beiden Modul-B-Routen des alten Sitzungsmodells sind entfallen: Der Solve wird
-> nicht mehr aus dem Browser angestoßen, sondern von der **Frage des Agenten**
-> ausgelöst (lazy, Redesign §5), und ein Fortschrittsbalken über einer Lösung
-> wäre eine Aussage über Lösungen.
->
-> **Since order 54 the trigger is back — the status is not.** Lino's target
-> picture of 2026-09-26 lets the client's *Connect* start the solve
-> (`POST /api/subexercises/{subexerciseId}/prepare`), so that the agent's first
-> `get_solution` finds it running or done. Its answer is one constant, sent before
-> anything about the solution is read (`app/oracle/prepare.py`); no status, no
-> progress, nothing a browser could learn a solution from. The four routes of the
-> client flow and how to drive them: `docs/betrieb.md` §10.
+> **Der Browser stößt nichts an.** Weder ein Lösen noch einen Fortschritt: Ein
+> Fortschrittsbalken über einer Lösung wäre eine Aussage über Lösungen. Die
+> Lösung entsteht beim Oracle-Subagenten auf der Agentenplattform und kommt über
+> den Agent-Realm herein (`POST /save-solution`). The routes of the client flow
+> and how to drive them: `docs/betrieb.md` §10.
 >
 > **Es gibt keine Sitzung mehr.** Tutor- und Oracle-Sitzung, das
 > Payload-Repository und das Manifest sind mit Auftrag 30 entfallen
 > (Redesign §9.1). Adressiert wird über `exercise_id` und `subexercise_id`;
 > beide sind Zeilen in der Datenbank und überleben einen Neustart.
 >
-> **Seit Auftrag W1-02 hat der Agent-Realm vier Routen** (Tabelle darunter): Zu
-> den zwei aus Redesign §9 kommen die zwei des Oracle-Subagenten,
-> `GET /symbol-classes` und `POST /save-solution`.
+> **Archiviert: Modul B und Modul C.** Bis zu ihrem Schnitt löste Modul B eine
+> Teilaufgabe, wenn `get-solution` keine Lösung fand, und Modul C beantwortete
+> Rückfragen des Tutors; der Client stieß das Lösen beim Verbinden an. Der Stand
+> davor liegt am Git-Tag `archive/oracle-modules-b-c`.
 
 ### Agent-Realm — Server zu Server, die einzige Stelle mit Lösungsinhalt
 
 | Methode | Route | Zweck |
 |---|---|---|
-| `GET` | `/get-solution/{subexerciseId}` | **Modul B.** Liefert die Lösung — vorhandene zurück, sonst **jetzt** eine erzeugen. Regel Z: wartet bis 240 s, antwortet immer selbst, immer `200`. |
-| `POST` | `/reconsult` | **Modul C.** Beantwortet eine Rückfrage zu einer Teilaufgabe und **schreibt die Lösung neu, wenn sie falsch ist**. Antwortet immer `200`: `answered`, `no_solution` oder `failed`. |
-| `GET` | `/symbol-classes` | **Oracle-Subagent (seit Auftrag W1-02).** Die Klassenliste, aus der der Oracle die Symbolklassen seiner Lösung wählt: dieselben Klassen, Bezeichnungen, Sprache und Reihenfolge wie im Klassenblock von Modul B, je Klasse eine Zeile `<id>: <label>`, als **ein** Feld `symbolClassesMd`. |
+| `GET` | `/get-solution/{subexerciseId}` | **Liest die abgelegte Lösung** und startet nichts: kein Providerlauf, keine `runs`-Zeile, kein Warten. Immer `200`: `ready` mit `solutionMd`, `blocked` mit `ambiguity`, `pending` mit `retryAfterSeconds` (Zeile `solution_retry_after_seconds`), wenn die Ablage nichts hält; `failed` nur, wenn der Host die Anfrage intern nicht beantworten kann. `404` bei unbekannter Teilaufgabe. |
+| `GET` | `/symbol-classes` | **Oracle-Subagent (seit Auftrag W1-02).** Die Klassenliste, aus der der Oracle die Symbolklassen seiner Lösung wählt: Themen und Stufen des Katalogs, Bezeichnungen in der Sprache des Klassenblocks, je Klasse eine Zeile `<id>: <label>`, als **ein** Feld `symbolClassesMd`. |
 | `POST` | `/save-solution` | **Oracle-Subagent (seit Auftrag W1-02).** Der Oracle legt seine Lösung ab: Körper `{subexerciseId, solutionMd, subConversationId, symbolClasses?}`, flach, camelCase. Antwort `200` mit `status` `saved` oder `kept`, **nie mit Lösungstext**; `404` bei unbekannter Teilaufgabe, `422` bei einem Körper außerhalb des Vertrags. |
 
 **Welche Lösung gilt, wenn der Oracle speichert** (`app/oracle/save_solution.py`,
@@ -273,22 +269,20 @@ neither.
 | `GET` | `/admin/api/runs/{runId}` | `werkstatt` — one transcript. **Contains the solution** |
 | `GET` | `/admin/api/subexercises/{subexerciseId}/runs` | `werkstatt` — the runs of one subexercise |
 | `GET` | `/admin/api/exercises/{exerciseId}/runs` | `werkstatt` — the runs on the sheet itself |
-| `GET` | `/admin/api/workshop/entry-sheet` | `betrieb` — what to enter in ElevenLabs, with this host's values; `response_timeout_secs` computed from the config rows. Never the secret: its fingerprint |
+| `GET` | `/admin/api/workshop/entry-sheet` | `betrieb` — what to enter in ElevenLabs, with this host's values: the three tools of the agent realm. Never the secret: its fingerprint |
 | `GET` | `/admin/api/workshop/time-ladder` | `betrieb` — the time ladder this process runs. Shown, not checked a second time |
-| `POST` | `/admin/api/workshop/proofs/agent-routes` | `werkstatt` — proof 1 (`docs/betrieb.md` §4.3). Sends only what starts no provider run |
+| `POST` | `/admin/api/workshop/proofs/agent-routes` | `werkstatt` — proof 1 (`docs/betrieb.md` §4.3): the three agent routes with the secret, one without. Starts no run, writes nothing |
 | `POST` | `/admin/api/workshop/proofs/client-realm-absent` | `werkstatt` — proof 2 (§4.4) |
 | `POST` | `/admin/api/workshop/proofs/tunnel` | `werkstatt` — both proofs through the public address, the secret last |
-| `POST` | `/admin/api/workshop/webhook-probe` | `werkstatt` — `get_solution` as ElevenLabs sees it; refuses what would start a solve |
-| `POST` | `/admin/api/workshop/start-solve` | `werkstatt` — **writes**: a real solve. Needs the confirmation |
-| `POST` | `/admin/api/workshop/start-reconsult` | `werkstatt` — **writes**: a real module C run. Needs the confirmation |
-| `POST` | `/admin/api/workshop/single-run` | `werkstatt` — **writes**: `run-modul` for B or C on the fixture. Always replay |
+| `POST` | `/admin/api/workshop/webhook-probe` | `werkstatt` — `get_solution` as ElevenLabs sees it; a read |
+| `POST` | `/admin/api/workshop/single-run` | `werkstatt` — **writes**: `run-modul` for module A on the sample sheet. Always replay; leaves a `runs` row and the sheet it read |
 | `POST` | `/admin/api/configuration/check` | `betrieb` — would this value be accepted? Reads; the same function decides `…/set` |
 | `POST` | `/admin/api/configuration/set` | `betrieb` — **sets** one `config` row. Checked first — own range **and** the rules over several rows (time ladder, upload frame) —, then `konfiguration.setze()`. A refused value changes nothing |
 | `POST` | `/admin/api/configuration/create-missing` | `betrieb` — **sets**: `konfiguration-anlegen`. Not `init` |
-| `GET` | `/admin/api/prompts` | `betrieb` — versions per module, which one is active, and what the read check says |
-| `GET` | `/admin/api/prompts/{promptId}/{version}` | `betrieb` — one version with its text, for the edit field |
-| `POST` | `/admin/api/prompts/new-version` | `betrieb` — **sets**: a new version is a new row of `prompts`, active |
-| `POST` | `/admin/api/prompts/activate` | `betrieb` — **sets**: the way back to an earlier version |
+| `GET` | `/admin/api/prompts` | `betrieb` — versions per running module (module A), which one is active, and what the read check says |
+| `GET` | `/admin/api/prompts/{promptId}/{version}` | `betrieb` — one version with its text, for the edit field; also an old version of module b or c that a run names |
+| `POST` | `/admin/api/prompts/new-version` | `betrieb` — **sets**: a new version is a new row of `prompts`, active. Refused for a module that no longer runs (`prompt_module_not_running`) |
+| `POST` | `/admin/api/prompts/activate` | `betrieb` — **sets**: the way back to an earlier version. Refused for a module that no longer runs |
 | `GET` | `/admin/api/keys` | `provisorisch` — per key: origin and fingerprint of what the process uses, what the environment and the table hold. Never a value |
 | `POST` | `/admin/api/keys/set` | `provisorisch` — **sets** one row of `secrets`. Writable, never readable; effective at the next start, and only where the environment holds no value |
 | `POST` | `/admin/api/keys/remove` | `provisorisch` — **sets**: takes a stored key out |
@@ -299,8 +293,9 @@ neither.
 
 **Every route reads — except the ones named in `app/admin/router.WRITING_ROUTES`**,
 each with its reason and the tables it may touch. Since order 45 that set is
-**two lists, by kind**: `RUNNING_ROUTES` (order 44, three routes that run
-something) and `SETTING_ROUTES` (order 45, six routes that set something). The
+**two lists, by kind**: `RUNNING_ROUTES` (order 44; one route that runs
+something since modules B and C were removed, `single-run`) and
+`SETTING_ROUTES` (order 45 and later; eleven routes that set something). The
 list a route stands in decides what it is held to.
 `tests/integration/test_admin_reads_only.py` fingerprints the database around
 every **other** registered route, and reports a running route that changes
@@ -386,7 +381,9 @@ python -m tools.datenbank konfiguration-setzen \
 > `TIH_RATE_LIMIT_GLOBAL_REQUESTS`, `TIH_RATE_LIMIT_SESSION_REQUESTS`,
 > `TIH_MAX_CONCURRENT_LONG_POLLS`, `TIH_MAX_CONCURRENT_LONG_POLLS_PER_SESSION`,
 > `TIH_MAX_PROVIDER_RUNS_PER_WINDOW`, `TIH_PROVIDER_RUN_WINDOW_SECONDS`
-> (Host-Review 28, W-4). Sie sind entfernt; die Zahlen stehen in der Tabelle.
+> (Host-Review 28, W-4). Sie sind entfernt; die Zahlen stehen in der Tabelle —
+> bis auf die zwei Long-Poll-Grenzen, deren Zeilen mit Modul B entfallen sind
+> (Migrationsschritt 13).
 > `tests/contract/test_betreiberdoku.py` hält fest, dass hier nur noch Namen
 > stehen, die es wirklich gibt.
 
@@ -410,7 +407,9 @@ python -m tools.datenbank konfiguration-setzen \
 
 ### Die wichtigsten Zeilen der `config`-Tabelle
 
-Vollständig in [`docs/datenbank.md`](docs/datenbank.md).
+Alle Zeilen mit Wert und Wertebereich zeigt `python -m tools.datenbank
+konfiguration`; was die Tabelle trägt und warum, steht in
+[`docs/datenbank.md`](docs/datenbank.md) §3.
 
 | Zeile | Vorgabe | Bedeutung |
 |---|---|---|
@@ -421,16 +420,15 @@ Vollständig in [`docs/datenbank.md`](docs/datenbank.md).
 | `provider_run_window_seconds` | `3600` | Länge des Zeitfensters beider Deckel. |
 | `rate_limit_global_requests` | `600` | **Begonnene** Anfragen je Fenster über alle Oracle-Routen. |
 | `rate_limit_user_requests` | `60` | Anfragen je Fenster und **adressierter Ressource** — siehe „Ratengrenzen" unten. |
-| `max_concurrent_long_polls` | `64` | Gleichzeitig offene Long-Polls; darüber sofort `pending` statt Warten. |
-| `upload.max_file_bytes` | `10485760` | Größte Datei für `POST /api/exercises`. Geprüft **vor** dem Providerlauf. |
+| `upload.max_file_bytes` | `8388608` | Größte Datei für `POST /api/exercises` (8 MiB). Geprüft **vor** dem Providerlauf. |
 | `upload.max_pdf_pages` | `20` | Seitengrenze für PDFs. Ebenfalls vor dem Lauf. |
-| `upload.media_types` | `image/png, image/jpeg, application/pdf` | Zugelassene Medientypen. |
+| `upload.media_types` | `application/pdf,image/jpeg,image/png,image/webp` | Zugelassene Medientypen. |
 | `exercise_list.max_entries` | `50` | Höchstens so viele Aufgaben nennt `GET /api/exercise-list`, die jüngste zuerst. Bereich [1, 200]; je Anfrage gelesen. Neu seit Auftrag 37 — in einer bestehenden Datenbank mit `python -m tools.datenbank konfiguration-anlegen` anlegen. |
 | `cli.default_user_id` | `lino-cli` | Unter welcher Kennung Läufe ohne `--user` zählen. |
 | `instance.id` | `local` | Short technical name of this instance — one process, one database. A slug: lower-case letters, digits, hyphens, at most 40 characters. **Read once at start.** New since order 43 — in an existing database add it with `python -m tools.datenbank konfiguration-anlegen`; without the row the host does not start. |
 | `instance.label` | `Local test instance` | The name as people read it: console header, every log line (`instance_label`), `/health/ready`, and for the learner `GET /api/instance`. Up to 80 characters, no control characters. Read once at start; new since order 43, same command. |
 | `elevenlabs.agent_id` | empty | **Since order 54.** The ElevenLabs agent of this instance — one instance, one agent. Empty: `GET /api/tutor/token` names the row. Read per request. |
-| `tutor.voice_idle_seconds` | `10` | Seconds of silence after which the voice switches itself off; the client reads it from `GET /api/tutor/token`. Range [5, 300]. The second limit the route names, `voiceReplyWaitSeconds`, has **no row**: it is the sum of `solution_wait_seconds` and `long_poll_zuschlag_seconds` (order 56b). |
+| `tutor.voice_idle_seconds` | `10` | Seconds of silence after which the voice switches itself off; the client reads it from `GET /api/tutor/token`. Range [5, 300]. The second limit the route names, `voiceReplyWaitSeconds`, has **no row**: it is the sum of `solution_wait_seconds` and `long_poll_zuschlag_seconds` (order 56b), and that sum lies between 30 and 300 s, both included — outside, the host does not start. |
 | `tts.voice_refresh_seconds` | `300` | **Since order 56c.** Seconds the host remembers the read-aloud voices it read from the ElevenLabs agent; after that the next read-aloud reads the agent again, so a voice changed there is spoken without a restart. Range [1, 3600]; read per request. **`tts.voice_id` and `tts.model_id` are gone** — voice and model are the agent's, one per language. On an older database: `python -m tools.datenbank migrieren` (step 11, a copy of the file first), then `konfiguration-anlegen` (`docs/betrieb.md` §12.1). |
 | `tts.max_characters` | `1500` | Most characters per read-aloud, counted after the formulas were prepared — the billed text. Range [1, 5000]. |
 | `markdown.max_bytes` | `65536` | Largest body `POST /api/exercises/markdown` accepts. Range [256, 1048576]. The rows of the client flow (six in order 54, five since order 56c) are demanded at start: on an older database run `python -m tools.datenbank konfiguration-anlegen` (after `migrieren`, step 8). |
@@ -446,7 +444,9 @@ oben — und `docs/betrieb.md` §2 für den Betrieb.
 Der Host ist der einzige Dienst, der Geld ausgibt. `max_provider_runs_per_user_window`
 begrenzt die bezahlten Providerläufe je Nutzer und Zeitfenster, und der Zähler
 steht in der **Datenbank**: Jede `runs`-Zeile ist ein Providerlauf und trägt
-`user_id` und `created_at`.
+`user_id` und `created_at`. Gezählt werden die Läufe von Modul A, dem einzigen
+Modul, das im Host ein Modell ruft; bis Modul B und C entfernt wurden, zählten
+deren Läufe mit. Mechanik und Vorgabe 40 sind dabei geblieben.
 
 Das ist der Unterschied, auf den es ankommt: **Die Einzellauf-CLI und der
 Endpunkt sehen denselben Deckel.** Bis Auftrag 28a hielt jeder seinen Zähler im
@@ -507,9 +507,6 @@ Raten- und Dateigrenzen kommen aus `config`. `POST /api/exercises` schreibt
 `exercises` und `subexercises`; jeder Providerlauf schreibt eine `runs`-Zeile,
 und seit Auftrag 28a trägt sie die `user_id`, über die der Kostendeckel zählt.
 
-Was noch auf dem alten In-Memory-Modell läuft, sind Modul B und C — bis
-Auftrag 29.
-
 ```bash
 python -m tools.datenbank stand                        # Version, Zeilenzahlen
 python -m tools.datenbank konfiguration                # alle config-Zeilen
@@ -521,21 +518,23 @@ python -m tools.datenbank symbol-catalog-export --target <dir>   # the stored ca
 
 ### Die Zeitstaffel (Auftrag 25a, Befund B-3)
 
-Zwei der `config`-Zeilen oben sind nicht einzeln wählbar. Der Host prüft beim Start die
-**Ordnung** aller Zeitschichten und **bricht ab**, wenn sie nicht hält
-(`app/oracle/zeitschichten.py`) — in jeder Umgebung, nicht nur in `production`:
+Drei der `config`-Zeilen oben sind nicht einzeln wählbar. Der Host prüft beim
+Start die **Ordnung** der Zeitschichten von Modul A und **bricht ab**, wenn sie
+nicht hält (`app/oracle/zeitschichten.py`) — in jeder Umgebung, nicht nur in
+`production`:
 
 | Schicht | Vorgabe | Quelle |
 |---|---|---|
 | Providerlauf (einzeln) | 75 s | `config`-Zeile `oracle.timeout_seconds` |
-| Providerbudget (2 Versuche) | 150 s | `MAX_PROVIDER_ATTEMPTS` × Providerlauf |
+| Providerbudget (2 Versuche) | 150 s | `config`-Zeile `max_provider_attempts` × Providerlauf |
 | Routengrenze (hostweit) | 180 s | `config`-Zeile `request_timeout_seconds` |
-| Wartegrenze Regel Z | 240 s | `MAX_SOLUTION_WAIT_SECONDS` |
-| Routengrenze Long-Poll | 255 s | Wartegrenze + 15 s Zuschlag |
-| Tool-Fenster ElevenLabs | 300 s | Plattformgrenze, nicht verstellbar |
 
-Solange diese Kette hält, kann **jede** Route ihren eigenen Zustand melden, bevor
-die Schicht darüber zuschlägt. Bis Auftrag 25a lag das Providerbudget (120 s)
+Solange diese Kette hält, meldet ein Upload seinen Providerzustand, bevor die
+Routengrenze zuschlägt. Die Routengrenze selbst liegt streng unter dem
+Tool-Fenster von ElevenLabs (300 s), weil sie auch für die Agent-Routen gilt. Bis Modul B und C entfernt wurden, standen darüber die
+Wartegrenze der Regel Z, die Routengrenze des Long-Polls von `get-solution` und
+das Tool-Fenster von ElevenLabs; seit `get-solution` nur die Ablage liest,
+wartet keine Route auf einen Lauf. Bis Auftrag 25a lag das Providerbudget (120 s)
 über der Routengrenze (30 s): Der Aufrufer bekam immer `504 request_timeout`
 statt des ehrlichen Providerzustands.
 
@@ -548,13 +547,16 @@ in `/health/ready` als `oracleBranch` und in der Startzeile des Logs.
 
 ## Einzellauf eines Moduls
 
-Ein Befehl, ein Modul, ein Providerlauf — für das Feilen an einem Prompt:
+Ein Befehl, ein Providerlauf von Modul A — für das Feilen an seinem Prompt:
 
 ```bash
-python -m tools.oracle_dev run-modul --modul b \
-    --eingabe tools/oracle_dev/fixtures/einzellauf/modul-b.json \
+python -m tools.oracle_dev run-modul --modul a \
+    --datei tools/oracle_dev/fixtures/einzellauf/modul-a.png \
     --out /tmp/fassung-1.txt
 ```
+
+Modul A ist das einzige Modul des Einzellaufs; die Läufe von Modul B und C sind
+mit den Modulen entfernt (Stand davor am Git-Tag `archive/oracle-modules-b-c`).
 
 Vorgabe ist **Replay** (offline, $0). Ein echter Lauf verlangt `--echt` **und**
 einen konfigurierten Schlüssel. Die Ausgabe zeigt Zweig, Modell, Prompt-ID und
@@ -627,11 +629,10 @@ Anweisungen.
 
 ## Scopegrenzen
 
-Nicht enthalten: echter Provider- oder Vision-Transport (dafür fehlt die
-Dependencyfreigabe), ElevenLabs-Tools oder -Webhooks, Clientänderungen,
-Accountsystem, Redis/Postgres, Rate Limiting, signierte Session-Tokens und
-Produktionsdeployment. Und ausdrücklich: **kein OCR** — das ist ein eigener
-Dienst.
+Nicht enthalten: ein Accountsystem, Redis/Postgres, signierte Session-Tokens und
+ein Produktionsdeployment. Der Host löst keine Teilaufgabe selbst — das tut der
+Oracle-Subagent auf der Agentenplattform. Und ausdrücklich: **kein OCR** — das
+ist ein eigener Dienst.
 
 Was offen ist und wer entscheidet, steht in
 [`docs/host-gate.md`](docs/host-gate.md) und in

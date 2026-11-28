@@ -7,7 +7,7 @@
  *   1. eine WebRTC-Conversation mit einem serverseitig geminteten Token starten —
  *      **lazy**: erst wenn wirklich gesendet wird, und niemals zweimal parallel.
  *      Since order 55: the token comes from the host (`GET /api/tutor/token`,
- *      the local token service is gone), `prepare` goes first, the session is a
+ *      the local token service is gone), the session is a
  *      **text** session (`textOnly`), and a change of subexercise ends it before
  *      a new one can begin (`tutorSession.ts`, `turnPipeline.ts`). Since order
  *      56 the session has a **mode**: text by default over a WebSocket with a
@@ -158,7 +158,7 @@ export function useTutorAgent() {
    *
    * Whether a conversation stands is still **not** derived from a render: the
    * module sets it in `onConnect`, in the same tick the waiting send continues
-   * in. What moved there is the order of Connect (prepare, token, text session)
+   * in. What moved there is the order of Connect (token, text session)
    * and the waiting, so that the Node test run can drive them against a fake of
    * the SDK. A ref, because the SDK's callbacks below are built before it.
    */
@@ -378,7 +378,7 @@ export function useTutorAgent() {
   const endSessionRef = useRef(conversation.endSession);
   endSessionRef.current = conversation.endSession;
 
-  /** The host, for `prepare` and the token — the one address `VITE_ORACLE_BASE_URL` sets. */
+  /** The host, for the token — the one address `VITE_ORACLE_BASE_URL` sets. */
   const hostClient = useMemo(() => createOracleClient(), []);
 
   /**
@@ -391,7 +391,6 @@ export function useTutorAgent() {
   const session = useMemo(
     () =>
       createTutorSession({
-        prepare: (subexerciseId) => hostClient.prepareSubexercise(subexerciseId),
         fetchAccess: async (mode) => {
           sessionStats.current.tokenRequests += 1;
           try {
@@ -540,7 +539,7 @@ export function useTutorAgent() {
   const openReported = useRef<string | null>(null);
 
   /**
-   * Connect: prepare, token, text session — the one place a conversation is
+   * Connect: token, text session — the one place a conversation is
    * started (order 55 §6; the steps themselves are in `tutorSession.ts`).
    *
    * Aufgeloest wird erst bei `onConnect`. Das ist die Bedingung aus Auftrag 12

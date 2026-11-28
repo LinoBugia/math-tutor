@@ -30,6 +30,7 @@ import { createTurnPipeline } from "../src/features/tutor-agent/turnPipeline.ts"
 import { tutorContextCache } from "../src/lib/tutor-context-cache.ts";
 import { STRINGS } from "../src/lib/i18n.ts";
 import {
+  MAX_HISTORISCH,
   SPUREN,
   camel,
   liesVertrag,
@@ -227,8 +228,6 @@ const ABSOLUTE_PATH_LITERALS: Readonly<Record<string, string>> = {
     "Host client realm: the instance name shown after Connect to TIHS (orders 43, 55).",
   "src/features/oracle/contract.ts /api/exercises/markdown":
     "Host client realm: a sheet from Markdown, no vision run (orders 54, 55).",
-  "src/features/oracle/contract.ts /api/subexercises/{subexerciseId}/prepare":
-    "Host client realm: 'about to be discussed'; its reply is never read (orders 54, 55).",
   "src/features/oracle/contract.ts /api/tutor/token":
     "Host client realm: the conversation token, replacing the local token service (order 55).",
   /*
@@ -262,7 +261,7 @@ const ABSOLUTE_PATH_LITERALS: Readonly<Record<string, string>> = {
  */
 const NETWORK_CALL_SITES: Readonly<Record<string, string>> = {
   "src/features/oracle/oracle-client.ts":
-    "The Host client realm: exactly the eleven calls held below — access per mode, read-aloud and the opaque probe included.",
+    "The Host client realm: exactly the ten calls held below — access per mode, read-aloud and the opaque probe included.",
   "src/features/ocr-paused/ocr-client.ts": "The paused OCR service, behind VITE_OCR_ENABLED.",
 };
 
@@ -363,7 +362,8 @@ test("der Client-Realm kennt genau diese Endpunkte", () => {
    * against the host's constant in `tests/client-flow-contract.test.ts`:
    * readiness and the instance name for Connect to TIHS, the Markdown entry,
    * `prepare` (never read) and the token. None of them is an agent route —
-   * the checks below and `scripts/spuren.ts` still see to that.
+   * the checks below and `scripts/spuren.ts` still see to that. `prepare` went
+   * again with the cut of modules B and C.
    */
   /*
    * **Order 49b enters one more**: the catalog route of order 49, loaded by
@@ -379,7 +379,6 @@ test("der Client-Realm kennt genau diese Endpunkte", () => {
     "/api/exercises",
     "/api/exercises/markdown",
     "/api/instance",
-    "/api/subexercises/{subexerciseId}/prepare",
     "/api/symbol-catalog",
     "/api/tutor/token",
     "/api/tutor/tts",
@@ -395,7 +394,8 @@ test("der Oracle-Client hat genau diese Aufrufe, und keiner geht in den Agent-Re
   const quelle = code("src/features/oracle/oracle-client.ts");
   const methoden = [...quelle.matchAll(/^\s{4}async (\w+)\(/gm)].map((treffer) => treffer[1]);
   // Seit Auftrag 37 `listExercises` — die Aufgabenliste, kostenlos und ohne Loesungsbezug.
-  // Since order 55 five more: readiness, instance, Markdown, prepare (unread), token.
+  // Since order 55 five more: readiness, instance, Markdown, prepare (unread), token —
+  // and since the cut of modules B and C one fewer: prepare went with module B.
   // Since order 49b one more: the symbol catalog, loaded by Connect to TIHS.
   // Since order 56: the token call takes the mode (`fetchTutorAccess`, orders 54c),
   // read-aloud (`synthesizeSpeech`, order 54 §4) and the opaque probe that tells
@@ -408,13 +408,12 @@ test("der Oracle-Client hat genau diese Aufrufe, und keiner geht in den Agent-Re
     "fetchSymbolCatalog",
     "fetchTutorAccess",
     "listExercises",
-    "prepareSubexercise",
     "probeHostResponds",
     "synthesizeSpeech",
     "uploadExercise",
   ]);
-  // And one call on the wire per method, no twelfth hidden in a helper (37a, D-2).
-  assert.equal([...quelle.matchAll(/\bfetchImpl\(/g)].length, 11);
+  // And one call on the wire per method, no eleventh hidden in a helper (37a, D-2).
+  assert.equal([...quelle.matchAll(/\bfetchImpl\(/g)].length, 10);
   for (const spur of SPUREN) {
     assert.ok(!spur.muster.test(quelle), `oracle-client.ts nennt ${spur.name}`);
   }
@@ -718,6 +717,18 @@ test("die Spurenliste beschreibt noch, wonach zu suchen ist", () => {
   assert.deepEqual(befund.meldungen, [], befund.meldungen.join("\n"));
 });
 
+test("the bound of the historical traces is reached exactly — it was not raised", () => {
+  /*
+   * Since modules B and C were removed four terms stand on `historisch`, and the
+   * decision was to reach the bound, not to raise it. The check above only says
+   * "at most"; this one says "exactly", so a bound raised without a fifth trace
+   * turns red as well.
+   */
+  const historisch = SPUREN.filter((spur) => spur.art === "historisch");
+  assert.ok(historisch.length > 0, "no historical trace at all");
+  assert.equal(historisch.length, MAX_HISTORISCH);
+});
+
 test("die Vertragslese liest wirklich etwas — sonst belegt sie jeden Geist", () => {
   const lese = liesVertrag();
   /*
@@ -887,7 +898,6 @@ test("the reader covers the fields of the new response — and of every client r
       "AufgabeAnsicht",
       "AufgabenListe",
       "InstanceView",
-      "PrepareAccepted",
       "SymbolCatalog",
       "TutorSignedUrl",
       "TutorSpeech",
@@ -900,10 +910,13 @@ test("the reader covers the fields of the new response — and of every client r
    * list (`SymbolClassList`: one string of class ids and labels). Both live in
    * `app/oracle/save_solution.py`, which the contract reader now reads; their
    * paths and agent-only field names are traces in `scripts/spuren.ts`.
+   *
+   * **One fewer since the cut of modules B and C:** `Reconsultantwort`, the
+   * answer of module C at `POST /reconsult`, went with the module.
    */
   assert.deepEqual(
     [...lese.antwortmodelle.agent.keys()].sort(),
-    ["Loesungsantwort", "Reconsultantwort", "SaveSolutionResponse", "SymbolClassList"],
+    ["Loesungsantwort", "SaveSolutionResponse", "SymbolClassList"],
   );
 });
 
@@ -937,8 +950,9 @@ test("order 43a: every client response carries exactly the fields the host decla
   );
   /*
    * Order 55 enters the three answers of order 54 (report 54 §0.1): `prepare`
-   * can say exactly one thing, the token carries the token and the silence
-   * limit, the read-aloud carries audio and its media type. None of these
+   * could say exactly one thing (it went with the cut of modules B and C), the
+   * token carries the token and the silence limit, the read-aloud carries audio
+   * and its media type. None of these
    * names has the solution stem, which the reader checks on its own.
    *
    * Order 49b enters the answer of the catalog route with the nine fields the
@@ -960,7 +974,6 @@ test("order 43a: every client response carries exactly the fields the host decla
     AufgabeAnsicht: ["contract", "created_at", "exercise_id", "source_file", "subexercises"],
     AufgabenListe: ["contract", "exercises"],
     InstanceView: ["id", "label"],
-    PrepareAccepted: ["contract"],
     SymbolCatalog: [
       "base_symbols",
       "classes",
@@ -1182,7 +1195,8 @@ test("genau ein ConversationProvider, und TutorWorkspace kennt den Oracle-Pfad n
  *
  * Bis Auftrag 29 hatte der Client einen Statusendpunkt und zeigte daraus vier
  * Werte — `absent`, `pending`, `ready`, `failed`. Der Endpunkt ist fort, weil
- * Modul B lazy loest; damit weiss der Browser ueber eine Loesung **nichts**,
+ * Modul B lazy loeste (and module B itself is gone since the cut); damit weiss
+ * der Browser ueber eine Loesung **nichts**,
  * nicht einmal ob es sie gibt. Der Anzeigegrundsatz ist damit nicht
  * aufgeweicht, sondern in seiner schaerfsten Form erfuellt: nicht ein
  * Zustandswort, sondern keines.

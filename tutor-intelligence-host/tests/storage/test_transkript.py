@@ -93,7 +93,7 @@ def schreiber(
     datenbank: Datenbank, kennungen: IdFactory, uhr: Clock
 ) -> Transkriptschreiber:
     Promptspeicher(datenbank).schreibe_fassung(
-        prompt_id="oracle-solver-v1", modul="b", text=SYSTEMPROMPT, jetzt=JETZT
+        prompt_id="oracle-aufgabe-v1", modul="a", text=SYSTEMPROMPT, jetzt=JETZT
     )
     return oeffne_schreiber(datenbank, ids=kennungen, clock=uhr)
 
@@ -109,7 +109,7 @@ async def lauf(
     provider: ScriptProvider,
     schreiber: Transkriptschreiber,
     *,
-    schema_name: str = "oracle_teilaufgabenloesung",
+    schema_name: str = "oracle_aufgabenerfassung",
     montiere: Any = None,
 ) -> Any:
     gateway = ProviderGateway(
@@ -135,8 +135,8 @@ class TestEineZeileJeProviderlauf:
         zeilen = Transkripte(datenbank).letzte()
         assert len(zeilen) == 1
         zeile = zeilen[0]
-        assert zeile.module == "b"
-        assert zeile.prompt_id == "oracle-solver-v1"
+        assert zeile.module == "a"
+        assert zeile.prompt_id == "oracle-aufgabe-v1"
         assert zeile.prompt_version == 1
         assert zeile.prompt_hash == inhalts_hash(SYSTEMPROMPT)
         assert zeile.model_id == "probe-modell-2026"
@@ -154,23 +154,25 @@ class TestEineZeileJeProviderlauf:
     @pytest.mark.parametrize(
         ("schema_name", "modul"), sorted(MODUL_JE_SCHEMA.items())
     )
-    async def test_alle_drei_module_schreiben(
+    async def test_jedes_modul_schreibt(
         self,
         datenbank: Datenbank,
         schreiber: Transkriptschreiber,
         schema_name: str,
         modul: str,
     ) -> None:
-        """Kriterium 10: fuer **alle drei** Module, nicht nur fuer eines."""
+        """Kriterium 10: fuer **jedes** Modul, das laeuft — since the cut of modules B
+        and C module A alone; their rows stay readable (`TestDerLeser`)."""
         await lauf(ScriptProvider([{"ergebnis": "…"}]), schreiber, schema_name=schema_name)
 
         zeilen = Transkripte(datenbank).letzte(modul=modul)
 
         assert [zeile.module for zeile in zeilen] == [modul]
 
-    def test_die_schemazuordnung_deckt_die_drei_module_ab(self) -> None:
-        """Sonst liefe die Parametrisierung oben ueber eine halbe Menge."""
-        assert set(MODUL_JE_SCHEMA.values()) == {"a", "b", "c"}
+    def test_die_schemazuordnung_deckt_die_laufenden_module_ab(self) -> None:
+        """Sonst liefe die Parametrisierung oben ueber eine halbe Menge — or, since
+        the cut of modules B and C took their schemas, over a stale one."""
+        assert MODUL_JE_SCHEMA == {"oracle_aufgabenerfassung": "a"}
 
     async def test_jeder_versuch_bekommt_seine_eigene_zeile(
         self, datenbank: Datenbank, schreiber: Transkriptschreiber
@@ -348,7 +350,7 @@ class TestDerSchreiberIstNichtDerFlaschenhals:
             system_prompt=SYSTEMPROMPT,
             user_blocks=bloecke(),
             output_schema={"type": "object"},
-            schema_name="oracle_teilaufgabenloesung",
+            schema_name="oracle_aufgabenerfassung",
             montiere=lambda ergebnis: _Antwort.model_validate(ergebnis.payload),
         )
 
@@ -386,7 +388,7 @@ class TestDasRegister:
                 system_prompt=SYSTEMPROMPT,
                 user_blocks=bloecke(),
                 output_schema={"type": "object"},
-                schema_name="oracle_teilaufgabenloesung",
+                schema_name="oracle_aufgabenerfassung",
                 montiere=lambda ergebnis: _Antwort.model_validate(ergebnis.payload),
             )
         finally:
@@ -409,7 +411,7 @@ class TestDasRegister:
             system_prompt=SYSTEMPROMPT,
             user_blocks=bloecke(),
             output_schema={"type": "object"},
-            schema_name="oracle_teilaufgabenloesung",
+            schema_name="oracle_aufgabenerfassung",
             montiere=lambda ergebnis: _Antwort.model_validate(ergebnis.payload),
         )
 

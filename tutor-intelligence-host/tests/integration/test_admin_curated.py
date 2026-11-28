@@ -10,14 +10,19 @@
 | 4 — `curated` is recognizable everywhere | `TestCuratedIsRecognizable` |
 | 6 — no half sheet | `TestNoHalfSheet` |
 | 7 — the free hand-out, and the other direction | `TestTheFreeHandOut` |
-| 8 — the latch works and is visible | `TestTheLatch` |
-| 9 — the reconsult switch, and rolling back | `TestTheReconsultSwitch` |
+| 8 — the latch works, and an old record of it stays visible | `TestTheLatch` |
+| 9 — the switch `reconsult.revise_curated`, and rolling back | `TestTheReconsultSwitch` |
 | 10 — the course package round trip | `TestTheCoursePackage` |
 | 11 — Invariante S untouched | `TestTheClientRealmGainsNothing` |
 
 Criteria 1, 2 and 5 (the rebuild) stand in `tests/storage/test_solutions_rebuild.py`;
 criterion 12 (the exception set) in `tests/integration/test_admin_setting.py`,
 where the four curated routes are driven with every row they may move.
+
+Until modules B and C were removed, module B's solve and module C's revision
+wrote the model versions here. The oracle agent's `POST /save-solution` writes
+them now, under the same latch and the same switch; rows the two modules left
+in a database are written here with the host's own writer, as they were then.
 
 **The counter-probes stand here as tests.** Each breaks the way in the manner the
 order names and demands that the check above it turns red; the same breaks were
@@ -46,13 +51,15 @@ from app.admin.router import (
     CURATED_SET_LATCH_PATH,
     CURATED_VERSIONS_PATH,
 )
-from app.core.ids import FixedClock, SequenceIdFactory
+from app.core.ids import FixedClock, RandomIdFactory, SequenceIdFactory, SystemClock
 from app.oracle.aufgabe.contracts import MAX_SYMBOLKLASSEN
-from app.oracle.provider_runner import ProviderGateway
-from app.oracle.rueckfrage.service import REVISION_WITHHELD_CURATED
+from app.oracle.composition import get_oracle_module
+from app.oracle.router_agent import ORACLE_SAVE_SOLUTION_PATH
 from app.storage.datenbank import Datenbank, verbinde
-from app.storage.inhalte import LATCH_NOTE_PREFIX, Inhalte
+from app.storage.inhalte import Inhalte, latch_note
+from app.storage.transkript import Laufprotokoll, oeffne_schreiber
 from tests.admin_support import (
+    ADMIN_ROUTES_AT_LEAST,
     CURATED_EXERCISE,
     CURATED_SOLUTION_MARK,
     CURATED_SUBEXERCISE,
@@ -64,19 +71,20 @@ from tests.admin_support import (
     built_admin_app,
     concrete,
     database_fingerprint,
+    every_log_line,
     inner_door,
     key_headers,
     row_changes,
-    wants_module_b,
+    wants_a_run,
 )
 from tests.baum import files_below
 from tests.catalog_support import facts
 from tests.conftest import agent_headers
 from tests.oracle import builders
 
-#: What the model answers where it matters here: a solve that wants **two**
-#: symbol classes, and a reconsult that **revises**.
-WANTED_BY_THE_SOLVER = ("gleichungen-und-ungleichungen", "koordinatengeometrie")
+#: What the oracle agent's save wants where it matters here: **two** symbol
+#: classes (the solve of module B wanted them until it was removed).
+WANTED_BY_THE_AGENT = ("gleichungen-und-ungleichungen", "koordinatengeometrie")
 MODEL_REVISION_MARK = "REVISED-BY-A-MODEL-51c9"
 TEACHERS_MARK = "TYPED-BY-THE-TEACHER-0d2e"
 
@@ -191,7 +199,7 @@ PATHS_THAT_ARE_NO_NAMES = ("../kurs", "/etc", "Kurs", "a/b", "..", "kurs.", "k" 
 
 
 def test_the_ground_sets_of_this_file_are_not_empty() -> None:
-    assert len(WANTED_BY_THE_SOLVER) == 2
+    assert len(WANTED_BY_THE_AGENT) == 2
     assert len(THE_SHEET["subexercises"]) == 2
     assert len(REFUSED_SHEETS) == 12
     assert "\r\n" in THE_SHEET["subexercises"][0]["subexerciseMd"]
@@ -201,15 +209,8 @@ def test_the_ground_sets_of_this_file_are_not_empty() -> None:
 
 @pytest.fixture
 def provider() -> builders.RoutedProvider:
-    return builders.RoutedProvider(
-        solver=builders.solution(symbol_classes=list(WANTED_BY_THE_SOLVER)),
-        reconsult=builders.rueckfrage_output(
-            revised_solution=builders.solution(
-                final_answer=f"$x = 3$ {MODEL_REVISION_MARK}",
-                symbol_classes=["koordinatengeometrie"],
-            )
-        ),
-    )
+    """Module A's provider — so that a run that started would be seen."""
+    return builders.RoutedProvider()
 
 
 @pytest.fixture
@@ -228,7 +229,7 @@ async def built(
         id_factory,
         provider=provider,
         max_request_bytes=512 * 1024,
-        through_module_b=wants_module_b(request),
+        with_a_run=wants_a_run(request),
     ) as app:
         add_open_and_blocked(app)
         yield app
@@ -252,13 +253,51 @@ async def get_solution(app: Any, subexercise_id: str, request_id: str = "req-cur
         )
 
 
-async def reconsult(app: Any, subexercise_id: str, request_id: str = "req-curated-c") -> Any:
+async def save_solution(
+    app: Any,
+    subexercise_id: str,
+    *,
+    conversation: str = "invk_curated_1",
+    classes: tuple[str, ...] = WANTED_BY_THE_AGENT,
+) -> Any:
+    """One save of the oracle agent, as it sends it — the text carries
+    `MODEL_REVISION_MARK`, so that a model's version is found by its words."""
     async with inner_door(app) as client:
-        return await client.post(
-            "/reconsult",
-            headers={**agent_headers(), "x-request-id": request_id},
-            json=builders.rueckfrage_request_payload(subexerciseId=subexercise_id),
+        answer = await client.post(
+            ORACLE_SAVE_SOLUTION_PATH,
+            headers={**agent_headers(), "x-request-id": f"req-{conversation}"},
+            json={
+                "subexerciseId": subexercise_id,
+                "solutionMd": f"$x = 3$ {MODEL_REVISION_MARK}",
+                "subConversationId": conversation,
+                "symbolClasses": list(classes),
+            },
         )
+    assert answer.status_code == 200, answer.text[:300]
+    return answer
+
+
+def write_an_old_run(
+    app: Any, subexercise_id: str, *, notes: list[str] | None = None
+) -> str:
+    """A run of module B as it stood in `runs` before modules B and C were
+    removed — written by the host's own writer, which takes the sheet from the
+    subexercise. Returns its id."""
+    writer = oeffne_schreiber(app.state.datenbank, ids=RandomIdFactory(), clock=SystemClock())
+    run_id = writer.schreibe(
+        Laufprotokoll(
+            modul="b",
+            model_id="fake-model-1",
+            prompt_hash="0" * 64,
+            parsed_ok=True,
+            usage={"input_tokens": 1200, "output_tokens": 800},
+            subexercise_id=subexercise_id,
+            notes=notes or [],
+            request_id="req-before-the-cut",
+        )
+    )
+    assert run_id is not None
+    return run_id
 
 
 async def lay_down_the_sheet(app: Any) -> dict[str, Any]:
@@ -292,17 +331,12 @@ async def assert_a_curated_sheet_says_what_it_is(app: Any) -> None:
     """
     sheet = await sheet_in_catalog(app, CURATED_EXERCISE)
     part = sheet["subexercises"][0]
-    # The counterpart in the same catalog: the subexercise the fixture solved
-    # through a run has costs. Without it "no costs" would hold for every
-    # subexercise and say nothing about this one.
-    row = app.state.datenbank.eine_zeile(
-        "SELECT exercise_id FROM subexercises WHERE id = ?", (SUBEXERCISE,)
-    )
-    assert row is not None
-    solved_sheet = await sheet_in_catalog(app, str(row["exercise_id"]))
-    [solved] = [p for p in solved_sheet["subexercises"] if p["subexerciseId"] == SUBEXERCISE]
-    assert solved["costs"], (
-        "the solved subexercise has no costs: 'a curated version has no run' says nothing"
+    # The counterpart in the same catalog: the sheet the fixture's run of
+    # module A created has costs. Without it "no costs" would hold for every
+    # sheet and say nothing about this one.
+    sheets = (await get(app, f"{CATALOG_PATH}?limit=50")).json()["sheets"]
+    assert [entry for entry in sheets if entry["costs"]], (
+        "no sheet has costs: 'a curated version has no run' says nothing"
     )
 
     # Said by the columns, not by the name: since order 54a the name is the bare
@@ -321,11 +355,11 @@ async def assert_a_curated_sheet_says_what_it_is(app: Any) -> None:
 
 
 class TestCuratedIsRecognizable:
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_the_catalog_says_hand_maintained_no_run(self, built: Any) -> None:
         await assert_a_curated_sheet_says_what_it_is(built)
 
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_counter_probe_without_the_note_the_check_is_red(
         self, built: Any, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -334,25 +368,42 @@ class TestCuratedIsRecognizable:
         with pytest.raises(AssertionError, match="empty cost column"):
             await assert_a_curated_sheet_says_what_it_is(built)
 
-    @pytest.mark.solves_through_module_b
-    async def test_the_other_direction_a_model_version_names_its_run(self, built: Any) -> None:
-        """Not everything is hand-maintained: the solved subexercise of the fixture
-        has a run, and says which — through the anchor order 46 began to write.
-        An **open** subexercise has no run *yet*; that is not "hand-maintained".
+    async def test_the_other_direction_a_model_version_names_where_it_came_from(
+        self, built: Any
+    ) -> None:
+        """Not everything is hand-maintained. A version of module B from before
+        the cut names its run, through the anchor order 46 began to write; a
+        version the oracle agent saved says so and names no run. An **open**
+        subexercise has no version *yet*; that is not "hand-maintained" either.
         """
-        answer = await get(built, f"{CATALOG_PATH}?limit=50")
-        parts = {
-            part["subexerciseId"]: (sheet, part)
-            for sheet in answer.json()["sheets"]
-            for part in sheet["subexercises"]
-        }
-        sheet, solved = parts[SUBEXERCISE]
-        _, open_part = parts[OPEN_SUBEXERCISE]
+        run_id = write_an_old_run(built, SUBEXERCISE)
+        oeffne_schreiber(
+            built.state.datenbank, ids=RandomIdFactory(), clock=SystemClock()
+        ).link_solution(run_id, f"sol_{SUBEXERCISE}")
 
+        async def parts() -> dict[str, tuple[dict[str, Any], dict[str, Any]]]:
+            answer = await get(built, f"{CATALOG_PATH}?limit=50")
+            return {
+                part["subexerciseId"]: (sheet, part)
+                for sheet in answer.json()["sheets"]
+                for part in sheet["subexercises"]
+            }
+
+        sheet, solved = (await parts())[SUBEXERCISE]
+        _, open_part = (await parts())[OPEN_SUBEXERCISE]
         assert sheet["curated"] is False and solved["costNote"] is None and solved["costs"]
         assert [(v["origin"], v["run"]) for v in solved["versions"]] == [("solver", "run")]
-        assert solved["versions"][0]["runId"] and solved["versions"][0]["requestId"]
+        assert solved["versions"][0]["runId"] == run_id
+        assert solved["versions"][0]["requestId"] == "req-before-the-cut"
         assert open_part["versions"] == [] and open_part["costNote"] is None
+
+        await save_solution(built, OPEN_SUBEXERCISE)
+        _, saved = (await parts())[OPEN_SUBEXERCISE]
+        assert [(v["origin"], v["run"], v["runId"]) for v in saved["versions"]] == [
+            ("agent", curated.SAVED_BY_AGENT, None)
+        ]
+        # Its run took place on the agent platform: said, not left empty.
+        assert saved["costNote"] == curated.SAVED_BY_AGENT
 
     async def test_the_curated_view_says_it_with_the_text(self, built: Any) -> None:
         answer = await get(
@@ -636,91 +687,79 @@ class TestTheFreeHandOut:
         assert len(provider.calls) == calls_before
         assert runs_of(built, first) == []
 
-    async def test_the_other_direction_an_unsolved_one_still_costs_a_run(
+    async def test_the_other_direction_an_unsolved_one_is_pending_and_costs_nothing(
         self, built: Any, provider: builders.RoutedProvider
     ) -> None:
+        """Until modules B and C were removed an unsolved subexercise cost a run
+        of module B here. Now the route only reads the store: it answers
+        `pending` with the time to wait, hands out no text, and nothing runs or
+        is written — so "a curated solution costs nothing" is not the only thing
+        the route ever answers.
+        """
         before = all_rows(built.state.datenbank)
         calls_before = len(provider.calls)
 
         answer = await get_solution(built, OPEN_SUBEXERCISE, "req-open-1")
 
-        assert answer.status_code == 200 and answer.json()["status"] == "ready"
-        assert len(provider.calls) == calls_before + 1
-        added = [
-            (table, row)
-            for kind, table, _, row in row_changes(before, all_rows(built.state.datenbank))
-            if kind == "added"
-        ]
-        assert sorted(table for table, _ in added) == ["runs", "solutions"]
-        run = next(row for table, row in added if table == "runs")
-        version = next(row for table, row in added if table == "solutions")
-        # The anchor order 46 began to write: from the run to the version it produced.
-        assert run["solution_id"] == version["id"] and version["origin"] == "solver"
-        assert run["request_id"] == "req-open-1"
+        assert answer.status_code == 200 and answer.json()["status"] == "pending"
+        assert answer.json()["retryAfterSeconds"] > 0 and "solutionMd" not in answer.json()
+        assert len(provider.calls) == calls_before
+        assert row_changes(before, all_rows(built.state.datenbank)) == []
 
 
 # --- Criterion 8: the latch ---------------------------------------------------------------------
 
 
-async def assert_the_latch_refuses_and_records(app: Any) -> dict[str, Any]:
+async def assert_the_latch_refuses(app: Any) -> tuple[dict[str, Any], list[str]]:
+    """The latch on, the agent's save wants two classes — the palette stays.
+
+    Returns the curated view and the log lines of the save: the save writes no
+    run, so its log line is where the refusal is recorded (`refused_class_count`).
+    """
     locked = await post(
         app, CURATED_SET_LATCH_PATH, {"subexerciseId": OPEN_SUBEXERCISE, "locked": True}
     )
     assert locked.status_code == 200 and locked.json()["symbolClassesLocked"] is True
     palette_before = locked.json()["symbolClasses"]
 
-    solved = await get_solution(app, OPEN_SUBEXERCISE, "req-latched")
-    assert solved.status_code == 200 and solved.json()["status"] == "ready"
+    with every_log_line() as lines:
+        saved = await save_solution(app, OPEN_SUBEXERCISE)
+    assert saved.json()["status"] == "saved"
 
     teilaufgabe = Inhalte(app.state.datenbank).teilaufgabe(OPEN_SUBEXERCISE)
     assert teilaufgabe is not None
     assert list(teilaufgabe.symbol_classes) == palette_before, "the latch was overrun"
-    wanted = [name for name in WANTED_BY_THE_SOLVER if name not in palette_before]
-    assert wanted, "the solver wanted nothing new: the latch had nothing to refuse"
+    wanted = [name for name in WANTED_BY_THE_AGENT if name not in palette_before]
+    assert wanted, "the save wanted nothing new: the latch had nothing to refuse"
 
     view = (await get(app, concrete(CURATED_VERSIONS_PATH, subexerciseId=OPEN_SUBEXERCISE))).json()
-    assert [entry["refused"] for entry in view["refusedByLatch"]] == [wanted], (
-        "the refusal was not recorded: a restriction nobody sees is an error nobody finds"
-    )
-    assert view["refusedByLatch"][0]["requestId"] == "req-latched"
-    return view
+    return view, [line for line in lines if '"oracle_save_solution"' in line]
 
 
 class TestTheLatch:
-    async def test_on_the_addition_is_refused_and_recorded(self, built: Any) -> None:
-        view = await assert_the_latch_refuses_and_records(built)
+    async def test_on_the_agents_addition_is_refused_and_logged(self, built: Any) -> None:
+        view, lines = await assert_the_latch_refuses(built)
 
-        notes = [row["notes"] for row in runs_of(built, OPEN_SUBEXERCISE)]
-        assert len(notes) == 1 and LATCH_NOTE_PREFIX in notes[0]
         assert view["symbolClassesLocked"] is True
-        # The solution itself was written: the latch restricts a palette, not a solve.
-        assert view["versions"][0]["origin"] == "solver"
-        # And the catalog shows both: that it is locked, and what was refused.
+        # The solution itself was written: the latch restricts a palette, not a save.
+        assert [version["origin"] for version in view["versions"]] == ["agent"]
+        assert len(lines) == 1 and '"refused_class_count":2' in lines[0], lines
+        # And the catalog shows that it is locked.
         sheet = await sheet_in_catalog(built, "ex_open")
         assert sheet["subexercises"][0]["symbolClassesLocked"] is True
-        assert sheet["subexercises"][0]["refusedByLatch"] == view["refusedByLatch"]
 
-    async def test_off_the_solver_adds_as_it_always_did(self, built: Any) -> None:
+    async def test_off_the_agents_save_adds_as_the_solver_always_did(self, built: Any) -> None:
         palette_before = list(
             Inhalte(built.state.datenbank).teilaufgabe(OPEN_SUBEXERCISE).symbol_classes  # type: ignore[union-attr]
         )
 
-        await get_solution(built, OPEN_SUBEXERCISE)
+        await save_solution(built, OPEN_SUBEXERCISE)
 
         teilaufgabe = Inhalte(built.state.datenbank).teilaufgabe(OPEN_SUBEXERCISE)
         assert teilaufgabe is not None and teilaufgabe.symbol_classes_locked is False
         assert list(teilaufgabe.symbol_classes) == palette_before + [
-            name for name in WANTED_BY_THE_SOLVER if name not in palette_before
+            name for name in WANTED_BY_THE_AGENT if name not in palette_before
         ]
-        assert [row["notes"] for row in runs_of(built, OPEN_SUBEXERCISE)] == [None]
-
-    async def test_counter_probe_refused_but_not_recorded_is_red(
-        self, built: Any, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        monkeypatch.setattr(ProviderGateway, "vermerke", lambda self, lauf_id, notiz: None)
-
-        with pytest.raises(AssertionError, match="not recorded"):
-            await assert_the_latch_refuses_and_records(built)
 
     async def test_counter_probe_a_latch_nobody_reads_is_red(
         self, built: Any, monkeypatch: pytest.MonkeyPatch
@@ -734,30 +773,26 @@ class TestTheLatch:
         monkeypatch.setattr(Inhalte, "extend_symbol_classes", ignores_the_latch)
 
         with pytest.raises(AssertionError, match="overrun"):
-            await assert_the_latch_refuses_and_records(built)
+            await assert_the_latch_refuses(built)
 
-    async def test_a_revision_of_module_c_is_held_to_the_latch_too(self, built: Any) -> None:
-        """The latch speaks about palettes, not about modules: a reconsult that
-        revises wants a class as well, and on a locked subexercise it is refused
-        and recorded on **its** run.
+    async def test_an_old_record_of_the_latch_is_still_shown(self, built: Any) -> None:
+        """Runs of modules B and C recorded what the latch refused in `runs.notes`.
+        Such rows stay in a database after the cut, and the view still reads
+        them — with the module that was refused.
         """
-        sheet = await lay_down_the_sheet(built)
-        first = sheet["subexercises"][0]["subexerciseId"]  # laid down with the latch on
-        switch = {"key": "reconsult.revise_curated", "value": "on"}
-        await post(built, CONFIGURATION_SET_PATH, switch)
+        run_id = write_an_old_run(
+            built, OPEN_SUBEXERCISE, notes=[latch_note(["koordinatengeometrie"])]
+        )
 
-        answer = await reconsult(built, first, "req-c-latched")
+        path = concrete(CURATED_VERSIONS_PATH, subexerciseId=OPEN_SUBEXERCISE)
+        view = (await get(built, path)).json()
 
-        assert answer.json()["solutionUpdate"], "the revision itself is written: the switch is on"
-        teilaufgabe = Inhalte(built.state.datenbank).teilaufgabe(first)
-        assert teilaufgabe is not None
-        assert list(teilaufgabe.symbol_classes) == THE_SHEET["subexercises"][0]["symbolClasses"]
-        view = (await get(built, concrete(CURATED_VERSIONS_PATH, subexerciseId=first))).json()
-        recorded = [
-            (entry["module"], entry["refused"], entry["requestId"])
+        assert [
+            (entry["runId"], entry["module"], entry["refused"], entry["requestId"])
             for entry in view["refusedByLatch"]
-        ]
-        assert recorded == [("c", ["koordinatengeometrie"], "req-c-latched")]
+        ] == [(run_id, "b", ["koordinatengeometrie"], "req-before-the-cut")]
+        sheet = await sheet_in_catalog(built, "ex_open")
+        assert sheet["subexercises"][0]["refusedByLatch"] == view["refusedByLatch"]
 
     async def test_the_latch_of_a_subexercise_nobody_knows_is_a_404(self, built: Any) -> None:
         answer = await post(
@@ -780,16 +815,15 @@ def chain(app: Any, subexercise_id: str) -> list[tuple[int, str]]:
 async def assert_off_means_the_teachers_word_stands(app: Any, subexercise_id: str) -> None:
     before = all_rows(app.state.datenbank)
 
-    answer = await reconsult(app, subexercise_id)
+    answer = await save_solution(app, subexercise_id)
 
-    assert answer.status_code == 200 and answer.json()["status"] == "answered"
     changes = row_changes(before, all_rows(app.state.datenbank))
     moved = sorted({change[1] for change in changes})
-    assert moved == ["runs"], (
-        f"with the switch off a reconsult wrote outside `runs`: {moved} — a model revision "
-        f"replaced the teacher's solution"
+    assert moved == [], (
+        f"with the switch off a save wrote to {moved} — a model revision replaced the "
+        f"teacher's solution"
     )
-    assert answer.json().get("solutionUpdate") is None
+    assert answer.json()["status"] == "kept"
     assert chain(app, subexercise_id) == [(1, "curated")]
 
 
@@ -800,18 +834,15 @@ class TestTheReconsultSwitch:
 
         await assert_off_means_the_teachers_word_stands(built, first)
 
-        # The run happened, is paid for, and says why `solutions` did not move.
-        runs = runs_of(built, first)
-        assert len(runs) == 1 and REVISION_WITHHELD_CURATED in runs[0]["notes"]
+        # No run: the save is no provider run, and the teacher's text stays in effect.
+        assert runs_of(built, first) == []
         assert (await get_solution(built, first)).json()["solutionMd"].startswith(TEACHERS_MARK)
 
     async def test_counter_probe_a_switch_nobody_asks_is_red(
         self, built: Any, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from app.oracle.rueckfrage.service import RueckfrageModul
-
         sheet = await lay_down_the_sheet(built)
-        monkeypatch.setattr(RueckfrageModul, "_revision_allowed", lambda self, teilaufgabe: True)
+        monkeypatch.setattr(get_oracle_module(built).saves, "_may_revise_curated", lambda: True)
 
         with pytest.raises(AssertionError, match="replaced the teacher's solution"):
             await assert_off_means_the_teachers_word_stands(
@@ -828,19 +859,19 @@ class TestTheReconsultSwitch:
         )
         assert switched.status_code == 200 and switched.json()["takesEffect"] == "per_request"
 
-        answer = await reconsult(built, first, "req-revising")
+        answer = await save_solution(built, first, conversation="invk_revising")
 
         # On: a revision is written, and v1 stays visible.
-        assert answer.json()["status"] == "answered" and answer.json()["solutionUpdate"]
-        assert chain(built, first) == [(1, "curated"), (2, "reconsult")]
+        assert answer.json()["status"] == "saved"
+        assert chain(built, first) == [(1, "curated"), (2, "agent")]
         view = (await get(built, concrete(CURATED_VERSIONS_PATH, subexerciseId=first))).json()
         assert view["inEffect"] == 2 and view["inEffectIsCurated"] is False
         assert [(v["version"], v["curated"], v["run"]) for v in view["versions"]] == [
             (1, True, curated.HAND_MAINTAINED),
-            (2, False, "run"),
+            (2, False, curated.SAVED_BY_AGENT),
         ]
-        # …and which run caused it, down to the request (order 38).
-        assert view["versions"][1]["requestId"] == "req-revising" and view["versions"][1]["runId"]
+        # The agent's save is no provider run: no run, no request of one.
+        assert view["versions"][1]["runId"] is None and view["versions"][1]["requestId"] is None
         assert MODEL_REVISION_MARK in (await get_solution(built, first)).json()["solutionMd"]
 
         # Rolling back: a NEW version with the old text and origin `curated`.
@@ -852,7 +883,7 @@ class TestTheReconsultSwitch:
         changes = row_changes(before, all_rows(built.state.datenbank))
         assert sorted(change[0] for change in changes) == ["added", "changed"], changes
         assert not [change for change in changes if change[0] == "removed"]
-        assert chain(built, first) == [(1, "curated"), (2, "reconsult"), (3, "curated")]
+        assert chain(built, first) == [(1, "curated"), (2, "agent"), (3, "curated")]
         assert (await get_solution(built, first)).json()["solutionMd"] == THE_SHEET["subexercises"][
             0
         ]["solutionMd"]
@@ -865,7 +896,7 @@ class TestTheReconsultSwitch:
         await post(
             built, CONFIGURATION_SET_PATH, {"key": "reconsult.revise_curated", "value": "on"}
         )
-        await reconsult(built, first)
+        await save_solution(built, first)
         before = all_rows(built.state.datenbank)
 
         refusals = {
@@ -916,7 +947,7 @@ class TestTheReconsultSwitch:
         assert len(sources) == 5 and all("TRANSAKTION" in source for source in sources)
         assert not [source for source in sources if "DELETE " in source or "DROP " in source]
         assert not [path for path, methods in route_methods().items() if "DELETE" in methods]
-        assert len(route_methods()) >= 36
+        assert len(route_methods()) >= ADMIN_ROUTES_AT_LEAST
 
 
 # --- Criterion 10: the course package ------------------------------------------------------------
@@ -1039,8 +1070,8 @@ class TestTheCoursePackage:
         await post(
             built, CONFIGURATION_SET_PATH, {"key": "reconsult.revise_curated", "value": "on"}
         )
-        await reconsult(built, first)
-        assert chain(built, first)[-1] == (2, "reconsult")
+        await save_solution(built, first)
+        assert chain(built, first)[-1] == (2, "agent")
 
         exported = await post(built, COURSE_PACKAGE_EXPORT_PATH, {"name": "ohne-modell"})
 

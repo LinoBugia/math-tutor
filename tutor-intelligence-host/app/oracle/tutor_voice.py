@@ -133,6 +133,7 @@ from app.oracle.anthropic_provider import (
     TransportTimeoutError,
 )
 from app.oracle.spoken_math import SpeechRules, prepare_spoken_text
+from app.oracle.zeitschichten import TOOL_FENSTER_SECONDS
 from app.storage.keystore import ELEVENLABS_API_KEY
 from app.storage.konfiguration import Konfiguration, KonfigurationsError
 
@@ -210,22 +211,66 @@ AGENT_VOICES_EVENT: Final = "tutor_agent_voices"
 #: the agent does not have.
 LANGUAGE_NOT_AVAILABLE: Final = "language_not_available"
 
-#: The two rows `voiceReplyWaitSeconds` is the sum of (order 56b): how long
-#: rule Z waits before the host answers `pending`, and the allowance of the
-#: long-poll route on top of it. Together they are the limit of that route —
-#: the longest the agent legitimately waits for a tool of this host.
+#: The two rows `voiceReplyWaitSeconds` is the sum of (order 56b). Until modules
+#: B and C were removed they were how long rule Z waited before the host
+#: answered `pending`, and the allowance of the long-poll route on top of it —
+#: the longest the agent legitimately waited for a tool of this host. The long
+#: poll went; the rows keep their names, and what they mean now is how long the
+#: client waits in the voice mode for the tutor's reply.
 #:
 #: > Wert: `solution_wait_seconds + long_poll_zuschlag_seconds`. […] **Keine neue
 #: > `config`-Zeile**, keine Konstante.
 #: >
 #: > — order 56b §1, quoted, not translated
 #:
-#: The names of two rows and no number: the rows belong to the time ladder
-#: (`app/oracle/zeitschichten.py` checks their order at start), and the console's
-#: ElevenLabs sheet shows the same sum as the least `response_timeout_secs`
-#: (`app/admin/views.entry_sheet_numbers`). That the two agree is held as a
-#: property in `tests/integration/test_tutor_reply_wait.py`.
+#: The names of two rows and no number: read at every request, each within its
+#: checked range. They belong to no time ladder any more, and the console's
+#: sheet no longer names their sum (`tests/integration/test_tutor_reply_wait.py`).
 REPLY_WAIT_ROWS: Final = ("solution_wait_seconds", "long_poll_zuschlag_seconds")
+
+#: The order of the reply wait: the sum of `REPLY_WAIT_ROWS` lies between these
+#: two bounds, both included. Until modules B and C were removed the long poll's
+#: chain held the sum above the route limit and below the tool window; since then
+#: this rule does, decided apart from the ladder of module A.
+#:
+#: Below 30 s the client would hang up the voice mode while the tutor still
+#: rightly works: the silence timer rests at most this long after a contribution
+#: of the learner, and one run of the oracle sub-agent took 17 s when measured.
+REPLY_WAIT_MIN_SECONDS: Final = 30.0
+#: Above the tool window of the platform no single tool call waits; resting
+#: longer would only keep a dead voice session open.
+REPLY_WAIT_MAX_SECONDS: Final = TOOL_FENSTER_SECONDS
+
+
+def reply_wait_sum(konfiguration: Konfiguration) -> float:
+    """The sum of the two rows, read with the checked reader — or a loud refusal.
+
+    One function for every place that asks: the start, `stand --strict`, the
+    console before it writes, and the access route at every request. A row that
+    is missing or outside its range raises from the reader; a sum outside
+    `[REPLY_WAIT_MIN_SECONDS, REPLY_WAIT_MAX_SECONDS]` raises here, with the same
+    kind of error, so it is handled like a row outside its range.
+    """
+    values = {row: konfiguration.zahl(row) for row in REPLY_WAIT_ROWS}
+    total = sum(values.values())
+    if not REPLY_WAIT_MIN_SECONDS <= total <= REPLY_WAIT_MAX_SECONDS:
+        terms = " + ".join(f"{row}={value:g}" for row, value in values.items())
+        raise KonfigurationsError(
+            f"{terms} = {total:g} s lies outside [{REPLY_WAIT_MIN_SECONDS:g}, "
+            f"{REPLY_WAIT_MAX_SECONDS:g}] s: the voice mode's wait for the tutor's reply "
+            f"(voiceReplyWaitSeconds) would hang up on a tutor still at work or keep a "
+            f"dead session open."
+        )
+    return total
+
+
+def reply_wait_findings(konfiguration: Konfiguration) -> list[str]:
+    """`reply_wait_sum()` as findings — for `stand --strict` and the console."""
+    try:
+        reply_wait_sum(konfiguration)
+    except KonfigurationsError as fehler:
+        return [str(fehler)]
+    return []
 
 
 @dataclass(frozen=True)
@@ -613,7 +658,7 @@ class TutorAccess:
         (`app.state.zeitstaffel`): the sheet shows the rows as they stand now,
         and this is the number that sheet shows.
         """
-        return math.ceil(sum(self._konfiguration.zahl(row) for row in REPLY_WAIT_ROWS))
+        return math.ceil(reply_wait_sum(self._konfiguration))
 
     async def speak(self, text: str, language: str | None = None) -> TutorSpeech:
         """The audio of one text, prepared for speech, in the voice the agent has
@@ -817,6 +862,8 @@ __all__ = [
     "MAX_AGENT_DOCUMENT_BYTES",
     "MAX_CHARACTERS_ROW",
     "OUTPUT_FORMAT",
+    "REPLY_WAIT_MAX_SECONDS",
+    "REPLY_WAIT_MIN_SECONDS",
     "REPLY_WAIT_ROWS",
     "SIGNED_URL_MEMBER",
     "SIGNED_URL_PATH",

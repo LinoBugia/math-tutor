@@ -12,33 +12,28 @@ TIH_ORACLE_TIMEOUT_SECONDS   (je Providerlauf)           60 s  x 2 Versuche
 
 Das Providerbudget (120 s) lag **über** der Routengrenze (30 s). Die Routengrenze
 schnitt also immer zuerst, und der Aufrufer bekam `504 request_timeout` statt des
-ehrlichen Providerzustands. Für die Rückfrage — heute `POST /reconsult`, damals
-`POST /api/oracle/reconsult` — ist das mehr als kosmetisch: Ein 504 ist bei
-ElevenLabs ein Tool-Fehler und nimmt den Failure-Path, genau der Ausgang, den
-Regel Z für `get_solution` verhindert. Der Befund von damals gilt unverändert
-für die Route von heute; sie läuft **im** Request und hat deshalb keine eigene
-Zeitschicht, sondern die hostweite Routengrenze.
+ehrlichen Providerzustands.
 
 **Die Ordnung ist die Aussage, nicht die einzelne Zahl:**
 
 ```text
-Providerlauf < Providerbudget < Routengrenze < Wartegrenze Regel Z
-            < Routengrenze Long-Poll < Tool-Fenster ElevenLabs
-                                  ↑
-                    Obergrenze eines Solves = max(Providerbudget, Routengrenze)
+Providerlauf < Providerbudget < Routengrenze
 ```
 
-Solange diese Kette hält, kann **jede** Route ihren eigenen Zustand melden,
-bevor die Schicht darüber zuschlägt. Reißt sie, meldet der Host eine
-Transportstörung, wo er einen Fachzustand hätte melden können.
+Das ist die Kette von Modul A, dem einen Modul, das im Host ein Modell ruft: Ein
+Upload läuft **im** Request, und solange die Kette hält, meldet er seinen
+Providerzustand, bevor die hostweite Routengrenze zuschlägt. Reißt sie, meldet
+der Host eine Transportstörung, wo er einen Fachzustand hätte melden können.
 
-**Bis Auftrag 29a war das dritte Glied nicht geprüft** (Host-Review 29, B-3):
-`Routengrenze < Wartegrenze` stand hier als Kette, aber `verstoesse()` hielt nur
-`Providerbudget ≤ Wartegrenze` dagegen — eine schwächere Aussage. Mit den
-Vorgabewerten stimmte die Kette; erzwungen war sie nicht, und
-`request_timeout_seconds = 180` neben `solution_wait_seconds = 170` passierte den
-Start. Geprüft wird jetzt die **Obergrenze eines Solves**, weil das die Zahl ist,
-die die Wartegrenze wirklich reißen kann.
+**Bis Modul B und C entfernt wurden, war die Kette länger** (Stand am Git-Tag
+`archive/oracle-modules-b-c`): Über der Routengrenze standen die Wartegrenze der
+Regel Z, die Routengrenze des Long-Polls von `get-solution` und das Tool-Fenster
+von ElevenLabs, und geprüft wurde dazu die Obergrenze eines Solves. Seit
+`get-solution` nur noch die Ablage liest, wartet keine Route auf einen Lauf; die
+Glieder darüber sind mit dem Long-Poll entfallen. Die Zeilen
+`solution_wait_seconds` und `long_poll_zuschlag_seconds` gibt es weiter: Sie
+sagen dem Client, wie lange er im Sprachmodus auf die Antwort des Tutors wartet
+(`voiceReplyWaitSeconds`), und gehören zu keiner Kette dieser Datei.
 
 ## Warum das ein Startabbruch ist und keine Warnung
 
@@ -97,17 +92,14 @@ from app.storage.konfiguration import Konfiguration
 #: §2 — Primärquelle, gewinnt gegen jede Dokuseite. Keine Konfiguration: Der Wert
 #: gehört einer fremden Plattform, und ihn hier verstellbar zu machen hieße, eine
 #: Tatsache zur Meinung zu erklären.
+#:
+#: Seit Modul B und C entfernt wurden, wartet keine Route mehr auf einen Lauf. Es
+#: bleibt die Obergrenze der beiden Zeitzahlen in `GRENZEN`, und die Routengrenze
+#: liegt **streng** darunter (`Zeitstaffel.verstoesse()`): Auch die Agent-Routen
+#: stehen unter der hostweiten Routengrenze, und der Host antwortet einem Werkzeug
+#: selbst, bevor die Plattform aufgibt. Bis zum Schnitt erzwang das die Kette des
+#: Long-Polls; seitdem eine eigene Regel.
 TOOL_FENSTER_SECONDS: Final = 300.0
-
-#: Zuschlag auf die Wartegrenze der Regel Z für den Rest des Requests.
-#:
-#: 240 s Warten plus 15 s ergeben 255 s — immer noch mit 45 s Abstand unter dem
-#: Tool-Fenster. Der Zuschlag deckt Sitzungsprüfung, Zielauflösung und
-#: Serialisierung; er ist bewusst klein, damit die Zeitgrenze eine Grenze bleibt.
-#:
-#: Stand bis Auftrag 25a in `app/main.py`. Er steht jetzt hier, weil er Teil der
-#: Staffel ist und nicht Teil der App-Factory.
-LONG_POLL_ZUSCHLAG_SECONDS: Final = 15.0
 
 #: Zulässiger Wertebereich je konfigurierbarer Zahl: `(min, max)`, beide inklusiv.
 #:
@@ -148,12 +140,6 @@ class Zeitstaffel:
     provider_versuche: int
     #: Hostweite Zeitgrenze je Request (`TIH_REQUEST_TIMEOUT_SECONDS`).
     routengrenze_sekunden: float
-    #: Wartegrenze der Regel Z (`MAX_SOLUTION_WAIT_SECONDS`).
-    long_poll_warten_sekunden: float
-    #: Zuschlag der Long-Poll-Route über die Wartegrenze hinaus.
-    long_poll_zuschlag_sekunden: float
-    #: Tool-Fenster der Plattform. Nicht von uns verstellbar.
-    tool_fenster_sekunden: float
 
     @property
     def providerbudget_sekunden(self) -> float:
@@ -172,40 +158,11 @@ class Zeitstaffel:
         Providerbudget (150 s). Ein Wartehinweis von 30 s nach 75 s ist damit
         erlaubt, und der Lauf endet nach 180 s.
 
-        Diese Zahl ist deshalb **nicht** die Obergrenze eines Laufs. Die steht in
-        `solve_obergrenze_sekunden` — und sie ist die Zahl, die in eine Übergabe
-        gehört.
+        Diese Zahl ist deshalb **nicht** die Obergrenze eines Laufs: Die ist das
+        größere aus ihr und der Routengrenze. Bis Modul B und C entfernt wurden,
+        stand sie als eigene Eigenschaft hier, gegen die Wartegrenze der Regel Z.
         """
         return self.provider_versuche * self.provider_lauf_sekunden
-
-    @property
-    def solve_obergrenze_sekunden(self) -> float:
-        """**Wie lange ein Solve im ungünstigsten Fall wirklich dauert.**
-
-        Die Zahl, nach der Lino den Stalling-Zweig konfiguriert (Auftrag 24) —
-        und die Zahl, gegen die die Wartegrenze der Regel Z stehen muss.
-
-        Sie ist das Maximum zweier Wege, weil `ProviderGateway` zwei Uhren hat:
-
-        - **ohne Wartehinweis** läuft die Versuchsschleife bis
-          `providerbudget_sekunden`; das Zeitbudget begrenzt sie nicht, es
-          begrenzt nur Wartezeiten;
-        - **mit Wartehinweis** endet der letzte Versuch spätestens am
-          `request_budget_seconds` des Zugangs, und das ist die Routengrenze:
-          Ein `retry-after` wird nur gewährt, wenn danach noch ein voller Versuch
-          hineinpasst (`Zeitbudget.erlaubt_wartezeit`, Reserve = eine
-          Providerzeitgrenze).
-
-        Mit den Vorgabewerten: `max(2 mal 75 s, 180 s) = 180 s`. Der Bericht zu
-        Auftrag 29 nannte 150 s — das war das Providerbudget und damit die
-        falsche der beiden Zahlen (B-3).
-        """
-        return max(self.providerbudget_sekunden, self.routengrenze_sekunden)
-
-    @property
-    def long_poll_routengrenze_sekunden(self) -> float:
-        """Zeitgrenze der einen Route, die länger warten darf als alle anderen."""
-        return self.long_poll_warten_sekunden + self.long_poll_zuschlag_sekunden
 
     def verstoesse(self) -> list[str]:
         """Alle verletzten Regeln als Klartext. Leer heißt: die Ordnung hält.
@@ -237,62 +194,28 @@ class Zeitstaffel:
                 f"dann findet nie ein Providerlauf statt."
             )
 
+        # The host answers every tool call itself and within the tool window: its
+        # own limit lies strictly below it. Until modules B and C were removed the
+        # chain of the long poll forced that; since then this rule does.
+        if (
+            math.isfinite(self.routengrenze_sekunden)
+            and self.routengrenze_sekunden >= TOOL_FENSTER_SECONDS
+        ):
+            gruende.append(
+                f"Route limit TIH_REQUEST_TIMEOUT_SECONDS={self.routengrenze_sekunden:g} s is "
+                f"not below the tool window of ElevenLabs ({TOOL_FENSTER_SECONDS:g} s). A tool "
+                f"of the agent realm would run into the platform's timeout instead of the "
+                f"host's answer."
+            )
+
         if self.providerbudget_sekunden >= self.routengrenze_sekunden:
             gruende.append(
                 f"Providerbudget {self.providerbudget_sekunden:g} s "
                 f"({self.provider_versuche} x TIH_ORACLE_TIMEOUT_SECONDS="
                 f"{self.provider_lauf_sekunden:g} s) ist nicht kleiner als die "
                 f"Routengrenze TIH_REQUEST_TIMEOUT_SECONDS="
-                f"{self.routengrenze_sekunden:g} s. Folge: Modul A und Modul C "
-                f"enden immer in 504 request_timeout statt im Providerzustand."
-            )
-
-        # **Die Regel, die bis Auftrag 29a fehlte** (Host-Review 29, B-3).
-        #
-        # Hier stand `providerbudget > long_poll_warten` — eine schwaechere
-        # Aussage ueber dieselbe Sache. Sie liess `request_timeout_seconds = 180`
-        # neben `solution_wait_seconds = 170` durch: Die Kette im Modulkopf
-        # verlangt `Routengrenze < Wartegrenze`, geprueft wurde sie nie, und ein
-        # Solve mit einem 30-s-Wartehinweis endete nach 170 s in `pending`.
-        #
-        # Die neue Regel prueft die **Obergrenze eines Solves** und deckt die
-        # alte vollstaendig ab: `solve_obergrenze >= providerbudget` gilt immer,
-        # also faellt jeder Fall, den die alte Regel fand, auch hier. Zwei
-        # Meldungen fuer denselben Sachverhalt waeren eine, die nie erscheint.
-        if self.solve_obergrenze_sekunden >= self.long_poll_warten_sekunden:
-            gruende.append(
-                f"Die Obergrenze eines Solves {self.solve_obergrenze_sekunden:g} s "
-                f"(das groessere aus Providerbudget {self.providerbudget_sekunden:g} s "
-                f"und Routengrenze TIH_REQUEST_TIMEOUT_SECONDS="
-                f"{self.routengrenze_sekunden:g} s) ist nicht kleiner als die "
-                f"Wartegrenze der Regel Z MAX_SOLUTION_WAIT_SECONDS="
-                f"{self.long_poll_warten_sekunden:g} s. Folge: Ein Hintergrund-Solve "
-                f"kann innerhalb des Long-Polls nicht fertig werden, und der Agent "
-                f"bekommt regelmaessig pending, obwohl das Ergebnis Sekunden spaeter "
-                f"da waere."
-            )
-
-        if self.routengrenze_sekunden > self.long_poll_routengrenze_sekunden:
-            gruende.append(
-                f"Routengrenze {self.routengrenze_sekunden:g} s ist groesser als die "
-                f"Ausnahme der Long-Poll-Route "
-                f"{self.long_poll_routengrenze_sekunden:g} s. Die Ausnahme darf die "
-                f"Grenze nur anheben, sonst ist sie eine stille Verschaerfung."
-            )
-
-        if self.long_poll_warten_sekunden >= self.long_poll_routengrenze_sekunden:
-            gruende.append(
-                f"Wartegrenze {self.long_poll_warten_sekunden:g} s laesst der "
-                f"Long-Poll-Route ({self.long_poll_routengrenze_sekunden:g} s) keinen "
-                f"Zuschlag fuer Sitzungspruefung und Serialisierung."
-            )
-
-        if self.long_poll_routengrenze_sekunden >= self.tool_fenster_sekunden:
-            gruende.append(
-                f"Routengrenze des Long-Polls {self.long_poll_routengrenze_sekunden:g} s "
-                f"ist nicht kleiner als das Tool-Fenster "
-                f"{self.tool_fenster_sekunden:g} s. Dann laeuft ElevenLabs in sein "
-                f"eigenes Timeout, und Regel Z laeuft ins Leere."
+                f"{self.routengrenze_sekunden:g} s. Folge: Modul A endet immer in "
+                f"504 request_timeout statt im Providerzustand."
             )
 
         return gruende
@@ -315,36 +238,15 @@ class Zeitstaffel:
                 self.routengrenze_sekunden,
                 "TIH_REQUEST_TIMEOUT_SECONDS",
             ),
-            (
-                "Obergrenze eines Solves",
-                self.solve_obergrenze_sekunden,
-                "max(Providerbudget, Routengrenze) — die Zahl fuer Auftrag 24",
-            ),
-            (
-                "Wartegrenze Regel Z",
-                self.long_poll_warten_sekunden,
-                "MAX_SOLUTION_WAIT_SECONDS",
-            ),
-            (
-                "Routengrenze Long-Poll",
-                self.long_poll_routengrenze_sekunden,
-                "MAX_SOLUTION_WAIT_SECONDS + LONG_POLL_ZUSCHLAG_SECONDS",
-            ),
-            (
-                "Tool-Fenster ElevenLabs",
-                self.tool_fenster_sekunden,
-                "ELEVENLABS-TOOL-LIMITS-VERIFIED.md §2",
-            ),
         ]
 
 
 def zeitstaffel_aus_konfiguration(konfiguration: Konfiguration) -> Zeitstaffel:
     """Baut die Staffel aus der `config`-Tabelle und prüft ihre Ordnung dabei.
 
-    Fünf Zeilen, eine Lesestelle, dieselbe Prüfung wie beim Start aus den
-    Settings. `TOOL_FENSTER_SECONDS` kommt ausdrücklich **nicht** aus der
-    Tabelle: Der Wert gehört ElevenLabs, und ihn verstellbar zu machen hieße,
-    eine Tatsache zur Meinung zu erklären (Bericht 25a §14.1).
+    Drei Zeilen, eine Lesestelle, dieselbe Prüfung wie beim Start. Fünf waren es,
+    bis Modul B und C entfernt wurden: `solution_wait_seconds` und
+    `long_poll_zuschlag_seconds` gehörten zur Kette des Long-Polls.
 
     Zwei Fehlerarten, beide laut: `KonfigurationsError`, wenn eine Zeile fehlt
     oder ihr Wert außerhalb ihres Bereichs liegt; `ZeitstaffelError`, wenn die
@@ -355,9 +257,6 @@ def zeitstaffel_aus_konfiguration(konfiguration: Konfiguration) -> Zeitstaffel:
         provider_lauf_sekunden=konfiguration.zahl("oracle.timeout_seconds"),
         provider_versuche=konfiguration.ganzzahl("max_provider_attempts"),
         routengrenze_sekunden=konfiguration.zahl("request_timeout_seconds"),
-        long_poll_warten_sekunden=konfiguration.zahl("solution_wait_seconds"),
-        long_poll_zuschlag_sekunden=konfiguration.zahl("long_poll_zuschlag_seconds"),
-        tool_fenster_sekunden=TOOL_FENSTER_SECONDS,
     )
     gruende = staffel.verstoesse()
     if gruende:

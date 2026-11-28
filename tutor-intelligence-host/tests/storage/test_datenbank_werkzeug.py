@@ -18,7 +18,6 @@ import pathlib
 
 import pytest
 
-from app.core.ids import SequenceIdFactory
 from app.oracle.prompts import MODUL_JE_PROMPT, PROMPT_ROOT
 from app.storage.datenbank import verbinde
 from app.storage.inhalte import Inhalte
@@ -66,7 +65,8 @@ class TestInit:
         assert f"{len(ZEILEN)} Zeile(n) angelegt" in ausgabe.text
         with verbinde(datenbankpfad, anlegen=False) as datenbank:
             assert Konfiguration(datenbank).verstoesse() == []
-            assert len(PromptResolver(datenbank).alle_aktiven()) == 3
+            # One per running module: three until modules B and C were removed.
+            assert set(PromptResolver(datenbank).alle_aktiven()) == {"a"}
             # Derived from the delivery since order 49 — the literals 34 and 320
             # stood here, and with the catalog of order 47 they were wrong.
             expected = facts()
@@ -300,7 +300,7 @@ class TestEinzelbefehle:
         rufe("prompts-import", "--quelle", str(PROMPT_ROOT), pfad=datenbankpfad)
 
         with verbinde(datenbankpfad, anlegen=False) as datenbank:
-            assert set(PromptResolver(datenbank).alle_aktiven()) == {"a", "b", "c"}
+            assert set(PromptResolver(datenbank).alle_aktiven()) == {"a"}
 
     def test_transkripte_ohne_laeufe_sagen_das(self, datenbankpfad: pathlib.Path) -> None:
         rufe("init", pfad=datenbankpfad)
@@ -319,7 +319,11 @@ class TestKonfigurationAnlegen:
 
     @staticmethod
     def gepflegt(pfad: pathlib.Path) -> tuple[int, str]:
-        """Die Ausgangslage. Liefert die aktive Fassung von Modul B und den Wert."""
+        """Die Ausgangslage. Liefert die aktive Fassung von Modul A und den Wert.
+
+        Module B's until modules B and C were removed; a tuned version of it would
+        be refused now.
+        """
         from datetime import UTC, datetime
 
         from app.storage.konfiguration import setze
@@ -328,10 +332,10 @@ class TestKonfigurationAnlegen:
         rufe("init", pfad=pfad)
         with verbinde(pfad, anlegen=False) as datenbank:
             datenbank.ausfuehren("DELETE FROM config WHERE key = 'exercise_list.max_entries'")
-            aktiv = PromptResolver(datenbank).fuer_modul("b")
+            aktiv = PromptResolver(datenbank).fuer_modul("a")
             getunt = Promptspeicher(datenbank).schreibe_fassung(
                 prompt_id=aktiv.prompt_id,
-                modul="b",
+                modul="a",
                 text=aktiv.text + "\nIm Testbetrieb nachgezogen.\n",
                 jetzt=datetime(2026, 9, 11, tzinfo=UTC),
             )
@@ -354,7 +358,7 @@ class TestKonfigurationAnlegen:
             nachher = {z.key: z.value for z in Konfiguration(datenbank).alle_zeilen()}
             assert nachher == {**vorher, "exercise_list.max_entries": "50"}
             assert nachher["max_provider_runs_per_user_window"] == wert
-            assert PromptResolver(datenbank).fuer_modul("b").version == fassung
+            assert PromptResolver(datenbank).fuer_modul("a").version == fassung
 
     def test_zweimal_aufgerufen_legt_er_nichts_an(self, datenbankpfad: pathlib.Path) -> None:
         self.gepflegt(datenbankpfad)
@@ -473,34 +477,25 @@ class TestBeispielaufgabe:
     ) -> None:
         """**Der Zweck des Befehls, an der Route nachgefahren.**
 
-        Nicht ueber die Datenbank behauptet, sondern ueber `LoesungsModul.hole()`
-        — dieselbe Stelle, die `GET /get-solution/{subexerciseId}` ruft.
-
-        Der Provider hat **kein Skript**: Wird er gerufen, wirft er. Damit ist
-        `ready` nicht nur der erwartete Zustand, sondern der Beleg, dass kein
-        Lauf stattgefunden hat. Und `provider.call_count` sagt es noch einmal in
-        einer Zahl.
+        Nicht ueber die Datenbank behauptet, sondern ueber den Leseweg
+        (`read_solution()`) — dieselbe Stelle, die `GET /get-solution/{subexerciseId}`
+        ruft. Until the cut of modules B and C this went through module B's
+        `hole()`, where an empty store would have started a run; the read path
+        starts none, and the store must hold the sample's solution.
         """
-        from app.oracle.solver.contracts import Loesungsstand
-        from tests.oracle import builders
-        from tests.oracle.conftest import make_module
+        from app.oracle.read_solution import Loesungsstand, read_solution
+        from app.storage.inhalte import Inhalte
 
         rufe("init", pfad=datenbankpfad)
         rufe("beispielaufgabe", pfad=datenbankpfad)
-        provider = builders.ScriptedProvider()
 
         with verbinde(datenbankpfad, anlegen=False) as datenbank:
-            modul = make_module(
-                _settings_fuer(datenbankpfad),
-                provider,
-                SequenceIdFactory(),
-                datenbank,
+            antwort = read_solution(
+                Inhalte(datenbank), BEISPIEL_TEILAUFGABE, retry_after=lambda: 5.0
             )
-            antwort = await modul.loesungen.hole(BEISPIEL_TEILAUFGABE)
 
         assert antwort.status is Loesungsstand.READY, antwort
         assert antwort.solution_md is not None and BEISPIEL_MARKE in antwort.solution_md
-        assert provider.call_count == 0, "Der Abruf hat einen Providerlauf ausgeloest."
 
 
 def _settings_fuer(pfad: pathlib.Path) -> object:

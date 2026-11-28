@@ -251,7 +251,6 @@ button.scharf { border-color: var(--rot); color: var(--rot); font-weight: 700; }
 .staffel { display: grid; gap: 5px; margin: 8px 0 14px; }
 .stufe { display: grid; grid-template-columns: minmax(150px, 230px) 1fr 70px; gap: 8px; align-items: center; }
 .stufe .balken { height: 16px; border-radius: 3px; background: var(--akzent); min-width: 2px; }
-.stufe.fremd .balken { background: var(--ungeprueft); }
 .stufe .bahn { background: color-mix(in srgb, var(--linie) 55%, transparent); border-radius: 3px; }
 
 /* --- setting (order 45) ---------------------------------------------------- */

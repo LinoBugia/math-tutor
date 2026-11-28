@@ -125,10 +125,11 @@ SETZUNG = re.compile(r"--key\s+([a-z][a-z0-9_.]*)\s+--wert\s+(\S+)")
 
 #: Untergrenze der Zeitstaffeln in der Anleitung.
 #:
-#: Zwei: die Empfehlung fuer Gate L und die kuerzere Beispielstaffel, die zeigt,
-#: was „die Haelfte der Tunnelgrenze" fuer die anderen vier Zahlen bedeutet
-#: (Auftrag 31a §2). Ohne diese Schranke liefe die Pruefung darunter ueber der
-#: leeren Menge — und eine Anleitung ohne jede Staffel waere gruen.
+#: Zwei: die Empfehlung fuer Gate L und eine kuerzere Staffel (Auftrag 31a §2;
+#: bis Modul B und C entfernt wurden, zeigte die zweite, was „die Haelfte der
+#: Tunnelgrenze" fuer die anderen vier Zahlen bedeutete). Ohne diese Schranke
+#: liefe die Pruefung darunter ueber der leeren Menge — und eine Anleitung ohne
+#: jede Staffel waere gruen.
 MINDESTENS_ZEITSTAFFELN = 2
 
 #: Der Marker, an dem Schritt 0 die Umgebung herstellt.
@@ -465,16 +466,20 @@ class TestDieEmpfohleneStaffelStartetWirklich:
         """Gegenprobe zur Ableitung — sonst pruefte alles unten eine leere Menge."""
         gelesen = gelesene_zeitzeilen()
 
-        assert len(gelesen) == 5, gelesen
+        # Three since modules B and C were removed: the wait of rule Z and the
+        # allowance of the long poll are no part of the ladder any more.
+        assert len(gelesen) == 3, gelesen
         assert set(gelesen) <= set(ZEILEN)
-        assert "solution_wait_seconds" in gelesen
+        assert "request_timeout_seconds" in gelesen
         assert "max_provider_attempts" in gelesen
+        assert "solution_wait_seconds" not in gelesen
 
     def test_jeder_block_setzt_die_ganze_staffel(self) -> None:
-        """Vier von fuenf Zahlen sind keine Staffel, sondern ein Startabbruch.
+        """Ein Teil der Zahlen ist keine Staffel, sondern ein Startabbruch.
 
         Genau das war die Empfehlung vor 31a: `solution_wait_seconds` gesenkt,
-        die vier anderen stehengelassen.
+        die vier anderen stehengelassen. Seit Modul B und C entfernt wurden,
+        hat die Staffel drei Zahlen; jeder Block setzt alle drei.
         """
         zeitzeilen = set(gelesene_zeitzeilen())
         unvollstaendig = [
@@ -517,23 +522,25 @@ class TestDieEmpfohleneStaffelStartetWirklich:
         """**Die rote Gegenprobe** — und sie nennt die Meldung des Starts.
 
         Eine Zahl der ersten Empfehlung so veraendert, dass die Ordnung bricht:
-        `request_timeout_seconds` ueber die Wartegrenze gehoben. Das ist
-        buchstaeblich der Fall aus Befund B-1.
+        `oracle.timeout_seconds` auf die Routengrenze gehoben, sodass das
+        Providerbudget aus zwei Versuchen ueber ihr liegt. Bis Modul B und C
+        entfernt wurden, hob diese Probe `request_timeout_seconds` ueber die
+        Wartegrenze der Regel Z — buchstaeblich der Fall aus Befund B-1.
 
         Ohne diese Zeilen wuerde `test_jede_empfohlene_staffel_laesst_den_host_
         starten` nur belegen, dass heute nichts bricht — und nicht, dass es
         auffiele.
         """
         erste = dict(zeitstaffelbloecke()[0])
-        erste["request_timeout_seconds"] = "180"
+        erste["oracle.timeout_seconds"] = erste["request_timeout_seconds"]
 
         with pytest.raises(ZeitstaffelError) as fehler:
             staffel_aus(konfigurierte_datenbank, erste)
 
         # Dieselbe Meldung, die der Host beim Start gaebe — sie kommt aus
         # `Zeitstaffel.verstoesse()` und nicht aus dieser Datei.
-        assert "Obergrenze eines Solves" in str(fehler.value)
-        assert "MAX_SOLUTION_WAIT_SECONDS" in str(fehler.value)
+        assert "Providerbudget" in str(fehler.value)
+        assert "504 request_timeout" in str(fehler.value)
 
 
 class TestDieAnleitungIstAbarbeitbar:
@@ -565,13 +572,16 @@ class TestDieAnleitungIstAbarbeitbar:
         )
 
     def test_jede_genannte_eingabedatei_gibt_es_wirklich(self) -> None:
-        """`--eingabe <pfad>` — mit Pfad, und der Pfad zeigt auf eine Datei.
+        """`--datei <pfad>` — mit Pfad, und der Pfad zeigt auf eine Datei.
 
         Die Anleitung nannte `modul-b.json` ohne Pfad; die Datei liegt unter
         `tools/oracle_dev/fixtures/einzellauf/` (Host-Review 31, B-6). Ein
         Dateiname ohne Pfad ist kein Befehl, sondern ein Hinweis.
+
+        The single run took `--eingabe` for modules B and C; since they were
+        removed it runs module A, which reads its sheet from `--datei`.
         """
-        genannt = re.findall(r"--eingabe\s+(\S+)", anleitung())
+        genannt = re.findall(r"--datei\s+(\S+)", anleitung())
 
         assert genannt, "Die Anleitung nennt keinen Einzellauf mehr."
         fehlend = sorted(pfad for pfad in genannt if not (BAUM / pfad).is_file())

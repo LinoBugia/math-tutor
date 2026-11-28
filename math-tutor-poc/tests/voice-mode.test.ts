@@ -240,7 +240,6 @@ function setup(seed: number, options: { settleOrder?: string[] } = {}) {
   const settleOrder = options.settleOrder ?? [];
 
   const session = createTutorSession({
-    prepare: () => new Promise((resolve) => world.later(() => resolve())),
     fetchAccess: (mode) =>
       new Promise((resolve, reject) => {
         world.later(() => {
@@ -427,6 +426,11 @@ test("silence: after voiceIdleSeconds without a turn, voice ends by itself, a te
     async (s) => {
       void s.pipeline.ensureOpen("").catch(() => undefined);
       await drain(s.world);
+      // A seed whose text session never came is not the course this test is about.
+      // Read through a function: the mode changes under the calls below, and a
+      // narrowed property would tell the type checker it cannot.
+      const liveMode = (): string | undefined => s.provider.live?.mode;
+      if (liveMode() !== "text") return;
       void s.voice.startVoice();
       await drainCallbacks(s.world); // the timer must still be waiting afterwards
       if (s.provider.live?.mode !== "voice") return;
@@ -1399,6 +1403,9 @@ test("order 56b: the bound is the host's number — another row, another bound; 
       async (s) => {
         void s.pipeline.ensureOpen("").catch(() => undefined);
         await drain(s.world);
+        // A seed whose text session never came is not the course this test is about.
+        const liveMode = (): string | undefined => s.provider.live?.mode;
+        if (liveMode() !== "text") return;
         void s.voice.startVoice();
         await drainCallbacks(s.world);
       },

@@ -1,22 +1,27 @@
-"""The read path of `GET /get-solution/{subexerciseId}` — without module B.
+"""The read path of `GET /get-solution/{subexerciseId}` — the store, and nothing run.
 
-The contract of the answer and the way it is read from the store live in
-`app/oracle/read_solution.py`, outside module B, so that they stay when module
-B goes. This file holds what has to stay true then:
+The read contract (`Loesungsantwort`, `Loesungsstand`) and the read path live
+in `app/oracle/read_solution.py`. Since the cut of modules B and C the route
+reads the store and answers at once; the solution comes from the oracle
+sub-agent through `POST /save-solution`. This file holds what is true now:
 
 - a stored solution is read with exactly one line `oracle_solution_read`, and
-  **no run** — until now the only assertion on that line hung on the tests of
-  module B (`tests/oracle/test_security.py`);
-- an ambiguity wins over a stored version, an unknown id is a `404`;
-- the read contract is defined in exactly one place, and no module under `app/`
-  outside module B takes its names from module B.
+  **no run**; an ambiguity wins over a stored version, an unknown id is a `404`;
+- an empty store answers `pending` at once, with `retryAfterSeconds` from the row
+  `solution_retry_after_seconds` — no provider call, no row in `runs`, nothing
+  started that a second request could find;
+- `ready`, `blocked` and the unknown id answer with the bytes they had before the
+  cut (measured against the git tag `archive/oracle-modules-b-c`);
+- the read contract is defined in exactly one place.
 """
 
 from __future__ import annotations
 
 import ast
+import inspect
 import json
 import pathlib
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx
@@ -27,23 +32,21 @@ from app.core.errors import ErrorCode, HostError
 from app.core.ids import FixedClock, SequenceIdFactory
 from app.core.logging import SafeJsonFormatter
 from app.main import create_app
-from app.oracle import read_solution as read_module
-from app.oracle import solver
 from app.oracle.composition import install_oracle_module
 from app.oracle.read_solution import (
-    Loesungsantwort,
+    RETRY_AFTER_ROW,
     Loesungsstand,
     StoredState,
     read_solution,
     stored_state,
 )
 from app.oracle.router_agent import ORACLE_SOLUTION_PATH
-from app.oracle.solver import contracts as solver_contracts
 from app.storage.datenbank import Datenbank
-from app.storage.inhalte import Inhalte, Teilaufgabe
+from app.storage.inhalte import MAX_AMBIGUITY, MAX_SOLUTION_MD, Inhalte
+from app.storage.konfiguration import ZEILEN
 from tests.admin_support import every_log_line
 from tests.baum import BAUM, MINDESTENS, READ_CONTRACT_AREA, python_dateien
-from tests.conftest import agent_headers, run_lifespan
+from tests.conftest import agent_headers, konfiguriere, run_lifespan
 from tests.oracle import builders
 from tests.oracle.builders import RoutedProvider
 from tests.oracle.conftest import make_module
@@ -56,23 +59,39 @@ READ_EVENT = "oracle_solution_read"
 STORED_MARKER = "READ-PATH-STORED-MARKER-k3Vb"
 STORED_TEXT = f"## Final answer\n\n$x = 2$\n\n{STORED_MARKER}\n"
 
-#: The names of the read contract that moved out of module B.
+#: The names of the read contract.
 MOVED_NAMES = frozenset({"Loesungsantwort", "Loesungsstand", "LOESUNGSTRAGENDE_FELDER"})
 
-#: The module B packages that may still take the names from `app.oracle.solver`.
-MODULE_B = "app/oracle/solver/"
+#: A `retryAfterSeconds` no default carries, so that an answer with it can only
+#: come from the row.
+CONFIGURED_RETRY = 7.5
 
-#: Planted sources that take a moved name through module B's package or one of
-#: its modules as an attribute — each with the names that must be found.
-PLANTED_ATTRIBUTE_REFERENCES: dict[str, set[str]] = {
-    "from app.oracle import solver as _pkg\n_X = _pkg.Loesungsstand\n": {"Loesungsstand"},
-    "from app.oracle import solver\nx = solver.Loesungsantwort\n": {"Loesungsantwort"},
-    "from app.oracle.solver import contracts\nx = contracts.Loesungsstand\n": {"Loesungsstand"},
-    "import app.oracle.solver as b\nx = b.LOESUNGSTRAGENDE_FELDER\n": {"LOESUNGSTRAGENDE_FELDER"},
-    "import app.oracle.solver.contracts\nx = app.oracle.solver.contracts.Loesungsantwort\n": {
-        "Loesungsantwort"
-    },
-    "import app.oracle.solver\nx = app.oracle.solver.Loesungsstand\n": {"Loesungsstand"},
+#: The bytes the route answered with **before** the cut, measured against the
+#: git tag `archive/oracle-modules-b-c` with the same rows; the request id is
+#: masked. The measurement compared status, body, headers and the read line of
+#: both states and found them equal.
+BYTES_BEFORE_THE_CUT: dict[str, tuple[int, str]] = {
+    "sub_ready": (
+        200,
+        '{"subexerciseId": "sub_ready", "status": "ready", '
+        '"solutionMd": "## Final answer\\n\\n$x = 2$\\n"}',
+    ),
+    "sub_blocked": (
+        200,
+        '{"subexerciseId": "sub_blocked", "status": "blocked", '
+        '"ambiguity": "Der Exponent ist nicht lesbar."}',
+    ),
+    "sub_both": (
+        200,
+        '{"subexerciseId": "sub_both", "status": "blocked", '
+        '"ambiguity": "Steht dort x hoch 2?"}',
+    ),
+    "sub_unknown": (
+        404,
+        '{"error":{"code":"not_found","message":"Die angefragte Ressource existiert nicht.",'
+        '"request_id":"<rid>","retryable":false,'
+        '"details":{"module":"oracle","reason":"no_subexercise"}}}',
+    ),
 }
 
 
@@ -115,6 +134,25 @@ async def get_solution(app: Any, sub: str = SUB) -> tuple[httpx.Response, int]:
             ORACLE_SOLUTION_PATH.format(subexerciseId=sub), headers=agent_headers()
         )
         return answer, runs_count(app.state.datenbank)
+
+
+async def get_twice(
+    app: Any, sub: str = SUB, *, between: Any = None
+) -> tuple[list[httpx.Response], int]:
+    """Two calls of the agent route in one run of the host, `between` in between —
+    and the rows in `runs` before the host stops."""
+    async with run_lifespan(app), httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://host.test"
+    ) as client:
+        first = await client.get(
+            ORACLE_SOLUTION_PATH.format(subexerciseId=sub), headers=agent_headers()
+        )
+        if between is not None:
+            between()
+        second = await client.get(
+            ORACLE_SOLUTION_PATH.format(subexerciseId=sub), headers=agent_headers()
+        )
+        return [first, second], runs_count(app.state.datenbank)
 
 
 class TestAStoredSolutionIsReadWithoutARun:
@@ -176,66 +214,194 @@ class TestAStoredSolutionIsReadWithoutARun:
         assert read_lines(lines) == []
 
 
+class TestAnEmptyStoreAnswersPendingAndStartsNothing:
+    """The one answer the cut changes: `pending` means "the store holds nothing".
+
+    Until the cut module B started a run here and held the request open; the only
+    test of `pending` hung on that run (`test_regel_z.py`). Now the answer comes
+    at once, from the store and one row.
+    """
+
+    async def test_pending_with_the_row_and_no_run(
+        self, settings: Settings, reading_app: Any, provider: RoutedProvider
+    ) -> None:
+        konfiguriere(settings.db_path, **{RETRY_AFTER_ROW: CONFIGURED_RETRY})  # type: ignore[arg-type]
+        builders.lege_teilaufgabe_an(
+            reading_app.state.datenbank, teilaufgabe_id=SUB, aufgabe_id=EXERCISE
+        )
+
+        with every_log_line() as lines:
+            answer, runs = await get_solution(reading_app)
+
+        assert answer.status_code == 200, answer.text
+        assert answer.json() == {
+            "subexerciseId": SUB,
+            "status": "pending",
+            "retryAfterSeconds": CONFIGURED_RETRY,
+        }
+        assert [line["reason"] for line in read_lines(lines)] == ["pending"]
+        # Nothing run: no call to the provider, no row in `runs`.
+        assert provider.calls == []
+        assert runs == 0
+
+    async def test_the_number_is_read_at_the_request_that_needs_it(
+        self, settings: Settings, reading_app: Any
+    ) -> None:
+        """Grundsatz K: a changed row takes effect at the next request, no restart."""
+        builders.lege_teilaufgabe_an(
+            reading_app.state.datenbank, teilaufgabe_id=SUB, aufgabe_id=EXERCISE
+        )
+
+        answers, _ = await get_twice(
+            reading_app,
+            between=lambda: konfiguriere(
+                settings.db_path,  # type: ignore[arg-type]
+                **{RETRY_AFTER_ROW: CONFIGURED_RETRY},
+            ),
+        )
+
+        assert [answer.json()["retryAfterSeconds"] for answer in answers] == [
+            float(ZEILEN[RETRY_AFTER_ROW].vorgabe),
+            CONFIGURED_RETRY,
+        ]
+        assert float(ZEILEN[RETRY_AFTER_ROW].vorgabe) == 5.0
+
+    async def test_asking_again_finds_nothing_started(
+        self, reading_app: Any, provider: RoutedProvider
+    ) -> None:
+        """Until the cut a second request joined the run the first had started.
+        Now there is none: the second answer is the first one again."""
+        builders.lege_teilaufgabe_an(
+            reading_app.state.datenbank, teilaufgabe_id=SUB, aufgabe_id=EXERCISE
+        )
+
+        answers, runs = await get_twice(reading_app)
+
+        assert [answer.json()["status"] for answer in answers] == ["pending", "pending"]
+        assert answers[0].content == answers[1].content
+        assert provider.calls == []
+        assert runs == 0
+
+    async def test_a_saved_solution_turns_pending_into_ready(self, reading_app: Any) -> None:
+        """The way it is meant to go: nothing stored, the oracle saves, the next
+        read is `ready` with exactly that text."""
+        datenbank = reading_app.state.datenbank
+        builders.lege_teilaufgabe_an(datenbank, teilaufgabe_id=SUB, aufgabe_id=EXERCISE)
+
+        answers, _ = await get_twice(
+            reading_app,
+            between=lambda: builders.lege_loesung_an(
+                datenbank, teilaufgabe_id=SUB, solution_md=STORED_TEXT
+            ),
+        )
+
+        assert [answer.json()["status"] for answer in answers] == ["pending", "ready"]
+        assert answers[1].json()["solutionMd"] == STORED_TEXT
+
+
+class TestTheBytesAreThoseOfBeforeTheCut:
+    async def test_ready_blocked_and_an_unknown_id_answer_as_before(self, app: Any) -> None:
+        datenbank = app.state.datenbank
+        builders.lege_teilaufgabe_an(datenbank, teilaufgabe_id="sub_ready", aufgabe_id="ex_r")
+        builders.lege_loesung_an(datenbank, teilaufgabe_id="sub_ready")
+        builders.lege_teilaufgabe_an(
+            datenbank,
+            teilaufgabe_id="sub_blocked",
+            aufgabe_id="ex_b",
+            ambiguity="Der Exponent ist nicht lesbar.",
+        )
+        builders.lege_teilaufgabe_an(
+            datenbank,
+            teilaufgabe_id="sub_both",
+            aufgabe_id="ex_c",
+            ambiguity="Steht dort x hoch 2?",
+        )
+        builders.lege_loesung_an(datenbank, teilaufgabe_id="sub_both", loesung_id="sol_both")
+
+        seen: dict[str, tuple[int, str]] = {}
+        async with run_lifespan(app), httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://host.test"
+        ) as client:
+            for sub in BYTES_BEFORE_THE_CUT:
+                answer = await client.get(
+                    ORACLE_SOLUTION_PATH.format(subexerciseId=sub), headers=agent_headers()
+                )
+                request_id = answer.headers["x-request-id"]
+                seen[sub] = (answer.status_code, answer.text.replace(request_id, "<rid>"))
+                assert answer.headers["cache-control"] == "no-store"
+
+        assert len(BYTES_BEFORE_THE_CUT) == 4
+        assert seen == BYTES_BEFORE_THE_CUT
+
+
 class TestTheReadPathItself:
-    """`read_solution()` on its own — the shape the agent route keeps after the cut."""
+    """`read_solution()` on its own — what the agent route calls."""
 
     @staticmethod
-    def recording(calls: list[Teilaufgabe]) -> Any:
-        async def when_absent(teilaufgabe: Teilaufgabe) -> Loesungsantwort:
-            calls.append(teilaufgabe)
-            return Loesungsantwort(
-                subexercise_id=teilaufgabe.id,
-                status=Loesungsstand.PENDING,
-                retry_after_seconds=5.0,
-            )
+    def counting(calls: list[int], value: float = 5.0) -> Any:
+        def retry_after() -> float:
+            calls.append(1)
+            return value
 
-        return when_absent
+        return retry_after
 
-    async def test_a_stored_version_never_asks_the_caller(
+    def test_a_stored_version_does_not_read_the_row(
         self, eingerichtete_datenbank: Datenbank
     ) -> None:
         builders.lege_teilaufgabe_an(eingerichtete_datenbank, teilaufgabe_id=SUB)
         builders.lege_loesung_an(
             eingerichtete_datenbank, teilaufgabe_id=SUB, solution_md=STORED_TEXT
         )
-        calls: list[Teilaufgabe] = []
+        calls: list[int] = []
 
-        answer = await read_solution(
-            Inhalte(eingerichtete_datenbank), SUB, when_absent=self.recording(calls)
+        answer = read_solution(
+            Inhalte(eingerichtete_datenbank), SUB, retry_after=self.counting(calls)
         )
 
         assert (answer.status, answer.solution_md) == (Loesungsstand.READY, STORED_TEXT)
         assert calls == []
 
-    async def test_an_empty_store_hands_over_to_the_caller_once(
+    def test_an_empty_store_is_pending_with_the_number_it_is_given(
         self, eingerichtete_datenbank: Datenbank
     ) -> None:
         builders.lege_teilaufgabe_an(eingerichtete_datenbank, teilaufgabe_id=SUB)
-        calls: list[Teilaufgabe] = []
+        calls: list[int] = []
 
         with every_log_line() as lines:
-            answer = await read_solution(
-                Inhalte(eingerichtete_datenbank), SUB, when_absent=self.recording(calls)
+            answer = read_solution(
+                Inhalte(eingerichtete_datenbank), SUB, retry_after=self.counting(calls, 7.5)
             )
 
-        assert answer.status is Loesungsstand.PENDING
-        assert [teilaufgabe.id for teilaufgabe in calls] == [SUB]
-        # The line carries the state the caller answered with.
+        assert (answer.status, answer.retry_after_seconds) == (Loesungsstand.PENDING, 7.5)
+        assert answer.solution_md is None
+        assert calls == [1]
         assert [line["reason"] for line in read_lines(lines)] == ["pending"]
 
-    async def test_an_unknown_id_raises_not_found_and_asks_nobody(
+    def test_an_unknown_id_raises_not_found_and_reads_no_row(
         self, eingerichtete_datenbank: Datenbank
     ) -> None:
-        calls: list[Teilaufgabe] = []
+        calls: list[int] = []
 
         with pytest.raises(HostError) as raised:
-            await read_solution(
-                Inhalte(eingerichtete_datenbank), "sub_nobody", when_absent=self.recording(calls)
+            read_solution(
+                Inhalte(eingerichtete_datenbank), "sub_nobody", retry_after=self.counting(calls)
             )
 
         assert raised.value.code is ErrorCode.NOT_FOUND
         assert raised.value.details == {"module": "oracle", "reason": "no_subexercise"}
         assert calls == []
+
+    def test_the_read_path_cannot_wait(self) -> None:
+        """Not a coroutine, and no `await` in its file: there is nothing to wait for."""
+        source = (BAUM / "app/oracle/read_solution.py").read_text(encoding="utf-8")
+
+        assert not inspect.iscoroutinefunction(read_solution)
+        assert awaits_in(source) == 0
+
+    def test_counter_probe_an_await_is_found(self) -> None:
+        planted = "async def f(x):\n    return await x\n"
+
+        assert awaits_in(planted) == 1
 
     def test_the_decision_is_ambiguity_first_then_the_store(
         self, eingerichtete_datenbank: Datenbank
@@ -271,6 +437,115 @@ class TestTheReadPathItself:
         assert stored_state(inhalte, beides)[1] is None
 
 
+def awaits_in(source: str) -> int:
+    return sum(isinstance(knoten, ast.Await) for knoten in ast.walk(ast.parse(source)))
+
+
+class TestWhatTheStoreHoldsIsWhatIsRead:
+    """Moved from the tests of module B, where these held over its `hole()`:
+    the statements are about the store and the read path, and they stay true."""
+
+    @staticmethod
+    def read(datenbank: Datenbank, sub: str = SUB) -> Any:
+        return read_solution(Inhalte(datenbank), sub, retry_after=lambda: 5.0)
+
+    def test_the_structure_stays_in_the_database_and_does_not_go_out(
+        self, eingerichtete_datenbank: Datenbank
+    ) -> None:
+        builders.lege_teilaufgabe_an(eingerichtete_datenbank, teilaufgabe_id=SUB)
+        builders.lege_loesung_an(
+            eingerichtete_datenbank,
+            teilaufgabe_id=SUB,
+            solution_md=STORED_TEXT,
+            solution_json='{"finalAnswerMarkdown": "$x = 2$"}',
+        )
+
+        answer = self.read(eingerichtete_datenbank)
+        body = answer.model_dump(mode="json", by_alias=True, exclude_none=True)
+
+        assert body == {"subexerciseId": SUB, "status": "ready", "solutionMd": STORED_TEXT}
+        stored = Inhalte(eingerichtete_datenbank).juengste_loesung(SUB)
+        assert stored is not None and stored.solution_json is not None
+
+    def test_the_youngest_version_holds(self, eingerichtete_datenbank: Datenbank) -> None:
+        builders.lege_teilaufgabe_an(eingerichtete_datenbank, teilaufgabe_id=SUB)
+        builders.lege_loesung_an(
+            eingerichtete_datenbank, teilaufgabe_id=SUB, solution_md="first\n", loesung_id="sol_a"
+        )
+        builders.lege_loesung_an(
+            eingerichtete_datenbank,
+            teilaufgabe_id=SUB,
+            solution_md="second\n",
+            loesung_id="sol_b",
+            origin="curated",
+        )
+
+        assert self.read(eingerichtete_datenbank).solution_md == "second\n"
+
+    def test_an_overlong_ambiguity_is_blocked_with_a_visible_cut(
+        self, eingerichtete_datenbank: Datenbank
+    ) -> None:
+        """A column over the bound of the answer must not end in a 500 (order 29a)."""
+        builders.lege_teilaufgabe_an(
+            eingerichtete_datenbank,
+            teilaufgabe_id=SUB,
+            ambiguity="Der Exponent ist nicht lesbar. " * 60,
+        )
+
+        answer = self.read(eingerichtete_datenbank)
+
+        assert answer.status is Loesungsstand.BLOCKED
+        assert answer.ambiguity is not None
+        assert len(answer.ambiguity) <= MAX_AMBIGUITY
+        assert "truncated by the host" in answer.ambiguity
+        assert answer.ambiguity.startswith("Der Exponent ist nicht lesbar.")
+
+    def test_an_overlong_solution_is_ready_with_a_visible_cut(
+        self, eingerichtete_datenbank: Datenbank
+    ) -> None:
+        builders.lege_teilaufgabe_an(eingerichtete_datenbank, teilaufgabe_id=SUB)
+        Inhalte(eingerichtete_datenbank).schreibe_loesung(
+            loesung_id="sol_lang",
+            teilaufgabe_id=SUB,
+            solution_md="$x = 2$\n\n" * 20_000,
+            origin="solver",
+            jetzt=datetime(2026, 9, 7, 12, 0, tzinfo=UTC),
+        )
+
+        answer = self.read(eingerichtete_datenbank)
+
+        assert answer.status is Loesungsstand.READY
+        assert answer.solution_md is not None
+        assert len(answer.solution_md) <= MAX_SOLUTION_MD
+        assert "truncated by the host" in answer.solution_md
+
+    def test_the_database_carries_the_cut_version(
+        self, eingerichtete_datenbank: Datenbank
+    ) -> None:
+        """Cut **once**, when written — not at every read."""
+        builders.lege_teilaufgabe_an(
+            eingerichtete_datenbank, teilaufgabe_id=SUB, ambiguity="unlesbar " * 200
+        )
+
+        gespeichert = Inhalte(eingerichtete_datenbank).teilaufgabe(SUB)
+
+        assert gespeichert is not None
+        assert len(gespeichert.ambiguity or "") <= MAX_AMBIGUITY
+        assert "truncated by the host" in (gespeichert.ambiguity or "")
+
+    def test_a_field_under_the_bound_stays_as_it_is(
+        self, eingerichtete_datenbank: Datenbank
+    ) -> None:
+        """The other direction: a cut that touched every text would be worse than none."""
+        builders.lege_teilaufgabe_an(
+            eingerichtete_datenbank,
+            teilaufgabe_id=SUB,
+            ambiguity="Der Exponent ist nicht lesbar.",
+        )
+
+        assert self.read(eingerichtete_datenbank).ambiguity == "Der Exponent ist nicht lesbar."
+
+
 # --- Where the read contract lives -------------------------------------------------------
 
 
@@ -279,50 +554,7 @@ def classes_defined(datei: pathlib.Path) -> set[str]:
     return {knoten.name for knoten in baum.body if isinstance(knoten, ast.ClassDef)}
 
 
-#: The package of module B, and the one module of it that offered the contract.
-MODULE_B_PACKAGE = "app.oracle.solver"
-
-
-def names_taken_from_module_b(source: str, filename: str = "<planted>") -> set[str]:
-    """The moved names a source takes from module B — in every form Python offers.
-
-    - `from app.oracle.solver import Loesungsantwort` (or from a module below it)
-    - the package or one of its modules bound to a name — `from app.oracle import
-      solver`, `from app.oracle.solver import contracts`, `import app.oracle.solver
-      as b` — and a moved name read from it as an attribute (`solver.Loesungsstand`)
-    - `import app.oracle.solver…` and the dotted path itself
-      (`app.oracle.solver.contracts.Loesungsantwort`)
-    """
-    baum = ast.parse(source, filename=filename)
-    found: set[str] = set()
-    #: Names bound to module B's package or to one of its modules.
-    bound: set[str] = set()
-    for knoten in ast.walk(baum):
-        if isinstance(knoten, ast.ImportFrom) and knoten.level == 0:
-            module = knoten.module or ""
-            for alias in knoten.names:
-                full = f"{module}.{alias.name}"
-                if module.startswith(MODULE_B_PACKAGE) and alias.name in MOVED_NAMES:
-                    found.add(alias.name)
-                elif full == MODULE_B_PACKAGE or (
-                    module.startswith(MODULE_B_PACKAGE) and alias.name not in MOVED_NAMES
-                    and alias.name[:1].islower()
-                ):
-                    bound.add(alias.asname or alias.name)
-        elif isinstance(knoten, ast.Import):
-            for alias in knoten.names:
-                if alias.name.startswith(MODULE_B_PACKAGE) and alias.asname:
-                    bound.add(alias.asname)
-    for knoten in ast.walk(baum):
-        if not (isinstance(knoten, ast.Attribute) and knoten.attr in MOVED_NAMES):
-            continue
-        holder = ast.unparse(knoten.value)
-        if holder in bound or holder.startswith(MODULE_B_PACKAGE):
-            found.add(knoten.attr)
-    return found
-
-
-class TestTheReadContractLivesOutsideModuleB:
+class TestTheReadContractLivesInOnePlace:
     def test_it_is_defined_in_exactly_one_file_and_that_is_read_solution(self) -> None:
         """Collected over `app/oracle` — the area of the new place, with its floor
         in `tests/baum.py`. Two definitions would be two contracts; one inside
@@ -346,26 +578,6 @@ class TestTheReadContractLivesOutsideModuleB:
         assert read_module_file in python_dateien(READ_CONTRACT_AREA)
         assert read_module_file.parent == BAUM / READ_CONTRACT_AREA
 
-    def test_module_b_offers_the_same_objects_and_not_copies(self) -> None:
-        assert solver.Loesungsantwort is read_module.Loesungsantwort
-        assert solver.Loesungsstand is read_module.Loesungsstand
-        assert solver_contracts.Loesungsantwort is read_module.Loesungsantwort
-        assert not hasattr(solver_contracts, "LOESUNGSTRAGENDE_FELDER")
-
-    def test_no_module_outside_module_b_takes_the_names_from_module_b(self) -> None:
-        dateien = python_dateien("app")
-        outside = [
-            datei for datei in dateien if not str(datei.relative_to(BAUM)).startswith(MODULE_B)
-        ]
-        taken = {
-            str(datei.relative_to(BAUM)): found
-            for datei in outside
-            if (found := names_taken_from_module_b(datei.read_text(encoding="utf-8")))
-        }
-
-        assert len(outside) < len(dateien), "module B was not among the files collected"
-        assert taken == {}
-
     def test_the_agent_router_takes_them_from_the_read_module(self) -> None:
         """The positive control of the search above: it finds imports at all."""
         router = (BAUM / "app/oracle/router_agent.py").read_text(encoding="utf-8")
@@ -378,35 +590,6 @@ class TestTheReadContractLivesOutsideModuleB:
         }
 
         assert {"Loesungsantwort", "Loesungsstand"} <= from_read_module
-
-    def test_counter_probe_a_planted_import_from_module_b_is_found(self) -> None:
-        planted = (
-            "from app.oracle.solver import Loesungsantwort\n"
-            "from app.oracle.solver.contracts import Loesungsstand as Stand\n"
-            "from app.oracle.solver import LoesungsModul\n"
-        )
-
-        assert names_taken_from_module_b(planted) == {"Loesungsantwort", "Loesungsstand"}
-
-    @pytest.mark.parametrize("planted", sorted(PLANTED_ATTRIBUTE_REFERENCES))
-    def test_counter_probe_a_reference_through_the_package_is_found(self, planted: str) -> None:
-        """Not only a from-import: the package bound to a name, then read as an
-        attribute — the form the review planted in `app/oracle/prepare.py`."""
-        assert names_taken_from_module_b(planted) == PLANTED_ATTRIBUTE_REFERENCES[planted]
-
-    def test_every_planted_form_is_tried(self) -> None:
-        assert len(PLANTED_ATTRIBUTE_REFERENCES) == 6
-
-    def test_module_b_bound_to_a_name_without_a_moved_name_is_no_finding(self) -> None:
-        """The other direction: `composition.py` may keep its `LoesungsModul`."""
-        planted = (
-            "from app.oracle import solver\n"
-            "from app.oracle.solver import LoesungsModul\n"
-            "MODUL = solver.LoesungsModul\n"
-            "STAND = other.Loesungsstand\n"
-        )
-
-        assert names_taken_from_module_b(planted) == set()
 
     def test_the_log_line_of_the_read_path_passes_the_formatter_whole(self) -> None:
         """Every field of the read line is one the formatter lets through."""

@@ -81,7 +81,6 @@ from app.oracle.models import (
 )
 from app.oracle.router_agent import ANTWORTMODELLE, alle_pfade
 from app.oracle.router_agent import router as agent_router
-from app.oracle.rueckfrage import contracts as rueckfrage_contracts
 from tests.baum import BAUM
 
 #: Der Wortstamm, an dem die Client-Suite ein loesungstragendes Feld erkennt.
@@ -105,11 +104,12 @@ LOESUNGSSTAMM = re.compile(r"solution|loesung", re.IGNORECASE)
 #: models below.
 #:
 #: The answer of `GET /get-solution/{subexerciseId}` is read from
-#: `app/oracle/read_solution.py`, where it moved out of module B
-#: (`app/oracle/solver/contracts.py` hands the names on and declares nothing).
+#: `app/oracle/read_solution.py`, where it moved out of module B.
+#:
+#: **Two since the cut of modules B and C**: module C's contract
+#: (`app/oracle/rueckfrage/contracts.py`) went with the module.
 VERTRAGSMODULE: dict[str, Any] = {
     "app/oracle/read_solution.py": read_solution_contracts,
-    "app/oracle/rueckfrage/contracts.py": rueckfrage_contracts,
     "app/oracle/save_solution.py": save_solution_contracts,
 }
 
@@ -124,10 +124,11 @@ LITERAL = re.compile(
 
 #: Untergrenze der markierten Felder ueber alle Agent-Vertraege.
 #:
-#: Zwei: `solution_md` (Modul B) und `solution_update` (Modul C). Sie ist die
-#: Schranke gegen die leere Menge — ohne sie waere jede Gleichheit unten `set()
-#: == set()` und damit gruen, ohne etwas zu pruefen.
-MINDESTENS_MARKIERTE = 2
+#: Eine seit dem Schnitt der Module B und C: `solution_md` (the answer of
+#: `get-solution` and the body of `save-solution`); `solution_update` went with
+#: module C. Sie ist die Schranke gegen die leere Menge — ohne sie waere jede
+#: Gleichheit unten `set() == set()` und damit gruen, ohne etwas zu pruefen.
+MINDESTENS_MARKIERTE = 1
 
 #: Obergrenze der begruendeten Ausnahmen von der Gegenrichtung.
 #:
@@ -138,10 +139,11 @@ MINDESTENS_MARKIERTE = 2
 #: ueberschreitet, nichts erlaubt.
 HOECHSTENS_AUSNAHMEN = 2
 
-#: Floor of the body models of the agent routes: `Reconsultanfrage` (module C)
-#: and, since order W1-02, `SaveSolutionRequest`. Below it the reading of the
-#: router failed, and the request side would be checked over nothing.
-MINDESTENS_KOERPERMODELLE = 2
+#: Floor of the body models of the agent routes: since order W1-02
+#: `SaveSolutionRequest`, and since the cut of modules B and C only it
+#: (`Reconsultanfrage` went with module C). Below it the reading of the router
+#: failed, and the request side would be checked over nothing.
+MINDESTENS_KOERPERMODELLE = 1
 
 
 def koerpermodelle() -> list[type[BaseModel]]:
@@ -221,7 +223,7 @@ class TestDieGrundmengeTraegt:
         }
 
         assert len(markiert) >= MINDESTENS_MARKIERTE, markiert
-        assert len(VERTRAGSMODULE) == 3
+        assert len(VERTRAGSMODULE) == 2
 
     def test_die_koerpermodelle_werden_wirklich_gelesen(self) -> None:
         """Without this floor the request side of every rule below holds over nothing."""
@@ -457,7 +459,6 @@ class TestBeideFormenSagenDasselbe:
 
         assert len(gelesen) >= MINDESTENS_MARKIERTE, gelesen
         assert "solution_md" in gelesen
-        assert "solution_update" in gelesen
 
     def test_die_prosa_der_datei_faellt_nicht_ins_ergebnis(self) -> None:
         """Die scharfe Stelle: Der Kommentar ueber der Konstanten nennt Feldnamen.
@@ -470,6 +471,9 @@ class TestBeideFormenSagenDasselbe:
         aus_solver = literal_aus_text("app/oracle/read_solution.py")
 
         assert aus_solver == {"solution_md"}
-        # `solution_update` steht im Kommentarblock des anderen Moduls und im
-        # Fliesstext dieser Datei — aber nicht in ihrer Konstanten.
-        assert "solution_update" not in aus_solver
+        # `solutionMd` steht im Fliesstext dieser Datei — aber nicht in ihrer
+        # Konstanten.
+        assert "solutionMd" not in aus_solver
+        assert "solutionMd" in (BAUM / "app/oracle/read_solution.py").read_text(
+            encoding="utf-8"
+        )

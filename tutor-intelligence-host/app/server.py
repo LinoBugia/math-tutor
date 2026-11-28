@@ -15,8 +15,8 @@ dazu, hinter `AussenTor` — er bietet nur den Agent-Realm an. Der Tunnel zeigt 
 ihn; der Browser bleibt beim inneren.
 
 **Warum zwei Listener und nicht zwei Prozesse.** Ein zweiter Prozess hätte eine
-zweite SQLite-Verbindung, einen zweiten Ratengrenzenzähler und einen zweiten
-Gleichzeitigkeitszähler — beide sind prozesslokal. Der äußere Weg soll aber
+zweite SQLite-Verbindung und einen zweiten Ratengrenzenzähler — er ist
+prozesslokal. Der äußere Weg soll aber
 dieselben Grenzen sehen wie der innere, nicht eigene. Ein Prozess, eine App, ein
 Zähler.
 
@@ -50,9 +50,9 @@ names the variable it comes from.
 > — order 54b, quoted, not translated
 
 Measured before the change (report 54b §1): a second Ctrl-C did nothing, and a
-request that waits for a model — a long poll of `get-solution` on the inner
-port, an upload in which module A runs — held the process for as long as it
-waited. What this file does about it, in the order it happens:
+request that waits for a model — an upload in which module A runs, and until the
+cut of modules B and C a long poll of `get-solution` — held the process for as
+long as it waited. What this file does about it, in the order it happens:
 
 1. **The ports are bound before anything else** (`bind_listeners`), before the
    database is opened. A taken port ends the start with **one line, the last
@@ -68,20 +68,14 @@ waited. What this file does about it, in the order it happens:
    admin listener could still be cutting off a request whose provider run then
    wrote its `runs` row onto a closed connection. Now the lifespan ends after
    every listener has ended and every cut-off request has finished.
-4. **The first signal** (SIGINT or SIGTERM) asks every listener to stop, prints
-   one line — the number of open requests and of running solves, never a
-   content, and how long at most it waits (`TIH_SHUTDOWN_GRACE_SECONDS`,
-   `timeout_graceful_shutdown` of every listener) — and **cancels module B's
-   running solves at once**, through module B's own `shutdown()`
-   (`shutdown_oracle_module`). Before 54b the inner listener's lifespan did that
-   as soon as the inner listener had no connection left; a long poll of
-   `get-solution` on the outer port (ElevenLabs' way) then answered `failed`
-   within 0.4 s (measured). Point 3 moved the lifespan behind all listeners;
-   without this cancel that long poll waited the whole grace period and was cut
-   off with a `500` (measured too, before this line existed). Now every long
-   poll, on any port, answers `failed` at once — the answer rule Z asks for —,
-   and the bound is left to what waits for a model **inside** a request: an
-   upload (module A), a reconsult (module C).
+4. **The first signal** (SIGINT or SIGTERM) asks every listener to stop and
+   prints one line — the number of open requests, never a content, and how long
+   at most it waits (`TIH_SHUTDOWN_GRACE_SECONDS`, `timeout_graceful_shutdown`
+   of every listener). The bound is left to what waits for a model **inside** a
+   request: an upload (module A). Until the cut of modules B and C the first
+   signal also cancelled module B's background solves, so that a long poll of
+   `get-solution` answered `failed` at once; there is no background run and no
+   long poll any more (git tag `archive/oracle-modules-b-c`).
 5. **The second signal** stops at once: `force_exit` on every listener, as
    uvicorn's own handler does, **and** every open request is cancelled. The
    second half is not decoration: on Python 3.12 `asyncio.Server.wait_closed()`
@@ -104,7 +98,7 @@ import signal
 import socket
 import sys
 import traceback
-from collections.abc import Awaitable, Callable, Iterator, Sequence
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any, Final, NoReturn
@@ -119,7 +113,6 @@ from app.core import shutdown
 from app.core.config import ENV_PREFIX, Settings, get_settings
 from app.core.logging import get_logger
 from app.main import create_app
-from app.oracle.composition import shutdown_oracle_module
 
 logger = get_logger("tih.app")
 
@@ -130,12 +123,6 @@ EXIT_START_FAILED: Final = 3
 #: The exit code after a signal stopped a start that was still under way.
 EXIT_INTERRUPTED: Final = 130
 
-#: The name module B gives each running solve (`LoesungsModul._starte_oder_finde`,
-#: `name=f"oracle-solve:{subexercise_id}"`). Only **counted** here, for the line
-#: of the first signal — the id in the name is never printed. Module B is not
-#: changed by order 54b; if it renames its tasks, the process test of 54b
-#: (`tests/integration/test_clean_shutdown.py`) turns red at the count.
-SOLVE_TASK_PREFIX: Final = "oracle-solve:"
 
 
 @contextmanager
@@ -183,7 +170,7 @@ def console_line(settings: Settings, generated_key: str | None) -> str:
 # --- The lines of order 54b -------------------------------------------------------------------
 
 
-def waiting_line(open_requests: int, running_solves: int, grace_seconds: int) -> str:
+def waiting_line(open_requests: int, grace_seconds: int) -> str:
     """The one line after the first signal: what is waited for, and how long at most.
 
     Numbers only. A path, an id or a body of a request would be content, and
@@ -191,18 +178,14 @@ def waiting_line(open_requests: int, running_solves: int, grace_seconds: int) ->
     """
     return (
         f"Shutting down — Ctrl-C again stops at once. Waiting at most {grace_seconds} s "
-        f"for {open_requests} open request(s); {running_solves} running solve(s) are "
-        f"cancelled now. A cancelled run stands in runs as cancelled:host_shutdown "
-        f"and costs a run again when it is next asked for."
+        f"for {open_requests} open request(s). A cancelled run stands in runs as "
+        f"cancelled:host_shutdown and leaves no sheet; the upload can be sent again."
     )
 
 
-def stopping_line(open_requests: int, running_solves: int) -> str:
+def stopping_line(open_requests: int) -> str:
     """The line after the second signal."""
-    return (
-        f"Stopping now: {open_requests} open request(s) cut off, "
-        f"{running_solves} running solve(s) cancelled."
-    )
+    return f"Stopping now: {open_requests} open request(s) cut off."
 
 
 @dataclass(frozen=True)
@@ -388,14 +371,6 @@ class _CutOffIsNoCrash(logging.Filter):
         return not (cancelled and shutdown.has_begun())
 
 
-def _running_solves() -> int:
-    return sum(
-        1
-        for task in asyncio.all_tasks()
-        if task.get_name().startswith(SOLVE_TASK_PREFIX) and not task.done()
-    )
-
-
 def _open_request_tasks(servers: Sequence[uvicorn.Server]) -> list[asyncio.Task[Any]]:
     return [task for server in servers for task in server.server_state.tasks if not task.done()]
 
@@ -537,30 +512,20 @@ async def _zwei_zugaenge(settings: Settings, doors: Sequence[tuple[Door, socket.
     except Exception as failure:
         raise StartFailedError(_reason_of(failure)) from failure
 
-    async def cancel_running_solves() -> None:
-        cancelled = await shutdown_oracle_module(application)
-        logger.info(
-            "running solves cancelled at shutdown",
-            extra={"event": "shutdown", "error_count": cancelled},
-        )
-
     try:
-        await _serve_all(settings, servers, cancel_running_solves)
+        await _serve_all(settings, servers)
     finally:
         await lifespan.__aexit__(None, None, None)
 
 
 async def _serve_all(
-    settings: Settings,
-    servers: Sequence[tuple[uvicorn.Server, socket.socket]],
-    at_first_signal: Callable[[], Awaitable[None]],
+    settings: Settings, servers: Sequence[tuple[uvicorn.Server, socket.socket]]
 ) -> None:
     """All listeners, under one pair of signal handlers — and after them the
     requests they cut off, so that their rows land before the lifespan ends."""
     alle = [server for server, _ in servers]
     schleife = asyncio.get_running_loop()
     signals_seen = 0
-    begun: list[asyncio.Future[None]] = []
 
     def beenden() -> None:
         nonlocal signals_seen
@@ -572,14 +537,13 @@ async def _serve_all(
             for server in alle:
                 server.should_exit = True
             print(
-                waiting_line(len(offen), _running_solves(), settings.shutdown_grace_seconds),
+                waiting_line(len(offen), settings.shutdown_grace_seconds),
                 file=sys.stderr,
                 flush=True,
             )
-            begun.append(asyncio.ensure_future(at_first_signal()))
             return
         if signals_seen == 2:
-            print(stopping_line(len(offen), _running_solves()), file=sys.stderr, flush=True)
+            print(stopping_line(len(offen)), file=sys.stderr, flush=True)
         for server in alle:
             server.force_exit = True
             server.should_exit = True
@@ -606,10 +570,6 @@ async def _serve_all(
         task.cancel()
     if offen:
         await asyncio.gather(*offen, return_exceptions=True)
-    # The cancel of the running solves, started by the first signal — done before
-    # the lifespan runs module B's shutdown a second time (which then finds none).
-    if begun:
-        await asyncio.gather(*begun, return_exceptions=True)
 
 
 async def _announce(alle: Sequence[uvicorn.Server]) -> None:

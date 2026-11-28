@@ -95,7 +95,7 @@ Client:
 Host:
 
 - Three HTTP realms – client, agent, admin (`app/admin/`) – each with its own listener. The only way out with solution content is `GET /get-solution/{subexerciseId}` in the agent realm.
-- The host always answers a tool call itself and within the tool window; its own wait limit lies below the tool timeout.
+- The host always answers a tool call itself and within the tool window: `get-solution` reads the store and answers at once, and the host-wide request timeout (`request_timeout_seconds`) must lie strictly below the tool window.
 - Checks over sets with a lower bound use the helpers in `tests/baum.py`, `tests/grundmengen.py` and `tests/routen.py`.
 
 ## Secrets and data

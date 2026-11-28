@@ -60,7 +60,6 @@ from app.aussen import (
     routeneintraege,
 )
 from app.oracle.router_agent import (
-    ORACLE_RECONSULT_PATH,
     ORACLE_SAVE_SOLUTION_PATH,
     ORACLE_SOLUTION_PATH,
     ORACLE_SYMBOL_CLASSES_PATH,
@@ -130,7 +129,7 @@ def test_die_untergrenzen_dieser_datei_sind_keine_null() -> None:
     sind Grundmengen genau in diesem Sinn.
     """
     assert MINDESTENS_INNEN_ROUTEN >= 4
-    assert MINDESTENS_AGENT_ROUTEN >= 2
+    assert MINDESTENS_AGENT_ROUTEN == 3
     assert MINDESTENS_PROBEPFADE >= 48
     assert len(UNBEKANNTE_PFADE) == 2
     assert len(ERLAUBTE_ABLEHNUNGSKOPFZEILEN) == 4
@@ -158,6 +157,11 @@ async def gebaute_app(settings: Any, clock: Any, id_factory: Any) -> Any:
     modul = make_module(settings, builders.RoutedProvider(), id_factory, app.state.datenbank)
     install_oracle_module(app, modul)
     builders.lege_teilaufgabe_an(app.state.datenbank, teilaufgabe_id=TEILAUFGABE)
+    # The solution is stored as the oracle agent's save leaves it: the read
+    # route only reads the store since modules B and C were removed.
+    builders.lege_loesung_an(
+        app.state.datenbank, teilaufgabe_id=TEILAUFGABE, loesung_id=f"sol_{TEILAUFGABE}"
+    )
     async with run_lifespan(app):
         yield app
 
@@ -227,10 +231,10 @@ class TestPositivGenauDerAgentRealm:
         }
 
         assert aus_dem_host == aus_dem_test
-        # Since order W1-02 four: the oracle sub-agent's way back joined.
+        # Since order W1-02 the oracle sub-agent's way back joined; `/reconsult`
+        # went with module C. Three paths are left.
         assert aus_dem_host == {
             ORACLE_SOLUTION_PATH,
-            ORACLE_RECONSULT_PATH,
             ORACLE_SAVE_SOLUTION_PATH,
             ORACLE_SYMBOL_CLASSES_PATH,
         }
@@ -612,10 +616,10 @@ class TestDieRealmsDuerfenSichNichtUeberschneiden:
         app = _StubApp(
             [
                 (ORACLE_SOLUTION_PATH, AGENT),
-                (ORACLE_RECONSULT_PATH, AGENT),
+                (ORACLE_SAVE_SOLUTION_PATH, AGENT),
                 ("/get-solution/{exerciseId}", CLIENT),
             ],
-            frozenset({ORACLE_SOLUTION_PATH, ORACLE_RECONSULT_PATH}),
+            frozenset({ORACLE_SOLUTION_PATH, ORACLE_SAVE_SOLUTION_PATH}),
         )
 
         with pytest.raises(RealmUeberschneidungError, match="hinein"):
@@ -631,10 +635,10 @@ class TestDieRealmsDuerfenSichNichtUeberschneiden:
         app = _StubApp(
             [
                 (ORACLE_SOLUTION_PATH, AGENT),
-                (ORACLE_RECONSULT_PATH, AGENT),
+                (ORACLE_SAVE_SOLUTION_PATH, AGENT),
                 ("/{alles:path}", CLIENT),
             ],
-            frozenset({ORACLE_SOLUTION_PATH, ORACLE_RECONSULT_PATH}),
+            frozenset({ORACLE_SOLUTION_PATH, ORACLE_SAVE_SOLUTION_PATH}),
         )
 
         with pytest.raises(RealmUeberschneidungError, match="heraus"):
@@ -655,14 +659,14 @@ class TestDieRealmsDuerfenSichNichtUeberschneiden:
         app = _StubApp(
             [
                 (ORACLE_SOLUTION_PATH, AGENT),
-                (ORACLE_RECONSULT_PATH, AGENT),
-                (ORACLE_RECONSULT_PATH, CLIENT),
+                (ORACLE_SAVE_SOLUTION_PATH, AGENT),
+                (ORACLE_SAVE_SOLUTION_PATH, CLIENT),
             ],
-            frozenset({ORACLE_SOLUTION_PATH, ORACLE_RECONSULT_PATH}),
+            frozenset({ORACLE_SOLUTION_PATH, ORACLE_SAVE_SOLUTION_PATH}),
         )
 
-        assert ORACLE_RECONSULT_PATH in innen_erreichbare_pfade(app)
-        with pytest.raises(RealmUeberschneidungError, match=r"hinein: \['/reconsult'\]"):
+        assert ORACLE_SAVE_SOLUTION_PATH in innen_erreichbare_pfade(app)
+        with pytest.raises(RealmUeberschneidungError, match=r"hinein: \['/save-solution'\]"):
             pruefe_realmgrenze(app)
 
     def test_ein_leerer_aeusserer_weg_bricht_den_start_ab(self) -> None:
@@ -686,12 +690,12 @@ class TestDieRealmsDuerfenSichNichtUeberschneiden:
         frei.
         """
         app = _StubApp(
-            [(ORACLE_SOLUTION_PATH, AGENT), (ORACLE_RECONSULT_PATH, AGENT)],
+            [(ORACLE_SOLUTION_PATH, AGENT), (ORACLE_SAVE_SOLUTION_PATH, AGENT)],
             frozenset({ORACLE_SOLUTION_PATH}),
         )
 
         assert aussen_erreichbare_pfade(app) == {ORACLE_SOLUTION_PATH}
-        assert ORACLE_RECONSULT_PATH in innen_erreichbare_pfade(app)
+        assert ORACLE_SAVE_SOLUTION_PATH in innen_erreichbare_pfade(app)
 
 
 class TestDerStartSiehtDieExakteDublette:
@@ -707,7 +711,7 @@ class TestDerStartSiehtDieExakteDublette:
     stehenbliebe, braeche jeden spaeteren Test dieser Suite.
     """
 
-    def test_eine_client_route_auf_post_reconsult_bricht_den_start_ab(
+    def test_eine_client_route_auf_post_save_solution_bricht_den_start_ab(
         self,
         settings: Any,
         clock: Any,
@@ -724,12 +728,12 @@ class TestDerStartSiehtDieExakteDublette:
 
         leck.__module__ = CLIENT
         hilfsrouter = APIRouter()
-        hilfsrouter.add_api_route(ORACLE_RECONSULT_PATH, leck, methods=["POST"])
+        hilfsrouter.add_api_route(ORACLE_SAVE_SOLUTION_PATH, leck, methods=["POST"])
         monkeypatch.setattr(
             router_client.router, "routes", [*router_client.router.routes, *hilfsrouter.routes]
         )
 
-        with pytest.raises(RealmUeberschneidungError, match=r"hinein: \['/reconsult'\]"):
+        with pytest.raises(RealmUeberschneidungError, match=r"hinein: \['/save-solution'\]"):
             create_app(settings, clock=clock, id_factory=id_factory)
 
     def test_ohne_die_dublette_startet_derselbe_aufbau(
@@ -924,19 +928,23 @@ PROBEMETHODEN = ("GET", "POST")
 #:
 #: Both are what the old check could not see by construction. Since 37a the
 #: check intersects the languages (`app/core/path_overlap.py`).
+#:
+#: The second, third and fourth case were found on `POST /reconsult`. That route
+#: went with module C, and an overlap with a route that is gone proves nothing:
+#: they stand on `POST /save-solution` now, the agent route of the same form.
 UEBERSCHNEIDUNGSFAELLE: dict[str, tuple[str, str, str]] = {
     "B(iv) Client-Route mit Schraegstrich": (
         "/get-solution/{exerciseId}/",
         "GET",
         "/get-solution/sub_1/",
     ),
-    "B(v) POST /reconsult/": ("/reconsult/", "POST", "/reconsult/"),
+    "B(v) POST /save-solution/": ("/save-solution/", "POST", "/save-solution/"),
     "selbstgewaehlt: Auffangroute mit Schraegstrich": (
         "/{alles:path}/",
         "GET",
-        "/reconsult/",
+        "/save-solution/",
     ),
-    "31a F5: exakte Dublette POST /reconsult": ("/reconsult", "POST", "/reconsult"),
+    "31a F5: exakte Dublette POST /save-solution": ("/save-solution", "POST", "/save-solution"),
     "REVIEW-37 C-1: crossed parameters": (
         "/{bereich}/sub_{nummer}",
         "GET",
@@ -1264,7 +1272,8 @@ def _haenge_client_route_ein(app: Any, schablone: str) -> None:
     `router_client.py` schreibt, steht deshalb vor jeder Agent-Route. Bei den
     ersten drei Faellen ist die Stelle gleichgueltig — ihr Probepfad trifft keine
     Agent-Route. Bei der exakten Dublette nicht: Hinten angehaengt beantwortete
-    der **Agent**-Handler `POST /reconsult`, und der Fall belegte das Leck aus
+    der **Agent**-Handler `POST /save-solution` (gefunden an `POST /reconsult`,
+    der mit Modul C entfernt ist), und der Fall belegte das Leck aus
     31a F5 gar nicht, sondern das Gegenteil.
     """
 
@@ -1441,9 +1450,13 @@ CONVERTOR_OVERLAPS = (
 #:
 #: The positive probe for the intersection: a check that stopped the start on
 #: all of these would be loud, not exact. Every one is one segment, one
-#: character or one literal away from `/get-solution/{subexerciseId}` or
-#: `/reconsult` — including under both end rules (`/reconsult/{x}` takes
-#: `/reconsult/\n`, the gate does not).
+#: character or one literal away from `/get-solution/{subexerciseId}`,
+#: `/save-solution` or `/symbol-classes` — including under both end rules
+#: (`/save-solution/{x}` takes `/save-solution/\n`, the gate does not).
+#:
+#: Two entries were near misses of `/reconsult` until module C and its route
+#: were removed. A near miss of a route that is gone tests nothing, so they
+#: became near misses of the two routes that joined with the oracle agent.
 #:
 #: **Changed by order 43, and on purpose.** The seventh entry was `/{a}/{b}/{c}`:
 #: three free segments, one more than any agent template has. With three realms
@@ -1458,8 +1471,8 @@ NEAR_MISSES = (
     "/get-solution/{a}/{b}",
     "/get-solution-{x}",
     "/api/get-solution/{x}",
-    "/reconsult/{x}",
-    "/reconsul",
+    "/save-solution/{x}",
+    "/symbol-classe",
     "/{a}/{b}/{c}/{d}/{e}/{f}",
     "/sub_{nummer}",
 )

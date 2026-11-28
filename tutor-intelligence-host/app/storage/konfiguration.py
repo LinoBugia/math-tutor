@@ -127,13 +127,23 @@ _ZEIT: Final = (
         maximum=300.0,
         zweck="Hostweite Zeitgrenze je Request.",
     ),
+    # The two rows of `voiceReplyWaitSeconds`. Until modules B and C were
+    # removed they were the wait of rule Z — how long `get-solution` held a
+    # request open for module B's solve — and the allowance of that long poll,
+    # and the field of the token answer was their sum. The long poll went; the
+    # sum stays the field's value, and the rows keep their names and defaults:
+    # they stand in every database, and a new key would need a migration that
+    # carries the old value. The purpose says what they mean now.
     Zeilenbestand(
         key="solution_wait_seconds",
         value_type="float",
         vorgabe="240",
         minimum=0.001,
         maximum=300.0,
-        zweck="Wartegrenze der Regel Z, bevor der Host `pending` antwortet.",
+        zweck=(
+            "How long the client waits in the voice mode for the tutor's reply: the "
+            "first part of voiceReplyWaitSeconds."
+        ),
     ),
     Zeilenbestand(
         key="long_poll_zuschlag_seconds",
@@ -141,7 +151,10 @@ _ZEIT: Final = (
         vorgabe="15",
         minimum=0.001,
         maximum=60.0,
-        zweck="Zuschlag der Long-Poll-Route ueber die Wartegrenze hinaus.",
+        zweck=(
+            "How long the client waits in the voice mode for the tutor's reply: the "
+            "second part of voiceReplyWaitSeconds, added to solution_wait_seconds."
+        ),
     ),
     # Auftrag 29: die Zahl, nach der Lino den Stalling-Zweig konfiguriert.
     #
@@ -150,9 +163,9 @@ _ZEIT: Final = (
     # Aufrufschleife und Kosten, zu gross eine Pause, in der ein Gespraech kippt.
     # Wer sie tunt, tunt den Tutor — und soll dafuer keinen Code anfassen muessen.
     #
-    # Die Obergrenze ist bewusst deutlich kleiner als die Wartegrenze: Ein
-    # Hinweis, laenger zu warten, als der Host ueberhaupt wartet, waere eine
-    # falsche Auskunft.
+    # Since modules B and C were removed `pending` means that nothing is
+    # stored yet; the number tells the agent when asking again makes sense. The
+    # route reads the row at every request that answers `pending`.
     Zeilenbestand(
         key="solution_retry_after_seconds",
         value_type="float",
@@ -160,8 +173,8 @@ _ZEIT: Final = (
         minimum=0.1,
         maximum=60.0,
         zweck=(
-            "Was der Agent nach einer pending-Antwort abwartet, bevor er "
-            "get_solution erneut aufruft (Regel Z)."
+            "How long the agent waits after a pending answer (nothing stored yet) "
+            "before it calls get_solution again."
         ),
     ),
 )
@@ -295,12 +308,13 @@ PALETTE_ROWS: Final[tuple[str, ...]] = ("symbols.base_symbols", "symbols.stage_r
 #: §9.1 nicht mehr, also zaehlt er je **Nutzer und Zeitfenster** plus global je
 #: Zeitfenster. Solange `users` leer ist, greift der globale Deckel allein.
 #:
-#: **40 Laeufe je Nutzer und Stunde.** Die Rechnung ist die alte, nur ohne
-#: Sitzung: eine Erfassung (A, bis zu 2 Versuche), drei bis fuenf lazy geloeste
-#: Teilaufgaben (B, bis zu 2 Versuche je Solve, also 6 bis 10) und danach rund
-#: 25 Rueckfragen (C). Das sind etwa 35; 40 laesst einer misslungenen Serie Luft,
-#: ohne ein zweites vollstaendiges Blatt in derselben Stunde zu decken. Wer mehr
-#: braucht, wartet das Fenster ab — eine Stunde Tutorium ist viel Tutorium.
+#: **40 runs per user and hour.** The number was reckoned for modules A, B and
+#: C together: one capture (A, up to 2 attempts), three to five subexercises
+#: solved lazily (B, up to 2 attempts per solve, so 6 to 10) and about 25
+#: follow-up questions (C), about 35 in all. Since modules B and C were removed
+#: the cap counts module A alone. The default stays 40 by decision: it leaves room
+#: for about 20 captures of up to two attempts in one hour, and a mechanism that
+#: kept its number is one less thing to re-check after the cut.
 #:
 #: **200 Laeufe je Stunde global**, unveraendert. Der Wert hat seine Bedeutung
 #: nicht gewechselt: Er ist die Notbremse gegen ein entgleistes Ganzes, nicht die
@@ -317,7 +331,7 @@ _KOSTEN: Final = (
         vorgabe="40",
         minimum=1,
         maximum=1000,
-        zweck="Bezahlte Providerlaeufe je Nutzer und Zeitfenster (V-4).",
+        zweck="Paid provider runs of module A per user and time window (V-4).",
     ),
     Zeilenbestand(
         key="max_provider_runs_per_window",
@@ -325,7 +339,7 @@ _KOSTEN: Final = (
         vorgabe="200",
         minimum=1,
         maximum=100000,
-        zweck="Notbremse ueber alle Nutzer: bezahlte Providerlaeufe je Zeitfenster.",
+        zweck="Emergency brake over all users: paid provider runs of module A per time window.",
     ),
     Zeilenbestand(
         key="provider_run_window_seconds",
@@ -378,22 +392,9 @@ _RATE: Final = (
             "(Schluessel: der Pfadparameter, trotz des Namens der Zeile)."
         ),
     ),
-    Zeilenbestand(
-        key="max_concurrent_long_polls",
-        value_type="int",
-        vorgabe="64",
-        minimum=1,
-        maximum=4096,
-        zweck="Gleichzeitig offene Long-Polls insgesamt.",
-    ),
-    Zeilenbestand(
-        key="max_concurrent_long_polls_per_user",
-        value_type="int",
-        vorgabe="4",
-        minimum=1,
-        maximum=64,
-        zweck="Gleichzeitig offene Long-Polls je Nutzer.",
-    ),
+    # `max_concurrent_long_polls` and `max_concurrent_long_polls_per_user`
+    # stood here until modules B and C were removed: they bounded the open long
+    # polls of `get-solution`. Migration step 13 deletes them from a database.
 )
 
 #: Der Eingang von Modul A — eine Datei (Auftrag 28 §3).
@@ -560,13 +561,15 @@ _INSTANCE: Final = (
     ),
 )
 
-#: Whether module C may write a revision **on top of a curated version** (order 46 §7).
+#: Whether a model's solution may be written **on top of a curated version** (order 46 §7).
 #:
 #: Off by default, and that is the order's decision: "Das Wort des Lehrers steht,
 #: bis er es ändert." What is delivered is the youngest version — a model
 #: revision over a teacher's solution would replace it for every learner who
-#: follows, silently. The run still happens and its answer still reaches the
-#: agent; what does not happen is the new row (`rueckfrage/service.py`).
+#: follows, silently. Module C read this row until the cut of modules B and C;
+#: since order W1-02 the oracle sub-agent's save reads it
+#: (`Inhalte.save_agent_version`): with `off` the save answers `kept` and writes
+#: no row. The key keeps its name: it is a row in every database.
 #:
 #: An enumeration and not `0|1`: the value is read by people in the console and
 #: in `konfiguration`, and `on` cannot be mistaken for a count.
@@ -578,9 +581,9 @@ _CURATED: Final = (
         minimum=None,
         maximum=None,
         zweck=(
-            "off = a reconsult never writes a new version on top of a curated one; the "
-            "teacher's solution stands until the operator changes it. on = it may, and "
-            "the curated version stays visible in the chain."
+            "off = a save of the oracle never writes a new version on top of a curated "
+            "one; the teacher's solution stands until the operator changes it. on = it "
+            "may, and the curated version stays visible in the chain."
         ),
     ),
 )

@@ -3,8 +3,8 @@
 **Für wen:** Lino, an seinem Rechner, vor dem ersten echten Providerlauf.
 **Was am Ende steht:** ein Host, den die ElevenLabs-Infrastruktur server-zu-server
 erreicht, mit gesetztem Kostendeckel, mit nachgewiesener Realm-Grenze — und mit
-genau den Routen des Agent-Realms im offenen Netz (seit Auftrag W1-02 **vier**,
-§13), alle nur mit Secret.
+genau den Routen des Agent-Realms im offenen Netz (**drei**: `get-solution`
+und seit Auftrag W1-02 die zwei des Oracle-Subagenten, §13), alle nur mit Secret.
 
 Diese Datei ist von oben nach unten abzuarbeiten. Jeder Schritt nennt den Befehl
 und die Ausgabe, die man erwarten darf. Was hier an Namen steht — Variablen,
@@ -16,7 +16,7 @@ Datei, den es nicht gibt.
 > Nach außen ist **genau der Agent-Realm** erreichbar. Der Client-Realm ist von
 > außen nicht ungeschützt, sondern **nicht vorhanden**. Der Browser spricht mit
 > `127.0.0.1`, der Tunnel mit einem zweiten Port, an dem nur die Agent-Routen
-> antworten (seit Auftrag W1-02 vier, §13).
+> antworten (drei, §5 und §13).
 >
 > Der Grund: `POST /api/exercises` startet einen Vision-Lauf. Er kostet Geld und
 > verlangt keinen Nachweis, wer ruft — auf `127.0.0.1` richtig und harmlos,
@@ -31,9 +31,8 @@ Datei, den es nicht gibt.
 > and the three keys of step 2 (§9.6). The terminal way below is **not** deleted:
 > it stays as the fallback, next to every button. Steps 0 and 1 remain terminal
 > steps either way; steps 2 and 3 can be done in the console once the host runs.
-> **Since order 54, §10:** the client flow — Markdown in, the solve's trigger, the
-> tutor's token and read-aloud, with the ElevenLabs key and the agent id of this
-> instance.
+> **Since order 54, §10:** the client flow — Markdown in, the tutor's token and
+> read-aloud, with the ElevenLabs key and the agent id of this instance.
 > **Since order 49, §11:** the symbol catalog — the new delivery of the taxonomy
 > in the database, the view *Symbole* that changes it, export and import, and
 > the three commands a database from before order 49 needs once.
@@ -78,9 +77,10 @@ sein.**
 
 ## 1. Die Datenbank anlegen und füllen
 
-Der Pfad liegt **außerhalb des Quellbaums**. Das ist keine Ordnungsfrage: Eine
-`runs`-Zeile zu einem Solve enthält die Lösung im Klartext, und im Quellbaum
-landet sie im nächsten Commit oder Container-Image. Der Host weist jeden Pfad
+Der Pfad liegt **außerhalb des Quellbaums**. Das ist keine Ordnungsfrage: Die
+Datei enthält die Lösungen im Klartext (`solutions`) und die Transkripte der
+Läufe (`runs`), und im Quellbaum landet sie im nächsten Commit oder
+Container-Image. Der Host weist jeden Pfad
 unterhalb von `tutor-intelligence-host/` beim Start ab.
 
 ```bash
@@ -100,20 +100,33 @@ Nachsehen, ob wirklich alles darin steht:
 python -m tools.datenbank stand
 ```
 
-Erwartet: die Schemaversion des Codes, drei Prompts, die Klassen und Symbole der
-Lieferung, keine Befunde — gefahren am 2026-10-02 auf einer frischen Datei:
+Erwartet: die Schemaversion des Codes, ein Prompt (der von Modul A), die Klassen
+und Symbole der Lieferung, keine Befunde — gefahren am 2026-11-28 auf einer
+frischen Datei:
 
 ```text
-Schemaversion        : 10 (Code erwartet 10)
-  prompts               3
-  config               33
+Schemaversion        : 13 (Code erwartet 13)
+  users                 0
+  exercises             0
+  subexercises          0
+  solutions             0
+  runs                  0
+  prompts               1
+  config               30
   symbol_classes       69
   symbols             388
   symbol_explanations    776
+
+  Prompt a: oracle-aufgabe-v1@1 19102b6d8d1f
+
 Konfiguration        : in Ordnung
 Symbol catalog       : in order
 Klassenblock Modul A : 56 Klassen (stage + topic), angefragt en, geliefert en
 ```
+
+Eine Datenbank, die noch Modul B und C kannte, trägt deren Prompt-Fassungen
+weiter (`prompts` zählt sie mit); `stand` nennt nur den Prompt des Moduls, das
+läuft (§14).
 
 Die Zahlen 69 und 388 sind die der Lieferung von diesem Tag; sie kommen aus
 `../symbol-taxonomie` und ändern sich mit ihr, nicht mit dem Host. **Steht dort
@@ -272,13 +285,19 @@ python -m tools.datenbank konfiguration-setzen --key provider_run_window_seconds
 ```
 
 Zu lesen als: höchstens 20 bezahlte Läufe je Nutzer und Stunde, höchstens 40
-insgesamt. Ein erreichter Deckel beendet einen Lauf mit `failed` — HTTP 200,
-kein Tool-Fehler, kein Abbruch des Gesprächs.
+insgesamt. Gezählt werden die Läufe von Modul A — Uploads und Einzelläufe —,
+jeder Versuch einzeln; bis Modul B und C entfernt wurden, zählten deren Läufe
+mit, und die Vorgaben stammen aus dieser Rechnung. Ein erreichter Deckel weist
+den Upload ab, **bevor** der Lauf hinausgeht: am Deckel je Nutzer mit
+`422 validation_failed` und dem Grund `provider_budget_user_window_exhausted`,
+an der Notbremse über alle mit `503 provider_unavailable` und
+`provider_budget_window_exhausted`. Der abgewiesene Versuch steht in `runs`, mit
+dem Grund in `error`, und zählt als unbezahlt.
 
 **`max_provider_attempts` steht bewusst nicht hier**, obwohl es unmittelbar in
 die Kosten geht: Es ist zugleich ein Glied der **Zeitstaffel** unten
 (Providerbudget = Versuche × `oracle.timeout_seconds`) und wird deshalb dort
-gesetzt, zusammen mit den vier Zahlen, gegen die es stehen muss.
+gesetzt, zusammen mit den zwei Zahlen, gegen die es stehen muss.
 
 Die Ratengrenze begrenzt Anfragen, nicht Kosten:
 
@@ -296,89 +315,63 @@ greift die globale Grenze. Das Geld begrenzt der Kostendeckel, nicht diese Zahl.
 
 ### Die Zeitstaffel gehört ebenfalls in diesen Schritt
 
-`GET /get-solution/{subexerciseId}` hält die Anfrage offen, bis eine Lösung da
-ist (Regel Z). **Der Host prüft beim Start die Ordnung dieser Zahlen und bricht
-ab, wenn sie nicht stimmt** — in jeder Umgebung, nicht nur in `production`. Die
-Kette ist länger, als sie von außen aussieht, und die **inneren** Glieder sind
-die, an denen es schiefgeht:
+Ein Upload (`POST /api/exercises`) fährt Modul A **im** Request: Der Host ruft
+das Modell, solange die Anfrage offen ist. Drei Zahlen bestimmen, wie lange das
+dauern darf, und **der Host prüft beim Start ihre Ordnung und bricht ab, wenn
+sie nicht stimmt** — in jeder Umgebung, nicht nur in `production`:
 
 ```text
-ElevenLabs Tool-Fenster              300 s   (ELEVENLABS-TOOL-LIMITS-VERIFIED.md §2)
-> Routengrenze Long-Poll                     solution_wait_seconds + long_poll_zuschlag_seconds
-  > Antwortgrenze des Tunnels                (messen, siehe Schritt 4 — sie muss HIER hineinpassen)
-  > Wartegrenze Regel Z                      solution_wait_seconds
-    > Obergrenze eines Solves                max(Providerbudget, Routengrenze)
-      > Routengrenze hostweit                request_timeout_seconds
-      > Providerbudget                       max_provider_attempts x oracle.timeout_seconds
+Routengrenze hostweit                request_timeout_seconds
+> Providerbudget                     max_provider_attempts x oracle.timeout_seconds
+  > Providerlauf (einzeln)           oracle.timeout_seconds
 ```
 
-Von unten gelesen sind das drei harte Ungleichungen:
+Zwei Ungleichungen sind hart:
 
 | Regel | warum sie da ist |
 |---|---|
-| `max_provider_attempts × oracle.timeout_seconds` **<** `request_timeout_seconds` | sonst enden Modul A und Modul C immer in `504 request_timeout` statt im Providerzustand |
-| `max(Providerbudget, request_timeout_seconds)` **<** `solution_wait_seconds` | sonst kann ein Hintergrund-Solve im Long-Poll nie fertig werden, und der Agent bekommt regelmäßig `pending`, obwohl das Ergebnis Sekunden später da wäre |
-| `solution_wait_seconds + long_poll_zuschlag_seconds` **<** `300` | sonst läuft ElevenLabs in sein eigenes Timeout, und Regel Z läuft ins Leere |
+| `max_provider_attempts × oracle.timeout_seconds` **<** `request_timeout_seconds` | sonst endet ein Upload immer in `504 request_timeout` statt im Providerzustand |
+| `request_timeout_seconds` **<** 300 s (Tool-Fenster von ElevenLabs) | die Grenze gilt auch für die Agent-Routen; der Host antwortet einem Werkzeug selbst, bevor die Plattform aufgibt. Der Bereich der Zeile lässt 300 zu, die Staffel nicht |
 
-**Das ist die Stelle, an der die frühere Fassung dieser Anleitung den Host
-unstartbar machte** (Host-Review 31, B-1): Sie senkte `solution_wait_seconds`
-auf 60 und ließ `request_timeout_seconds` bei 180 und das Providerbudget bei
-150 — beide **über** der Wartegrenze. Schritt 4.1 endete in
-`ZeitstaffelError`. Wer eine dieser fünf Zahlen anfasst, fasst die Staffel an.
+Wer eine dieser drei Zahlen anfasst, fasst die Staffel an.
 
-**Empfehlung für Gate L.** Sie setzt alle fünf Zahlen, weil vier davon nichts
-bedeuten, und passt zu jedem Tunnel, der **135 s** Antwortzeit zulässt:
+**Bis Modul B und C entfernt wurden, war die Kette länger** (Stand am Git-Tag
+`archive/oracle-modules-b-c`): Darüber standen die Wartegrenze der Regel Z, die
+Routengrenze des Long-Polls von `get-solution`, die Antwortgrenze des Tunnels und
+das Tool-Fenster von ElevenLabs. Seit `GET /get-solution/{subexerciseId}` nur
+noch die Ablage liest, wartet keine Route des Agent-Realms auf einen Lauf, und
+die Tunnelgrenze bestimmt keine dieser Zahlen mehr. Die Zeilen
+`solution_wait_seconds` und `long_poll_zuschlag_seconds` gibt es weiter; sie
+gehören nicht zur Staffel, sondern sagen dem Client, wie lange er im Sprachmodus
+auf die Antwort des Tutors wartet (§10.2). **Ihre Summe muss zwischen 30 s und
+300 s liegen, beide eingeschlossen** — sonst startet der Host nicht, und
+`stand --strict` und die Konsole melden es.
+
+**Empfehlung für Gate L** — knapper als die Vorgaben, damit ein hängender Upload
+nach rund anderthalb Minuten endet und nicht erst nach drei:
 
 ```bash
-python -m tools.datenbank konfiguration-setzen --key solution_wait_seconds --wert 120
-python -m tools.datenbank konfiguration-setzen --key long_poll_zuschlag_seconds --wert 15
 python -m tools.datenbank konfiguration-setzen --key request_timeout_seconds --wert 100
 python -m tools.datenbank konfiguration-setzen --key oracle.timeout_seconds --wert 45
 python -m tools.datenbank konfiguration-setzen --key max_provider_attempts --wert 2
 ```
 
-Nachgerechnet: Providerbudget 2 × 45 s = 90 s < Routengrenze 100 s; Obergrenze
-eines Solves max(90, 100) = 100 s < Wartegrenze 120 s; Long-Poll 120 + 15 =
-135 s < 300 s. **Ein Modul-B-Lauf hat damit 100 s**, ein einzelner
-Providerversuch 45 s.
+Nachgerechnet: Providerbudget 2 × 45 s = 90 s < Routengrenze 100 s. **Ein Upload
+hat damit 100 s**, ein einzelner Providerversuch 45 s. Eine schwierige Aufgabe,
+deren Modelllauf länger bräuchte, endet ohne Blatt, mit einer Fehlerantwort.
 
-### Was „die Hälfte der Tunnelgrenze" für die anderen vier Zahlen heißt
-
-Die alte Faustregel — `solution_wait_seconds` auf die Hälfte der gemessenen
-Tunnelgrenze — bleibt richtig, aber sie ist **keine Regel über eine Zahl**. Wer
-die Wartegrenze halbiert, halbiert damit die zulässige Laufzeit eines
-Modul-B-Laufs, und wer nur sie senkt, bekommt keinen langsameren Host, sondern
-gar keinen: Der Start bricht ab.
-
-Der Weg von der gemessenen Grenze zu allen fünf Zahlen, in dieser Reihenfolge:
-
-1. **Tunnelgrenze messen** (Schritt 4.2) → `T`.
-2. `solution_wait_seconds` = **`T` / 2**, `long_poll_zuschlag_seconds` = 15 —
-   und prüfen, dass `solution_wait + 15` noch unter `T` **und** unter 300 liegt.
-3. `request_timeout_seconds` **kleiner** als `solution_wait_seconds`; rund 80 %
-   davon ist ein guter Wert.
-4. `oracle.timeout_seconds` so, dass `max_provider_attempts ×
-   oracle.timeout_seconds` **kleiner** als `request_timeout_seconds` bleibt.
-   Bei zwei Versuchen also unter der Hälfte.
-
-**Zweite Staffel, kürzer — für einen Tunnel mit gemessenen 100 s:**
+**Zurück auf die Vorgaben:**
 
 ```bash
-python -m tools.datenbank konfiguration-setzen --key solution_wait_seconds --wert 50
-python -m tools.datenbank konfiguration-setzen --key long_poll_zuschlag_seconds --wert 15
-python -m tools.datenbank konfiguration-setzen --key request_timeout_seconds --wert 40
-python -m tools.datenbank konfiguration-setzen --key oracle.timeout_seconds --wert 18
+python -m tools.datenbank konfiguration-setzen --key request_timeout_seconds --wert 180
+python -m tools.datenbank konfiguration-setzen --key oracle.timeout_seconds --wert 75
 python -m tools.datenbank konfiguration-setzen --key max_provider_attempts --wert 2
 ```
 
-Nachgerechnet: 2 × 18 = 36 s < 40 s < 50 s, Long-Poll 65 s < 100 s < 300 s.
-**Und der Preis steht daneben:** Ein Modul-B-Lauf hat hier noch **40 s** statt
-100 s, ein einzelner Versuch 18 s. Eine schwierige Aufgabe, die 60 s bräuchte,
-endet damit in `failed` statt in einer Lösung — der Tunnel entscheidet, wie
-schwer eine Aufgabe sein darf.
+Nachgerechnet: 2 × 75 s = 150 s < 180 s.
 
-**Beide Staffeln laufen bei jedem Suitenlauf durch dieselbe Prüfung, die der
-Host beim Start fährt** (`tests/contract/test_betriebsanleitung.py` →
+**Beide Blöcke laufen bei jedem Suitenlauf durch dieselbe Prüfung, die der Host
+beim Start fährt** (`tests/contract/test_betriebsanleitung.py` →
 `zeitstaffel_aus_konfiguration()`). Eine Empfehlung, mit der der Host nicht
 startet, macht die Suite rot — und zwar mit derselben Meldung, die der Start
 gäbe.
@@ -386,10 +379,10 @@ gäbe.
 **In the console the ladder is set one number at a time, and the order matters.**
 Each single step has to leave a ladder that holds — the console refuses a number
 with which it would not, in the words of the start check. Going **down** (from
-the defaults to either recommendation above) that means from the inside out:
-first `oracle.timeout_seconds`, then `request_timeout_seconds`, then
-`solution_wait_seconds`. Going **up**, the other way round. The command line does
-not care about the order, because it does not check until the host starts.
+the defaults to the recommendation above) that means from the inside out: first
+`oracle.timeout_seconds`, then `request_timeout_seconds`. Going **up**, the other
+way round. The command line does not care about the order, because it does not
+check until the host starts.
 
 ## 4. Starten, den äußeren Weg herstellen, beide Nachweise fahren
 
@@ -464,7 +457,7 @@ Eine App, eine Datenbank, ein Kostendeckel, ein Ratengrenzenzähler. In der
 Startzeile steht, was der äußere Weg anbietet:
 
 ```text
-aussenweg 127.0.0.1:8081 bietet /get-solution/{subexerciseId}, /reconsult, /save-solution, /symbol-classes an
+aussenweg 127.0.0.1:8081 bietet /get-solution/{subexerciseId}, /save-solution, /symbol-classes an
 ```
 
 Die Ports dürfen nicht gleich sein; der Start bricht sonst ab. Ohne
@@ -477,35 +470,31 @@ der Konsole **„nicht geprüft"** — deshalb setzt `start.sh` ihn als Vorgabe)
 for — numbers, never content:
 
 ```text
-Shutting down — Ctrl-C again stops at once. Waiting at most 10 s for 1 open request(s); 1 running solve(s) are cancelled now. A cancelled run stands in runs as cancelled:host_shutdown and costs a run again when it is next asked for.
+Shutting down — Ctrl-C again stops at once. Waiting at most 10 s for 1 open request(s). A cancelled run stands in runs as cancelled:host_shutdown and leaves no sheet; the upload can be sent again.
 ```
 
-- **Running solves are cancelled at once.** A `get-solution` that waits for one —
-  the agent's, on 8081, or any on 8080 — answers `failed` right away.
 - **Open requests get at most `TIH_SHUTDOWN_GRACE_SECONDS` (10 s)** to finish.
   What is still open then is cut off; uvicorn says `Cancel 1 running task(s),
   timeout graceful shutdown exceeded`. In practice that is an upload whose vision
-  run (module A) is still waiting, or a reconsult (module C).
+  run (module A) is still waiting: the one request in which a model runs. The
+  three agent routes answer at once and hold nothing.
 - Then the host ends, and **every port is free**. Measured with a run that would
-  have taken 600 s: `prepare` running → 0.3 s; a long poll on 8080 or 8081 →
-  0.2 s, answered `failed`; an upload in module A → 10.3 s. Before order 54b the
-  last two did not end at all.
+  have taken 600 s: an upload in module A → 10.3 s. Before order 54b it did not
+  end at all.
 
-**Twice.** The second Ctrl-C does not wait: every open request is cut off, every
-running solve cancelled, and the host ends at once (measured: 0.1 s after the
-second Ctrl-C).
+**Twice.** The second Ctrl-C does not wait: every open request is cut off, and
+the host ends at once (measured: 0.1 s after the second Ctrl-C).
 
 ```text
-Stopping now: 1 open request(s) cut off, 1 running solve(s) cancelled.
+Stopping now: 1 open request(s) cut off.
 ```
 
 **What an interrupted run costs — honestly.** A provider run that is cut off
 stands in `runs` with `error = cancelled:host_shutdown`: no answer, no usage, no
 solution. It **counts as paid** — the request had reached the provider — in the
 cost cap, in *Katalog* and at lamp 7 alike. Nothing half is left: no solution, no
-row that stays "running". The next `prepare` or `get_solution` for that
-subexercise **starts it again, and that costs a run**. An upload cut off in its
-vision run leaves no sheet; uploading again is another vision run.
+row that stays "running". An upload cut off in its vision run leaves no sheet;
+uploading again is another vision run, **and that costs a run**.
 
 `TIH_SHUTDOWN_GRACE_SECONDS` is read at start, range 1 to 60. Outside the range
 the start stops with `The host did not start: TIH_SHUTDOWN_GRACE_SECONDS: …`.
@@ -535,7 +524,7 @@ The host did not start: Die Datenbank steht auf Version 8, erwartet ist 9. Fehle
 ### 4.2 Der Tunnel — erst ein Schnelltunnel, dann eine feste Adresse
 
 **Warum es zwei Wege gibt.** Die öffentliche Adresse steht **fest** in
-ElevenLabs: zwei Werkzeuge, je eine URL (Schritt 5), vom Dashboard gespeichert.
+ElevenLabs: drei Werkzeuge, je eine URL (Schritt 5), vom Dashboard gespeichert.
 Ein Schnelltunnel bekommt bei **jedem Start** eine neue Adresse. Mit ihm heißt
 jeder Neustart des Tunnels: beide Werkzeug-URLs im Dashboard nachziehen — und
 ein vergessener Neustart sieht im Gespräch aus wie ein Tool-Fehler, obwohl der
@@ -566,7 +555,7 @@ Wer danach weiter testet, wechselt auf 4.2.2.
 
 Eine Adresse, die über Neustarts von Host, Tunnel und Rechner **gleich bleibt**.
 Welcher Anbieter sie liefert, ist eine Entscheidung des Betreibers; der Host
-verlangt nur, dass sie diese fünf Bedingungen erfüllt:
+verlangt nur, dass sie diese vier Bedingungen erfüllt:
 
 1. **HTTPS nach außen.** ElevenLabs ruft server-zu-server; ein `http://`-Ziel
    ist keine Option.
@@ -576,13 +565,7 @@ verlangt nur, dass sie diese fünf Bedingungen erfüllt:
 3. **Sie reicht den Header `X-Oracle-Agent-Secret` unverändert durch.** Ein
    Proxy, der unbekannte Header entfernt, macht jeden Werkzeugaufruf zu einer
    `404` — und die `404` sagt absichtlich nicht, woran es lag.
-4. **Sie lässt eine Antwortzeit zu, die über `solution_wait_seconds +
-   long_poll_zuschlag_seconds` liegt** — mit der Empfehlung aus Schritt 3 also
-   über 135 s. Viele Anbieter schneiden eine offene Anfrage nach einer festen
-   Zeit ab. Messen mit dem Aufruf aus 4.3: Wenn der Host `pending` liefert und
-   die Adresse vorher abbricht, ist ihre Grenze zu klein — dann folgt die
-   Zeitstaffel ihr (Schritt 3, „die Hälfte der Tunnelgrenze"), nicht umgekehrt.
-5. **Sie verändert den Anfragekörper nicht** — `POST /reconsult` nimmt JSON.
+4. **Sie verändert den Anfragekörper nicht** — `POST /save-solution` nimmt JSON.
    Und sie hält sich an `cache-control: no-store`, das der Host auf jede
    Antwort setzt, die von außen kommen kann (Fachantwort wie Ablehnung): Eine
    zwischengespeicherte Lösung wäre eine Lösung, die ein zweiter Aufrufer ohne
@@ -617,7 +600,7 @@ dieser Reihenfolge, gegen die **neue** Adresse:
    `/api/exercises` etwas anderes, zeigt die neue Adresse auf den falschen Port.
    **Hier abbrechen**, die Adresse umstellen, von vorn.
 3. **Schritt 4.3 noch einmal** — die Agent-Routen antworten mit Secret, `404`
-   ohne. Dabei die Antwortzeit messen (Bedingung 4).
+   ohne.
 4. **Schritt 5:** die Werkzeug-URLs in ElevenLabs auf die neue Adresse
    ändern — **einmal**, danach nicht mehr.
 5. **Schritt 6** vor dem nächsten bezahlten Lauf, wie immer.
@@ -666,34 +649,15 @@ curl -s -o /dev/null -w '%{http_code}\n' \
   "$OEFFENTLICH/get-solution/$TEILAUFGABE"
 ```
 
-Erwartet: **`200`**. Der Körper trägt `status` und — sobald gelöst — `solutionMd`.
-Mit der Beispielaufgabe steht dort sofort `"status": "ready"`: Sie **hat** eine
-Lösung, also löst dieser Abruf keinen Solve aus und kostet nichts.
+Erwartet: **`200`**. Der Körper trägt `status` und — sobald eine Lösung abgelegt
+ist — `solutionMd`. Mit der Beispielaufgabe steht dort sofort `"status": "ready"`:
+Sie **hat** eine Lösung. Die Route liest nur die Ablage; sie startet keinen Lauf
+und kostet nichts, auch auf einer Teilaufgabe ohne Lösung — dort antwortet sie
+sofort `"status": "pending"` mit `retryAfterSeconds`. Ein 4xx/5xx wäre bei
+ElevenLabs ein Tool-Fehler; der Host liefert jeden Zustand deshalb mit `200`.
 
-```bash
-curl -s -o /dev/null -w '%{http_code}\n' \
-  -X POST -H 'content-type: application/json' \
-  -H "X-Oracle-Agent-Secret: $SECRET" \
-  -d '{"subexerciseId":"'"$TEILAUFGABE"'","query":"Stimmt mein dritter Schritt?"}' \
-  "$OEFFENTLICH/reconsult"
-```
-
-Erwartet: **`200`** mit `status: answered`, `no_solution` oder `failed`. Ein
-4xx/5xx wäre bei ElevenLabs ein Tool-Fehler; der Host liefert Fachzustände
-deshalb mit `200`.
-
-**Dieser zweite Aufruf ist nicht kostenlos — anders als der erste.** Er ist das
-Spiegelbild von `get-solution`: Dort kostet es nichts, *wenn* eine Lösung da
-ist; hier startet es einen **Modul-C-Lauf, gerade weil** eine da ist. Auf der
-Beispielaufgabe heißt das: eine `runs`-Zeile in jedem Zweig — im Zweig `replay`
-mit `status: failed` und ohne Kosten, im Zweig `anthropic` **ein bezahlter
-Lauf**. Wer 4.3 nach dem Umschalten aus Schritt 6 wiederholt (4.2.3 verlangt
-das), bezahlt diesen einen Lauf. Kostenlos antwortet `/reconsult` mit
-`no_solution` nur auf einer Teilaufgabe **ohne** Lösung oder mit einer
-Unklarheit.
-
-**Seit Auftrag W1-02 die zwei Routen des Oracle-Subagenten** (§13) — beide
-kostenlos, und die zweite schreibt dabei nichts:
+**Die zwei Routen des Oracle-Subagenten** (§13) — beide kostenlos, und die zweite
+schreibt dabei nichts:
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' \
@@ -723,11 +687,10 @@ Erwartet: **`404`**. Nicht `401` — wer ohne gültiges Secret klopft, soll nich
 einmal erfahren, dass es die Route gibt.
 
 **With the console (order 44):** *Werkstatt → Nachweis 1 (§4.3)* sends these
-three requests — to the outer listener, or to the public address — and shows each
-raw answer next to the verdict. It sends **only what starts no provider run**:
-on the sample sheet that is the first and the third; the reconsult is shown as
-*nicht geprüft*, the verdict is then *UNVOLLSTÄNDIG*, not green, and the real
-reconsult is a separate button that says what it costs (§9.5).
+four requests — `get-solution`, `symbol-classes` and `save-solution` with the
+secret, `get-solution` with a wrong one — to the outer listener, or to the public
+address, and shows each raw answer next to the verdict. None of them starts a
+provider run or writes (§9.5).
 
 ### 4.4 Nachweis 2 (negativ): der Client-Realm ist von außen **nicht vorhanden**
 
@@ -735,7 +698,7 @@ Der wichtigere der beiden. Jede dieser Anfragen muss `404` liefern — **auch mi
 gültigem Secret**:
 
 ```bash
-for PFAD in "/api/exercises" "/api/exercises/ex_1" "/api/exercise-list" "/api/exercises/markdown" "/api/subexercises/sub_1/prepare" "/api/tutor/token" "/api/tutor/tts" "/health/live" "/health/ready" "/openapi.json"; do
+for PFAD in "/api/exercises" "/api/exercises/ex_1" "/api/exercise-list" "/api/exercises/markdown" "/api/tutor/token" "/api/tutor/tts" "/health/live" "/health/ready" "/openapi.json"; do
   printf '%-34s %s\n' "$PFAD" \
     "$(curl -s -o /dev/null -w '%{http_code}' -H "X-Oracle-Agent-Secret: $SECRET" "$OEFFENTLICH$PFAD")"
 done
@@ -748,7 +711,6 @@ Erwartet, Zeile für Zeile:
 /api/exercises/ex_1                404
 /api/exercise-list                 404
 /api/exercises/markdown            404
-/api/subexercises/sub_1/prepare    404
 /api/tutor/token                   404
 /api/tutor/tts                     404
 /health/live                       404
@@ -760,11 +722,11 @@ Erwartet, Zeile für Zeile:
 nennt die Dateinamen **aller** Blätter dieses Hosts und kennt keine
 Nutzerzuordnung — von außen darf es sie so wenig geben wie den Upload.
 
-**The four routes of order 54 (§10) belong in this list for the same reason.**
-`prepare` starts a paid solve without asking who calls; the token route hands
-out a conversation token for this instance's agent — a conversation costs
-minutes; the read-aloud costs characters; the Markdown entry lays down rows.
-From outside, all four are `404` like a path that exists nowhere.
+**The routes of order 54 (§10) belong in this list for the same reason.** The
+token route hands out a conversation token for this instance's agent — a
+conversation costs minutes; the read-aloud costs characters; the Markdown entry
+lays down rows. From outside, all three are `404` like a path that exists
+nowhere.
 
 **Und die Gegenprobe von innen** — sonst belegt die Liste oben nur, dass der Host
 kaputt ist:
@@ -776,7 +738,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/health/ready
 Erwartet: **`200`**. Dieselbe Route, derselbe Prozess, ein anderer Port.
 
 **With the console (order 44):** *Werkstatt → Nachweis 2 (§4.4)* sends the same
-ten requests with the secret, compares each with a path that exists nowhere, and
+nine requests with the secret, compares each with a path that exists nowhere, and
 adds the counter-probe from the inside. Against the public address it answers the
 one question this section is for: if the tunnel points at the inner port, the
 verdict is red and says *hier abbrechen* (§9.5).
@@ -786,49 +748,58 @@ verdict is red and says *hier abbrechen* (§9.5).
 von außen `"agentRealm": "generated"` liest, weiß, dass das Secret erzeugt und
 nicht konfiguriert ist — also dass es geraten werden kann statt gebrochen werden
 zu müssen. Das ist eine Aussage über die Sicherheit dieses Hosts und gehört dem
-Betreiber. ElevenLabs braucht sie nicht; es ruft zwei Werkzeuge.
+Betreiber. ElevenLabs braucht sie nicht; es ruft drei Werkzeuge.
 
 Dieselben zwei Nachweise fährt die Suite bei jedem Lauf
 (`tests/integration/test_aussenweg.py`), und die geprüfte Menge kommt dort aus
 der **gebauten App**: Eine Client-Route, die morgen jemand hinzufügt, fällt von
 selbst darunter.
 
-## 5. Was in ElevenLabs einzutragen ist
+## 5. Was der Host den Werkzeugen in ElevenLabs anbietet
 
-Zwei Webhook-Tools. Workflow, Systemprompt und Subagenten gehören Lino
-(Auftrag 24); hier steht nur, was der Host verlangt.
+Drei Agent-Routen, alle hinter demselben Header. Wie Werkzeuge, Workflow und
+Prompts auf der Agentenplattform eingerichtet werden, steht nicht in dieser
+Anleitung; hier steht, was der Host anbietet und was er verlangt. Die Namen
+sind die, unter denen die Konsole die Routen führt.
 
-| | Werkzeug 1 | Werkzeug 2 |
-|---|---|---|
-| Name | `get_solution` | `reconsult_oracle` |
-| Methode | `GET` | `POST` |
-| URL | `$OEFFENTLICH/get-solution/{subexerciseId}` | `$OEFFENTLICH/reconsult` |
-| Parameter | `subexerciseId` im Pfad | Körper: `subexerciseId`, `query`, optional `currentCanvasMarkdown` |
-| Header | `X-Oracle-Agent-Secret: <Workspace-Secret>` | dasselbe |
-| `response_timeout_secs` | mindestens `solution_wait_seconds + long_poll_zuschlag_seconds` (mit der Empfehlung aus Schritt 3: **135**), höchstens das, was die Tunnelgrenze zulässt, und nie über 300 | dasselbe |
+| | `get_solution` | `save_solution` | `get_symbol_classes` |
+|---|---|---|---|
+| Methode | `GET` | `POST` | `GET` |
+| URL | `$OEFFENTLICH/get-solution/{subexerciseId}` | `$OEFFENTLICH/save-solution` | `$OEFFENTLICH/symbol-classes` |
+| Parameter | `subexerciseId` im Pfad | Körper: `subexerciseId`, `solutionMd`, `subConversationId`, optional `symbolClasses` (§13) | keine |
+| Header | `X-Oracle-Agent-Secret: <Workspace-Secret>` | dasselbe | dasselbe |
+
+**Keine Zahl für den Tool-Timeout.** Jede der drei Routen antwortet sofort: Der
+Host wartet auf nichts. Bis Modul B und C entfernt wurden (Stand am Git-Tag
+`archive/oracle-modules-b-c`), hielt `get-solution` die Anfrage offen, bis ein
+Solve fertig war, und die Untergrenze des Tool-Timeouts folgte aus dieser
+Wartezeit.
 
 **With the console (order 44):** the view *ElevenLabs-Blatt* is this table,
-filled with the values of **this** host — and `response_timeout_secs` is computed
-there from the two configuration rows instead of being copied from here. It names
-the header and shows the **fingerprint** of the secret, never its value (§9.5).
+filled with the values of **this** host. It names the header and shows the
+**fingerprint** of the secret, never its value (§9.5).
 
 **Die URL wird mit der festen Adresse aus 4.2.2 einmal eingetragen** und
 bleibt. Mit dem Schnelltunnel aus 4.2.1 ist sie nach jedem Tunnelstart eine
-andere und muss in **beiden** Werkzeugen nachgezogen werden.
+andere und muss in **allen drei** Werkzeugen nachgezogen werden.
 
 **Das Secret liegt in ElevenLabs als Workspace-Secret** und wird dem Werkzeug als
 eigener Header mitgegeben — nicht als Query-Parameter, nicht im Körper. Ein
 vorangestelltes `Bearer ` im Wert wird toleriert.
 
-**Der Failure-Zweig darf auf `failed` nicht automatisch noch einmal fragen.**
-Eine erneute Frage nach einem `failed` startet einen **neuen, bezahlten** Lauf.
-`pending` ist der Gegenfall: Dort dockt die Wiederholung an denselben Lauf an und
-kostet nichts — nach `retryAfterSeconds` erneut fragen ist dort richtig.
+**Was `get_solution` antwortet** — immer mit `200`, der Zustand steht in
+`status`:
 
-**Seit Auftrag W1-02 zwei weitere Werkzeuge für den Oracle-Subagenten:**
-`GET $OEFFENTLICH/symbol-classes` (die Klassenliste) und
-`POST $OEFFENTLICH/save-solution` (die Lösung ablegen), mit demselben Header.
-Körper, Antworten und Regeln stehen in §13.
+| `status` | heißt | was der Aufrufer tun kann |
+|---|---|---|
+| `ready` | die Ablage hält eine Lösung; sie steht in `solutionMd` | sie verwenden |
+| `blocked` | das Blatt ist an dieser Stelle nicht sicher lesbar (`ambiguity`); eine abgelegte Lösung wird dann nicht ausgegeben | die Unklarheit klären lassen |
+| `pending` | die Ablage hält noch keine Lösung | nach `retryAfterSeconds` (Zeile `solution_retry_after_seconds`) erneut fragen — das kostet nichts |
+| `failed` | der Host konnte die Anfrage intern nicht beantworten; die Logzeile `internal_error` nennt die Art des Fehlers | später erneut fragen — auch das kostet nichts |
+
+Eine unbekannte Kennung ist `404`, eine Kennung über der Längengrenze `422`.
+Körper, Antworten und Regeln von `save_solution` und `get_symbol_classes`
+stehen in §13.
 
 ## 6. Was man prüft, **bevor** man Geld ausgibt
 
@@ -880,13 +851,13 @@ up as `530`, the same tool minutes later as a solution.
 
 | Status | Means |
 |---|---|
-| `200` | the host answered: `ready`, `pending`, `blocked` or `failed` (rule Z) |
+| `200` | the host answered: `ready`, `pending`, `blocked` or `failed` (§5) |
 | `404` | the secret is missing or wrong — or the host does not know this subexercise id. On purpose the same answer |
 | `422` | the id is longer than 200 characters |
 | `503` | the rate limit (`rate_limited`): more than `rate_limit_user_requests` calls for one subexercise per window |
 
 **Since order 54c the route does not answer `500`.** Until then an exception
-around the solve — a row in the database that the answer cannot carry — became
+around the read — a row in the database that the answer cannot carry — became
 `500 internal_error`. Now such a request is answered `200` with `status: failed`,
 and the terminal says why in one line: `event: internal_error`, the path, and as
 `reason` the **type** of the exception (`ValidationError`, `JSONDecodeError`, …),
@@ -933,8 +904,8 @@ this route of a host of this version. Find out who answered, in this order:
    ElevenLabs sends, to the outer listener or through the public address, and
    shows status and body. `200` with `failed` here and a line `internal_error`
    in the terminal: the row of that subexercise is the finding — its `reason`
-   names what could not be read. `200` with `failed` and no such line: the run
-   failed; *Läufe* shows its reason.
+   names what could not be read. `200` with `pending`: nothing is stored for
+   that subexercise yet — the oracle agent has not saved a solution (§13).
 
 Both probes start no run and cost nothing (§9.5).
 
@@ -954,21 +925,24 @@ python -m tools.datenbank katalog --grenze 50
 
 Je Aufgabe, die jüngste zuerst: jede Teilaufgabe mit ihrem Zustand (`GELOEST`,
 `offen`, `blockiert` bei einer Unklarheit auf dem Blatt), jede Fassung mit
-Nummer, Herkunft (`solver` oder `reconsult`) und Zeitpunkt, und was die Läufe
-gekostet haben — je Modul, als Tokens aus `runs`. Einen Preis führt der Host
+Nummer, Herkunft und Zeitpunkt, und was die Läufe gekostet haben — je Modul,
+als Tokens aus `runs`. Die Herkunft ist `agent` (vom Oracle-Agenten abgelegt,
+§13) oder `curated` (von Hand, §9.7); `solver` und `reconsult` stehen an
+Fassungen von Modul B und C aus der Zeit vor ihrem Entfernen. Einen Preis führt der Host
 nicht. Einen Lösungstext gibt der Katalog nicht aus.
 
 **Since task 38 the vision run belongs to its sheet.** Directly under each sheet,
-a `sheet` line shows the runs on the sheet itself: its module A run, and any B or
-C run whose subexercise has been deleted since. What is collected at the end
-belongs to no sheet — an A run that ended in an error, a single run of B or C on
-free text, and every row written before migration step 5.
+a `sheet` line shows the runs on the sheet itself: its module A run, and any run
+of modules B or C from before their removal whose subexercise has been deleted
+since. What is collected at the end belongs to no sheet — an A run that ended in
+an error, an old single run of B or C on free text, and every row written before
+migration step 5.
 
 **Wozu:** Vor einem Testlauf nachsehen, welches Blatt schon bezahlt ist — und es
 dann im Client über **„Open a previous sheet"** wählen, statt es neu
-hochzuladen. Ein neuer Upload wäre ein neuer Vision-Lauf, neue Kennungen und ein
-neuer Solve; der Wiedereinstieg kostet nichts, und `get_solution` gibt die
-vorhandene Fassung heraus, ohne neu zu lösen. Die Reihenfolge ist dieselbe wie
+hochzuladen. Ein neuer Upload wäre ein neuer Vision-Lauf und neue Kennungen, für
+die noch keine Lösung abgelegt ist; der Wiedereinstieg kostet nichts, und
+`get_solution` gibt die vorhandene Fassung heraus. Die Reihenfolge ist dieselbe wie
 in der Liste des Clients.
 
 **Warum der Browser das nicht sieht.** Die Liste im Client nennt Kennung, Name,
@@ -983,7 +957,7 @@ Beobachtungen der Ausgabeprüfung:
 
 ```bash
 python -m tools.datenbank transkripte --grenze 20
-python -m tools.datenbank transkripte --modul c --grenze 5
+python -m tools.datenbank transkripte --modul a --grenze 5
 python -m tools.datenbank transkripte --grenze 1 --voll
 ```
 
@@ -992,10 +966,11 @@ Invariante S schützt den **Browser** vor Lösungsinhalt, nicht die Konsole des
 Betreibers. Ohne `--voll` steht dort nur die Zeilenform. Kein Prompttext, kein
 Schlüssel, kein base64 eines Bildes erscheint in beiden Fällen.
 
-`runs.notes` trägt zwei Sorten Einträge, und wer die Tabelle auswertet, muss sie
-unterscheiden: Beobachtungen der Ausgabeprüfung — und den Grund, wenn eine
-Fassung **verworfen** wurde, weil ein anderer Lauf inzwischen geschrieben hat.
-Ein verworfener Lauf ist bezahlt und bleibt sichtbar.
+`runs.notes` trägt Beobachtungen der Ausgabeprüfung. Zeilen von Modul B und C
+aus der Zeit vor ihrem Entfernen können zwei weitere Sorten tragen: den Grund,
+wenn eine Fassung **verworfen** wurde, weil ein anderer Lauf inzwischen
+geschrieben hatte, und was der Riegel einer Palette abwies (§9.7). Ein
+verworfener Lauf ist bezahlt und bleibt sichtbar.
 
 ### From a log line to its run (task 38)
 
@@ -1011,10 +986,9 @@ python -m tools.datenbank transkripte --request-id <request_id>
 What you see, and what it means:
 
 - **One row per attempt.** A retried run has two rows under one id.
-- **`get_solution` rows name the call that started the solve.** A call that
-  arrives while a solve is running waits on it and has no row of its own; a call
-  answered from a stored solution caused no run at all. Look for the log line of
-  the call that started the solve.
+- **`get_solution` causes no run.** It reads the store; its log line
+  (`oracle_solution_read`) has no row in `runs`. Rows of module B from before
+  its removal name the call that started their solve.
 - **`request_id=(none)`** means there was no request — a run of
   `python -m tools.oracle_dev run-modul` — or a row written before migration
   step 5.
@@ -1023,8 +997,9 @@ What you see, and what it means:
   runs of different requests; `created_at` tells them apart. Nothing in the host
   depends on this value.
 - **`exercise_id` names the sheet.** For module A it is the sheet the run created
-  — an A run that ended in an error created none. For B and C it is the sheet of
-  the subexercise, and it stays even if that subexercise is deleted later.
+  — an A run that ended in an error created none. On rows of modules B and C
+  from before their removal it is the sheet of the subexercise, and it stays even
+  if that subexercise is deleted later.
 
 ### Die Logzeilen
 
@@ -1042,7 +1017,7 @@ sucht:
 | `rate_limited` | die Ratengrenze hat abgewiesen |
 | `internal_error` | a request ended in an exception the host did not expect; `reason` is the **type** of the exception, `path` the request. On `GET /get-solution/{subexerciseId}` the answer is then `200` with `failed` (since order 54c, see the top of this section); on every other route `500` |
 | `tutor_token` / `tutor_signed_url` | one line per call of `GET /api/tutor/token` — voice or text —: `reason` is `ok` or why not, with the duration. **Never** the token, the signed URL or the agent id |
-| `oracle_reconsult_ueberholt` | eine Revision wurde verworfen, weil ein anderer Lauf inzwischen geschrieben hat |
+| `oracle_solution_read` | ein Abruf von `get_solution`: Teilaufgabe, Dauer und der Zustand der Antwort als `reason` — **nie der Text** |
 | `oracle_save_solution` | eine Speicherung des Oracle-Subagenten (seit Auftrag W1-02, §13.4): Teilaufgabe, `sub_conversation_id`, Länge, `outcome`, Fassung, Zahl der Klassen — **nie der Text** |
 
 ### Die Konfiguration
@@ -1090,13 +1065,16 @@ again. Expected output: `2 Zeile(n) angelegt: instance.id, instance.label`.
 ### Ein einzelner Modullauf, ohne Gespräch und ohne Browser
 
 ```bash
-python -m tools.oracle_dev run-modul --modul b \
-    --eingabe tools/oracle_dev/fixtures/einzellauf/modul-b.json
+python -m tools.oracle_dev run-modul --modul a \
+    --datei tools/oracle_dev/fixtures/einzellauf/modul-a.png
 ```
 
 **So, wie er hier steht, ist er immer ein Replay-Lauf** — kein Netz, keine
 Kosten, die Antwort kommt aus einer mitgelieferten Datei. Er hinterlässt trotzdem
-eine `runs`-Zeile und zählt gegen den Kostendeckel.
+eine `runs`-Zeile, legt das gelesene Blatt mit seinen Teilaufgaben an und zählt
+gegen den Kostendeckel. Das mitgelieferte Blatt ist ein leeres Bild; was Modul A
+darauf „erkennt", steht in der Replay-Antwort. Modul A ist das einzige Modul des
+Einzellaufs; die Läufe von Modul B und C sind mit den Modulen entfernt.
 
 **BERICHTIGT IN AUFTRAG 44.** Hier stand: „Er läuft gegen denselben Zweig wie
 der Host. Mit `TIH_ORACLE_BRANCH=anthropic` kostet er Geld; mit `replay` nicht."
@@ -1108,8 +1086,8 @@ durch den Schalter `--echt`, der zusätzlich `TIH_ORACLE_API_KEY` und
 `TIH_ORACLE_BRANCH=replay` gesetzt ist.
 
 **With the console (order 44):** *Werkstatt → Einzellauf* runs exactly the
-command above, for module B or C, and shows the same protocol. It never adds
-`--echt`: the console does not switch a branch (§9.5).
+command above and shows the same protocol. It never adds `--echt`: the console
+does not switch a branch (§9.5).
 
 ## 8. Der Prozessmodus für Gate L: **ein Worker**
 
@@ -1120,18 +1098,13 @@ Ein Prozess, zwei Listener. Ausdrücklich **nicht** `uvicorn --workers 2`.
 * Zwei echte Prozesse serialisieren unter `BEGIN IMMEDIATE` — 0 von 2000
   Transaktionen scheiterten. Mit dem alten `BEGIN` waren es 328 von 2000. Die
   Datenbank ist also **nicht** der Grund für einen Worker.
-* Der Grund sind **drei prozesslokale Zustände**, die ein zweiter Worker
-  verdoppeln würde:
-  * die **Ratengrenze** (`rate_limit_global_requests`,
-    `rate_limit_user_requests`) — sie zählt in einem Fensterzähler im
-    Arbeitsspeicher. Zwei Worker heißen zwei Zähler und damit die doppelte
-    zugelassene Last;
-  * der **Gleichzeitigkeitszähler** der offenen Long-Polls
-    (`max_concurrent_long_polls`, `max_concurrent_long_polls_per_user`) — mit
-    demselben Effekt;
-  * der **Hintergrundlauf-Speicher**: Ein `get-solution`, das an einem laufenden
-    Solve andocken will, fände ihn im anderen Worker nicht und startete einen
-    **zweiten, bezahlten** Lauf. Das ist der teuerste der drei.
+* Der Grund ist ein **prozesslokaler Zustand**, den ein zweiter Worker
+  verdoppeln würde: die **Ratengrenze** (`rate_limit_global_requests`,
+  `rate_limit_user_requests`) — sie zählt in einem Fensterzähler im
+  Arbeitsspeicher. Zwei Worker heißen zwei Zähler und damit die doppelte
+  zugelassene Last. Bis Modul B und C entfernt wurden, kamen zwei weitere dazu:
+  der Zähler der offenen Long-Polls und der Speicher laufender Solves, an die ein
+  zweiter `get-solution` andockte.
 * Der **Kostendeckel** ist davon nicht betroffen: Er zählt seit Auftrag 28a über
   die `runs`-Tabelle und damit über Prozessgrenzen hinweg. Er bliebe auch mit
   zwei Workern richtig.
@@ -1154,8 +1127,9 @@ a `grep`.
 
 **What it is not:** it switches no branch, offers no `init` and shows no secret.
 Steps 0, 1 and 4.2 of this manual are still done as written. **Since order 44 it
-runs the proofs** (§9.5), and three of its buttons leave rows behind; each of
-them says so before it does. **Since order 45 it sets** configuration rows,
+runs the proofs** (§9.5), and one of its buttons — the single run of module A —
+leaves rows behind; it says so before it does (three did until modules B and C
+were removed). **Since order 45 it sets** configuration rows,
 prompt versions and the three keys (§9.6) — without a confirmation dialogue, on
 purpose: what protects the host there is the checked range, and a refused value
 changes nothing.
@@ -1369,39 +1343,31 @@ kept for as long as the page is open and stored nowhere.
 
 | Button | Sends | Changes the database |
 |---|---|---|
-| **Nachweis 2 (§4.4)** | the ten paths with the secret, a path that exists nowhere, `/health/ready` from the inside | no |
-| **Nachweis 1 (§4.3)** | both agent routes with the secret, one with a wrong one — **only what starts no run** | no |
+| **Nachweis 2 (§4.4)** | the nine paths with the secret, a path that exists nowhere, `/health/ready` from the inside | no |
+| **Nachweis 1 (§4.3)** | the three agent routes with the secret — `save-solution` with an empty body, which its contract refuses —, `get-solution` with a wrong one | no |
 | **Webhook-Probe** | `GET /get-solution/{subexerciseId}` with the secret — what ElevenLabs sees, character for character | no |
 | **Tunnelprobe (§4.2.3)** | §6 points 4 and 5 **without** the secret, then §4.4, then §4.3 — through the public address | no |
-| **Solve starten** | `GET /get-solution/{subexerciseId}` on a subexercise **without** a solution | **yes** — `runs`, `solutions`, `subexercises` |
-| **Reconsult starten** | `POST /reconsult` on a subexercise **with** a solution | **yes** — `runs`, and `solutions`/`subexercises` if module C revises |
-| **Einzellauf** | `python -m tools.oracle_dev run-modul` for B or C on the shipped fixture — always replay | **yes** — `runs` |
+| **Einzellauf** | `python -m tools.oracle_dev run-modul` for module A on the shipped sample sheet — always replay | **yes** — `runs`, `exercises`, `subexercises` |
 
-**What costs money, and how the workshop keeps it shut.**
-`GET /get-solution/{subexerciseId}` hands out a stored solution for free — **and
-creates one otherwise**. `POST /reconsult` is the mirror image. The workshop asks
-the host *before* sending which of the two a call would be. The four upper
-buttons **do not send** a call that would start a run; they show it as *nicht
-geprüft*. The two lower ones send it — after the sentence *„Dieser Aufruf startet
-einen bezahlten Solve."* and after you have **typed the id of the subexercise**
-into the field next to it. A click alone starts nothing, and neither does a link:
-everything that runs is a `POST`.
+**No probe costs money.** `GET /get-solution/{subexerciseId}` only reads the
+store — on a subexercise without a solution it answers `pending` —, and the
+probes send every request on every subexercise: none of them starts a run or
+writes. Until modules B and C were removed, a `get_solution` on an unsolved
+subexercise was a paid solve and a reconsult on a solved one a paid module C
+run; the probes held such a call back as *nicht geprüft*, and two
+buttons (**Solve starten**, **Reconsult starten**) sent it after a confirmation.
+Both went with the modules. Everything that runs is still a `POST`: a click on
+a link starts nothing.
 
-In the branch `replay` the started call costs nothing **and proves nothing about
-a real run**: it ends in `failed` and leaves a `runs` row with the reason
-`provider_not_configured:not_configured`. **CORRECTED IN ORDER 45:** this
-paragraph said the row "counts against the cap". It did, and it turned lamp 7
-red and the catalog to "bezahlte Läufe" after a walk that had cost nothing. A run
-that never reached a provider is unpaid — at the cap, at the lamp and in the
-catalog alike. The console does not switch the branch — it stands in the
-environment (`TIH_ORACLE_BRANCH`), and the restart is the brake.
+**The single run writes, and costs nothing.** It is the command of §7, always in
+the branch `replay`, and leaves a `runs` row and the sheet it read. The console
+does not switch the branch — it stands in the environment (`TIH_ORACLE_BRANCH`),
+and the restart is the brake.
 
-**The same counters as real traffic.** A started call goes through the outer way
-like a call of ElevenLabs: the same rate limit, the same cost cap. When the cap
-turns it away, the answer is `200` with `status: failed` (rule Z), and the
-workshop shows the `runs` row below it with the reason — the same words that
-stand in `runs.error` and in the log line `oracle_solve` or `oracle_reconsult`
-(field `reason`).
+**The same counters as real traffic.** The single run counts against the same
+cost cap as an upload of the client. When the cap turns it away, the workshop
+shows the `runs` row below it with the reason — the same words that stand in
+`runs.error` (field `reason` of the log).
 
 **The tunnel probe, stage by stage.**
 
@@ -1414,25 +1380,20 @@ stand in `runs.error` and in the log line `oracle_solve` or `oracle_reconsult`
    verdict is never green**: an address that turns everything away is also what a
    tunnel on the admin port looks like, or a parked domain.
 
-**On a fresh database stage 3 ends *UNVOLLSTÄNDIG*, and that is correct.** The
-sample sheet is the only subexercise there, and it is solved: `get_solution` is
-free on it, the reconsult is not, so the probe does not send it. Complete the
-proof with **Reconsult starten** against the same address — in the branch
-`replay` that costs nothing and answers `200` with `status: failed`, which is
-exactly what §4.3 expects at that point. Once there is a sheet with an unsolved
-or a blocked subexercise, the reconsult is free on it and the probe sends it by
-itself.
+**On a fresh database stage 3 is green with the sample sheet.** Its one
+subexercise is solved; every request of §4.3 is free on it and sent. Without a
+subexercise chosen, stage 3 ends *UNVOLLSTÄNDIG*: the agent routes were not
+asked.
 
 Every answer of this host carries the `x-request-id` the probe sent. An answer
 without it did not come from a host like this one; the workshop says so
 (*hinter dieser Adresse antwortet kein Host*).
 
-**The ElevenLabs sheet** is the table of §5 with this host's values.
-`response_timeout_secs` is `solution_wait_seconds + long_poll_zuschlag_seconds`,
-read from the table **now** and rounded up; if the rows were changed since the
-start, the sheet says that the running process still waits as long as before.
-The secret appears as its source (`TIH_AGENT_SECRET`) and its fingerprint. To
-compare it with the value you hold, without showing it to anyone:
+**The ElevenLabs sheet** is the table of §5 with this host's values: the three
+agent routes with method, path and parameters, and the secret header. It names
+no tool timeout — every agent route answers at once. The secret appears as its
+source (`TIH_AGENT_SECRET`) and its fingerprint. To compare it with the value
+you hold, without showing it to anyone:
 
 ```bash
 printf %s "$TIH_AGENT_SECRET" | shasum -a 256 | cut -c1-12
@@ -1445,9 +1406,9 @@ which answer — that is what they are shown for.
 ### 9.6 Setting — configuration, prompts, keys (order 45)
 
 **The rule:** what the operator sets, he sets in the console — and **a refused
-value changes nothing**. There is no confirmation dialogue on these three views.
-In the workshop a typed id protects against money; here the checked range
-protects against a broken host, and a dialogue in front of it would be theatre.
+value changes nothing**. There is no confirmation dialogue on these three views:
+the checked range protects against a broken host, and a dialogue in front of it
+would be theatre.
 
 Every button ends in the function the command line ends in. There is no second
 way to a row:
@@ -1476,7 +1437,7 @@ Next to every row stands **when a changed value takes effect**:
 
 | The page says | Rows |
 |---|---|
-| *wirkt sofort* | `exercise_list.max_entries` — read at every request |
+| *wirkt sofort* | `exercise_list.max_entries`, `solution_retry_after_seconds` (the hint of a `pending` answer of `get-solution`) and every other row the page marks so — read at every request |
 | *wirkt nach dem Neustart* | every other row: the time ladder, the rate limits, the cost cap, the upload limits, the name of the instance. The running process has bound the old value; *Zeitstaffel* and *ElevenLabs-Blatt* show both until then |
 
 Above the table stands whether the host **would start** with the rows as they are
@@ -1511,6 +1472,12 @@ Which version runs is decided when a prompt is **read**: exactly one active row
 per module, or the run stops. The page shows that check per module, in its own
 words. Should it ever fail (two active rows, laid down with an SQLite tool),
 *Aktivieren* on the version you want repairs it.
+
+**Module A is the one module that runs** since modules B and C were removed, and
+the page lists its prompt. A database that ran B and C keeps their versions; one
+of them opens with its text where a run names it, and a new or reactivated
+version for b or c is refused with `prompt_module_not_running` — nothing is
+written (§14).
 
 **Do not run `python -m tools.datenbank init` on a database you tune prompts
 in.** It puts the versions of `prompts/*.md` back as the active ones, without a
@@ -1555,7 +1522,7 @@ with the warning above.
 **Why this comes before Gate L:** with one curated sheet in the database the
 whole way of the agent can be checked **for $0**. `GET /get-solution/{subexerciseId}`
 hands out a solution that is there without calling a model, so no paid vision
-run and no paid solve is needed for the first pass. The paid branch comes after.
+run is needed for the first pass. The paid branch comes after.
 
 #### Once, on a database from before order 46
 
@@ -1613,11 +1580,14 @@ The symbol classes typed with a subexercise are its palette. **Since order 49
 they are classes of the new catalog** (§11): a topic, a notation group or a
 stage can be named, a superclass such as `geometrie` cannot — it has no symbols
 of its own, and the sheet is refused with the names it does not know. Sheets
-laid down before order 49 were carried over by the import (§11.1). A solve **adds** to
-a palette. With the **Riegel** set — per subexercise, off by default — the
-operator's palette is final: what a run wanted to add is **refused and
-recorded** on that run (`runs.notes`), and *Fassungen* and *Katalog* show what
-was refused, by which run. The solution itself is written as ever.
+laid down before order 49 were carried over by the import (§11.1). A save of the
+oracle agent (§13) **adds** to a palette. With the **Riegel** set — per
+subexercise, off by default — the operator's palette is final: what a save
+wanted to add is **refused**, and the log line of the save counts it
+(`refused_class_count`, §13.4). The solution itself is written as ever. A save
+is no provider run and leaves no `runs` row; *Fassungen* and *Katalog* show what
+the latch refused only for runs of modules B and C from before their removal,
+which recorded it in `runs.notes`.
 
 > Der Vorrat ist **vollständig**, es sei denn, der **Betreiber** hat ihn für
 > diese Aufgabe ausdrücklich beschnitten. Die Beschneidung ist sichtbar — der
@@ -1628,16 +1598,17 @@ was refused, by which run. The solution itself is written as ever.
 The host stores the restriction and reports it in the console. Showing it to the
 learner is a later order; the client is untouched.
 
-#### A reconsult on a curated solution
+#### A save on a curated solution
 
 What `GET /get-solution/{subexerciseId}` hands out is the **youngest** version. A model revision
 on top of a teacher's solution would replace it for every learner who follows.
-So the row `reconsult.revise_curated` is **`off`** by default: module C still
-runs and still answers the agent, but it writes **no** new version while the
-version in effect is curated, and the run says so in its notes. Set the row to
-`on` in *Konfiguration* (it takes effect at the next request) and a revision is
-written; *Fassungen* then shows **kuratiert (v1) · Modellrevision (v2)** with the
-request that caused it.
+So the row `reconsult.revise_curated` is **`off`** by default: a save of the
+oracle agent writes **no** new version while the version in effect is curated,
+and answers `"status": "kept"` (§13.3). Set the row to `on` in *Konfiguration*
+(it takes effect at the next request) and the save is written; *Fassungen* then
+shows **kuratiert (v1)** and the agent's version (v2), marked as saved by the
+agent, with no run. The row kept its name from module C, which read it until it
+was removed.
 
 **Zurückrollen** in *Fassungen* writes a **new** version with the old text and
 origin `curated`. Nothing is deleted — not the revision, not a run. There is no
@@ -1681,22 +1652,23 @@ a machine. With hosting it becomes an upload and a download. The **format** stay
    the client. `get_solution` reaches the typed solution; `TIH_ORACLE_BRANCH`
    stays `replay` throughout.
 
-## 10. The client flow — Markdown, the solve's trigger, the tutor's token, read-aloud (order 54)
+## 10. The client flow — Markdown, the tutor's token, read-aloud (order 54)
 
 **Why:** the target picture of 2026-09-26. The client opens as a canvas, connects
 to this host, takes a sheet — curated (§9.7), a file (module A) or **Markdown** —,
-and its *Connect* **starts the solve** and the tutor. For that the client realm
-has four more routes, all on `127.0.0.1`:
+and its *Connect* starts the tutor. For that the client realm has three more
+routes, all on `127.0.0.1`. (Until modules B and C were removed there was a
+fourth, `prepare`, with which *Connect* started module B's solve; the solution
+comes from the oracle agent now, §13.)
 
 | Route | What it does | Costs |
 |---|---|---|
 | `POST /api/exercises/markdown` | lays down a sheet from Markdown — **no** vision run, **no** provider run, **no** solution | nothing |
-| `POST /api/subexercises/{subexerciseId}/prepare` | starts in the background what `GET /get-solution/{subexerciseId}` would start — and **answers the same bytes in every state** | a solve, like the agent's first question |
 | `GET /api/tutor/token` | a short-lived way into a conversation with **this instance's** agent, and the two limits of the voice mode (the silence limit; since order 56b the longest wait for the tutor's reply). Since order 54c two modes: `?mode=voice` (or no parameter) — a conversation token, WebRTC; `?mode=text` — a signed URL, WebSocket | nothing by itself; a conversation costs minutes |
 | `POST /api/tutor/tts` | the audio of one text — since order 56c read with the voice this instance's **agent** has for the session's language (§12) | ElevenLabs characters |
 
 **None of them says anything about a solution, and the ElevenLabs key never
-leaves the host.** From outside all four are `404` (§4.4 lists them).
+leaves the host.** From outside all three are `404` (§4.4 lists them).
 
 ### 10.1 Once, on a database from before order 54
 
@@ -1775,18 +1747,22 @@ python -m tools.datenbank konfiguration-setzen --key tts.max_characters --wert 1
 the session's language, read from ElevenLabs — §12.
 
 **The second limit of the voice mode has no row (order 56b).** While a learner
-waits for the tutor's reply — the tutor thinks, or waits for `get_solution` or
-`reconsult_oracle` — the client does not count that time as silence. For how
-long at most, the token route tells it as `voiceReplyWaitSeconds`: the sum of
-`solution_wait_seconds` and `long_poll_zuschlag_seconds`, in whole seconds,
-rounded up. That is the number the *ElevenLabs-Blatt* (§9.5) names as the least
-`response_timeout_secs` — the longest the agent rightly waits for a tool of this
-host. It is read at every request, like the sheet's number: after a change of
-one of the two rows the next token answer carries the new sum, while the
-running process still waits as it was started to — the sheet says so. To change
-it, change the ladder (§3); there is nothing else to set.
+waits for the tutor's reply — the tutor thinks, or calls one of its tools — the
+client does not count that time as silence. For how long at most, the token
+route tells it as `voiceReplyWaitSeconds`: the sum of `solution_wait_seconds`
+and `long_poll_zuschlag_seconds`, in whole seconds, rounded up. The two rows
+keep their names from the time when `get-solution` waited for module B's solve
+and the sum was that wait plus an allowance; since modules B and C were removed
+they mean only this: how long the client waits in the voice mode for the
+tutor's reply. They are read at every request: after a change of one of the two
+rows the next token answer carries the new sum. To change it, set the two rows;
+there is nothing else to set. **The sum lies between 30 and 300 s, both
+included:** below, the client would hang up the voice mode while the tutor still
+rightly works; above, no single tool call of the platform waits. A sum outside
+stops the start, `stand --strict` and the console report it, and a token answer
+refuses it like a row outside its range.
 
-### 10.3 The four routes, driven on `127.0.0.1`
+### 10.3 The three routes, driven on `127.0.0.1`
 
 **A sheet from Markdown.** Every line `## <label>` begins a subexercise; the text
 up to the next such line is its task. A text without any such line is **one**
@@ -1809,37 +1785,6 @@ stock). No run is started and no `runs` row is written. A refused text answers
 `label_out_of_range`, `label_repeated`, `subexercise_too_long`,
 `too_many_subexercises`); never the text that came in.
 
-**The solve's trigger.** Take a `subexerciseId` from the answer above:
-
-```bash
-curl -s -i -X POST "http://127.0.0.1:8080/api/subexercises/$TEILAUFGABE/prepare"
-```
-
-Expected — **in every state of the subexercise the same bytes**: no solution yet
-(a run starts), a run already going, a solution stored (curated too), the task
-unclear:
-
-```text
-HTTP/1.1 202 Accepted
-date: …
-server: uvicorn
-x-request-id: req_…
-cache-control: no-store
-content-length: 40
-content-type: application/json
-
-{"contract": "ai-math-tutor-prepare@v1"}
-```
-
-(`date` and `x-request-id` differ per request by design; send the same
-`x-request-id` twice and everything else is the same bytes.)
-
-The answer leaves **before** the host looks at the solution; what it then did
-stands in the log (`oracle_prepare` with `reason` `run`, `stored`, `blocked`)
-and, for a run, in *Läufe* — the browser learns none of it. An unknown id is
-`404`, like at every client route. The cost cap and the rate limit apply
-unchanged; a run the cap refuses changes nothing in this answer.
-
 **The tutor's token** — once key and agent id are set:
 
 ```bash
@@ -1847,8 +1792,7 @@ curl -s http://127.0.0.1:8080/api/tutor/token
 ```
 
 Expected: `{"token": "…", "voiceIdleSeconds": 10, "voiceReplyWaitSeconds": 255}` —
-and nothing else (`255` with the default ladder, 240 s + 15 s; `135` with the
-recommendation of §3). Without key
+and nothing else (`255` with the default rows, 240 s + 15 s). Without key
 or agent id: `503 provider_not_configured` with `"missing": ["TIH_ELEVENLABS_API_KEY",
 "elevenlabs.agent_id"]` (only what is missing is named, and only by name). A
 key ElevenLabs refuses answers `503 provider_not_configured` with `reason`
@@ -1920,7 +1864,7 @@ stands in §12.3.
 *Katalog* names the origin of every sheet: **hochgeladen**, **kuratiert** or
 **Markdown**. Where the costs of module A stand, a Markdown sheet reads **aus
 Markdown angelegt, kein Lauf** — no invented zero, no error. Its subexercises
-are solved by module B like any other, and their costs appear there. The sample
+get their solution from the oracle agent like any other (§13). The sample
 sheet of `beispielaufgabe` reads *hochgeladen* (it predates the column) and keeps
 its mark **Beispieldaten**. **The learner's browser does not see the origin**:
 the exercise list and the view carry the fields they carried before — and since
@@ -1930,11 +1874,10 @@ names the origin at the end of every sheet line: `[upload]`, `[curated]` or
 
 ### 10.5 The old token service
 
-`math-tutor-poc/tutor-agent-server/convai-token-service.ts` (`npm run agent:token`,
-with a key file of its own in the client tree) still exists until order 55
-removes it; the client moves to
-`GET /api/tutor/token` there. Two services with one key are two places to change
-it — keep the key in this host.
+The separate token service of the client tree (`math-tutor-poc/tutor-agent-server/`,
+with a key file of its own) is removed; the client takes the way into a
+conversation from `GET /api/tutor/token` of this host. The key has one place:
+this host.
 
 ### 10.6 Once, on a database from before order 54a — curated names lose their mark
 
@@ -2300,8 +2243,8 @@ next read-aloud.
 
 ### 11.7 What module A is shown
 
-The class block next to the prompt of module A (and of modules B and C) is
-built from the catalog: the **51 topic classes and the 5 stages**, in the
+The class block next to the prompt of module A is built from the catalog (until
+modules B and C were removed, it stood next to theirs too): the **51 topic classes and the 5 stages**, in the
 language `symbols.fallback_locale` names. The three notation groups are not
 offered to a model — they sort a palette by kind of sign, not by subject — but
 a curated sheet may name them (§9.7). Superclasses are never named: they hold no
@@ -2309,8 +2252,7 @@ symbols. The prompt texts themselves are unchanged.
 
 The block grew with the vocabulary — measured through the function that builds
 it: **2 062 → 4 312 characters** for module A (roughly 520 → 1 080 tokens at
-four characters a token), 2 039 → 4 289 for modules B and C. That is on every
-run of every module. A class a model invents is dropped and noted on its run,
+four characters a token). That is on every run of module A. A class a model invents is dropped and noted on its run,
 as before (`runs.notes`).
 
 ## 12. The read-aloud voice — the agent's, one per language (order 56c)
@@ -2335,15 +2277,19 @@ python -m tools.datenbank konfiguration-anlegen
 python -m tools.datenbank stand
 ```
 
-Expected, in this order (measured on 2026-10-11 on a copy of the database of
-Lino's instance at step 10):
+Expected, in this order (first measured on 2026-10-11 on a copy of the database
+of Lino's instance at step 10; with today's code measured again on 2026-11-28 on
+a throwaway database at step 10 — the later steps 12 and 13 run along, §13 and
+§14):
 
 ```text
   Migration 11: read-aloud voice from the agent (order 56c): the config rows tts.voice_id and tts.model_id go
-Schema 10 -> 11.
+  Migration 12: agent saves (order W1-02): solutions.origin accepts 'agent' and solutions.sub_conversation_id holds the id of the saving sub-conversation (table rebuilt)
+  Migration 13: modules B and C removed: the config rows max_concurrent_long_polls and max_concurrent_long_polls_per_user go
+Schema 10 -> 13.
 1 Zeile(n) angelegt: tts.voice_refresh_seconds
-31 Zeile(n) unveraendert.
-Schemaversion        : 11 (Code erwartet 11)
+29 Zeile(n) unveraendert.
+Schemaversion        : 13 (Code erwartet 13)
 Konfiguration        : in Ordnung
 ```
 
@@ -2352,7 +2298,7 @@ point what is missing and names the next command as its last line — measured:
 
 | The database | `python -m tools.datenbank stand --strict` says | Next |
 |---|---|---|
-| at step 10 | `Schemaversion        : 10 (Code erwartet 11)`, and under *Konfiguration* `config-Zeile 'tts.model_id' ist dem Code unbekannt.`, the same for `'tts.voice_id'`, and `config-Zeile 'tts.voice_refresh_seconds' fehlt.` | `python -m tools.datenbank migrieren` |
+| at step 10 | `Schemaversion        : 10 (Code erwartet 13)`, and under *Konfiguration* `config-Zeile 'tts.model_id' ist dem Code unbekannt.`, the same for `'tts.voice_id'`, `'max_concurrent_long_polls'` and `'max_concurrent_long_polls_per_user'`, and `config-Zeile 'tts.voice_refresh_seconds' fehlt.` | `python -m tools.datenbank migrieren` |
 | migrated, row not laid down | `Konfiguration        : 1 Befund(e)` — `config-Zeile 'tts.voice_refresh_seconds' fehlt.` | `python -m tools.datenbank konfiguration-anlegen` |
 | both done | `Konfiguration        : in Ordnung` | — |
 
@@ -2516,7 +2462,7 @@ und gibt die Lösung **über diesen Host** zurück. Der Host entscheidet, welche
 Lösung gilt, und merkt sich die ID des Untergesprächs; danach liefert
 `GET /get-solution/{subexerciseId}` die abgelegte Lösung mit `ready` aus, ohne
 einen Lauf zu starten. Dazu kommen zwei Routen im Agent-Realm — hinter demselben
-Secret und derselben Ratengrenze wie die beiden anderen, ohne CORS, auf dem
+Secret und derselben Ratengrenze wie `get-solution`, ohne CORS, auf dem
 äußeren Listener und von der Konsole aus nicht vorhanden:
 
 | Methode | Route | Zweck |
@@ -2535,18 +2481,22 @@ python -m tools.datenbank migrieren
 python -m tools.datenbank stand --strict
 ```
 
-Erwartet, in dieser Reihenfolge (gemessen am 2026-11-27 auf einer
-Wegwerf-Datenbank mit Schema 11, Beispielaufgabe darin):
+Erwartet, in dieser Reihenfolge (zuerst gemessen am 2026-11-27 auf einer
+Wegwerf-Datenbank mit Schema 11, Beispielaufgabe darin; mit dem heutigen Code
+erneut am 2026-11-28 auf einer Wegwerf-Datenbank mit Schema 11 — Schritt 13 läuft
+mit, §14):
 
 ```text
   Migration 12: agent saves (order W1-02): solutions.origin accepts 'agent' and solutions.sub_conversation_id holds the id of the saving sub-conversation (table rebuilt)
-Schema 11 -> 12.
-Schemaversion        : 12 (Code erwartet 12)
+  Migration 13: modules B and C removed: the config rows max_concurrent_long_polls and max_concurrent_long_polls_per_user go
+Schema 11 -> 13.
+Schemaversion        : 13 (Code erwartet 13)
 Konfiguration        : in Ordnung
 ```
 
 **Bis dahin startet der Host nicht:** `stand --strict` meldet
-`Schemaversion        : 11 (Code erwartet 12)`, und `./start.sh` nennt
+`Schemaversion        : 11 (Code erwartet 13)` und unter *Konfiguration* die zwei
+Long-Poll-Zeilen als dem Code unbekannt, und `./start.sh` nennt
 `python -m tools.datenbank migrieren` als nächsten Befehl. Eine neue
 `config`-Zeile gibt es nicht; `konfiguration-anlegen` ist für diesen Schritt
 nicht nötig.
@@ -2580,8 +2530,8 @@ curl -s -H "X-Oracle-Agent-Secret: $SECRET" \
 ```
 
 Erwartet: `200` mit **einem** Feld, `symbolClassesMd` — je Klasse eine Zeile
-`<id>: <label>`, in derselben Sprache und Reihenfolge wie im Klassenblock von
-Modul B (Themen und Stufen, englische Bezeichnungen). Gemessen: 56 Zeilen, die
+`<id>: <label>`, in derselben Sprache und Reihenfolge wie im Klassenblock, den
+Modul A bekommt (Themen und Stufen, englische Bezeichnungen). Gemessen: 56 Zeilen, die
 erste `zahlen-und-rechenoperationen: Numbers and arithmetic operations`. Ein
 flaches Feld, damit die Plattform es einer Variablen zuweisen kann.
 
@@ -2605,7 +2555,7 @@ Feld wird mit `422` abgewiesen):
 | Feld | Regel |
 |---|---|
 | `subexerciseId` | Pflicht; 1 bis 200 Zeichen, wie der Pfadparameter von `get-solution` |
-| `solutionMd` | Pflicht; weder leer noch nur Leerzeichen. Über 80 000 Zeichen wird sie gekürzt wie die Ausgabe von Modul B — mit sichtbarem Vermerk am Ende |
+| `solutionMd` | Pflicht; weder leer noch nur Leerzeichen. Über 80 000 Zeichen wird sie gekürzt — mit sichtbarem Vermerk am Ende |
 | `subConversationId` | Pflicht; nur `A–Z a–z 0–9 _ -`, 1 bis 200 Zeichen (die Plattform vergibt `invk_…`) |
 | `symbolClasses` | wahlfrei; eine Liste mit höchstens 64 Kennungen zu je höchstens 200 Zeichen. Fehlt sie oder ist sie leer, bleibt die Palette unverändert |
 
@@ -2626,8 +2576,9 @@ jeder Route.
   Wiederholung schiebt keinen älteren Text vor eine Korrektur.
 - **Anderer Text, dieselbe `subConversationId`:** eine neue Fassung (Korrektur,
   Rückfrage).
-- **Kuratiert:** Gilt eine Fassung mit Herkunft `curated`, entscheidet dieselbe
-  Zeile wie bei Modul C, `reconsult.revise_curated`. Bei `off` (Vorgabe) wird
+- **Kuratiert:** Gilt eine Fassung mit Herkunft `curated`, entscheidet die
+  Zeile `reconsult.revise_curated` (ihr Name stammt von Modul C, das sie las,
+  bis es entfernt wurde). Bei `off` (Vorgabe) wird
   nichts geschrieben, die Palette bleibt, die Antwort ist `kept`. Bei `on`
   entsteht die neue Fassung, und die kuratierte bleibt in der Kette sichtbar.
   Die Zeile wird bei jeder Speicherung gelesen, an der sie zählt:
@@ -2641,11 +2592,7 @@ jeder Route.
 - **Gleichzeitig:** Mehrere Speicherungen derselben Teilaufgabe zur selben Zeit
   enden nie in einem 5xx; die Fassungen sind lückenlos und ohne Doppel
   nummeriert (eine Transaktion je Speicherung, `BEGIN IMMEDIATE`).
-- **Neben Modul B:** Läuft für dieselbe Teilaufgabe gerade ein Solve von
-  Modul B, während der Oracle speichert, verwirft Modul B seine Fassung beim
-  Schreiben (`oracle_solve_ueberholt`): Sie begann vor der Speicherung. Der
-  Wartende bekommt die gespeicherte Fassung; der Lauf ist trotzdem bezahlt.
-- **Die Symbolklassen** werden geprüft wie bei Modul B: Unbekanntes wird
+- **Die Symbolklassen** werden geprüft: Unbekanntes wird
   verworfen, eine Kennung zählt einmal, höchstens acht ergänzen die Palette —
   über `extend_symbol_classes`, und ein gesetzter Riegel weist sie ab. Ergänzt
   wird nur bei einer neuen Fassung, nicht bei einer Wiederholung und nicht bei
@@ -2680,3 +2627,76 @@ kuratierten Ansicht als **„Oracle-Agent (vN)"** mit dem Vermerk
 *saved by the oracle sub-agent, no run in this host*: Der Lauf fand auf der
 Agentenplattform statt, eine `runs`-Zeile gibt es dazu nicht. Neue Funktionen hat
 die Konsole damit nicht.
+
+## 14. Modul B und C sind entfernt — Schema 13
+
+**Warum:** Der Oracle läuft als Subagent auf der Agentenplattform und legt seine
+Lösung über `POST /save-solution` ab (§13). Modul B (lösen) und Modul C
+(Rückfrage) sind deshalb aus dem Host entfernt, mit ihnen die Route
+`/reconsult` des Agent-Realms, der Anstoß des Lösens aus dem Client, der Long-Poll von
+`get-solution` und die Zeitglieder der Regel Z. Der Stand davor steht am Git-Tag
+`archive/oracle-modules-b-c`. Was bleibt: `GET /get-solution/{subexerciseId}`
+liest die Ablage und antwortet sofort (§5), Modul A liest Blätter wie bisher.
+
+### 14.1 Einmal, auf einer Datenbank von vor dem Entfernen
+
+```bash
+cp "$TIH_DB_PATH" "$TIH_DB_PATH.before-step-13"
+python -m tools.datenbank migrieren
+python -m tools.datenbank stand --strict
+```
+
+Erwartet, in dieser Reihenfolge (gemessen am 2026-11-28 auf einer
+Wegwerf-Datenbank mit Schema 12, Beispielaufgabe darin, die zwei Long-Poll-Zeilen
+von Hand auf 3 und 1 gesetzt):
+
+```text
+  Migration 13: modules B and C removed: the config rows max_concurrent_long_polls and max_concurrent_long_polls_per_user go
+Schema 12 -> 13.
+Schemaversion        : 13 (Code erwartet 13)
+  prompts               3
+  config               30
+  Prompt a: oracle-aufgabe-v1@1 19102b6d8d1f
+Konfiguration        : in Ordnung
+```
+
+**Bis dahin startet der Host nicht:** `stand --strict` meldet
+`Schemaversion        : 12 (Code erwartet 13)` und unter *Konfiguration* die zwei
+Zeilen als dem Code unbekannt, und `./start.sh` nennt
+`python -m tools.datenbank migrieren` als nächsten Befehl. Eine neue
+`config`-Zeile gibt es nicht; `konfiguration-anlegen` ist für diesen Schritt
+nicht nötig.
+
+**Was der Schritt tut — und was er stehen lässt:**
+
+- Er löscht genau zwei Zeilen von `config`: `max_concurrent_long_polls` und
+  `max_concurrent_long_polls_per_user` — die Grenzen gleichzeitiger Long-Polls,
+  die es nicht mehr gibt. Ein von Hand geänderter Wert geht mit; der Schritt
+  fragt ihn nicht ab.
+- **Keine Tabelle wird neu gebaut, kein `CHECK` ändert sich.** Alles andere
+  bleibt lesbar, wie es war: Lösungen der Herkünfte `solver` und `reconsult`,
+  die Läufe von Modul B und C in `runs`, die Prompt-Fassungen der Module b und c.
+  Katalog, Laufliste und Laufansicht der Konsole zeigen sie ohne Fehler.
+- Die Zeilen `solution_wait_seconds` und `long_poll_zuschlag_seconds` bleiben
+  mit Namen und Wert. Sie gehören zu keiner Zeitstaffel mehr; ihre Summe ist die
+  Wartezeit des Sprachmodus auf die Antwort des Tutors (`voiceReplyWaitSeconds`,
+  §10.2), bei den Vorgaben 255 s wie vorher. Die Summe muss zwischen 30 s und
+  300 s liegen; wer die zwei Zeilen von Hand verstellt hatte, sieht eine Summe
+  außerhalb in `stand --strict`.
+- Eine frisch angelegte Datei hat danach dieselben Zeilen wie eine migrierte.
+
+### 14.2 Was danach nicht mehr geht — und was an seine Stelle tritt
+
+| Vorher | Danach |
+|---|---|
+| `/reconsult` (Modul C) | antwortet wie ein unbekannter Pfad (`404`); Rückfragen beantwortet der Oracle-Subagent |
+| `/api/subexercises/{subexerciseId}/prepare` (Anstoß des Lösens) | antwortet wie ein unbekannter Pfad (`404`); der Client stößt nichts an |
+| `get-solution` löst eine leere Ablage und wartet bis zu 240 s | antwortet sofort `pending` mit `retryAfterSeconds` (Zeile `solution_retry_after_seconds`) |
+| Prompt-Fassungen von b und c in der Konsole bearbeiten | angezeigt, wo ein Lauf sie nennt; eine neue oder wieder aktivierte Fassung weist die Konsole ab (`prompt_module_not_running`) |
+| Einzellauf `run-modul --modul b` oder `c` | nur noch `--modul a` mit einem Blatt (§7) |
+
+**Was ein Werkzeug von früher hier bekommt:** eines auf `/reconsult` eine
+`404`; `get_solution` eine sofortige Antwort — ein Tool-Timeout, der auf den
+Long-Poll ausgelegt war, wird nicht mehr ausgeschöpft, und nach `pending` nennt
+`retryAfterSeconds`, wann eine neue Frage lohnt. Wie die Plattform einzurichten
+ist, gehört nicht in diese Anleitung.

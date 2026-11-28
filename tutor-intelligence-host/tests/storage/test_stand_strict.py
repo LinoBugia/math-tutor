@@ -52,7 +52,7 @@ FINDINGS: tuple[tuple[str, str, str], ...] = (
         "UPDATE config SET value = '99999999' WHERE key = 'markdown.max_bytes'",
         NEXT_LOOK_AT_ROWS,
     ),
-    ("no active prompt", "UPDATE prompts SET active = 0 WHERE module = 'b'", NEXT_IMPORT_PROMPTS),
+    ("no active prompt", "UPDATE prompts SET active = 0 WHERE module = 'a'", NEXT_IMPORT_PROMPTS),
 )
 
 

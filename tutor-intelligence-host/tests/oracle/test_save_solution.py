@@ -42,13 +42,12 @@ from app.core.logging import INSTANCE_FIELDS, SAFE_FIELDS, SafeJsonFormatter
 from app.main import create_app
 from app.oracle.composition import KLASSENBLOCK_SPRACHE, install_oracle_module
 from app.oracle.router_agent import (
-    ORACLE_RECONSULT_PATH,
     ORACLE_SAVE_SOLUTION_PATH,
     ORACLE_SOLUTION_PATH,
     ORACLE_SYMBOL_CLASSES_PATH,
 )
+from app.oracle.router_client import MARKDOWN_EXERCISE_PATH
 from app.oracle.save_solution import MAX_SAVED_CLASSES, SAVE_EVENT
-from app.oracle.solver.modellausgabe import MAX_SYMBOLKLASSEN
 from app.storage.datenbank import verbinde
 from app.storage.inhalte import (
     MAX_SOLUTION_MD,
@@ -811,31 +810,32 @@ class TestRefusals:
             refused_get = await client.get(
                 ORACLE_SOLUTION_PATH.format(subexerciseId=SUB), headers=headers
             )
-            refused_reconsult = await client.post(
-                ORACLE_RECONSULT_PATH, json={"subexerciseId": SUB, "query": "?"}, headers=headers
-            )
             written = chain(saving_app)
 
         assert refused_save.status_code == 404
         assert refused_save.json()["error"]["code"] == "not_found"
-        assert comparable(refused_save) == comparable(refused_get) == comparable(refused_reconsult)
+        assert comparable(refused_save) == comparable(refused_get)
         assert comparable(refused_classes) == comparable(refused_get)
         assert written == []
 
     async def test_a_body_over_the_limit_is_refused_like_at_the_other_routes(
         self, agent: httpx.AsyncClient, saving_app: Any
     ) -> None:
-        """The test settings bound a body at 64 KiB — `POST /reconsult` the same way."""
+        """The test settings bound a body at 64 KiB — the Markdown entry of the client
+        realm the same way. (Until the cut of modules B and C the comparison was
+        `POST /reconsult`, the other agent route with a body.)"""
         huge = "y" * (70 * 1024)
 
         too_big = await save(agent, solutionMd=huge)
-        too_big_reconsult = await agent.post(
-            ORACLE_RECONSULT_PATH, json={"subexerciseId": SUB, "query": huge}
+        too_big_elsewhere = await agent.post(
+            MARKDOWN_EXERCISE_PATH,
+            content=huge.encode(),
+            headers={"content-type": "text/markdown"},
         )
 
         assert too_big.status_code == 413
         assert too_big.json()["error"]["code"] == "payload_too_large"
-        assert comparable(too_big) == comparable(too_big_reconsult)
+        assert comparable(too_big) == comparable(too_big_elsewhere)
         assert chain(saving_app) == []
 
 
@@ -843,31 +843,23 @@ class TestRefusals:
 
 
 class TestSymbolClasses:
-    async def test_the_list_is_exactly_the_class_block_module_b_gets(
-        self, agent: httpx.AsyncClient, saving_app: Any, provider: RoutedProvider
+    async def test_the_list_is_exactly_the_class_block_module_b_got(
+        self, agent: httpx.AsyncClient, saving_app: Any
     ) -> None:
-        """Equal to what module B **receives** — captured from a scripted run of it —
-        and not empty. The scripted run costs nothing; it is the only way to read
-        the block as module B sees it rather than as this file thinks it does.
+        """Equal to the block module B received in its run — the master data's
+        `klassenblock()` in the language of `KLASSENBLOCK_SPRACHE` — and not empty.
+
+        Until the cut of modules B and C this was captured from a scripted run of
+        module B; since the cut the reader that run was fed from is asked itself.
         """
-        builders.lege_teilaufgabe_an(
-            saving_app.state.datenbank, teilaufgabe_id="sub_b", aufgabe_id="ex_b"
-        )
-        await get_solution(agent, "sub_b")
-        [solve] = provider.calls_for(RoutedProvider.SOLVER_SCHEMA)
-        [vocabulary] = [
-            block.text
-            for block in solve.user_blocks
-            if getattr(block, "text", "").startswith("symbol_class_vocabulary:")
-        ]
-        module_b = json.loads(vocabulary.split(":\n", 1)[1])["classes"]
+        block = Symbolstammdaten(saving_app.state.datenbank).klassenblock(KLASSENBLOCK_SPRACHE)
 
         answer = await agent.get(ORACLE_SYMBOL_CLASSES_PATH)
 
         assert answer.status_code == 200, answer.text
         lines = answer.json()["symbolClassesMd"].split("\n")
         assert len(lines) >= 10, lines
-        assert lines == [f"{entry['id']}: {entry['label']}" for entry in module_b]
+        assert lines == [f"{entry.id}: {entry.label}" for entry in block]
 
     async def test_the_ids_are_the_topics_and_stages_of_the_catalog_in_its_order(
         self, agent: httpx.AsyncClient, saving_app: Any
@@ -964,8 +956,9 @@ class TestSymbolClasses:
         assert (line["accepted_class_count"], line["dropped_class_count"]) == (2, 0)
 
     def test_the_cap_is_module_bs_number(self) -> None:
-        """Written out in `app/oracle/save_solution.py` so that it outlives module B."""
-        assert MAX_SAVED_CLASSES == MAX_SYMBOLKLASSEN == 8
+        """Written out in `app/oracle/save_solution.py`, so that it outlived module B:
+        module B's cap was 8 (git tag `archive/oracle-modules-b-c`)."""
+        assert MAX_SAVED_CLASSES == 8
 
 
 # --- A7 ------------------------------------------------------------------------------------
@@ -1130,7 +1123,7 @@ class TestOnlyOnTheAgentListener:
     listener answer them as a path that does not exist.
 
     The client listener is the inner one, `127.0.0.1:8080`: it serves the agent
-    realm too, **behind the secret** — like `get-solution` and `reconsult`
+    realm too, **behind the secret** — like `get-solution`
     (`app/aussen.py`). The browser has no secret, so to it the routes are a path
     that does not exist. The console listener does not serve them at all.
     """
@@ -1282,7 +1275,7 @@ def test_the_readme_and_the_manual_name_every_agent_route() -> None:
     readme = (BAUM / "README.md").read_text(encoding="utf-8")
     manual = (BAUM / "docs" / "betrieb.md").read_text(encoding="utf-8")
 
-    assert len(routes) >= 4
+    assert len(routes) >= 3
     missing = sorted(
         (document, route)
         for route in routes

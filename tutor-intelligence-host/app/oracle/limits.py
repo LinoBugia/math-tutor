@@ -29,21 +29,9 @@ hineinpasst, niedrig genug, dass ein entgleistes Modell auffällt.
 
 from __future__ import annotations
 
-# --- Mengen (ORACLE-V1-SPEC §9) -------------------------------------------------
-
-#: Schritte je Lösung.
-MAX_SOLUTION_STEPS = 30
-
-#: Alternative Lösungswege. Drei ist eine fachliche Grenze, keine technische:
-#: darüber hinaus entstehen erfahrungsgemäß kosmetische Varianten.
-MAX_ALTERNATIVE_APPROACHES = 3
-
-#: Typische Fehler je Lösung.
-MAX_COMMON_MISTAKES = 8
-
-#: Einträge in den Listenfeldern des Tutorbriefings und in `topics`/`prerequisites`.
-MAX_BRIEFING_ITEMS = 12
-
+# The bounds on the amounts of a solution (`MAX_SOLUTION_STEPS`,
+# `MAX_ALTERNATIVE_APPROACHES`, `MAX_COMMON_MISTAKES`, `MAX_BRIEFING_ITEMS`) went
+# with module B, whose output they bounded; nothing read them after it.
 
 # --- Zeichenlängen --------------------------------------------------------------
 

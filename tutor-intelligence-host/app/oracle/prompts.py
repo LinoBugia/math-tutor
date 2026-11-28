@@ -32,8 +32,9 @@ class Prompttext(Protocol):
     """Was ein Fachmodul von einem Prompt braucht — und sonst nichts.
 
     Ein **strukturelles** Protokoll und kein Import von
-    `app.storage.promptspeicher`: `app/oracle/solver/` und `app/oracle/aufgabe/`
-    sollen nicht davon abhaengen, **woher** der Text kommt. `Promptzeile` aus
+    `app.storage.promptspeicher`: `app/oracle/aufgabe/` soll nicht davon
+    abhaengen, **woher** der Text kommt (module B's solver did not either, until
+    it was removed). `Promptzeile` aus
     der Tabelle erfuellt es, und ein Test kann eine dreizeilige Attrappe
     uebergeben, ohne eine Datenbank zu bauen.
 
@@ -51,13 +52,19 @@ class Prompttext(Protocol):
     @property
     def short_hash(self) -> str: ...
 
-#: Kennungen der drei Module: A Aufgabe, B Solver, C Reconsult.
+#: Die Kennung des Moduls, das laeuft: A Aufgabe.
 #:
 #: `oracle-aufgabe-v1` ist die **erste Fassung des neuen Modul A** (Auftrag 28).
 #: Sie loest `oracle-exercise-v1` ab: Der alte Text beschrieb zu zwei Dritteln
 #: Dinge, die es nicht mehr gibt — Canvas, Szene, Quellenautoritaet,
 #: Zielpolitik. Die alte Datei bleibt als Herkunftsnachweis liegen und wird von
 #: keinem Codepfad mehr gelesen.
+#:
+#: Since modules B and C were removed their prompt ids and files are gone from
+#: this tree: `oracle-loesung-v1` and `oracle-solver-v1` (module B),
+#: `oracle-rueckfrage-v1` and `oracle-reconsult-v1` (module C). Their rows stay
+#: in `prompts`, because old runs name them; the files are at the git tag
+#: `archive/oracle-modules-b-c`. What the ids were, as it stood before:
 #:
 #: `oracle-loesung-v1` ist dasselbe fuer **Modul B** (Auftrag 29). Der alte
 #: `oracle-solver-v1` sprach von einem Aufgabendokument, einem autorisierten
@@ -76,10 +83,9 @@ class Prompttext(Protocol):
 #: (Redesign §6). Eine „zweite Fassung" desselben Prompts waere hier eine
 #: Fortsetzung dessen, was gerade widerrufen wurde.
 AUFGABE_PROMPT_ID: Final = "oracle-aufgabe-v1"
-LOESUNG_PROMPT_ID: Final = "oracle-loesung-v1"
-RUECKFRAGE_PROMPT_ID: Final = "oracle-rueckfrage-v1"
 
-#: Welches Modul zu welcher Prompt-ID gehoert: A Aufgabe, B Solver, C Reconsult.
+#: Welches Modul zu welcher Prompt-ID gehoert — one entry per running module,
+#: the same set as `ACTIVE_PROMPT_MODULES` (`tests/storage/test_prompt_module_sets.py`).
 #:
 #: Steht hier und nicht in `app/storage/`, weil `app/storage/**` den gemeinsamen
 #: Kern bildet und nichts ueber die Fachmodule wissen darf
@@ -87,8 +93,6 @@ RUECKFRAGE_PROMPT_ID: Final = "oracle-rueckfrage-v1"
 #: liest sie von hier — die Zuordnung existiert damit genau einmal.
 MODUL_JE_PROMPT: Final[dict[str, str]] = {
     AUFGABE_PROMPT_ID: "a",
-    LOESUNG_PROMPT_ID: "b",
-    RUECKFRAGE_PROMPT_ID: "c",
 }
 
 #: Wurzel des Promptordners: `<repo>/prompts/`.

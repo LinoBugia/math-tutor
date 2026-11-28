@@ -97,7 +97,7 @@ def lege_bestand_an(datenbank: Datenbank) -> None:
         origin="solver",
         solution_md=f"$x = 2$ {LOESUNGSKENNZEICHEN}",
     )
-    builders.lege_loesung_an(
+    builders.lege_alte_loesung_an(
         datenbank,
         teilaufgabe_id="sub_geloest",
         loesung_id="sol_2",

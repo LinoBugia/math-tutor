@@ -21,6 +21,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.core.errors import HostError
+from app.core.ids import SequenceIdFactory
+from app.oracle.aufgabe import AufgabenModul, Dateigrenzen, Quelldatei
+from app.oracle.aufgabe.datei import RAHMEN_MAX_BYTES, RAHMEN_MAX_SEITEN, RAHMEN_MEDIENTYPEN
 from app.oracle.provider import (
     OracleProviderError,
     OracleProviderRequest,
@@ -28,12 +32,13 @@ from app.oracle.provider import (
     ProviderErrorCode,
     ProviderUsage,
 )
-from app.oracle.provider_runner import MAX_PROVIDER_ATTEMPTS
-from app.oracle.rueckfrage import Reconsultanfrage, Reconsultstand
-from app.oracle.solver import LoesungsModul
+from app.oracle.provider_runner import MAX_PROVIDER_ATTEMPTS, ProviderGateway
 from app.storage.datenbank import Datenbank
+from app.storage.inhalte import Inhalte
+from app.storage.promptspeicher import PromptResolver
+from app.storage.symbolstammdaten import Symbolstammdaten
+from tests.conftest import JETZT, make_png
 from tests.oracle import builders
-from tests.oracle.conftest import make_loesungsmodul, make_rueckfragemodul
 
 #: Zeitgrenze eines einzelnen Providerlaufs in diesen Tests.
 PROVIDER_TIMEOUT = 60.0
@@ -85,7 +90,7 @@ class FehlerProvider:
         #: Oeffentlich, damit ein Test nach der Analyse ein zweites Skript
         #: anhaengen kann, ohne einen zweiten Service bauen zu muessen.
         self.script = list(script)
-        self.nutzlast = nutzlast if nutzlast is not None else builders.solver_output()
+        self.nutzlast = nutzlast if nutzlast is not None else builders.aufgaben_output()
         self._dauer = dauer_je_versuch
         self._uhr = uhr
         self.calls: list[OracleProviderRequest] = []
@@ -124,25 +129,47 @@ def baue_modul(
     datenbank: Datenbank,
     *,
     request_budget_seconds: float | None = REQUEST_BUDGET,
-) -> LoesungsModul:
-    """Modul B mit steuerbarer Uhr und Schlafattrappe.
+) -> AufgabenModul:
+    """Modul A mit steuerbarer Uhr und Schlafattrappe.
 
-    Seit Auftrag 29 laeuft die Wiederholregel fuer Modul B durch dieses Modul
-    statt durch `OracleService`. Sie sitzt unveraendert im `ProviderGateway`
-    und gilt fuer jedes Modul, das durch ihn geht — nachgewiesen wird sie hier
-    am Solve und unten zusaetzlich an der Rueckfrage.
+    The retry rule sits in `ProviderGateway` and holds for every module that goes
+    through it. Until the cut of modules B and C it was shown here at module B's
+    solve and module C's follow-up question; since the cut module A is the one
+    module that runs, and the rule is shown at its run.
     """
-    return make_loesungsmodul(
-        provider,  # type: ignore[arg-type]
-        datenbank,
-        timeout_seconds=PROVIDER_TIMEOUT,
-        request_budget_seconds=request_budget_seconds,
-        monotonic=uhr,
-        sleep=schlaf,
+    return AufgabenModul(
+        gateway=ProviderGateway(
+            provider=provider,  # type: ignore[arg-type]
+            timeout_seconds=PROVIDER_TIMEOUT,
+            request_budget_seconds=request_budget_seconds,
+            monotonic=uhr,
+            sleep=schlaf,
+        ),
+        prompts=PromptResolver(datenbank),
+        stammdaten=Symbolstammdaten(datenbank),
+        inhalte=Inhalte(datenbank),
+        grenzen=Dateigrenzen(
+            medientypen=RAHMEN_MEDIENTYPEN,
+            max_bytes=RAHMEN_MAX_BYTES,
+            max_seiten=RAHMEN_MAX_SEITEN,
+        ),
+        ids=SequenceIdFactory(),
+        sprache="en",
     )
 
 
+def blatt() -> Quelldatei:
+    return Quelldatei(name="blatt.png", media_type="image/png", inhalt=make_png(16, 8))
 
+
+async def erfasse(modul: AufgabenModul) -> str:
+    """One run of module A: `ready` when the sheet was laid down, `failed` when the
+    host refused it — the two outcomes the gateway's rule decides between."""
+    try:
+        await modul.erfasse(blatt(), jetzt=JETZT)
+    except HostError:
+        return "failed"
+    return "ready"
 
 
 class TestWartehinweisPasstInsBudget:
@@ -157,14 +184,13 @@ class TestWartehinweisPasstInsBudget:
             ),
             uhr=uhr,
         )
-        teil = builders.lege_teilaufgabe_an(eingerichtete_datenbank)
         modul = baue_modul(provider, uhr, schlaf, eingerichtete_datenbank)
 
-        ergebnis = await modul.hole(teil.id)
+        ergebnis = await erfasse(modul)
 
         assert schlaf.wartezeiten == [30.0]
         assert len(provider.calls) == MAX_PROVIDER_ATTEMPTS
-        assert ergebnis.status.value == "ready"
+        assert ergebnis == "ready"
 
     async def test_ohne_wartehinweis_wird_nicht_gewartet(
         self, eingerichtete_datenbank: Datenbank
@@ -175,10 +201,9 @@ class TestWartehinweisPasstInsBudget:
         provider = FehlerProvider(
             OracleProviderError(ProviderErrorCode.UNAVAILABLE, 529), uhr=uhr
         )
-        teil = builders.lege_teilaufgabe_an(eingerichtete_datenbank)
         modul = baue_modul(provider, uhr, schlaf, eingerichtete_datenbank)
 
-        await modul.hole(teil.id)
+        await erfasse(modul)
 
         assert schlaf.wartezeiten == []
         assert len(provider.calls) == MAX_PROVIDER_ATTEMPTS
@@ -195,10 +220,9 @@ class TestWartehinweisPasstInsBudget:
             ),
             uhr=uhr,
         )
-        teil = builders.lege_teilaufgabe_an(eingerichtete_datenbank)
         modul = baue_modul(provider, uhr, schlaf, eingerichtete_datenbank)
 
-        await modul.hole(teil.id)
+        await erfasse(modul)
 
         assert schlaf.wartezeiten == [120.0]
 
@@ -216,17 +240,11 @@ class TestWartehinweisPasstNicht:
             ),
             uhr=uhr,
         )
-        teil = builders.lege_teilaufgabe_an(eingerichtete_datenbank)
         modul = baue_modul(provider, uhr, schlaf, eingerichtete_datenbank)
 
-        antwort = await modul.hole(teil.id)
+        antwort = await erfasse(modul)
 
-        assert antwort.status.value == "failed"
-        # **Ohne Grund in der Antwort** (Auftrag 29 §5): Es gibt kein fuenftes
-        # Tutorverhalten, das an „rate_limited" haengen wuerde. Warum ein Lauf
-        # scheiterte, steht in `runs.error` — geprueft in
-        # `tests/storage/test_transkript.py`.
-        assert "reason" not in antwort.model_dump(by_alias=True)
+        assert antwort == "failed"
         assert schlaf.wartezeiten == []
         assert len(provider.calls) == 1
 
@@ -248,12 +266,11 @@ class TestWartehinweisPasstNicht:
             dauer_je_versuch=50.0,
             uhr=uhr,
         )
-        teil = builders.lege_teilaufgabe_an(eingerichtete_datenbank)
         modul = baue_modul(provider, uhr, schlaf, eingerichtete_datenbank)
 
-        antwort = await modul.hole(teil.id)
+        antwort = await erfasse(modul)
 
-        assert antwort.status.value == "failed"
+        assert antwort == "failed"
 
         assert schlaf.wartezeiten == []
         assert len(provider.calls) == 1
@@ -273,14 +290,13 @@ class TestWartehinweisPasstNicht:
             ),
             uhr=uhr,
         )
-        teil = builders.lege_teilaufgabe_an(eingerichtete_datenbank)
         modul = baue_modul(
             provider, uhr, schlaf, eingerichtete_datenbank, request_budget_seconds=None
         )
 
-        antwort = await modul.hole(teil.id)
+        antwort = await erfasse(modul)
 
-        assert antwort.status.value == "failed"
+        assert antwort == "failed"
 
         assert schlaf.wartezeiten == []
 
@@ -298,17 +314,11 @@ class TestAusgabengrenze:
             ),
             uhr=uhr,
         )
-        teil = builders.lege_teilaufgabe_an(eingerichtete_datenbank)
         modul = baue_modul(provider, uhr, schlaf, eingerichtete_datenbank)
 
-        antwort = await modul.hole(teil.id)
+        antwort = await erfasse(modul)
 
-        assert antwort.status.value == "failed"
-        # **Ohne Grund in der Antwort** (Auftrag 29 §5): Es gibt kein fuenftes
-        # Tutorverhalten, das an „rate_limited" haengen wuerde. Warum ein Lauf
-        # scheiterte, steht in `runs.error` — geprueft in
-        # `tests/storage/test_transkript.py`.
-        assert "reason" not in antwort.model_dump(by_alias=True)
+        assert antwort == "failed"
         assert len(provider.calls) == 1
         assert schlaf.wartezeiten == []
 
@@ -327,59 +337,14 @@ class TestAusgabengrenze:
             ),
             uhr=uhr,
         )
-        teil = builders.lege_teilaufgabe_an(eingerichtete_datenbank)
         modul = baue_modul(provider, uhr, schlaf, eingerichtete_datenbank)
 
-        antwort = await modul.hole(teil.id)
+        antwort = await erfasse(modul)
 
-        assert antwort.status.value == "failed"
+        assert antwort == "failed"
 
         assert schlaf.wartezeiten == []
         assert len(provider.calls) == 1
-
-
-class TestModulCBenutztDasselbeBudget:
-    """Die Wiederholregel gehoert dem Providerzugang — also allen drei Modulen.
-
-    Bis Auftrag 30 lief diese Zusicherung ueber `OracleService.reconsult()`. Der
-    Gegenstand ist derselbe geblieben: Ein `retry-after` wird gedeckelt
-    respektiert, gleich welches Fachmodul laeuft. Nur der Weg dorthin ist jetzt
-    `RueckfrageModul` statt eines Sitzungsservice.
-    """
-
-    async def test_wartehinweis_gilt_auch_fuer_rueckfragen(
-        self, eingerichtete_datenbank: Datenbank
-    ) -> None:
-        uhr = SteuerbareUhr()
-        schlaf = Schlafattrappe(uhr)
-        provider = FehlerProvider(uhr=uhr)
-        teil = builders.lege_teilaufgabe_an(eingerichtete_datenbank)
-        builders.lege_loesung_an(eingerichtete_datenbank, teilaufgabe_id=teil.id)
-        modul = make_rueckfragemodul(
-            provider,  # type: ignore[arg-type]
-            eingerichtete_datenbank,
-            timeout_seconds=PROVIDER_TIMEOUT,
-            request_budget_seconds=REQUEST_BUDGET,
-            monotonic=uhr,
-            sleep=schlaf,
-        )
-
-        # Der erste Versuch der Rueckfrage scheitert mit 429.
-        provider.script.append(
-            OracleProviderError(
-                ProviderErrorCode.RATE_LIMITED, 429, retry_after_seconds=15.0
-            )
-        )
-        provider.nutzlast = builders.rueckfrage_output()
-
-        antwort = await modul.beantworte(
-            Reconsultanfrage.model_validate(
-                builders.rueckfrage_request_payload(subexerciseId=teil.id)
-            )
-        )
-
-        assert schlaf.wartezeiten == [15.0]
-        assert antwort.status is Reconsultstand.ANSWERED
 
 
 class TestDieObergrenzeEinesSolvesIstGemessen:
@@ -395,7 +360,7 @@ class TestDieObergrenzeEinesSolvesIstGemessen:
     und das Budget sind die des Produktionscodes.
     """
 
-    async def test_ein_solve_laeuft_bis_an_die_routengrenze_und_nicht_weiter(
+    async def test_ein_lauf_laeuft_bis_an_die_routengrenze_und_nicht_weiter(
         self, eingerichtete_datenbank: Datenbank
     ) -> None:
         """60 s Lauf, 60 s Wartehinweis, 60 s Lauf — 180 s, genau das Budget.
@@ -415,11 +380,10 @@ class TestDieObergrenzeEinesSolvesIstGemessen:
             dauer_je_versuch=PROVIDER_TIMEOUT,
         )
         modul = baue_modul(provider, uhr, schlaf, eingerichtete_datenbank)
-        teil = builders.lege_teilaufgabe_an(eingerichtete_datenbank)
 
-        antwort = await modul.hole(teil.id)
+        antwort = await erfasse(modul)
 
-        assert antwort.status.value == "ready"
+        assert antwort == "ready"
         assert schlaf.wartezeiten == [60.0]
         assert len(provider.calls) == MAX_PROVIDER_ATTEMPTS
         # **Die gemessene Zahl.** 150 s — das Providerbudget — waere hier bereits
@@ -432,9 +396,11 @@ class TestDieObergrenzeEinesSolvesIstGemessen:
     ) -> None:
         """Die Rechnung der Staffel und der gemessene Lauf sagen dasselbe.
 
-        Ohne diese Zeile waere `solve_obergrenze_sekunden` eine Formel, die
-        neben dem Verhalten steht — und die Uebergabe an Lino truege wieder eine
-        erzaehlte Zahl statt einer gemessenen.
+        Bis Modul B und C entfernt wurden, nannte die Staffel die gemessene Zahl
+        als `solve_obergrenze_sekunden` und hielt sie gegen die Wartegrenze der
+        Regel Z. Die Eigenschaft ist mit dieser Pruefung entfallen; die Zahl
+        selbst steht in der Staffel als Routengrenze — und das Providerbudget
+        bleibt darunter, wie die Messung oben zeigt.
         """
         from app.oracle.zeitschichten import Zeitstaffel
 
@@ -442,12 +408,11 @@ class TestDieObergrenzeEinesSolvesIstGemessen:
             provider_lauf_sekunden=PROVIDER_TIMEOUT,
             provider_versuche=MAX_PROVIDER_ATTEMPTS,
             routengrenze_sekunden=REQUEST_BUDGET,
-            long_poll_warten_sekunden=240.0,
-            long_poll_zuschlag_sekunden=15.0,
-            tool_fenster_sekunden=300.0,
         )
 
-        assert staffel.solve_obergrenze_sekunden == REQUEST_BUDGET
+        assert max(staffel.providerbudget_sekunden, staffel.routengrenze_sekunden) == (
+            REQUEST_BUDGET
+        )
         assert staffel.providerbudget_sekunden == 120.0
         assert staffel.verstoesse() == []
 
@@ -469,10 +434,9 @@ class TestDieObergrenzeEinesSolvesIstGemessen:
             dauer_je_versuch=PROVIDER_TIMEOUT,
         )
         modul = baue_modul(provider, uhr, schlaf, eingerichtete_datenbank)
-        teil = builders.lege_teilaufgabe_an(eingerichtete_datenbank)
 
-        antwort = await modul.hole(teil.id)
+        antwort = await erfasse(modul)
 
-        assert antwort.status.value == "failed"
+        assert antwort == "failed"
         assert schlaf.wartezeiten == []
         assert len(provider.calls) == 1

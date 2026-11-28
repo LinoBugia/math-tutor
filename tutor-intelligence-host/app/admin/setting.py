@@ -68,7 +68,12 @@ from typing import Any, Final, Literal
 
 from app.core.errors import HostError
 from app.oracle.aufgabe.datei import RAHMEN_MEDIENTYPEN, Dateigrenzen
-from app.oracle.tutor_voice import AGENT_ID_ROW, VOICE_REFRESH_ROW, VoiceReport
+from app.oracle.tutor_voice import (
+    AGENT_ID_ROW,
+    VOICE_REFRESH_ROW,
+    VoiceReport,
+    reply_wait_findings,
+)
 from app.oracle.zeitschichten import ZeitstaffelError, zeitstaffel_aus_konfiguration
 from app.storage.datenbank import Datenbank
 from app.storage.keystore import (
@@ -94,7 +99,7 @@ from app.storage.konfiguration import (
     set_checked,
 )
 from app.storage.promptspeicher import (
-    MODULE,
+    ACTIVE_PROMPT_MODULES,
     PromptError,
     PromptResolver,
     Promptspeicher,
@@ -166,15 +171,22 @@ NOT_SETTABLE: Final[Mapping[str, str]] = MappingProxyType(
 #: applies for certain after a restart. The console has to say which (order 45
 #: §3: "erst beim nächsten Start … wo das so ist").
 #:
-#: Read off the code (`grep 'konfiguration\\.'` over `app/`): exactly two rows
-#: are read per request. Complete by construction — every key of `ZEILEN` —, and
+#: Read off the code (`grep 'konfiguration\\.'` over `app/`): the rows below are
+#: read per request. Complete by construction — every key of `ZEILEN` —, and
 #: `checked_registers()` stops the start when a new row is missing here.
 _PER_REQUEST: Final[frozenset[str]] = frozenset(
     {
         "exercise_list.max_entries",
         "symbols.fallback_locale",
-        # Order 46 §7: read by module C at the moment it would write a revision.
+        # Order 46 §7: read at the moment a version would replace a curated one —
+        # since modules B and C were removed by the oracle sub-agent's save
+        # (`app/oracle/save_solution.py`); module C read it until then.
         "reconsult.revise_curated",
+        # Read by `GET /get-solution/{subexerciseId}` at every request since the
+        # route only reads the store (`app/oracle/read_solution.py`,
+        # `RETRY_AFTER_ROW`); until modules B and C were removed it was bound at
+        # start.
+        "solution_retry_after_seconds",
         # Order 54: the rows of the client flow, each read by its route at every
         # request — the Markdown limit (`app/oracle/markdown_sheet.py`) and the
         # tutor's access (`app/oracle/tutor_voice.py`). One name for both lists,
@@ -244,6 +256,8 @@ COMPOSITES: Final[tuple[Composite, ...]] = (
     ("time_ladder", _ladder_findings),
     ("upload_frame", _upload_frame_findings),
     ("base_symbols", base_symbols_composite),
+    # The sum of the two rows of the voice mode's reply wait, between 30 and 300 s.
+    ("reply_wait", reply_wait_findings),
 )
 
 
@@ -359,11 +373,16 @@ def prompt_versions(datenbank: Datenbank) -> dict[str, Any]:
     The list is raw (`all_versions()`): it must be able to show a table with two
     active rows. Which version runs is answered by `fuer_modul()` alone; its
     finding stands per module, in the resolver's own words.
+
+    Per **running** module (`ACTIVE_PROMPT_MODULES`): since modules B and C were
+    removed their read check would only say that they do not run, and a version
+    written for them would be refused. Their old versions stay readable through
+    `prompt_version()`, where a run names them.
     """
     resolver = PromptResolver(datenbank)
     rows = resolver.all_versions()
     modules: list[dict[str, Any]] = []
-    for module in MODULE:
+    for module in ACTIVE_PROMPT_MODULES:
         try:
             running = resolver.fuer_modul(module)
             reading = {"holds": True, "promptId": running.prompt_id, "version": running.version}
@@ -377,6 +396,23 @@ def prompt_versions(datenbank: Datenbank) -> dict[str, Any]:
             }
         )
     return {"modules": modules, "maxCharacters": MAX_PROMPT_CHARS}
+
+
+def _refuse_a_module_that_does_not_run(module: str) -> None:
+    """A version of module b or c is shown, never written or activated.
+
+    Asked before the store is, so that the answer names the reason — the store
+    refuses the same write (`Promptspeicher`), but its refusal would arrive here
+    as a text refused or a version not found.
+    """
+    if module not in ACTIVE_PROMPT_MODULES:
+        raise SettingRefusedError(
+            "prompt_module_not_running",
+            (
+                f"Module {module!r} no longer runs; its versions stay readable, but no "
+                f"version of it is written or activated.",
+            ),
+        )
 
 
 def prompt_version(datenbank: Datenbank, prompt_id: str, version: int) -> dict[str, Any] | None:
@@ -404,6 +440,7 @@ def new_prompt_version(
     existing = PromptResolver(datenbank).fassungen(prompt_id)
     if not existing:
         raise SettingRefusedError("no_such_prompt", missing=True)
+    _refuse_a_module_that_does_not_run(existing[0].module)
     if len(text) > MAX_PROMPT_CHARS:
         raise SettingRefusedError("prompt_text_too_long")
     before = {zeile.version for zeile in existing}
@@ -425,6 +462,9 @@ def new_prompt_version(
 
 def activate_prompt_version(datenbank: Datenbank, prompt_id: str, version: int) -> dict[str, Any]:
     """**Writes `prompts`, and nothing else.** The way back to an earlier version."""
+    zeile = PromptResolver(datenbank).one_version(prompt_id, version)
+    if zeile is not None:
+        _refuse_a_module_that_does_not_run(zeile.module)
     try:
         Promptspeicher(datenbank).aktiviere(prompt_id=prompt_id, version=version)
     except PromptError as fehler:

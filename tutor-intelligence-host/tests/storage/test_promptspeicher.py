@@ -31,8 +31,9 @@ genau dieser Unterschied war der Grund fuer die AST-Pruefung.
   den verkettet, faellt keiner dieser Regeln auf.
 
 Was diese drei traegt, sind die **Verhaltenstests**: `test_security.py` und
-`test_rueckfragemodul.py` pruefen den Systemprompt, der wirklich hinausgeht,
-gegen die Promptdatei — byte-gleich, unabhaengig davon, wie er zusammengekommen
+`test_aufgabe_modul.py` pruefen den Systemprompt, der wirklich hinausgeht
+(`test_rueckfragemodul.py` tat es fuer Modul C, bis es entfernt wurde), gegen den
+Text der Tabelle — byte-gleich, unabhaengig davon, wie er zusammengekommen
 waere. Sie reichen nicht mehr, sobald ein Modul entsteht, dessen Systemprompt
 kein Test gegen die Tabelle haelt; dann ist diese Datei die letzte Instanz und
 ihre Luecken zaehlen.
@@ -61,7 +62,7 @@ import pytest
 from app.oracle.prompts import MODUL_JE_PROMPT
 from app.storage.datenbank import Datenbank
 from app.storage.promptspeicher import (
-    MODULE,
+    ACTIVE_PROMPT_MODULES,
     PromptError,
     PromptResolver,
     Promptspeicher,
@@ -126,7 +127,9 @@ IMMER_GEPRUEFT = frozenset(
         "app/storage/promptspeicher.py",
         "app/oracle/prompts.py",
         "app/oracle/composition.py",
-        "app/oracle/rueckfrage/service.py",
+        # Until the cut of modules B and C module C's service stood here; since
+        # the cut the one module that fetches a prompt is module A.
+        "app/oracle/aufgabe/service.py",
     }
 )
 
@@ -326,9 +329,11 @@ def beobachte_dateizugriffe() -> Iterator[list[str]]:
         pathlib.Path.read_bytes = echt_read_bytes
 
 
-def lege_drei_prompts_an(datenbank: Datenbank) -> Promptspeicher:
+def lege_die_prompts_an(datenbank: Datenbank) -> Promptspeicher:
+    """One prompt per running module — three until modules B and C were removed,
+    module A's alone since; a version of b or c is refused by the store."""
     speicher = Promptspeicher(datenbank)
-    for modul in MODULE:
+    for modul in ACTIVE_PROMPT_MODULES:
         speicher.schreibe_fassung(
             prompt_id=f"prompt-{modul}", modul=modul, text=f"Systemtext {modul}", jetzt=JETZT
         )
@@ -338,10 +343,13 @@ def lege_drei_prompts_an(datenbank: Datenbank) -> Promptspeicher:
 class TestDieTexteWandernByteGenau:
     """Kriterium 4."""
 
-    def test_es_gibt_drei_prompts_zu_pruefen(self) -> None:
-        """Sonst liefe die Schleife unten ueber nichts und waere trotzdem gruen."""
-        assert set(MODUL_JE_PROMPT.values()) == set(MODULE)
-        assert len(MODUL_JE_PROMPT) == 3
+    def test_there_is_one_prompt_per_running_module_to_check(self) -> None:
+        """Sonst liefe die Schleife unten ueber nichts und waere trotzdem gruen.
+
+        Three until modules B and C were removed; one since, and never none.
+        """
+        assert set(MODUL_JE_PROMPT.values()) == set(ACTIVE_PROMPT_MODULES)
+        assert len(MODUL_JE_PROMPT) == 1
 
     @pytest.mark.parametrize("prompt_id", sorted(MODUL_JE_PROMPT), ids=sorted(MODUL_JE_PROMPT))
     def test_der_hash_der_zeile_ist_der_hash_der_datei(
@@ -467,19 +475,17 @@ class TestDieWacheDecktDenRichtigenBereich:
         assert len(dateien) >= 12
         assert {str(datei.relative_to(BAUM)) for datei in dateien} >= IMMER_GEPRUEFT
 
-    def test_die_einsatzstellen_der_drei_fachmodule_sind_darunter(self) -> None:
+    def test_die_einsatzstellen_der_fachmodule_sind_darunter(self) -> None:
         """Namentlich, damit ein Rueckbau der Menge auffaellt und nicht durchgeht.
 
         Bis Auftrag 30 stand hier `app/oracle/service.py` — die eine Stelle, an
-        der Modul B und C ihren Prompt holten. Es gibt sie nicht mehr; jedes
-        Fachmodul holt seinen selbst, und die Wache deckt jetzt alle drei.
+        der Modul B und C ihren Prompt holten. Danach holte jedes Fachmodul
+        seinen selbst; since the cut of modules B and C module A is the one left.
         """
         gedeckt = {str(datei.relative_to(BAUM)) for datei in prompttragende_dateien()}
 
         assert "app/oracle/composition.py" in gedeckt
         assert "app/oracle/aufgabe/service.py" in gedeckt
-        assert "app/oracle/solver/service.py" in gedeckt
-        assert "app/oracle/rueckfrage/service.py" in gedeckt
 
     def test_eine_datei_ohne_prompttext_faellt_heraus(self) -> None:
         """Sonst waere „prompttragend" nur ein anderes Wort fuer „alle Dateien".
@@ -569,39 +575,39 @@ class TestGenauEineAktiveZeileJeModul:
     """Kriterium 6, beide Faelle."""
 
     def test_der_normalfall(self, datenbank: Datenbank) -> None:
-        lege_drei_prompts_an(datenbank)
+        lege_die_prompts_an(datenbank)
         aktive = PromptResolver(datenbank).alle_aktiven()
 
-        assert set(aktive) == set(MODULE)
-        assert [zeile.version for zeile in aktive.values()] == [1, 1, 1]
+        assert set(aktive) == set(ACTIVE_PROMPT_MODULES)
+        assert [zeile.version for zeile in aktive.values()] == [1]
 
     def test_keine_aktive_zeile_ist_ein_fehler(self, datenbank: Datenbank) -> None:
-        lege_drei_prompts_an(datenbank)
-        datenbank.ausfuehren("UPDATE prompts SET active = 0 WHERE module = 'b'")
+        lege_die_prompts_an(datenbank)
+        datenbank.ausfuehren("UPDATE prompts SET active = 0 WHERE module = 'a'")
 
         with pytest.raises(PromptError, match="keine aktive Promptzeile"):
-            PromptResolver(datenbank).fuer_modul("b")
+            PromptResolver(datenbank).fuer_modul("a")
 
     def test_zwei_aktive_zeilen_sind_ein_fehler(self, datenbank: Datenbank) -> None:
         """Welche laeuft, ist kein Ratespiel."""
-        speicher = lege_drei_prompts_an(datenbank)
+        speicher = lege_die_prompts_an(datenbank)
         speicher.schreibe_fassung(
-            prompt_id="prompt-b", modul="b", text="Zweite Fassung", jetzt=JETZT
+            prompt_id="prompt-a", modul="a", text="Zweite Fassung", jetzt=JETZT
         )
         # Von Hand am Speicher vorbei: Genau so entstuende der Zustand auch im
         # Betrieb — mit einem SQLite-Werkzeug, nicht ueber `aktiviere()`.
-        datenbank.ausfuehren("UPDATE prompts SET active = 1 WHERE module = 'b'")
+        datenbank.ausfuehren("UPDATE prompts SET active = 1 WHERE module = 'a'")
 
         with pytest.raises(PromptError, match="2 aktive Promptzeilen"):
-            PromptResolver(datenbank).fuer_modul("b")
+            PromptResolver(datenbank).fuer_modul("a")
 
     def test_aktivieren_schaltet_die_geschwister_ab(self, datenbank: Datenbank) -> None:
-        speicher = lege_drei_prompts_an(datenbank)
+        speicher = lege_die_prompts_an(datenbank)
         zweite = speicher.schreibe_fassung(
-            prompt_id="prompt-b", modul="b", text="Zweite Fassung", jetzt=JETZT
+            prompt_id="prompt-a", modul="a", text="Zweite Fassung", jetzt=JETZT
         )
 
-        aktiv = PromptResolver(datenbank).fuer_modul("b")
+        aktiv = PromptResolver(datenbank).fuer_modul("a")
 
         assert aktiv.version == zweite.version == 2
         assert aktiv.text == "Zweite Fassung"
@@ -610,7 +616,7 @@ class TestGenauEineAktiveZeileJeModul:
         self, datenbank: Datenbank
     ) -> None:
         """Eine Datei wird ueberschrieben, eine Zeile wird danebengelegt."""
-        speicher = lege_drei_prompts_an(datenbank)
+        speicher = lege_die_prompts_an(datenbank)
         speicher.schreibe_fassung(prompt_id="prompt-a", modul="a", text="neu", jetzt=JETZT)
 
         fassungen = PromptResolver(datenbank).fassungen("prompt-a")
@@ -621,7 +627,7 @@ class TestGenauEineAktiveZeileJeModul:
 
     def test_derselbe_text_erzeugt_keine_zweite_fassung(self, datenbank: Datenbank) -> None:
         """Sonst waere jeder wiederholte Import eine neue Zeile ohne neuen Inhalt."""
-        speicher = lege_drei_prompts_an(datenbank)
+        speicher = lege_die_prompts_an(datenbank)
         speicher.schreibe_fassung(
             prompt_id="prompt-a", modul="a", text="Systemtext a", jetzt=JETZT
         )
@@ -634,7 +640,7 @@ class TestDieUnversehrtheit:
         self, datenbank: Datenbank
     ) -> None:
         """Sonst waere jedes Transkript, das sie nennt, eine falsche Auskunft."""
-        lege_drei_prompts_an(datenbank)
+        lege_die_prompts_an(datenbank)
         datenbank.ausfuehren("UPDATE prompts SET text = 'heimlich geaendert' WHERE module = 'a'")
 
         with pytest.raises(PromptError, match="Hash"):
@@ -668,7 +674,7 @@ class TestDieTabelleIstDieAllowlist:
         Jetzt wird die Eigenschaft selbst gemessen — jeder Dateizugriff des
         Python-Codes waehrend der drei Aufrufe wird mitgeschrieben.
         """
-        lege_drei_prompts_an(datenbank)
+        lege_die_prompts_an(datenbank)
         resolver = PromptResolver(datenbank)
 
         with beobachte_dateizugriffe() as beruehrt:
@@ -712,11 +718,11 @@ class TestDieTabelleIstDieAllowlist:
 
     def test_der_hash_findet_die_zeile(self, datenbank: Datenbank) -> None:
         """Der Weg des Transkriptschreibers: Er hat nur den gesendeten Text."""
-        lege_drei_prompts_an(datenbank)
+        lege_die_prompts_an(datenbank)
 
-        gefunden = PromptResolver(datenbank).nach_hash(inhalts_hash("Systemtext c"))
+        gefunden = PromptResolver(datenbank).nach_hash(inhalts_hash("Systemtext a"))
 
         assert gefunden is not None
-        assert gefunden.prompt_id == "prompt-c"
-        assert gefunden.module == "c"
+        assert gefunden.prompt_id == "prompt-a"
+        assert gefunden.module == "a"
         assert gefunden.version == 1

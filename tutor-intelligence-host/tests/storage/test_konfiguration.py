@@ -380,7 +380,10 @@ class TestZeilenBestandIstUnveraenderlich:
     def test_er_ist_trotzdem_lesbar_wie_ein_dict(self) -> None:
         """Die Gegenrichtung — sonst bewiese der Abbruch nur, dass er immer wirft."""
         assert ZEILEN["oracle.timeout_seconds"].maximum == 300.0
-        assert len(ZEILEN) >= 15
+        # The exact count, not a floor far below it: 32 rows until migration
+        # step 13 deleted the two rows of the long poll. A floor of 15 stayed
+        # green over that deletion and would stay green over the next.
+        assert len(ZEILEN) == 30
 
 
 class TestDerReparaturwegFuerGrenzen:

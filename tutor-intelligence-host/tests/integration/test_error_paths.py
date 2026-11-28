@@ -174,13 +174,15 @@ async def test_zeitlimit_liefert_504_ohne_haengende_verbindung(
     # ein Providerbudget von 2 s waere genau der Zustand aus Befund B-3.
     #
     # Die Zahlen kommen seit Auftrag 28 aus der `config`-Tabelle und nicht mehr
-    # aus `Settings` — `settings.model_copy()` erreicht sie nicht mehr.
+    # aus `Settings` — `settings.model_copy()` erreicht sie nicht mehr. The two
+    # wait rows were set here to sit above the route limit, as the long poll's
+    # chain demanded; since modules B and C were removed the ladder does not read
+    # them, and their sum has an order of its own (30 to 300 s), which the
+    # defaults keep.
     konfiguriere(
         eingerichteter_pfad,
         request_timeout_seconds=0.05,
         oracle__timeout_seconds=0.01,
-        solution_wait_seconds=0.06,
-        long_poll_zuschlag_seconds=0.01,
     )
     app = create_app(settings, clock=clock, id_factory=id_factory)
 

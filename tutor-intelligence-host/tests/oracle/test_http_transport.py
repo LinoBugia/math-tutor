@@ -428,8 +428,8 @@ class TestDerZustandDesSolves:
             zustaende.append(fehler.value.code.value)
 
         # `request_timeout` ist die Abbildung von `ProviderErrorCode.TIMEOUT`.
-        # Ein Solve, der diesen Fehler bekommt, endet in `failed` — belegt in
-        # `test_provider_timeout.py::TestDerHintergrundlauf`.
+        # An upload that gets it answers `504 request_timeout`; until modules B
+        # and C were removed a solve that got it ended in `failed`.
         assert zustaende == [ErrorCode.REQUEST_TIMEOUT.value]
         # Beide Versuche haben stattgefunden und wurden beide abgeschnitten.
         assert server.aufrufe == MAX_PROVIDER_ATTEMPTS

@@ -10,16 +10,13 @@
  * (`scripts/verify-solution-free.mjs` prueft genau das, im Quellbaum und im
  * gebauten `dist`).
  *
- * **The trigger for module B is back — in a form that cannot say anything.**
- * Until order 55 this header read "there is no trigger for module B here any
- * more": order 29 had removed `POST /api/oracle/solution/start` and its status
- * route, because a trigger with a status is a statement about solutions. Order
- * 54 built the trigger again as `POST /api/subexercises/{id}/prepare`, whose
- * answer is one constant in every state, and order 55 calls it on *Connect* —
- * without reading the answer (`prepareSubexercise`). What the old route could
- * say, this one cannot: there is no status to show and no progress to derive.
- * It costs what the agent's first `get_solution` would have cost anyway; it
- * only starts it earlier.
+ * **There is no trigger for module B here any more.** Order 29 had removed
+ * `POST /api/oracle/solution/start` and its status route, because a trigger with
+ * a status is a statement about solutions. Order 54 built the trigger again as
+ * `POST /api/subexercises/{id}/prepare`, whose answer was one constant in every
+ * state, and order 55 called it on *Connect* without reading the answer. It went
+ * with module B: the oracle on the agent platform solves now, and the browser
+ * starts nothing.
  *
  * Bewusst frameworkneutral und mit eingespeistem `fetch`: dadurch laeuft der
  * vollstaendige Ablauf im Node-Testlauf gegen einen lokalen Fake des Vertrags —
@@ -35,7 +32,6 @@ import {
   TUTOR_TTS_PATH,
   UPLOAD_EXERCISE_PATH,
   exercisePath,
-  preparePath,
   tutorTokenPath,
   type ExerciseListView,
   type ExerciseView,
@@ -330,24 +326,6 @@ export function createOracleClient(options: OracleClientOptions = {}) {
         signal,
       });
       return lesen<ExerciseView>(response, "Creating the sheet from Markdown");
-    },
-
-    /**
-     * "This subexercise is about to be discussed" (order 54 §2, order 55 §6).
-     *
-     * **Nothing of the host's reply is read** — not the body, not the status.
-     * The host sends the same bytes in every state, and the client does not ask
-     * it anything: whether a run started, runs or is done is none of the
-     * browser's business (invariant S, point 9 of the nine limits). A failure is
-     * not the caller's problem either; the conversation token that follows
-     * reports a host that is not there. So this resolves in every case.
-     */
-    async prepareSubexercise(subexerciseId: string, signal?: AbortSignal): Promise<void> {
-      try {
-        await fetchImpl(url(baseUrl, preparePath(subexerciseId)), { method: "POST", signal });
-      } catch {
-        // Not read, not reported — see above.
-      }
     },
 
     /**

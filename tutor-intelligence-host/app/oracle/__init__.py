@@ -1,12 +1,17 @@
-"""Oracle-Modul — drei Fachmodule, zwei Realms, eine Geheimhaltung.
+"""Oracle-Modul — ein Fachmodul, zwei Realms, eine Geheimhaltung.
 
-Das Modul beantwortet drei getrennte Fragen, und die Trennung ist der Punkt:
+Im Host beantwortet ein Fachmodul eine Frage; die Loesung kommt von aussen:
 
 ```text
-A  Was steht auf diesem Blatt?            Datei              → exercises + subexercises
-B  Wie lautet die Loesung dieser Aufgabe? subexercise_md     → solutions
-C  Stimmt das, und stimmt die Loesung?    Frage + solution_md → Antwort [+ solutions]
+A        Was steht auf diesem Blatt?   Datei                    → exercises + subexercises
+Agent    Wie lautet die Loesung?       POST /save-solution      → solutions
+Ablage   Was gilt?                     GET /get-solution/{id}   → ready | blocked | pending
 ```
+
+Bis Modul B und C entfernt wurden, loeste Modul B eine Teilaufgabe im Host
+(`subexercise_md` → `solutions`), und Modul C beantwortete Rueckfragen und
+schrieb bei Bedarf eine neue Fassung. Der Oracle laeuft heute als Subagent auf der
+Agentenplattform.
 
 ## Aufbau
 
@@ -23,8 +28,8 @@ C  Stimmt das, und stimmt die Loesung?    Frage + solution_md → Antwort [+ sol
 | `cost_guard.py` | **der** Kostendeckel: je Nutzer und Zeitfenster |
 | `zeitschichten.py` | die Ordnung der Zeitgrenzen, geprueft beim Lesen |
 | `aufgabe/` | **Modul A** — Datei lesen, nicht loesen |
-| `solver/` | **Modul B** — loesen, kennt kein Bild |
-| `rueckfrage/` | **Modul C** — antworten, und die Loesung neu schreiben duerfen |
+| `read_solution.py` | the read path of `get_solution`: the stored solution, nothing run |
+| `save_solution.py` | the write path of the oracle sub-agent: `save-solution`, `symbol-classes` |
 | `composition.py` | modul-eigener Kompositionspunkt |
 | `router_client.py` | **Client-Realm** — nie Loesungsinhalt |
 | `router_agent.py` | **Agent-Realm** — die einzige Stelle mit Loesungsinhalt |
@@ -33,6 +38,12 @@ C  Stimmt das, und stimmt die Loesung?    Frage + solution_md → Antwort [+ sol
 
 **Was Auftrag 29 hier entfernt hat:** `solve_tasks.py` (Hintergrundlaeufe des
 alten Modul B) und `status.py` (Sitzungsstatus samt `solveTarget`).
+
+**What the cut of modules B and C removed:** `solver/` (module B, solving),
+`rueckfrage/` (module C, the follow-up question) and `prepare.py` (the client's
+trigger of module B's solve). The oracle runs as a sub-agent on the agent
+platform now; the state before the cut is kept at the git tag
+`archive/oracle-modules-b-c`.
 
 **Was Auftrag 30 hier entfernt hat — die groesste Loeschung der Kette:**
 `service.py` (`OracleService`, ein Anwendungsfall auf 445 Zeilen),
@@ -55,16 +66,14 @@ Schuelertext erreichen das Modell ausschliesslich als markierter Userblock; der
 Systemprompt kommt byte-genau aus einer `prompts`-Zeile und kennt keinen
 Platzhalter.
 
-**Die Rueckfrage veraendert die Loesung nur, wenn sie falsch ist.** Modul C hat
-seit Auftrag 30 Schreibrecht (Redesign §6) — und schreibt trotzdem in vier von
-fuenf Faellen des Eval-Korpus nichts. Wenn es schreibt, dann **eine** Zeile mit
-`origin="reconsult"`, in einer Transaktion mit `sol_counter`; die alte Fassung
-bleibt stehen.
+**Eine neue Fassung ueberschreibt nichts.** Jede Speicherung des Oracle-Subagenten
+ist **eine** Zeile in einer Transaktion mit `sol_counter`; die alte Fassung bleibt
+stehen. (Bis Modul C entfernt wurde, galt das ebenso fuer seine Fassungen mit
+`origin="reconsult"`.)
 
-**Modul B und Modul C kennen kein Bild.** Kein Import, kein Feld, kein Pfad.
-Deshalb ist ein wiederholter Solve billig, und eine zweite Teilaufgabe desselben
-Blattes kostet keinen zweiten Vision-Lauf. Von den drei Fachmodulen nimmt nur A
-ein Bild entgegen, und dort ist es die hochgeladene Datei selbst.
+**Nur Modul A nimmt ein Bild entgegen**, und dort ist es die hochgeladene Datei
+selbst. Bis Modul B und C entfernt wurden, kannten beide kein Bild — deshalb war
+ein wiederholter Solve billig.
 
 **Invariante S.** `solution_md` verlaesst den Host ausschliesslich ueber
 `router_agent.py`. Der Client-Realm traegt in keinem Zustand Loesungsinhalt.

@@ -120,8 +120,8 @@ MINDESTENS: dict[str, int] = {
     "app/storage": 5,  # 2026-09-06: 11  (unveraendert)
     "app/oracle": 16,  # 2026-09-06: 33  (unveraendert; +aufgabe, -exercise)
     "app/oracle/aufgabe": 2,  # 2026-09-06:  5  — Boden, neu in Auftrag 28
-    "app/oracle/solver": 2,  # 2026-09-06:  3  — Boden
-    "app/oracle/rueckfrage": 2,  # 2026-09-08:  4  — Boden, neu in Auftrag 30
+    # `app/oracle/solver` (2) and `app/oracle/rueckfrage` (2) went with the cut of
+    # modules B and C: there is nothing left to collect there.
     "tools/oracle_dev": 2,  # 2026-09-06:  4  (vorher 3 bei 6) — Auftrag 28
     "tests": 32,  # 2026-09-06: 75  (unveraendert; 64 vor Auftrag 28a)
 }

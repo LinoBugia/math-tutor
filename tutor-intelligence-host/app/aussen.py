@@ -1,8 +1,9 @@
 """**Der aeussere Weg.** Was von ausserhalb dieser Maschine erreichbar ist.
 
 ```text
-GET  /get-solution/{subexerciseId}   Modul B   erreichbar, mit Secret
-POST /reconsult                      Modul C   erreichbar, mit Secret
+GET  /get-solution/{subexerciseId}   Oracle    erreichbar, mit Secret
+POST /save-solution                  Oracle    erreichbar, mit Secret
+GET  /symbol-classes                 Oracle    erreichbar, mit Secret
 alles andere                                   404, ununterscheidbar
 ```
 
@@ -76,7 +77,7 @@ ab. Das ist keine Vorsichtsmassnahme gegen Boeswilligkeit, sondern gegen die
 naechste Route, die jemand in guter Absicht anlegt.
 
 **Auch den naheliegendsten Fall — seit Auftrag 37.** Eine Client-Route mit exakt
-demselben Pfad wie eine Agent-Route (`POST /reconsult` im Client-Router) sah die
+demselben Pfad wie eine Agent-Route (damals `POST /reconsult` im Client-Router) sah die
 Pruefung bis dahin nicht: Die Innenmenge war als „alles, was nicht aussen steht"
 gebildet und verlor den Pfad dadurch. Beide Mengen folgen jetzt der
 Zugehoerigkeit der Route (`innen_erreichbare_pfade()`).
@@ -155,7 +156,7 @@ logger = get_logger("tih.http")
 #: Punktname des Moduls, in dem die Endpunktfunktionen des Agent-Realms stehen.
 #:
 #: **Die Zugehoerigkeit ist die Datei** und nicht ein Praefix im Pfad:
-#: `/get-solution/{subexerciseId}` und `/reconsult` teilen keines — auch nicht
+#: `/get-solution/{subexerciseId}` und `/save-solution` teilen keines — auch nicht
 #: `/api`, das die **Client**-Routen tragen. Dieselbe Regel benutzt
 #: `app/oracle/router_agent.geschuetzte_pfade()`, nur von der anderen Seite.
 AGENT_MODUL = "app.oracle.router_agent"

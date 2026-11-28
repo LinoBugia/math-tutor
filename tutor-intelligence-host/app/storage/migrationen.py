@@ -998,6 +998,36 @@ SCHRITT_12 = Migration(
     ),
 )
 
+#: The two rows of the long poll go (the removal of modules B and C).
+#:
+#: `GET /get-solution/{subexerciseId}` held a request open while module B
+#: solved, and `max_concurrent_long_polls` and
+#: `max_concurrent_long_polls_per_user` bounded how many such requests were open
+#: at once. The route reads the store now and answers at once; nothing reads the
+#: two rows, and a row nobody reads is a finding of `stand`.
+#:
+#: **Exactly these two rows, nothing else.** No `CHECK` changes, no table is
+#: built anew, no other row moves — an operator's value of any other row stays,
+#: and so do the rows of modules B and C in `runs`, `solutions` and `prompts`:
+#: old runs, their versions and the prompt versions they point at stay readable.
+#: `solution_wait_seconds` and `long_poll_zuschlag_seconds` stay too: they are
+#: the two parts of `voiceReplyWaitSeconds` (`app/storage/konfiguration.py`).
+#: What is lost is the two values, if somebody set them; they bounded something
+#: that is gone. One statement, in one transaction with `user_version`, like
+#: step 11; `tests/storage/test_long_poll_rows_migration.py` compares every row
+#: before and after.
+SCHRITT_13 = Migration(
+    version=13,
+    zweck=(
+        "modules B and C removed: the config rows max_concurrent_long_polls and "
+        "max_concurrent_long_polls_per_user go"
+    ),
+    anweisungen=(
+        "DELETE FROM config WHERE key = 'max_concurrent_long_polls' "
+        "OR key = 'max_concurrent_long_polls_per_user'",
+    ),
+)
+
 #: Alle Schritte in aufsteigender Reihenfolge.
 MIGRATIONEN: tuple[Migration, ...] = (
     SCHRITT_1,
@@ -1012,6 +1042,7 @@ MIGRATIONEN: tuple[Migration, ...] = (
     SCHRITT_10,
     SCHRITT_11,
     SCHRITT_12,
+    SCHRITT_13,
 )
 
 #: Der Stand, den dieser Code erwartet.

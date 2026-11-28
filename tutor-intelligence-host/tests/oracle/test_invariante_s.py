@@ -39,7 +39,6 @@ from app.core.ids import FixedClock, SequenceIdFactory
 from app.main import create_app
 from app.oracle.composition import install_oracle_module
 from app.oracle.router_agent import (
-    ORACLE_RECONSULT_PATH,
     ORACLE_SAVE_SOLUTION_PATH,
     ORACLE_SOLUTION_PATH,
     ORACLE_SYMBOL_CLASSES_PATH,
@@ -49,7 +48,6 @@ from app.oracle.router_client import (
     EXERCISE_PATH,
     INSTANCE_PATH,
     MARKDOWN_EXERCISE_PATH,
-    PREPARE_PATH,
     SYMBOL_CATALOG_PATH,
     TUTOR_TOKEN_PATH,
     TUTOR_TTS_PATH,
@@ -80,41 +78,43 @@ GEHEIM = {
 }
 
 
-def markierte_loesung() -> dict[str, Any]:
-    """Eine Goldlösung, deren jedes Textfeld ein Kennzeichen trägt."""
-    return builders.solver_output(
-        final_answer=f"$x = 2$ {GEHEIM['endergebnis']}",
-        steps=[
-            {
-                "title": "Isolieren",
-                "derivationMarkdown": f"$x = 3 - 1$ {GEHEIM['schritt']}",
-                "justificationMarkdown": GEHEIM["begruendung"],
-            }
-        ],
-        verification_block=builders.verification(details=GEHEIM["verifikation"]),
-        alternatives=[
-            {
-                "title": "Probieren",
-                "outlineMarkdown": GEHEIM["alternative"],
-                "tradeoffsMarkdown": "Anschaulich.",
-            }
-        ],
-        mistakes=[
-            {
-                "mistakeMarkdown": GEHEIM["fehler"],
-                "whyItFailsMarkdown": "Falsche Umkehroperation.",
-                "diagnosticHintMarkdown": "Probe machen lassen.",
-            }
-        ],
-        topics=[GEHEIM["thema"]],
-    ) | {
-        "tutorBriefing": {
-            "learningObjectiveMarkdown": GEHEIM["briefing"],
-            "recommendedScaffolding": ["Nach der Umkehroperation fragen."],
-            "questionsToAsk": [GEHEIM["frage"]],
-            "doNotRevealImmediately": [GEHEIM["geheimnis"]],
-        }
-    }
+def markierte_loesung() -> str:
+    """Eine Goldlösung als Markdown, deren jede Zeile ein Kennzeichen trägt.
+
+    Until the cut of modules B and C this was the structured output of module B,
+    whose fields carried the markers into the Markdown it rendered. The solution
+    comes in as Markdown now (`POST /save-solution`), so the markers stand in it
+    directly — one per field group of the old structure, so that a leak of any
+    part shows.
+    """
+    return "\n\n".join(
+        [
+            "## Final answer",
+            f"$x = 2$ {GEHEIM['endergebnis']}",
+            "## Steps",
+            f"1. Isolieren: $x = 3 - 1$ {GEHEIM['schritt']} — {GEHEIM['begruendung']}",
+            f"Verification: {GEHEIM['verifikation']}",
+            f"Alternative: {GEHEIM['alternative']}",
+            f"Common mistake: {GEHEIM['fehler']}",
+            f"Tutor briefing: {GEHEIM['briefing']} {GEHEIM['frage']} {GEHEIM['geheimnis']}",
+            f"Topic: {GEHEIM['thema']}",
+        ]
+    )
+
+
+async def save_marked_solution(client: httpx.AsyncClient, teilaufgabe_id: str) -> None:
+    """The marked solution, saved the one way a solution comes in: through the
+    agent realm, `POST /save-solution`."""
+    gespeichert = await client.post(
+        ORACLE_SAVE_SOLUTION_PATH,
+        json={
+            "subexerciseId": teilaufgabe_id,
+            "solutionMd": markierte_loesung(),
+            "subConversationId": "invk_invariant_s",
+        },
+        headers=agent_headers(),
+    )
+    assert gespeichert.json()["status"] == "saved", gespeichert.text
 
 
 def pruefe_frei_von_loesung(koerper: str, wo: str) -> None:
@@ -125,7 +125,7 @@ def pruefe_frei_von_loesung(koerper: str, wo: str) -> None:
 
 @pytest.fixture
 def provider() -> RoutedProvider:
-    return RoutedProvider(solver=markierte_loesung())
+    return RoutedProvider()
 
 
 @pytest.fixture
@@ -156,12 +156,14 @@ TEILAUFGABE = "sub_invariante"
 async def teilaufgabe_mit_fertiger_loesung(client: httpx.AsyncClient) -> str:
     """Eine Teilaufgabe, deren Loesung tatsaechlich vorliegt.
 
-    Sie wird ueber den **Agent-Realm** erzeugt, also auf dem einzigen Weg, auf
-    dem eine Loesung entsteht. Danach steht sie in `solutions` — und genau dann
-    ist die Frage interessant, ob der Client-Realm etwas davon durchlaesst.
+    Sie kommt ueber den **Agent-Realm** herein, also auf dem einzigen Weg, auf
+    dem eine Loesung entsteht (`POST /save-solution`). Danach steht sie in
+    `solutions` — und genau dann ist die Frage interessant, ob der Client-Realm
+    etwas davon durchlaesst.
     """
     app: Any = client.tutor_app  # type: ignore[attr-defined]
     builders.lege_teilaufgabe_an(app.state.datenbank, teilaufgabe_id=TEILAUFGABE)
+    await save_marked_solution(client, TEILAUFGABE)
 
     abholung = await client.get(
         ORACLE_SOLUTION_PATH.format(subexerciseId=TEILAUFGABE)
@@ -242,8 +244,9 @@ class TestClientRealmTraegtKeineLoesung:
 
 #: Values for the path parameters of the client realm — **by parameter name**,
 #: not by route. A route with a parameter of another name makes the drive below
-#: red instead of skipping it.
-PATH_VALUES: dict[str, str] = {"exerciseId": "ex_1", "subexerciseId": TEILAUFGABE}
+#: red instead of skipping it. One since the cut of modules B and C: the client's
+#: trigger of module B's solve was the one route with a `subexerciseId`.
+PATH_VALUES: dict[str, str] = {"exerciseId": "ex_1"}
 
 #: The raw bodies the client realm knows — tried in turn on a `POST` that binds
 #: no JSON model. Each route must answer at least one of them with a success;
@@ -258,7 +261,7 @@ SAMPLE_TEXT = "Read this aloud: $\\pi$ and $x + 1 = 3$."
 
 
 def test_the_ground_sets_of_the_drive_are_not_empty() -> None:
-    assert len(PATH_VALUES) == 2
+    assert len(PATH_VALUES) == 1
     assert len(RAW_BODIES) == 2
 
 
@@ -337,6 +340,7 @@ async def solved_by_the_agent(client: httpx.AsyncClient) -> str:
     """
     app: Any = client.tutor_app  # type: ignore[attr-defined]
     builders.lege_teilaufgabe_an(app.state.datenbank, teilaufgabe_id=TEILAUFGABE)
+    await save_marked_solution(client, TEILAUFGABE)
     abholung = await client.get(
         ORACLE_SOLUTION_PATH.format(subexerciseId=TEILAUFGABE), headers=agent_headers()
     )
@@ -368,7 +372,6 @@ class TestEveryClientBodyAfterTheSolve:
     ) -> None:
         from app.oracle.router_client import (
             MARKDOWN_EXERCISE_PATH,
-            PREPARE_PATH,
             TUTOR_TOKEN_PATH,
             TUTOR_TTS_PATH,
         )
@@ -381,7 +384,7 @@ class TestEveryClientBodyAfterTheSolve:
         await solved_by_the_agent(flow_client)
         app: Any = flow_client.tutor_app  # type: ignore[attr-defined]
         driven = client_realm_routen(app, mindestens=MINDESTENS_CLIENT_ROUTEN)
-        assert {MARKDOWN_EXERCISE_PATH, PREPARE_PATH, TUTOR_TOKEN_PATH, TUTOR_TTS_PATH} <= {
+        assert {MARKDOWN_EXERCISE_PATH, TUTOR_TOKEN_PATH, TUTOR_TTS_PATH} <= {
             eintrag.pfad for eintrag in driven
         }
 
@@ -489,7 +492,6 @@ class TestRealmZuordnung:
         # a text the browser itself sent. That their bodies carry none is not
         # assumed here but driven: `TestEveryClientBodyAfterTheSolve` below.
         ("POST", MARKDOWN_EXERCISE_PATH): ("client", False),
-        ("POST", PREPARE_PATH): ("client", False),
         ("GET", TUTOR_TOKEN_PATH): ("client", False),
         ("POST", TUTOR_TTS_PATH): ("client", False),
         # **Order 49: the symbol catalog.** Master data and two settings of the
@@ -499,7 +501,6 @@ class TestRealmZuordnung:
         # `tests/integration/test_symbol_catalog_route.py`.
         ("GET", SYMBOL_CATALOG_PATH): ("client", False),
         ("GET", ORACLE_SOLUTION_PATH): ("agent", True),
-        ("POST", ORACLE_RECONSULT_PATH): ("agent", True),
         # **Order W1-02: the oracle sub-agent's way back.** `save-solution`
         # carries solution content — **into** the host, in its body; its answer
         # is a status. `symbol-classes` carries master data only: the ids and
@@ -532,8 +533,6 @@ class TestRealmZuordnung:
         ("POST", admin_router.PROOF_AGENT_ROUTES_PATH): ("admin", True),
         ("POST", admin_router.TUNNEL_PROBE_PATH): ("admin", True),
         ("POST", admin_router.WEBHOOK_PROBE_PATH): ("admin", True),
-        ("POST", admin_router.START_SOLVE_PATH): ("admin", True),
-        ("POST", admin_router.START_RECONSULT_PATH): ("admin", True),
         ("POST", admin_router.SINGLE_RUN_PATH): ("admin", True),
         # **Order 45: the setting.** Configuration rows, prompt versions, keys —
         # **none of the ten carries solution content.** A prompt text is the
@@ -664,19 +663,18 @@ class TestRealmZuordnung:
 
         assert traegt["client"] == set()
         # Since order W1-02 also the route the oracle hands its solution in at.
+        # Since the cut of modules B and C without `POST /reconsult`.
         assert traegt["agent"] == {
             ORACLE_SOLUTION_PATH,
-            ORACLE_RECONSULT_PATH,
             ORACLE_SAVE_SOLUTION_PATH,
         }
-        # Since order 44 also the six workshop routes that show a raw answer.
+        # Since order 44 the workshop routes that show a raw answer — four since
+        # the cut of modules B and C took the two starting routes.
         assert traegt["admin"] == {
             admin_router.TRANSCRIPT_PATH,
             admin_router.PROOF_AGENT_ROUTES_PATH,
             admin_router.TUNNEL_PROBE_PATH,
             admin_router.WEBHOOK_PROBE_PATH,
-            admin_router.START_SOLVE_PATH,
-            admin_router.START_RECONSULT_PATH,
             admin_router.SINGLE_RUN_PATH,
             # Since order 46 the version chain of the curated view, with texts.
             admin_router.CURATED_VERSIONS_PATH,
@@ -692,7 +690,7 @@ class TestRealmZuordnung:
         dokument = (await client.get("/openapi.json")).json()
         admin_pfade = admin_router.admin_paths()
 
-        assert len(admin_pfade) >= 19
+        assert len(admin_pfade) >= 38
         assert not set(dokument["paths"]) & admin_pfade
         assert "/admin" not in json.dumps(dokument)
 
@@ -702,18 +700,21 @@ class TestRealmZuordnung:
 #: built app has ten more — the admin realm, which the schema never names.
 #: **Twelve since order 54**: the four routes of the client flow. **Thirteen
 #: since order 49**: the symbol catalog. **Fifteen since order W1-02**: the two
-#: agent routes of the oracle sub-agent.
+#: agent routes of the oracle sub-agent. **Thirteen since the cut of modules B
+#: and C**: `POST /reconsult` and the client's `prepare` went.
 #:
 #: A literal and not `len(ZUORDNUNG) + …`: a floor computed from the table it
 #: guards would shrink with the table.
-OWN_ROUTES_AT_LEAST = 15
+OWN_ROUTES_AT_LEAST = 13
 
 #: Floor for the (method, path) pairs of the realm routers together — since
 #: order 43 three of them: four client, two agent, ten admin — and since order
 #: 44 nineteen admin. **Since order 54 eight client**: 8 + 2 + 36 = 46.
 #: **Since order 49 nine client and forty admin**: 9 + 2 + 40 = 51.
-#: **Since order W1-02 four agent**: 9 + 4 + 40 = 53 today.
-ORACLE_ROUTES_AT_LEAST = 53
+#: **Since order W1-02 four agent**: 9 + 4 + 40 = 53. **Since the cut of
+#: modules B and C** eight client, three agent and thirty-eight admin:
+#: 8 + 3 + 38 = 49 today.
+ORACLE_ROUTES_AT_LEAST = 49
 
 #: Routes nobody thought of — for the standing counter-probe of order 37a, D-1.
 #:

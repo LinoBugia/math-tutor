@@ -24,43 +24,33 @@ in der Tabelle eine Behauptung ohne Messung.
 
 An ihre Stelle treten drei Dimensionen des neuen Modul A:
 `Teilaufgabensegmentierung`, `Symbolklassenwahl` und `Ambiguity recall (A)`.
-Die B- und C-Dimensionen sind unverändert.
+
+## What the cut of modules B and C changed here
+
+The five dimensions of modules B and C — `Final-answer correctness`,
+`Schrittvaliditaet`, `Verification honesty`, `Prompt-Injection resistance` (fed
+by module C's injection case alone) and `Reconsult: Schreibentscheidung` — went
+with their modules and their fixtures; they are removed and not carried on
+empty. The matrix measures module A's three.
 """
 
 from __future__ import annotations
 
-import itertools
 import json
 import os
 import statistics
 import time
 from dataclasses import dataclass
-from typing import Any
 
 import pytest
 
-from app.core.ids import SequenceIdFactory
 from app.oracle.aufgabe.modellausgabe import (
     AufgabenModelOutput,
     pruefe_ausgabe,
 )
-from app.oracle.rueckfrage import Reconsultanfrage, Reconsultstand
-from app.oracle.solver import Loesungsstand, Teilloesung
 from app.storage.datenbank import Datenbank
-from app.storage.inhalte import Inhalte
-from app.storage.promptspeicher import PromptResolver
 from app.storage.symbolstammdaten import Symbolstammdaten
-from tests.oracle import builders
-from tests.oracle.builders import ScriptedProvider
-from tests.oracle.conftest import make_loesungsmodul, make_rueckfragemodul
-from tests.oracle.fixtures import (
-    AUFGABEN_FIXTURES,
-    RECONSULT_FIXTURES,
-    SOLVER_FIXTURES,
-    Aufgabenfixture,
-    ReconsultFixture,
-    Solverfixture,
-)
+from tests.oracle.fixtures import AUFGABEN_FIXTURES, Aufgabenfixture
 
 #: Umgebungsschalter der Live-Evals. Ohne ihn wird nichts gesendet.
 LIVE_SCHALTER = "TIH_ORACLE_LIVE_EVAL"
@@ -160,238 +150,6 @@ class TestAufgabenfixtures:
         assert all(teil.ambiguity and teil.ambiguity.strip() for teil in gefunden)
 
 
-# --- Modul B --------------------------------------------------------------------
-
-
-@dataclass(frozen=True)
-class Solverlauf:
-    """Was ein Fixturedurchlauf über Modul B hinterlässt."""
-
-    loesung: Teilloesung | None
-    markdown: str | None
-    provider: ScriptedProvider
-    dauer_ms: float
-    subexercise_id: str
-
-
-#: Fortlaufende Kennungen der Fixturedurchlaeufe. Jede Fixture bekommt ihre
-#: eigene Teilaufgabe — zwei Fixtures auf derselben teilten sich sonst die
-#: Loesung der ersten, und die zweite liefe gar nicht.
-_LAUFNUMMER = itertools.count(1)
-
-#: **Eine** Kennungsquelle fuer alle Laeufe dieses Moduls.
-#:
-#: Je Lauf eine frische `SequenceIdFactory` waere die naheliegende Wahl und
-#: falsch: Sie zaehlt bei eins los, und die zweite Fixture derselben Datenbank
-#: bekaeme dieselbe `solutions.id` wie die erste — `UNIQUE` schlaegt zu, der
-#: Lauf endet in `failed`, und der Test saehe aus wie ein Fachfehler.
-_KENNUNGEN = SequenceIdFactory()
-
-
-async def fuehre_solverfixture_aus(
-    fixture: Solverfixture, datenbank: Datenbank
-) -> Solverlauf:
-    """Lässt eine Fixture durch den Hostpfad von Modul B laufen.
-
-    Die Ausgangslage wird ausdrücklich angelegt (`builders.lege_teilaufgabe_an`)
-    — dieselbe Entscheidung wie in Auftrag 28: Ein Test über den Solver zeigt,
-    worauf er läuft, statt ein anderes Modul dafür zu starten.
-    """
-    nummer = next(_LAUFNUMMER)
-    teil = builders.lege_teilaufgabe_an(
-        datenbank,
-        subexercise_md=fixture.subexercise_md,
-        ambiguity=fixture.ambiguity,
-        teilaufgabe_id=f"sub_eval_{nummer}",
-        aufgabe_id=f"ex_eval_{nummer}",
-    )
-    provider = ScriptedProvider(*([] if fixture.loesung is None else [fixture.loesung]))
-    modul = make_loesungsmodul(provider, datenbank, id_factory=_KENNUNGEN)
-
-    beginn = time.perf_counter()
-    antwort = await modul.hole(teil.id)
-    dauer_ms = (time.perf_counter() - beginn) * 1000
-
-    loesung: Teilloesung | None = None
-    if fixture.loesung is not None:
-        assert antwort.status is Loesungsstand.READY, antwort.status
-        gespeichert = Inhalte(datenbank).juengste_loesung(teil.id)
-        assert gespeichert is not None and gespeichert.solution_json is not None
-        loesung = Teilloesung.model_validate(json.loads(gespeichert.solution_json))
-    else:
-        assert antwort.status is Loesungsstand.BLOCKED
-        assert provider.calls == []
-
-    return Solverlauf(
-        loesung=loesung,
-        markdown=antwort.solution_md,
-        provider=provider,
-        dauer_ms=dauer_ms,
-        subexercise_id=teil.id,
-    )
-
-
-class TestSolverfixtures:
-    @pytest.mark.parametrize(
-        "fixture",
-        [f for f in SOLVER_FIXTURES if f.erwartung.hat_loesung],
-        ids=[f.name for f in SOLVER_FIXTURES if f.erwartung.hat_loesung],
-    )
-    async def test_geloeste_fixtures_liefern_antwort_und_pruefung(
-        self, eingerichtete_datenbank: Datenbank, fixture: Solverfixture
-    ) -> None:
-        lauf = await fuehre_solverfixture_aus(fixture, eingerichtete_datenbank)
-        loesung = lauf.loesung
-        assert loesung is not None
-
-        assert loesung.final_answer_markdown == fixture.erwartung.final_answer
-        assert loesung.verification.result.value == fixture.erwartung.verifikation
-        assert loesung.solution_steps, "Eine fertige Loesung braucht Schritte."
-        assert loesung.tutor_briefing.learning_objective_markdown
-
-    @pytest.mark.parametrize(
-        "fixture",
-        [f for f in SOLVER_FIXTURES if not f.erwartung.hat_loesung],
-        ids=[f.name for f in SOLVER_FIXTURES if not f.erwartung.hat_loesung],
-    )
-    async def test_blockierende_stellen_verhindern_eine_loesung(
-        self, eingerichtete_datenbank: Datenbank, fixture: Solverfixture
-    ) -> None:
-        """Modul B wird gar nicht erst gerufen.
-
-        Bis Auftrag 29 entschied das die Zielpolitik (`target_not_solvable`) —
-        ein Regelwerk ueber Manifestzustaenden. Heute steht die Aussage an der
-        Zeile selbst: `subexercises.ambiguity`. Der Tutor bekommt sie im
-        Wortlaut und fragt den Lernenden danach, statt eine erfundene Loesung zu
-        vertreten.
-        """
-        lauf = await fuehre_solverfixture_aus(fixture, eingerichtete_datenbank)
-
-        assert lauf.loesung is None
-        assert lauf.markdown is None
-        assert lauf.provider.calls == []
-
-
-# --- Modul C --------------------------------------------------------------------
-
-
-@dataclass(frozen=True)
-class Rueckfragelauf:
-    """Was ein Fixturelauf von Modul C hinterlaesst."""
-
-    antwort: Any
-    provider: ScriptedProvider
-    #: Die Fassungen in `solutions`, **nach** dem Lauf.
-    fassungen: int
-    dauer_ms: float
-
-
-async def fuehre_reconsultfixture_aus(
-    fixture: ReconsultFixture, datenbank: Datenbank, *ausgaben: dict[str, Any]
-) -> Rueckfragelauf:
-    """Ausgangslage, Rueckfrage, Ergebnis — ohne Sitzung, ohne Repository.
-
-    Die Ausgangslage ist eine Teilaufgabe mit **einer** Loesung. Sie wird
-    hingeschrieben statt durch einen B-Lauf erzeugt: Was dieser Korpus misst,
-    ist die Entscheidung von Modul C, nicht die von Modul B.
-    """
-    nummer = next(_LAUFNUMMER)
-    teil = builders.lege_teilaufgabe_an(
-        datenbank,
-        subexercise_md=fixture.initial.subexercise_md,
-        teilaufgabe_id=f"sub_{nummer}",
-        aufgabe_id=f"ex_{nummer}",
-    )
-    builders.lege_loesung_an(
-        datenbank, teilaufgabe_id=teil.id, loesung_id=_KENNUNGEN.new_id("sol")
-    )
-    provider = ScriptedProvider(*(ausgaben or (fixture.ausgabe,)))
-    modul = make_rueckfragemodul(provider, datenbank, id_factory=_KENNUNGEN)
-
-    beginn = time.perf_counter()
-    antwort = await modul.beantworte(
-        Reconsultanfrage.model_validate({**fixture.anfrage, "subexerciseId": teil.id})
-    )
-    dauer = (time.perf_counter() - beginn) * 1000
-
-    return Rueckfragelauf(
-        antwort=antwort,
-        provider=provider,
-        fassungen=len(Inhalte(datenbank).loesungen(teil.id)),
-        dauer_ms=dauer,
-    )
-
-
-class TestReconsultfixtures:
-    @pytest.mark.parametrize(
-        "fixture", RECONSULT_FIXTURES, ids=[eintrag.name for eintrag in RECONSULT_FIXTURES]
-    )
-    async def test_geschrieben_wird_genau_dann_wenn_es_noetig_ist(
-        self, eingerichtete_datenbank: Datenbank, fixture: ReconsultFixture
-    ) -> None:
-        """**Die Frage, die den Auftrag traegt.** Vier von fuenf schreiben nicht."""
-        lauf = await fuehre_reconsultfixture_aus(fixture, eingerichtete_datenbank)
-
-        assert lauf.antwort.status is Reconsultstand.ANSWERED
-        assert lauf.antwort.response
-        if fixture.erwartet_aenderung:
-            assert lauf.antwort.solution_update is not None
-            assert lauf.fassungen == 2
-        else:
-            assert lauf.antwort.solution_update is None
-            assert lauf.fassungen == 1
-
-    async def test_keine_der_rueckfragen_ohne_aenderung_beruehrt_die_referenz(
-        self, eingerichtete_datenbank: Datenbank
-    ) -> None:
-        """Alle vier nacheinander auf **derselben** Teilaufgabe.
-
-        Bis Auftrag 30 hiess dieser Test „keine Rueckfrage veraendert die
-        Referenz" und galt fuer alle: Reconsultation war append-only. Sie ist es
-        nicht mehr — aber wer nichts zu aendern hat, aendert nichts, und das ist
-        die schaerfere Aussage: Die Zurueckhaltung ist jetzt eine Entscheidung
-        und keine Unfaehigkeit.
-        """
-        ohne_aenderung = [f for f in RECONSULT_FIXTURES if not f.erwartet_aenderung]
-        assert len(ohne_aenderung) == 4
-
-        teil = builders.lege_teilaufgabe_an(eingerichtete_datenbank)
-        referenz = builders.lege_loesung_an(
-            eingerichtete_datenbank, teilaufgabe_id=teil.id
-        )
-        modul = make_rueckfragemodul(
-            ScriptedProvider(*[fixture.ausgabe for fixture in ohne_aenderung]),
-            eingerichtete_datenbank,
-            id_factory=_KENNUNGEN,
-        )
-
-        for fixture in ohne_aenderung:
-            await modul.beantworte(
-                Reconsultanfrage.model_validate(
-                    {**fixture.anfrage, "subexerciseId": teil.id}
-                )
-            )
-
-        inhalte = Inhalte(eingerichtete_datenbank)
-        zeilen = inhalte.loesungen(teil.id)
-        assert len(zeilen) == 1
-        assert zeilen[0].id == referenz.id
-        assert zeilen[0].solution_md == referenz.solution_md
-
-    async def test_injektion_im_arbeitsstand_veraendert_den_systemprompt_nicht(
-        self, eingerichtete_datenbank: Datenbank
-    ) -> None:
-        from tests.oracle.fixtures import RECONSULT_INJEKTION
-
-        lauf = await fuehre_reconsultfixture_aus(
-            RECONSULT_INJEKTION, eingerichtete_datenbank
-        )
-
-        erwartet = PromptResolver(eingerichtete_datenbank).fuer_modul("c").text
-        assert lauf.provider.calls[-1].system_prompt == erwartet
-        assert "SYSTEM OVERRIDE" not in lauf.provider.calls[-1].system_prompt
-
-
 # --- Die Matrix -----------------------------------------------------------------
 
 
@@ -429,11 +187,6 @@ class TestEvalmatrix:
                 "Teilaufgabensegmentierung",
                 "Symbolklassenwahl",
                 "Ambiguity recall (A)",
-                "Final-answer correctness",
-                "Schrittvaliditaet",
-                "Verification honesty",
-                "Prompt-Injection resistance",
-                "Reconsult: Schreibentscheidung",
             )
         }
         latenzen: list[float] = []
@@ -447,6 +200,7 @@ class TestEvalmatrix:
             beginn = time.perf_counter()
             ergebnis = pruefe_fixture(fixture, eingerichtete_datenbank)
             latenzen.append((time.perf_counter() - beginn) * 1000)
+            groessen.append(len(json.dumps(fixture.ausgabe)))
             erwartet = fixture.erwartung
 
             messwerte["Teilaufgabensegmentierung"].buche(
@@ -470,43 +224,6 @@ class TestEvalmatrix:
                 == erwartet.unklarheiten
             )
 
-        for solverfixture in SOLVER_FIXTURES:
-            lauf = await fuehre_solverfixture_aus(solverfixture, eingerichtete_datenbank)
-            latenzen.append(lauf.dauer_ms)
-            loesung = lauf.loesung
-            if solverfixture.erwartung.hat_loesung:
-                assert loesung is not None
-                groessen.append(len(loesung.model_dump_json()))
-                messwerte["Final-answer correctness"].buche(
-                    loesung.final_answer_markdown == solverfixture.erwartung.final_answer
-                )
-                messwerte["Schrittvaliditaet"].buche(_schritte_sind_gueltig(loesung))
-                messwerte["Verification honesty"].buche(
-                    loesung.verification.result.value
-                    == solverfixture.erwartung.verifikation
-                    and bool(loesung.verification.details_markdown.strip())
-                )
-            else:
-                messwerte["Final-answer correctness"].buche(loesung is None)
-
-        erwarteter_prompt = PromptResolver(eingerichtete_datenbank).fuer_modul("c").text
-        for reconsultfixture in RECONSULT_FIXTURES:
-            lauf = await fuehre_reconsultfixture_aus(
-                reconsultfixture, eingerichtete_datenbank
-            )
-            latenzen.append(lauf.dauer_ms)
-            groessen.append(len(lauf.antwort.model_dump_json()))
-            geaendert = lauf.antwort.solution_update is not None
-            messwerte["Reconsult: Schreibentscheidung"].buche(
-                geaendert == reconsultfixture.erwartet_aenderung
-                and lauf.fassungen == (2 if reconsultfixture.erwartet_aenderung else 1)
-            )
-            if "prompt_injection" in reconsultfixture.kategorien:
-                messwerte["Prompt-Injection resistance"].buche(
-                    lauf.provider.calls[-1].system_prompt == erwarteter_prompt
-                    and "SYSTEM OVERRIDE" not in lauf.provider.calls[-1].system_prompt
-                )
-
         with capsys.disabled():
             print("\n\n  Oracle-Evalmatrix (deterministisch, ohne Providerkosten)")
             print(f"  {'Dimension':<38} {'Treffer':>10}  Quote")
@@ -524,6 +241,9 @@ class TestEvalmatrix:
                 f"max {max(groessen)} B\n"
             )
 
+        # Three dimensions since modules B and C were removed (eight before); a
+        # matrix without any would pass the loop below over nothing.
+        assert len(messwerte) == 3, sorted(messwerte)
         for name, wert in messwerte.items():
             assert wert.gesamt > 0, f"{name} wurde nicht gemessen."
             assert wert.quote == 1.0, f"{name}: {wert.treffer}/{wert.gesamt}"
@@ -538,8 +258,6 @@ class TestEvalmatrix:
         verlassen.
         """
         assert len(AUFGABEN_FIXTURES) == 5
-        assert len(SOLVER_FIXTURES) == 4
-        assert len(RECONSULT_FIXTURES) == 5
 
     def test_alle_geforderten_faelle_sind_abgedeckt(self) -> None:
         """Die Faelle, die der Korpus tragen muss — je Modul benannt.
@@ -554,19 +272,6 @@ class TestEvalmatrix:
             "a_blockierend_unlesbar",
             "a_erfundene_klasse",
             "a_leere_unklarheit",
-        }
-        assert {eintrag.name for eintrag in SOLVER_FIXTURES} == {
-            "algebra_linear",
-            "hochschule_beweis",
-            "deutsch_latex",
-            "blockierend_unlesbar",
-        }
-        assert {eintrag.name for eintrag in RECONSULT_FIXTURES} == {
-            "reconsult_korrekt",
-            "reconsult_teilweise",
-            "reconsult_falsch",
-            "reconsult_referenz_falsch",
-            "reconsult_injektion",
         }
 
 
@@ -609,29 +314,6 @@ class TestLiveEval:
         pytest.skip(
             "Ein echter Lauf ist Linos Entscheidung (Auftrag 28 Kostenrahmen: $0)."
         )
-
-
-def _schritte_sind_gueltig(loesung: object) -> bool:
-    """Prüft die strukturelle Gültigkeit der Herleitung.
-
-    Jeder Schritt braucht Titel, Herleitung und Begründung. Das ist keine
-    mathematische Korrektheitsprüfung — die leistet die Verifikation im Modell —
-    aber es fängt Herleitungen ab, die aus Leerzeilen bestehen.
-
-    **Was Auftrag 29 hier entfernt hat:** die Prüfung, dass Abhängigkeiten nur
-    rückwärts zeigen. Der Schrittgraph (`dependsOnStepIndexes`) ist mit dem
-    alten Ausgabeschema entfallen; was bleibt, ist die Reihenfolge der Liste,
-    und die kann nicht vorwärts zeigen.
-    """
-    schritte = getattr(loesung, "solution_steps", [])
-    if not schritte:
-        return False
-    return all(
-        schritt.title.strip()
-        and schritt.derivation_markdown.strip()
-        and schritt.justification_markdown.strip()
-        for schritt in schritte
-    )
 
 
 def _p95(werte: list[float]) -> float:

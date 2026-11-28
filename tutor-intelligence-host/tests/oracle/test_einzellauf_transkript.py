@@ -57,12 +57,10 @@ def blatt(tmp_path: pathlib.Path) -> pathlib.Path:
 
 
 def argumente_fuer(modul: str, blatt: pathlib.Path) -> list[str]:
-    """Die Eingabeform je Modul: A nimmt eine Datei, B und C eine JSON-Eingabe."""
-    from tools.oracle_dev.einzellauf import BEISPIELEINGABE
-
-    if modul == "a":
-        return ["--datei", str(blatt)]
-    return ["--eingabe", str(BEISPIELEINGABE[modul])]
+    """Die Eingabe je Modul: Modul A nimmt eine Datei — the one module since the
+    cut of modules B and C, whose JSON inputs went with them."""
+    assert modul == "a", modul
+    return ["--datei", str(blatt)]
 
 
 def zeilen_in(pfad: pathlib.Path) -> list[object]:

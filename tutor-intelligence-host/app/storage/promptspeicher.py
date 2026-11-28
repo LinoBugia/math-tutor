@@ -60,9 +60,11 @@ MODULE: tuple[str, ...] = ("a", "b", "c")
 #: non-empty subset of `MODULE`. It feeds `fuer_modul()`, `alle_aktiven()`, the
 #: prompt import and the prompt lines of the state report (`tools/datenbank`).
 #:
-#: Today the same value as `MODULE`. The two are apart so that a module can stop
-#: running while its versions stay readable.
-ACTIVE_PROMPT_MODULES: tuple[str, ...] = ("a", "b", "c")
+#: Module A alone since modules B and C were removed (the state before that is
+#: kept at the git tag `archive/oracle-modules-b-c`). Their versions stay in
+#: `prompts`, under the same `CHECK`, because old `runs` rows name them; no new
+#: version is written for them, and none of them is activated again.
+ACTIVE_PROMPT_MODULES: tuple[str, ...] = ("a",)
 
 #: Wie viele Hexstellen ein Kurz-Hash zeigt. Genug, um Fassungen zu unterscheiden.
 KURZ_HASH_LAENGE = 12
@@ -147,7 +149,8 @@ class PromptResolver:
         return zeile
 
     def alle_aktiven(self) -> dict[str, Promptzeile]:
-        """Die drei aktiven Fassungen. Bricht ab, sobald eine nicht eindeutig ist."""
+        """The active version of every running module. Breaks off as soon as one is
+        not unique."""
         return {modul: self.fuer_modul(modul) for modul in ACTIVE_PROMPT_MODULES}
 
     def nach_hash(self, hash_wert: str) -> Promptzeile | None:
@@ -232,8 +235,7 @@ class Promptspeicher:
         Zeile. Der Import ist damit wiederholbar, ohne den Bestand mit
         Dubletten zu fuellen, die sich nur im Zeitstempel unterscheiden.
         """
-        if modul not in MODULE:
-            raise PromptError(f"Unbekanntes Modul {modul!r}; bekannt sind {', '.join(MODULE)}.")
+        _refuse_a_module_that_does_not_run(modul)
         if not text.strip():
             raise PromptError(f"Der Prompttext von {prompt_id!r} ist leer.")
 
@@ -279,6 +281,7 @@ class Promptspeicher:
         if roh is None:
             raise PromptError(f"Promptfassung {prompt_id}@{version} gibt es nicht.")
         modul = str(roh["module"])
+        _refuse_a_module_that_does_not_run(modul)
 
         with self._datenbank.transaktion() as verbindung:
             verbindung.execute("UPDATE prompts SET active = 0 WHERE module = ?", (modul,))
@@ -286,6 +289,23 @@ class Promptspeicher:
                 "UPDATE prompts SET active = 1 WHERE id = ? AND version = ?",
                 (prompt_id, version),
             )
+
+
+def _refuse_a_module_that_does_not_run(modul: str) -> None:
+    """A write for a module outside `ACTIVE_PROMPT_MODULES` is refused loudly.
+
+    Readable and running are two sets: a version of module b or c may be read,
+    because a run names it, but a new or reactivated one would be a prompt that
+    no code path sends — a setting that nobody reads.
+    """
+    if modul not in MODULE:
+        raise PromptError(f"Unbekanntes Modul {modul!r}; bekannt sind {', '.join(MODULE)}.")
+    if modul not in ACTIVE_PROMPT_MODULES:
+        raise PromptError(
+            f"Module {modul!r} no longer runs; its versions stay readable, but no "
+            f"version of it is written or activated. Running: "
+            f"{', '.join(ACTIVE_PROMPT_MODULES)}."
+        )
 
 
 def _zu_zeile(roh: sqlite3.Row) -> Promptzeile:

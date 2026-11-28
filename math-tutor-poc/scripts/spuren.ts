@@ -77,10 +77,11 @@
  *     traegt (`solution`/`loesung`).
  *
  * Diese zweite Richtung hat bei ihrem ersten Lauf sofort etwas gefunden:
- * `solution_update` — die **neue** Musterloesung aus Modul C
- * (`app/oracle/rueckfrage/contracts.py`, auf der Leitung `solutionUpdate`) —
+ * `solution_update` — die **neue** Musterloesung aus Modul C (damals
+ * `app/oracle/rueckfrage/contracts.py`, auf der Leitung `solutionUpdate`) —
  * stand in keiner der beiden Kopien. Dieselbe Fehlerklasse wie B-1, ein zweites
- * Mal, unbemerkt.
+ * Mal, unbemerkt. Since the cut of modules B and C the name stands below as
+ * `historisch`: it must not come back.
  *
  * ## The client realm's responses, too — since order 37a (E-1)
  *
@@ -171,9 +172,8 @@ const VERTRAGSMODULE = [
   "app/oracle/aufgabe/contracts.py",
   // The answer of `GET /get-solution/{subexerciseId}` and its read path. It
   // stood in `app/oracle/solver/contracts.py` until the read contract left
-  // module B; that file now only hands the names on and declares no field.
+  // module B; that file went with module B.
   "app/oracle/read_solution.py",
-  "app/oracle/rueckfrage/contracts.py",
   // Since order W1-02: the oracle sub-agent's way back (`POST /save-solution`,
   // `GET /symbol-classes`) — request, answers and the write path in one file.
   "app/oracle/save_solution.py",
@@ -182,7 +182,6 @@ const VERTRAGSMODULE = [
 /** Die Antwortvertraege des Agent-Realms — fuer die zweite Richtung. */
 const AGENT_VERTRAGSMODULE = [
   "app/oracle/read_solution.py",
-  "app/oracle/rueckfrage/contracts.py",
   "app/oracle/save_solution.py",
 ];
 
@@ -221,9 +220,9 @@ const MIN_PFADE = 3;
  * The two floors above hold over both realms together, and the client realm
  * fills them on its own: with nothing read from the agent router or the agent
  * contracts they would still hold, and "the list covers what the agent realm
- * offers" would be a statement about nothing. Today the agent realm declares
- * four paths and 14 field names; after module B and C go it is three and about
- * ten. The floors lie well below that and well above zero — they catch a
+ * offers" would be a statement about nothing. Since modules B and C were
+ * removed the agent realm declares three paths and ten field names (four and 14
+ * before). The floors lie well below that and well above zero — they catch a
  * failed reading, not a contract that legitimately shrinks.
  */
 const MIN_AGENT_PFADE = 2;
@@ -232,8 +231,9 @@ const MIN_AGENT_FELDNAMEN = 5;
 /**
  * Floors for the response models read from `ANTWORTMODELLE`, per realm.
  *
- * Today four agent models (`Loesungsantwort`, `Reconsultantwort`, and since
- * order W1-02 `SaveSolutionResponse`, `SymbolClassList`) and three client
+ * Three agent models since modules B and C were removed (`Loesungsantwort`,
+ * and since order W1-02 `SaveSolutionResponse`, `SymbolClassList`; the fourth,
+ * `Reconsultantwort`, went with module C) and three client
  * models (`AufgabeAnsicht`, `AufgabenListe`, and since order 43
  * `InstanceView`). Below that, the reading of the tables failed — and the
  * UNREAD bound above would hold over nothing.
@@ -258,10 +258,11 @@ const MIN_FIELDS_PER_CLIENT_MODEL = 1;
 const MIN_AKTUELL = 3;
 
 /**
- * Obergrenze der Ausnahmeliste. Heute stehen zwei Begriffe auf `historisch`.
+ * Obergrenze der Ausnahmeliste. Since the cut of modules B and C four terms
+ * stand on `historisch`: the bound is reached exactly, and it is not raised.
  * Waechst sie, ist nicht die Grenze falsch, sondern die Erkennungsregel.
  */
-const MAX_HISTORISCH = 4;
+export const MAX_HISTORISCH = 4;
 
 export type Gestalt = "feld" | "pfad";
 export type Art = "aktuell" | "historisch" | "schreibweise";
@@ -309,7 +310,10 @@ export const SPUREN: readonly Spur[] = [
     muster: /solution_update/,
     beleg: "solution_update",
     gestalt: "feld",
-    art: "aktuell",
+    art: "historisch",
+    grund:
+      "The field of module C's answer at POST /reconsult; the Auftrag that archived modules B " +
+      "and C took it away. It stays listed so that the name does not come back.",
   },
   {
     name: "solutionUpdate (dasselbe Feld auf der Leitung)",
@@ -355,11 +359,14 @@ export const SPUREN: readonly Spur[] = [
     art: "aktuell",
   },
   {
-    name: "POST /reconsult (alter und neuer Stand)",
+    name: "POST /reconsult (alter Stand)",
     muster: /\/reconsult/,
     beleg: "/reconsult",
     gestalt: "pfad",
-    art: "aktuell",
+    art: "historisch",
+    grund:
+      "Module C's agent route; the Auftrag that archived modules B and C took it away. It " +
+      "stays listed so that the route does not come back.",
   },
   // --- Since order W1-02: the oracle sub-agent's way back --------------------
   //

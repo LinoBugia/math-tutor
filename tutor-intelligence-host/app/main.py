@@ -25,15 +25,13 @@ from starlette.responses import JSONResponse
 from app.admin.gate import AdminDoorError
 from app.admin.lamps import http_outer_probe
 from app.admin.router import (
-    START_RECONSULT_PATH,
-    START_SOLVE_PATH,
     admin_paths,
     checked_purposes,
     checked_writing_routes,
 )
 from app.admin.router import router as admin_router
 from app.admin.setting import checked_registers as checked_setting_registers
-from app.admin.workshop import STARTING_EXCHANGE_MARGIN_SECONDS, AgentCredential
+from app.admin.workshop import AgentCredential
 from app.aussen import AeussererWegError, pruefe_realmgrenze
 from app.core import health, shutdown
 from app.core.config import Settings, get_settings
@@ -53,11 +51,10 @@ from app.core.middleware import (
 )
 from app.core.rate_limit import Fensterzaehler
 from app.core.version import HOST_VERSION
-from app.oracle.composition import ProviderZweigError, shutdown_oracle_module
+from app.oracle.composition import ProviderZweigError
 from app.oracle.engine import NotConfiguredOracleEngine, OracleEngine
 from app.oracle.router_agent import (
     ORACLE_SAVE_SOLUTION_PATH,
-    ORACLE_SOLUTION_PATH,
     alle_pfade,
     geschuetzte_pfade,
 )
@@ -65,7 +62,12 @@ from app.oracle.router_agent import router as oracle_agent_router
 from app.oracle.router_client import router as oracle_client_router
 from app.oracle.save_solution import SAVE_EVENT
 from app.oracle.symbol_catalog_view import catalog_speech
-from app.oracle.tutor_voice import TutorAccess, TutorVoiceProvider, build_tutor_voice
+from app.oracle.tutor_voice import (
+    TutorAccess,
+    TutorVoiceProvider,
+    build_tutor_voice,
+    reply_wait_sum,
+)
 from app.oracle.zeitschichten import Zeitstaffel, zeitstaffel_aus_konfiguration
 from app.storage.datenbank import (
     DatabasePermissionError,
@@ -85,10 +87,6 @@ logger = get_logger("tih.app")
 #: The logger the oracle's lines go to — the one `app/oracle/save_solution.py`
 #: writes its line per save with. A rejected save goes to the same place.
 oracle_logger = get_logger("tih.oracle")
-
-#: `LONG_POLL_ZUSCHLAG_SECONDS` stand bis Auftrag 25a hier. Er gehoert zur
-#: Zeitstaffel und steht jetzt bei ihr (`app/oracle/zeitschichten.py`) — samt der
-#: Ordnungspruefung, die ihn ueberhaupt erst zu einer Zusage macht.
 
 #: Laenge des Ersatz-Secrets ausserhalb von production, in Bytes vor der
 #: URL-sicheren Kodierung. 32 Bytes ergeben 43 Zeichen.
@@ -329,11 +327,12 @@ def create_app(
             id=konfiguration.text(INSTANCE_ID_KEY),
             label=konfiguration.text(INSTANCE_LABEL_KEY),
         )
-        # The switch of order 46 §7.1 is read **per request**, when module C would
-        # write a revision on top of a curated version — and the oracle module
+        # The switch of order 46 §7.1 is read **per request**, when a save of the
+        # oracle sub-agent would write on top of a curated version (until the cut
+        # of modules B and C also when module C would) — and the oracle module
         # composes itself lazily, at the first request. Without this line a
         # database migrated to step 7 without `konfiguration-anlegen` starts, and
-        # every such reconsult falls to the safe side with a warning nobody reads
+        # every such save falls to the safe side with a warning nobody reads
         # (found when the manual was driven). Asked once here, with the checked
         # reader: the value is thrown away, the finding is not.
         konfiguration.auswahl("reconsult.revise_curated")
@@ -346,6 +345,10 @@ def create_app(
         # at the first request, and a row outside its range stops it too.
         for key in CLIENT_FLOW_ROWS:
             konfiguration.lies(key)
+        # The order of the voice mode's reply wait (`app/oracle/tutor_voice.py`):
+        # read per request by the access route, asked here once so that a sum
+        # outside its bounds stops the start and not the first voice session.
+        reply_wait_sum(konfiguration)
         # The symbol catalog (order 49). Module A reads its class block from it
         # at every run, the palette of the client comes from it, and so does
         # what the read-aloud says for a sign. A database that was migrated to
@@ -428,18 +431,16 @@ def create_app(
             # already at the first signal; this line is for every other way of
             # running the app.
             shutdown.begin()
-            # Erst die laufende Fachaufgabe, dann die Sitzungen: Ein
-            # Hintergrund-Solve, der noch schreiben will, soll das auf einem
-            # Zustand tun, den es noch gibt. Ein abgebrochener Lauf endet auf
-            # `failed` statt auf einem `pending`, das nie endet.
-            abgebrochen = await shutdown_oracle_module(application)
+            # Until the cut of modules B and C module B's background solves were
+            # cancelled here first. There is no background run any more: every
+            # provider run of this host runs inside a request (module A).
             # The ElevenLabs client this process built — a provider handed in
             # belongs to whoever handed it in.
             if built_voice is not None:
                 await built_voice.aclose()
-            # Erst danach die Datenbank: Ein abgebrochener Hintergrundlauf
-            # schreibt seine letzte `runs`-Zeile noch, und sie soll auf einer
-            # offenen Verbindung landen.
+            # Erst danach die Datenbank: Ein abgebrochener Lauf schreibt seine
+            # letzte `runs`-Zeile noch, und sie soll auf einer offenen
+            # Verbindung landen.
             #
             # **CORRECTED IN ORDER 54b.** Until then the sentence above was not
             # true: `ProviderGateway.run()` wrote no row for a cancelled attempt,
@@ -458,13 +459,7 @@ def create_app(
             # entfallen.
             REGISTER.loesche()
             datenbank.schliessen()
-            logger.info(
-                "shutdown",
-                extra={
-                    "event": "shutdown",
-                    "error_count": abgebrochen,
-                },
-            )
+            logger.info("shutdown", extra={"event": "shutdown"})
 
     application = FastAPI(
         title="Tutor Intelligence Host",
@@ -655,13 +650,14 @@ def _register_middleware(
     # auf den **Pfadparameter** — die adressierte Ressource: die Teilaufgabe bei
     # `GET /get-solution/{subexerciseId}`, das Blatt bei
     # `GET /api/exercises/{exerciseId}`. Wo es keinen Pfadparameter gibt
-    # (`POST /api/exercises`, `POST /reconsult`), greift die globale Grenze;
+    # (`POST /api/exercises`, `POST /save-solution`), greift die globale Grenze;
     # einen Koerper kann die Middleware nicht lesen, ohne ihn dem Handler
     # wegzunehmen.
     #
     # ZUM DRITTEN MAL NACHGEZOGEN, IN AUFTRAG 30: Hier stand
-    # `POST /api/oracle/reconsult`. Modul C liegt seit Redesign §9 auf
-    # `POST /reconsult` — Agent-Routen tragen kein `/api`-Praefix. Der Satz war
+    # `POST /api/oracle/reconsult`. Modul C lag seit Redesign §9 auf
+    # `POST /reconsult` (until the cut of modules B and C) — Agent-Routen tragen
+    # kein `/api`-Praefix. Der Satz war
     # in der Sache richtig und im Pfad falsch, und genau diese Mischung ist die
     # Stelle, an der niemand nachprueft.
     #
@@ -735,29 +731,14 @@ def _register_middleware(
     )
     application.add_middleware(
         TimeoutMiddleware,
-        # Beide Zahlen aus der geprueften Staffel und nicht aus den Settings:
-        # eine Lesestelle, eine Ordnung, ein Startabbruch (Grundsatz K).
+        # Die Zahl aus der geprueften Staffel und nicht aus den Settings: eine
+        # Lesestelle, eine Ordnung, ein Startabbruch (Grundsatz K).
         timeout_seconds=staffel.routengrenze_sekunden,
-        # Genau eine Ausnahme **im Verkehr**: der Long-Poll aus Regel Z (die zwei
-        # weiteren Eintraege unten sind Werkstattrouten, die auf ihn warten — Auftrag
-        # 44). Ohne sie schnitte die
-        # hostweite Grenze ihn ab und lieferte `504 request_timeout` — bei
-        # ElevenLabs ein Tool-Fehler und damit der Failure-Path, obwohl die
-        # Auskunft `pending` korrekt gewesen waere.
-        pfadgrenzen={
-            ORACLE_SOLUTION_PATH: staffel.long_poll_routengrenze_sekunden,
-            # The two workshop routes that **start** a run (order 44) wait on a
-            # call to the route above, or to `POST /reconsult`, through the outer
-            # way. Cut at the host-wide limit they would answer `504` while the
-            # called route was still about to say `pending` — the console would
-            # show its own timeout instead of what ElevenLabs sees. Each gets the
-            # limit of the route it calls plus twice the margin of its client:
-            # once for the exchange, once for reading the `runs` rows after it.
-            START_SOLVE_PATH: staffel.long_poll_routengrenze_sekunden
-            + 2 * STARTING_EXCHANGE_MARGIN_SECONDS,
-            START_RECONSULT_PATH: staffel.routengrenze_sekunden
-            + 2 * STARTING_EXCHANGE_MARGIN_SECONDS,
-        },
+        # **No path waits longer than the host-wide limit.** Until the cut of
+        # modules B and C three did: the long poll of rule Z at
+        # `GET /get-solution/{subexerciseId}` and the two workshop routes that
+        # waited on it or on `POST /reconsult`. The route now reads the store and
+        # answers at once, and the two workshop routes are gone.
     )
     application.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_bytes)
     application.add_middleware(RequestContextMiddleware, id_factory=id_factory)

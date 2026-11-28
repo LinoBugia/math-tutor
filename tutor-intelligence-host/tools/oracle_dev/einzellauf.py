@@ -27,28 +27,28 @@ benutzt wird — und das ist ab jetzt. Der Lauf zählt unter einer benannten
 **laut**: `--ohne-deckel` erscheint in der Ausgabe **und** im
 `runs`-Transkript.
 
-## Was Auftrag 30 hier geändert hat
+## What the cut of modules B and C changed here
 
-**Modul C nimmt vier Textfelder.** `subexerciseMd`, `solutionMd`, `query` und
-optional `canvasMarkdown` — kein Sitzungsvertrag, keine Zielkennung, **kein
-Bild**. Der Lauf schreibt weiterhin nichts, und das ist hier wichtiger als bei
-Modul B: Ein C-Lauf, der die Lösung ändert, legte im Betrieb eine neue Fassung
-an; zehn Tuning-Läufe ergäben zehn Fassungen, von denen niemand eine wollte.
+**Module A is the one module left.** Until the cut the tool also ran module B
+(the solver) and module C (the follow-up question) on a JSON input of their
+own; both modules are archived at the git tag `archive/oracle-modules-b-c`, and
+with them their inputs, their prepared answers and the option `--eingabe`.
+`MODULE` holds the one module, and `tests/oracle/test_einzellauf.py` holds that
+as an equality.
 
 ## Was niemals ausgegeben wird
 
 Der **Systemprompt** (nur Kennung und Hash), der **Providerschlüssel** und das
 **base64 der Datei** (nur Medientyp, Größe und Inhalts-Hash).
 
-Die **Lösung** erscheint dagegen vollständig — bei Modul B die erzeugte, bei
-Modul C die revidierte samt gerendertem Markdown. Das ist eine bewusste Abkehr
-von der Zurückhaltung der Client-Routen: Ein Werkzeug zum Feilen an einem
-Solver-Prompt, das die Lösung verschweigt, ist kein Werkzeug. Invariante S
-schützt den **Browser** vor Lösungsinhalt, nicht die Konsole des Betreibers.
+Was das Modell vom Blatt abgeschrieben hat, erscheint dagegen vollständig: Ein
+Werkzeug zum Feilen an einem Prompt, das die Ausgabe verschweigt, ist kein
+Werkzeug.
 
 ## Warum `--out` eine Pfadsperre hat (Host-Review 27, H-1)
 
-Wer `--out` benutzt, erzeugt eine Datei mit **Lösungsklartext**. Für dieselbe
+Wer `--out` benutzt, erzeugt eine Datei mit dem **Text eines Blatts** — bis zum
+Schnitt der Module B und C auch mit Lösungsklartext. Für dieselbe
 Inhaltsklasse hat die Datenbank seit Auftrag 27 eine *erzwungene* Sperre, mit
 der Begründung: „im Quellbaum landet sie im nächsten Commit oder Image."
 `schreibe_datei()` prüft den Zielpfad deshalb mit derselben Regel wie
@@ -66,19 +66,15 @@ from datetime import UTC, datetime
 from typing import Any
 
 from app.core.errors import HostError
-from app.core.ids import IdFactory, RandomIdFactory, SystemClock
-from app.core.rate_limit import Gleichzeitigkeit
+from app.core.ids import IdFactory, RandomIdFactory
 from app.oracle.aufgabe import AufgabenModul, Dateigrenzen, Quelldatei
 from app.oracle.composition import KLASSENBLOCK_SPRACHE, baue_zugang
-from app.oracle.prompts import Prompttext
 from app.oracle.provider import (
     OracleProvider,
     OracleProviderRequest,
     OracleProviderResult,
 )
 from app.oracle.provider_runner import ProviderGateway, block_referenz
-from app.oracle.rueckfrage import RueckfrageModul
-from app.oracle.solver import LoesungsModul
 from app.oracle.zeitschichten import Zeitstaffel, zeitstaffel_aus_konfiguration
 from app.storage.datenbank import Datenbank
 from app.storage.inhalte import Inhalte
@@ -86,14 +82,11 @@ from app.storage.konfiguration import Konfiguration
 from app.storage.promptspeicher import PromptResolver
 from app.storage.symbolstammdaten import Symbolstammdaten
 
-#: Die drei Module, in der Reihenfolge, in der sie im Betrieb laufen.
-MODULE = ("a", "b", "c")
+#: The modules this tool runs. Module A only, since the cut of modules B and C.
+MODULE = ("a",)
 
 #: Klarnamen für die Ausgabe.
-MODULNAMEN = {"a": "A — Aufgabe (Vision)", "b": "B — Solver", "c": "C — Reconsult"}
-
-#: Module, deren Eingabe eine JSON-Datei ist. Modul A nimmt eine echte Datei.
-JSON_MODULE = ("b", "c")
+MODULNAMEN = {"a": "A — Aufgabe (Vision)"}
 
 #: Wurzel des Hostbaums, aus `__file__` und nicht aus dem Arbeitsverzeichnis.
 #:
@@ -107,16 +100,16 @@ QUELLBAUM = pathlib.Path(__file__).resolve().parent.parent.parent
 #: Ordner der mitgelieferten Beispieleingaben.
 BEISPIELE = pathlib.Path(__file__).resolve().parent / "fixtures" / "einzellauf"
 
-#: Beispieleingabe je Modul. Kein Vorgabewert der CLI — die Eingabe ist Pflicht,
-#: damit niemand versehentlich ein Fixture für sein eigenes Blatt hält.
-BEISPIELEINGABE = {modul: BEISPIELE / f"modul-{modul}.json" for modul in JSON_MODULE}
+#: The sample sheet for module A: a blank image of 8 x 4 pixels. The console's
+#: single run reads it (`app/admin/workshop.single_run`); the command line takes
+#: no default — `--datei` is required, so that nobody mistakes a fixture for
+#: their own sheet. What module A makes of it in the replay branch is the
+#: prepared answer below, not the image.
+BEISPIELBLATT = BEISPIELE / "modul-a.png"
 
 #: Vorbereitete Modellausgabe je Modul für den Replay-Zweig.
 STANDARDANTWORT = {
     "a": pathlib.Path(__file__).resolve().parent / "fixtures/antworten-01/01-aufgabe.json",
-    "b": pathlib.Path(__file__).resolve().parent / "fixtures/antworten-01/02-solution.json",
-    "c": pathlib.Path(__file__).resolve().parent
-    / "fixtures/antworten-01/03-reconsult-ohne-aenderung.json",
 }
 
 #: Medientyp je Dateiendung. Eine kleine, geschlossene Tabelle und kein
@@ -217,23 +210,6 @@ class Mitschnitt:
 # --- Eingabe lesen --------------------------------------------------------------
 
 
-def lies_eingabedatei(pfad: pathlib.Path) -> dict[str, Any]:
-    """Liest die JSON-Eingabe von Modul B oder C.
-
-    Der Inhalt wird bei einem Fehler **nicht** zitiert: Für Modul C trägt die
-    Datei die Referenzlösung im Klartext.
-    """
-    try:
-        roh = json.loads(pfad.read_text(encoding="utf-8"))
-    except OSError as fehler:
-        raise EinzellaufError(f"Datei nicht lesbar: {pfad}") from fehler
-    except ValueError as fehler:
-        raise EinzellaufError(f"Datei ist kein gueltiges JSON: {pfad}") from fehler
-    if not isinstance(roh, dict):
-        raise EinzellaufError(f"Eingabedatei enthaelt kein JSON-Objekt: {pfad}")
-    return roh
-
-
 def lies_quelldatei(pfad: pathlib.Path) -> Quelldatei:
     """Liest das Aufgabenblatt für Modul A und leitet seinen Medientyp ab.
 
@@ -255,17 +231,7 @@ def lies_quelldatei(pfad: pathlib.Path) -> Quelldatei:
     return Quelldatei(name=pfad.name, media_type=medientyp, inhalt=inhalt)
 
 
-def _pflichtfeld(eingabe: dict[str, Any], name: str, modul: str) -> Any:
-    if name not in eingabe:
-        beispiel = BEISPIELEINGABE.get(modul, "—")
-        raise EinzellaufError(
-            f"Der Eingabedatei fuer Modul {modul.upper()} fehlt das Feld {name!r}. "
-            f"Beispiel: {beispiel}"
-        )
-    return eingabe[name]
-
-
-# --- Die drei Läufe -------------------------------------------------------------
+# --- Der Lauf von Modul A -------------------------------------------------------------
 
 
 async def fuehre_einzellauf_aus(
@@ -274,7 +240,6 @@ async def fuehre_einzellauf_aus(
     provider: OracleProvider,
     zweig: str,
     datenbank: Datenbank,
-    eingabe: dict[str, Any] | None = None,
     datei: Quelldatei | None = None,
     user_id: str | None = None,
     ohne_deckel: bool = False,
@@ -317,44 +282,19 @@ async def fuehre_einzellauf_aus(
     )
 
     try:
-        if modul == "a":
-            if datei is None:
-                raise EinzellaufError("Modul A braucht eine Datei (--datei).")
-            lauf.geparst = await _lauf_a(
-                gateway,
-                datei=datei,
-                datenbank=datenbank,
-                konfiguration=konfiguration,
-                resolver=resolver,
-                nutzer=nutzer,
-                notizen=lauf.notizen,
-                ids=ids or RandomIdFactory(),
-                jetzt=jetzt or datetime.now(UTC),
-            )
-        else:
-            if eingabe is None:
-                raise EinzellaufError(
-                    f"Modul {modul.upper()} braucht eine JSON-Eingabe (--eingabe)."
-                )
-            if modul == "b":
-                lauf.geparst = await _lauf_b(
-                    gateway,
-                    prompt,
-                    eingabe,
-                    datenbank=datenbank,
-                    konfiguration=konfiguration,
-                    resolver=resolver,
-                    staffel=staffel,
-                )
-            else:
-                lauf.geparst = await _lauf_c(
-                    gateway,
-                    prompt,
-                    eingabe,
-                    datenbank=datenbank,
-                    konfiguration=konfiguration,
-                    resolver=resolver,
-                )
+        if datei is None:
+            raise EinzellaufError("Modul A braucht eine Datei (--datei).")
+        lauf.geparst = await _lauf_a(
+            gateway,
+            datei=datei,
+            datenbank=datenbank,
+            konfiguration=konfiguration,
+            resolver=resolver,
+            nutzer=nutzer,
+            notizen=lauf.notizen,
+            ids=ids or RandomIdFactory(),
+            jetzt=jetzt or datetime.now(UTC),
+        )
     except EinzellaufError:
         raise
     except Exception as fehler:  # noqa: BLE001 - jeder Fehlgriff gehoert ins Protokoll
@@ -471,114 +411,6 @@ async def _lauf_a(
     }
 
 
-async def _lauf_b(
-    gateway: ProviderGateway,
-    prompt: Prompttext,
-    eingabe: dict[str, Any],
-    *,
-    datenbank: Datenbank,
-    konfiguration: Konfiguration,
-    resolver: PromptResolver,
-    staffel: Zeitstaffel,
-) -> dict[str, Any]:
-    """Modul B: **eine** Teilaufgabenstellung → Loesung. Kein Bild, nie.
-
-    **Derselbe Lauf wie im Betrieb, ohne den Schreibvorgang** — genau der
-    Schnitt, den `LoesungsModul.loese_text()` benennt. Aus der Datei kommt der
-    Aufgabentext, damit Lino ihn zwischen zwei Laeufen aendern kann; die Route
-    naehme ihn aus `subexercises` und gaebe beim zweiten Aufruf die gespeicherte
-    Loesung zurueck, ohne noch einmal zu laufen (das ist ihr Sinn und hier ihr
-    Hindernis).
-
-    `prompt` wird nicht benutzt und trotzdem entgegengenommen: Das Modul liest
-    seine Fassung selbst aus der Tabelle, und die Signatur ist die gemeinsame
-    aller JSON-Module. Die Protokollzeile nennt dieselbe Fassung.
-    """
-    del prompt
-    modul = LoesungsModul(
-        zugang=lambda _nutzer, _teilaufgabe: gateway,
-        prompts=resolver,
-        inhalte=Inhalte(datenbank),
-        stammdaten=Symbolstammdaten(datenbank, konfiguration=konfiguration),
-        ids=RandomIdFactory(),
-        clock=SystemClock(),
-        sprache=KLASSENBLOCK_SPRACHE,
-        warte_sekunden=staffel.long_poll_warten_sekunden,
-        retry_after_seconds=konfiguration.zahl("solution_retry_after_seconds"),
-        long_polls=Gleichzeitigkeit(global_grenze=1, je_schluessel=1),
-    )
-    lauf = await modul.loese_text(str(_pflichtfeld(eingabe, "subexerciseMd", "b")))
-    return {
-        "solution": lauf.loesung.model_dump(mode="json", by_alias=True),
-        "solutionMd": lauf.markdown,
-        "klassenSprache": lauf.klassensprache,
-    }
-
-
-async def _lauf_c(
-    gateway: ProviderGateway,
-    prompt: Prompttext,
-    eingabe: dict[str, Any],
-    *,
-    datenbank: Datenbank,
-    konfiguration: Konfiguration,
-    resolver: PromptResolver,
-) -> dict[str, Any]:
-    """Modul C: eine Rueckfrage zu einer Loesung. Kein Bild, nie.
-
-    **Derselbe Lauf wie im Betrieb, ohne den Schreibvorgang** — genau der
-    Schnitt, den `RueckfrageModul.beurteile_text()` benennt. Aufgabentext,
-    Referenzloesung und Frage stehen deshalb in der Eingabedatei und nicht in der
-    Datenbank: Lino soll alle drei zwischen zwei Laeufen aendern koennen, und die
-    Route naehme sie aus `subexercises` und `solutions`.
-
-    Ohne Schreibvorgang aus demselben Grund wie bei Modul B, hier aber noch
-    schaerfer: Jeder Lauf, der die Loesung aendert, legte sonst eine **neue
-    Fassung** an — nach zehn Tuning-Laeufen haette die Teilaufgabe zehn
-    Fassungen, und keine davon waere gewollt.
-
-    `prompt` wird nicht benutzt und trotzdem entgegengenommen: Das Modul liest
-    seine Fassung selbst aus der Tabelle, und die Signatur ist die gemeinsame
-    aller JSON-Module.
-    """
-    del prompt
-    modul = RueckfrageModul(
-        zugang=lambda _nutzer, _teilaufgabe: gateway,
-        prompts=resolver,
-        inhalte=Inhalte(datenbank),
-        stammdaten=Symbolstammdaten(datenbank, konfiguration=konfiguration),
-        ids=RandomIdFactory(),
-        clock=SystemClock(),
-        sprache=KLASSENBLOCK_SPRACHE,
-    )
-    lauf = await modul.beurteile_text(
-        subexercise_md=str(_pflichtfeld(eingabe, "subexerciseMd", "c")),
-        solution_md=str(_pflichtfeld(eingabe, "solutionMd", "c")),
-        query=str(_pflichtfeld(eingabe, "query", "c")),
-        current_canvas_markdown=_optional(eingabe, "currentCanvasMarkdown"),
-    )
-    revidiert = lauf.revidierte_loesung
-    return {
-        "response": lauf.antwort_markdown,
-        # **Die Aussage des Laufs, nicht ein Merker daneben.** Im Betrieb ist
-        # das Fehlen von `solutionUpdate` die Antwort „nichts geaendert"; im
-        # Protokoll steht die Frage ausdruecklich da, weil man beim Feilen an
-        # diesem Prompt genau sie stellt.
-        "solutionChanged": revidiert is not None,
-        "revisedSolution": (
-            None if revidiert is None else revidiert.model_dump(mode="json", by_alias=True)
-        ),
-        "revisedSolutionMd": lauf.markdown,
-        "klassenSprache": lauf.klassensprache,
-    }
-
-
-def _optional(eingabe: dict[str, Any], name: str) -> str | None:
-    """Ein Feld, das fehlen darf — und dann wirklich fehlt statt leer zu sein."""
-    wert = eingabe.get(name)
-    return None if wert is None else str(wert)
-
-
 # --- Ausgabe --------------------------------------------------------------------
 
 
@@ -653,8 +485,9 @@ def pruefe_ausgabepfad(pfad: pathlib.Path) -> pathlib.Path:
 
     Eine Prüfung und keine Bitte — dieselbe Bauform wie `aufloesen()` in
     `app/storage/datenbank.py`, und aus demselben Grund: Der Inhalt ist derselbe.
-    Ein Protokoll eines B-Laufs trägt die Lösung im Klartext, und im Quellbaum
-    landet es im nächsten Commit oder Image.
+    Ein Protokoll trägt den Text eines Blatts — bis zum Schnitt der Module B und
+    C auch Lösungsklartext —, und im Quellbaum landet es im nächsten Commit oder
+    Image.
     """
     ziel = pathlib.Path(str(pfad)).expanduser()
     if not str(ziel).strip():
@@ -666,8 +499,8 @@ def pruefe_ausgabepfad(pfad: pathlib.Path) -> pathlib.Path:
     if ziel == QUELLBAUM or QUELLBAUM in ziel.parents:
         raise EinzellaufError(
             f"Die Protokolldatei darf nicht im Quellbaum liegen ({QUELLBAUM}). "
-            f"Ein Protokoll eines B-Laufs enthaelt die Loesung im Klartext; im "
-            f"Quellbaum landet sie im naechsten Commit oder Image. "
+            f"Ein Protokoll enthaelt den Text eines Blatts im Klartext; im "
+            f"Quellbaum landet er im naechsten Commit oder Image. "
             f"Gewaehlt war: {ziel}"
         )
     return ziel
@@ -679,7 +512,7 @@ def schreibe_datei(pfad: pathlib.Path, zeilen: Sequence[str]) -> pathlib.Path:
     Der eigentliche Zweck ist `diff`: zwei Läufe derselben Eingabe mit zwei
     Promptfassungen, und der Unterschied steht Zeile für Zeile da.
 
-    **Diese Datei kann Lösungsklartext enthalten.** Deshalb steht die Pfadsperre
+    **Diese Datei enthält den Text eines Blatts.** Deshalb steht die Pfadsperre
     hier und nicht beim Aufrufer: Sie gilt dann für jeden Weg in diese Funktion
     und nicht nur für den einen, den heute jemand kennt.
     """

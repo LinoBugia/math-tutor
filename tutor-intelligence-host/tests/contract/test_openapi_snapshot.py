@@ -33,7 +33,7 @@ from typing import Any
 import httpx
 
 from app.oracle.aufgabe import AufgabeAnsicht
-from app.oracle.rueckfrage import Reconsultanfrage, Reconsultantwort
+from app.oracle.save_solution import SaveSolutionRequest, SaveSolutionResponse
 
 SNAPSHOT = pathlib.Path(__file__).parent.parent / "fixtures" / "openapi_surface.json"
 
@@ -89,22 +89,23 @@ def test_feldnamen_der_vertraege_sind_camelcase() -> None:
     Bis Auftrag 18 stand dieser Nachweis am OCR-Schema, danach an den beiden
     Sitzungsmodellen. **Seit Auftrag 30 gibt es keine Sitzung mehr**
     (Redesign §9.1); geprueft wird deshalb an den Vertraegen, die es gibt — je
-    einer aus beiden Realms.
+    einer aus beiden Realms. Since the cut of modules B and C the agent realm's
+    is the oracle sub-agent's save (until then module C's reconsult).
 
     Über die echte HTTP-Grenze ist dieselbe Regel in
     `tests/oracle/test_routes.py::test_camelcase_auf_der_leitung` belegt, und
     zwar fuer beide Realms getrennt.
     """
     ansicht = AufgabeAnsicht.model_json_schema(by_alias=True)["properties"]
-    anfrage = Reconsultanfrage.model_json_schema(by_alias=True)["properties"]
-    antwort = Reconsultantwort.model_json_schema(by_alias=True)["properties"]
+    anfrage = SaveSolutionRequest.model_json_schema(by_alias=True)["properties"]
+    antwort = SaveSolutionResponse.model_json_schema(by_alias=True)["properties"]
 
     assert {"exerciseId", "sourceFile", "createdAt"} <= set(ansicht)
     assert "exercise_id" not in ansicht
-    assert {"subexerciseId", "query", "currentCanvasMarkdown"} <= set(anfrage)
+    assert {"subexerciseId", "solutionMd", "subConversationId"} <= set(anfrage)
     assert "subexercise_id" not in anfrage
-    assert {"subexerciseId", "solutionUpdate"} <= set(antwort)
-    assert "solution_update" not in antwort
+    assert {"subexerciseId", "status"} <= set(antwort)
+    assert "subexercise_id" not in antwort
 
 
 async def test_fehlerumschlag_ist_dokumentiert(client: httpx.AsyncClient) -> None:

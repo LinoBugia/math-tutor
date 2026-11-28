@@ -9,8 +9,9 @@ Geprüft werden vier Dinge, in dieser Reihenfolge der Wichtigkeit:
    gesendeten Blöcke, die Rohantwort, das geparste Ergebnis, die Dauer.
 3. **Kein Secret, kein Systemprompt, kein base64.** Drei Dinge, die eine
    Konsolenausgabe nie tragen darf, und drei getrennte Tests dafür.
-4. **Alle drei Module laufen.** Nicht nur A — der Nutzen entsteht gerade bei B
-   und C, wo es keinen zweiten Weg gibt, einen Lauf einzeln anzusehen.
+4. **Modul A läuft.** Until the cut of modules B and C the tool ran all three;
+   since the cut module A is the one module left, and the tool runs it on a
+   sheet (`--datei`).
 
 **In dieser Datei findet kein Providerlauf statt.** Jeder Lauf geht über den
 Replay-Zweig aus Fixturedateien; die `--echt`-Tests prüfen ausschließlich die
@@ -21,6 +22,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 from typing import Any
 
 import pytest
@@ -33,14 +35,12 @@ from tools.oracle_dev.__main__ import (
     main,
 )
 from tools.oracle_dev.einzellauf import (
-    BEISPIELEINGABE,
-    JSON_MODULE,
+    BEISPIELBLATT,
     MODULE,
     QUELLBAUM,
     STANDARDANTWORT,
     EinzellaufError,
     fuehre_einzellauf_aus,
-    lies_eingabedatei,
     lies_quelldatei,
     protokollzeilen,
     pruefe_ausgabepfad,
@@ -48,11 +48,14 @@ from tools.oracle_dev.einzellauf import (
 )
 from tools.oracle_dev.providers import ReplayProvider, lies_eine_antwort
 
-#: Eine schema-valide, aber fuer Modul B falsche Modellausgabe: die von Modul A.
-FALSCHES_SCHEMA = BAUM / "tools/oracle_dev/fixtures/antworten-01/01-aufgabe.json"
+#: An id module A hands out at a run (`ex_…`, `sub_…`) — new at every run.
+KENNUNG = re.compile(r"\b(?:ex|sub)_[A-Za-z0-9_-]{8,}")
+
+#: A time stamp of the sheet a run lays down — new at every run.
+ZEITPUNKT = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[0-9.:+Z-]*")
 
 #: Der Systemprompt darf nie in der Ausgabe stehen — nur Kennung und Hash. Diese
-#: Zeichenkette steht in jeder der drei Promptdateien und ist damit ein
+#: Zeichenkette steht in der Promptdatei von Modul A und ist damit ein
 #: brauchbarer Kanarienvogel.
 PROMPTPROBE = "worksheet"
 
@@ -88,23 +91,7 @@ def cli(*argv: str) -> tuple[int, str]:
     return code, "\n".join(zeilen)
 
 
-def eingabe_von(modul: str) -> dict[str, Any]:
-    return lies_eingabedatei(BEISPIELEINGABE[modul])
-
-
-def argumente_fuer(modul: str, blatt: pathlib.Path) -> list[str]:
-    """Die Eingabeform je Modul: A nimmt eine Datei, B und C eine JSON-Eingabe."""
-    if modul == "a":
-        return ["--datei", str(blatt)]
-    return ["--eingabe", str(BEISPIELEINGABE[modul])]
-
-
-async def lauf_von(
-    modul: str,
-    pfad: pathlib.Path,
-    eingabe: dict[str, Any] | None = None,
-    datei: pathlib.Path | None = None,
-) -> Any:
+async def lauf_von(modul: str, pfad: pathlib.Path, datei: pathlib.Path = BEISPIELBLATT) -> Any:
     from app.storage.datenbank import verbinde
 
     with verbinde(pfad, anlegen=False) as datenbank:
@@ -113,19 +100,18 @@ async def lauf_von(
             provider=ReplayProvider(lies_eine_antwort(STANDARDANTWORT[modul])),
             zweig="replay",
             datenbank=datenbank,
-            eingabe=(
-                eingabe
-                if eingabe is not None
-                else (None if modul == "a" else eingabe_von(modul))
-            ),
-            datei=lies_quelldatei(datei) if datei is not None else None,
+            datei=lies_quelldatei(datei),
         )
+
+
+#: What every command line below names: module A and the shipped sample sheet.
+MODUL_A = ("--modul", "a", "--datei", str(BEISPIELBLATT))
 
 
 class TestNiemandGibtVersehentlichGeldAus:
     def test_die_vorgabe_ist_replay(self) -> None:
         """Ohne `--echt` läuft nichts hinaus — das ist die wichtigste Zusage."""
-        code, text = cli("run-modul", "--modul", "b", "--eingabe", str(BEISPIELEINGABE["b"]))
+        code, text = cli("run-modul", *MODUL_A)
 
         assert code == EXIT_OK
         assert "Zweig                : replay" in text
@@ -143,7 +129,7 @@ class TestNiemandGibtVersehentlichGeldAus:
         monkeypatch.delenv("TIH_ORACLE_MODEL", raising=False)
 
         code, text = cli(
-            "run-modul", "--modul", "b", "--eingabe", str(BEISPIELEINGABE["b"]), "--echt"
+            "run-modul", *MODUL_A, "--echt"
         )
 
         assert code == EXIT_BEDIENFEHLER
@@ -160,7 +146,7 @@ class TestNiemandGibtVersehentlichGeldAus:
         monkeypatch.delenv("TIH_ORACLE_MODEL", raising=False)
 
         code, text = cli(
-            "run-modul", "--modul", "c", "--eingabe", str(BEISPIELEINGABE["c"]), "--echt"
+            "run-modul", *MODUL_A, "--echt"
         )
 
         assert code == EXIT_BEDIENFEHLER
@@ -178,7 +164,7 @@ class TestNiemandGibtVersehentlichGeldAus:
         monkeypatch.setenv("TIH_ORACLE_API_KEY", "platzhalter-nicht-echt")
         monkeypatch.setenv("TIH_ORACLE_MODEL", "erfundenes-testmodell-1")
 
-        code, text = cli("run-modul", "--modul", "b", "--eingabe", str(BEISPIELEINGABE["b"]))
+        code, text = cli("run-modul", *MODUL_A)
 
         assert code == EXIT_OK
         assert "Zweig                : replay" in text
@@ -190,10 +176,8 @@ class TestDieAusgabeIstVollstaendig:
     async def test_jedes_modul_liefert_ein_vollstaendiges_protokoll(
         self, modul: str, eingerichteter_pfad: pathlib.Path, blatt: pathlib.Path
     ) -> None:
-        """Die Liste aus §3.5, Punkt für Punkt, für alle drei Module."""
-        lauf = await lauf_von(
-            modul, eingerichteter_pfad, datei=blatt if modul == "a" else None
-        )
+        """Die Liste aus §3.5, Punkt für Punkt, für jedes Modul."""
+        lauf = await lauf_von(modul, eingerichteter_pfad, datei=blatt)
         text = "\n".join(protokollzeilen(lauf))
 
         assert lauf.fehler is None, lauf.fehler
@@ -221,11 +205,11 @@ class TestDieAusgabeIstVollstaendig:
         Die Kennung sagt, **welcher** Prompt lief; der Hash sagt, **welche
         Fassung**. Seit Auftrag 28 steht die **Fassungsnummer** dabei: Eine
         Zeile wird nicht ueberschrieben, sondern danebengelegt, und
-        `oracle-loesung-v1@3` sagt mehr als `oracle-loesung-v1`.
+        `oracle-aufgabe-v1@3` sagt mehr als `oracle-aufgabe-v1`.
         """
-        lauf = await lauf_von("b", eingerichteter_pfad)
+        lauf = await lauf_von("a", eingerichteter_pfad)
 
-        assert lauf.prompt_id == "oracle-loesung-v1@1"
+        assert lauf.prompt_id == "oracle-aufgabe-v1@1"
         assert len(lauf.prompt_hash) == 12
         assert lauf.prompt_hash != "-"
 
@@ -246,21 +230,21 @@ class TestDieAusgabeIstVollstaendig:
         from app.storage.promptspeicher import PromptResolver, Promptspeicher
         from tests.conftest import JETZT
 
-        erster = await lauf_von("b", eingerichteter_pfad)
+        erster = await lauf_von("a", eingerichteter_pfad)
 
         with verbinde(eingerichteter_pfad, anlegen=False) as datenbank:
-            alt = PromptResolver(datenbank).fuer_modul("b")
+            alt = PromptResolver(datenbank).fuer_modul("a")
             Promptspeicher(datenbank).schreibe_fassung(
                 prompt_id=alt.prompt_id,
-                modul="b",
+                modul="a",
                 text=alt.text + "\n\nZusatzregel der zweiten Fassung.\n",
                 jetzt=JETZT,
             )
 
-        zweiter = await lauf_von("b", eingerichteter_pfad)
+        zweiter = await lauf_von("a", eingerichteter_pfad)
 
-        assert erster.prompt_id == "oracle-loesung-v1@1"
-        assert zweiter.prompt_id == "oracle-loesung-v1@2"
+        assert erster.prompt_id == "oracle-aufgabe-v1@1"
+        assert zweiter.prompt_id == "oracle-aufgabe-v1@2"
         assert erster.prompt_hash != zweiter.prompt_hash
 
     async def test_das_bild_erscheint_als_referenz_und_nicht_als_base64(
@@ -284,7 +268,7 @@ class TestDieAusgabeIstVollstaendig:
         assert base64_daten[:24] not in text
 
     async def test_ein_gescheiterter_lauf_wird_lesbar_gemeldet(
-        self, eingerichteter_pfad: pathlib.Path
+        self, eingerichteter_pfad: pathlib.Path, tmp_path: pathlib.Path
     ) -> None:
         """Genau ihn zu sehen ist beim Feilen an einem Prompt der halbe Zweck.
 
@@ -293,14 +277,15 @@ class TestDieAusgabeIstVollstaendig:
         """
         from app.storage.datenbank import verbinde
 
+        falsch = tmp_path / "falsches-schema.json"
+        falsch.write_text(json.dumps({"finalAnswerMarkdown": "$x = 5$"}), encoding="utf-8")
         with verbinde(eingerichteter_pfad, anlegen=False) as datenbank:
             lauf = await fuehre_einzellauf_aus(
-                modul="b",
-                eingabe=eingabe_von("b"),
-                # Die Antwort von Modul A auf den Solverlauf: schema-valides
-                # JSON, aber das falsche Schema. Zweimal, weil der Zugang einmal
-                # wiederholt — ein Schemafehler ist ein Wiederholgrund.
-                provider=ReplayProvider(*[lies_eine_antwort(FALSCHES_SCHEMA)] * 2),
+                modul="a",
+                datei=lies_quelldatei(BEISPIELBLATT),
+                # Schema-valid JSON for another schema. Twice, because the
+                # gateway retries once — a schema error is a reason to retry.
+                provider=ReplayProvider(*[lies_eine_antwort(falsch)] * 2),
                 zweig="replay",
                 datenbank=datenbank,
             )
@@ -311,19 +296,14 @@ class TestDieAusgabeIstVollstaendig:
         assert "ABBRUCH" in text
         assert "kein Ersatzergebnis" in text
 
-    def test_der_exitcode_folgt_dem_ergebnis(self, tmp_path: pathlib.Path) -> None:
+    def test_der_exitcode_folgt_dem_ergebnis(self) -> None:
         """Ein Skript muss den Unterschied sehen, ohne die Ausgabe zu lesen."""
-        kaputt = tmp_path / "kaputt.json"
-        kaputt.write_text(json.dumps({"exerciseId": "ex-1"}), encoding="utf-8")
-        # `exerciseId` ist seit Auftrag 29 kein Feld der B-Eingabe mehr; die
-        # Datei ist damit genau das, was sie sein soll — unbrauchbar.
-
-        gut, _ = cli("run-modul", "--modul", "b", "--eingabe", str(BEISPIELEINGABE["b"]))
-        fehlend, text = cli("run-modul", "--modul", "b", "--eingabe", str(kaputt))
+        gut, _ = cli("run-modul", *MODUL_A)
+        fehlend, text = cli("run-modul", "--modul", "a")
 
         assert gut == EXIT_OK
         assert fehlend == EXIT_BEDIENFEHLER
-        assert "subexerciseMd" in text
+        assert "--datei" in text
 
     def test_ein_schemafehler_ergibt_den_lauf_exitcode(self, tmp_path: pathlib.Path) -> None:
         """Ein gescheiterter **Lauf** ist etwas anderes als ein Bedienfehler."""
@@ -332,10 +312,7 @@ class TestDieAusgabeIstVollstaendig:
 
         code, text = cli(
             "run-modul",
-            "--modul",
-            "b",
-            "--eingabe",
-            str(BEISPIELEINGABE["b"]),
+            *MODUL_A,
             "--antwort",
             str(antwort),
         )
@@ -349,14 +326,14 @@ class TestDieDateiFuerDenVergleich:
         ziel = tmp_path / "unterordner" / "lauf.txt"
 
         code, text = cli(
-            "run-modul", "--modul", "b", "--eingabe", str(BEISPIELEINGABE["b"]), "--out", str(ziel)
+            "run-modul", *MODUL_A, "--out", str(ziel)
         )
 
         assert code == EXIT_OK
         assert ziel.is_file()
         inhalt = ziel.read_text(encoding="utf-8")
         assert "== Oracle Einzellauf ==" in inhalt
-        assert "oracle-loesung-v1" in inhalt
+        assert "oracle-aufgabe-v1" in inhalt
         assert inhalt.rstrip("\n") in text
 
     def test_zwei_laeufe_derselben_eingabe_sind_zeilenweise_vergleichbar(
@@ -365,30 +342,32 @@ class TestDieDateiFuerDenVergleich:
         """Der Zweck der Datei ist `diff`, und dafür muss sie stabil sein.
 
         Zweimal derselbe Lauf muss zwei identische Dateien ergeben — bis auf die
-        gemessene Dauer. Wäre irgendwo eine Zufallskennung oder eine unsortierte
-        Schlüsselreihenfolge, ginge jeder Vergleich im Rauschen unter.
+        gemessene Dauer und, since module A is the one module (it lays down a new
+        sheet at every run), its new ids and time stamps. Wäre irgendwo sonst eine
+        Zufallskennung oder eine unsortierte Schlüsselreihenfolge, ginge jeder
+        Vergleich im Rauschen unter.
         """
         erste = tmp_path / "a.txt"
         zweite = tmp_path / "b.txt"
         for ziel in (erste, zweite):
             cli(
                 "run-modul",
-                "--modul",
-                "c",
-                "--eingabe",
-                str(BEISPIELEINGABE["c"]),
+                *MODUL_A,
                 "--out",
                 str(ziel),
             )
 
         def ohne_dauer(pfad: pathlib.Path) -> list[str]:
+            """Without the measured duration — and without what module A lays down
+            new at every run: the ids it hands out and the time it writes."""
             return [
-                zeile
+                KENNUNG.sub("<id>", ZEITPUNKT.sub("<time>", zeile))
                 for zeile in pfad.read_text(encoding="utf-8").splitlines()
                 if not zeile.startswith("Dauer Providerlauf")
             ]
 
         assert ohne_dauer(erste) == ohne_dauer(zweite)
+        assert any("<id>" in zeile for zeile in ohne_dauer(erste)), "nothing was masked"
 
 
 class TestDieAusgabedateiHatEinePfadsperre:
@@ -450,10 +429,7 @@ class TestDieAusgabedateiHatEinePfadsperre:
 
         code, text = cli(
             "run-modul",
-            "--modul",
-            "b",
-            "--eingabe",
-            str(BEISPIELEINGABE["b"]),
+            *MODUL_A,
             "--out",
             str(ziel),
         )
@@ -469,9 +445,7 @@ class TestWasNiemalsInDerAusgabeSteht:
         self, modul: str, eingerichteter_pfad: pathlib.Path, blatt: pathlib.Path
     ) -> None:
         """Nur Kennung und Hash. Der Prompt trägt die ganze Vertrauensgrenze."""
-        lauf = await lauf_von(
-            modul, eingerichteter_pfad, datei=blatt if modul == "a" else None
-        )
+        lauf = await lauf_von(modul, eingerichteter_pfad, datei=blatt)
         text = "\n".join(protokollzeilen(lauf))
 
         assert PROMPTPROBE not in text.replace(
@@ -493,7 +467,7 @@ class TestWasNiemalsInDerAusgabeSteht:
         monkeypatch.setenv("TIH_ORACLE_API_KEY", geheim)
         monkeypatch.setenv("TIH_ORACLE_MODEL", "erfundenes-testmodell-1")
 
-        code, text = cli("run-modul", "--modul", "b", "--eingabe", str(BEISPIELEINGABE["b"]))
+        code, text = cli("run-modul", *MODUL_A)
 
         assert code == EXIT_OK
         assert geheim not in text
@@ -514,7 +488,7 @@ class TestWasNiemalsInDerAusgabeSteht:
         monkeypatch.delenv("TIH_ORACLE_MODEL", raising=False)
 
         code, text = cli(
-            "run-modul", "--modul", "b", "--eingabe", str(BEISPIELEINGABE["b"]), "--echt"
+            "run-modul", *MODUL_A, "--echt"
         )
 
         assert code == EXIT_BEDIENFEHLER
@@ -547,7 +521,6 @@ class TestDerSchnittStimmt:
             if isinstance(knoten, ast.Call) and isinstance(knoten.func, ast.Name)
         }
         assert "AufgabenModul" in aufrufe
-        assert "LoesungsModul" in aufrufe
 
     def test_es_entsteht_kein_zweiter_transkriptspeicher(self) -> None:
         """Dauerhafte Läufe sind die `runs`-Tabelle aus Auftrag 27.
@@ -571,18 +544,13 @@ class TestDerSchnittStimmt:
     def test_die_beispieleingaben_liegen_wirklich_da(self) -> None:
         """Sonst wäre die Hilfe ein Versprechen auf nicht vorhandene Dateien.
 
-        Modul A hat seit Auftrag 28 **keine** Beispieleingabe mehr: Seine
-        Eingabe ist ein echtes Aufgabenblatt, und eines mitzuliefern hiesse, ein
-        Blatt in den Quellbaum zu legen, das niemand bestellt hat.
-
-        The two loops below run over sets that shrink when module B and C go —
-        `JSON_MODULE` to nothing. Over an empty set they would pass without
-        looking at a file, so each set must hold something first.
+        Since the cut of modules B and C there is no JSON input any more, and the
+        one sample input is module A's sheet: a blank image the console's single
+        run reads (until the cut module A had none — the console ran B and C).
         """
-        assert JSON_MODULE, "no module with a JSON input: the loop below would check nothing"
         assert MODULE, "no module at all: the loop below would check nothing"
-        for modul in JSON_MODULE:
-            assert BEISPIELEINGABE[modul].is_file(), modul
+        assert BEISPIELBLATT.is_file()
+        assert lies_quelldatei(BEISPIELBLATT).media_type == "image/png"
         for modul in MODULE:
             assert STANDARDANTWORT[modul].is_file(), modul
 
@@ -590,15 +558,21 @@ class TestDerSchnittStimmt:
 class TestTheModulesOfTheSingleRunByValue:
     """The modules the single run knows, held as equalities over their values.
 
-    Several tests here run once per module (`MODULE`, `JSON_MODULE`). A
-    parametrization over a shrinking tuple shrinks with it and stays green; when
-    module B and C go, `MODULE` becomes one module and `JSON_MODULE` none. These
-    equalities make that a change someone makes here, on purpose.
+    Several tests here run once per module (`MODULE`). A parametrization over a
+    shrinking tuple shrinks with it and stays green; these equalities make a
+    change a decision someone makes here. The cut of modules B and C made it:
+    `MODULE` is module A, and the tuple of modules with a JSON input is gone with
+    its name — there is no such module any more.
     """
 
     def test_the_modules_are_these(self) -> None:
-        assert MODULE == ("a", "b", "c")
+        assert MODULE == ("a",)
+        # The command line every test above names: module A and the sample sheet.
+        assert len(MODUL_A) == 4
 
-    def test_the_modules_with_a_json_input_are_these(self) -> None:
-        assert JSON_MODULE == ("b", "c")
-        assert set(JSON_MODULE) <= set(MODULE)
+    def test_there_is_no_json_input_any_more(self) -> None:
+        import tools.oracle_dev.einzellauf as einzellauf
+
+        assert not hasattr(einzellauf, "JSON_MODULE")
+        assert not hasattr(einzellauf, "BEISPIELEINGABE")
+        assert not hasattr(einzellauf, "lies_eingabedatei")

@@ -1,4 +1,0 @@
-{
-  "responseMarkdown": "The step is not legal. On the left-hand side the $7$ is **added**, so it is removed by subtraction, not by addition: $3x + 7 = 22$ gives $3x = 15$ and $x = 5$. The learner's line leads to $3x = 29$, i.e. $x = \\frac{29}{3}$, and substituting that back gives $3 \\cdot \\frac{29}{3} + 7 = 36 \\neq 22$.\n\nThe idea is sound - isolate $x$ - and the slip is in the inverse operation, so do not hand over the correction. Ask for the check instead: what does the left-hand side give when the learner's own result is substituted?",
-  "revisedSolution": null
-}

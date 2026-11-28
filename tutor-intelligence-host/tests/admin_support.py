@@ -32,7 +32,7 @@ from app.core.config import Settings
 from app.core.middleware import ADMIN_KEY_HEADER
 from app.storage.datenbank import Datenbank
 from tests.catalog_support import SYMBOL_DOCUMENT, documents, facts
-from tests.conftest import SOLVES_THROUGH_MODULE_B, TEST_AGENT_SECRET, agent_headers
+from tests.conftest import NEEDS_A_RUN, TEST_AGENT_SECRET, make_png
 from tests.routen import Routeneintrag
 
 #: The admin key of the suite — long enough to count as configured, and spelled
@@ -47,12 +47,15 @@ ADMIN_PORT = 8082
 
 #: Floor of the admin route set — the ten routes of order 43, the nine of order
 #: 44, the ten of order 45, the seven of order 46 and the four of order 49 in
-#: `app/admin/router.py`.
-ADMIN_ROUTES_AT_LEAST = 40
+#: `app/admin/router.py`, less the two workshop routes that started a solve of
+#: module B or a follow-up of module C: they went with those modules. The floor
+#: is the exact count, so that a route that goes as well turns the proofs red.
+ADMIN_ROUTES_AT_LEAST = 38
 
 #: A prompt of the fixture database (`tests/conftest.py` imports `prompts/*.md`)
-#: — the one the routes with `{promptId}` are driven on.
-PROMPT_ID = "oracle-loesung-v1"
+#: — the one the routes with `{promptId}` are driven on. Module A's, the one
+#: module that runs since modules B and C were removed.
+PROMPT_ID = "oracle-aufgabe-v1"
 
 #: A symbol of the fixture's catalog — the one the routes with `{symbolId}` are
 #: driven on. **Read from the delivery**, not written down: the first symbol of
@@ -152,12 +155,12 @@ def comparable(answer: httpx.Response) -> tuple[int, str, tuple[tuple[str, str],
 
 
 async def solve_once(app: Any, subexercise_id: str = SUBEXERCISE) -> None:
-    """One stored solution for the subexercise — **without** a run of module B.
+    """One stored solution for the subexercise — **without** any run.
 
-    The version is written the way a test writes the starting point of module C
-    (`builders.lege_loesung_an()`), so the console has a solved subexercise to
-    show and no provider is asked. A test that needs the run itself — its row in
-    `runs`, its costs, its transcript — takes `solve_through_module_b()`.
+    The version is written with `builders.lege_loesung_an()`, so the console
+    has a solved subexercise to show and no provider is asked. A test that needs a
+    run — its row in `runs`, its costs, its transcript — takes `run_module_a_once()`
+    on top.
     """
     from tests.oracle import builders
 
@@ -166,34 +169,34 @@ async def solve_once(app: Any, subexercise_id: str = SUBEXERCISE) -> None:
     )
 
 
-def wants_module_b(request: pytest.FixtureRequest) -> bool:
+def wants_a_run(request: pytest.FixtureRequest) -> bool:
     """Whether the test this fixture is built for carries the marker
-    `solves_through_module_b` — then its solution comes from a real run.
+    `needs_a_run` — then the fixture runs module A once on top of the stored
+    solution.
     """
-    return request.node.get_closest_marker(SOLVES_THROUGH_MODULE_B) is not None
+    return request.node.get_closest_marker(NEEDS_A_RUN) is not None
 
 
-async def solve_through_module_b(
-    app: Any, subexercise_id: str = SUBEXERCISE, secret: str = TEST_AGENT_SECRET
-) -> None:
-    """One real module B run through the agent route — so that `runs` holds a row
-    with a request id, a sheet and a subexercise for the console to show.
+async def run_module_a_once(app: Any, request_id: str = REQUEST_ID) -> str:
+    """One real module A run over `POST /api/exercises` — so that `runs` holds a
+    row with a request id, a sheet and a transcript for the console to show.
 
-    `secret` is the agent secret **in effect** — since order 45 that can be one
-    the key store holds instead of the suite's exported one.
-
-    Until the stored solution of `solve_once()` came, every admin test solved
-    this way. The tests that still do are the ones that need the run itself.
+    The provider is the fixture's fake one, so the run costs nothing outside the
+    process. Module A records the sheet it creates, not a subexercise: the row
+    names `exercise_id` and leaves `subexercise_id` empty. Returns the id of the
+    new sheet.
     """
-    headers = dict.fromkeys(agent_headers(), secret)
-    assert len(headers) == 1, "the suite sends the agent secret in exactly one header"
+    from app.oracle.router_client import UPLOAD_EXERCISE_PATH
+
     async with inner_door(app) as client:
-        answer = await client.get(
-            f"/get-solution/{subexercise_id}",
-            headers={**headers, "x-request-id": REQUEST_ID},
+        answer = await client.post(
+            UPLOAD_EXERCISE_PATH,
+            content=make_png(16, 8),
+            headers={"content-type": "image/png", "x-request-id": request_id},
+            params={"filename": "blatt.png"},
         )
-    assert answer.status_code == 200, answer.text
-    assert answer.json()["status"] == "ready", answer.text
+    assert answer.status_code == 201, answer.text
+    return str(answer.json()["exerciseId"])
 
 
 # --- Where the probes of the workshop go (order 44) ---------------------------------
@@ -303,20 +306,20 @@ async def built_admin_app(
     *,
     solve_with: str | None = TEST_AGENT_SECRET,
     provider: Any | None = None,
-    through_module_b: bool = False,
+    with_a_run: bool = False,
     **overrides: Any,
 ) -> AsyncIterator[Any]:
     """The app `app/server.py` builds with all three doors — with a real oracle
     module and one solved subexercise, so that every admin route has something to
     show and a leak would be a leak of real content.
 
-    `solve_with` is the agent secret the fixture's one solve is sent with —
-    `None` where nobody outside the process knows it (a generated one): then
-    nothing is solved.
+    `solve_with` names the agent secret that would deliver the fixture's
+    solution — `None` where nobody outside the process knows it (a generated
+    one): then nothing is stored. The solution itself is stored without a
+    request (`solve_once()`), so the value is not sent anywhere.
 
-    The solution is a stored one (`solve_once()`), unless `through_module_b`
-    asks for a real module B run (`solve_through_module_b()`) — for the tests
-    that need the run itself.
+    `with_a_run` adds one real module A run (`run_module_a_once()`) — for the
+    tests that need a row in `runs`.
     """
     from app.main import create_app
     from app.oracle.composition import install_oracle_module
@@ -330,8 +333,7 @@ async def built_admin_app(
         app,
         make_module(
             settings,
-            # A provider of the caller's where the answers matter (order 46: a
-            # reconsult that revises, a solve that wants more symbol classes).
+            # A provider of the caller's where the answers matter.
             provider if provider is not None else builders.RoutedProvider(),
             id_factory,
             app.state.datenbank,
@@ -340,10 +342,9 @@ async def built_admin_app(
     builders.lege_teilaufgabe_an(app.state.datenbank, teilaufgabe_id=SUBEXERCISE)
     async with run_lifespan(app):
         if solve_with is not None:
-            if through_module_b:
-                await solve_through_module_b(app, secret=solve_with)
-            else:
-                await solve_once(app)
+            await solve_once(app)
+        if with_a_run:
+            await run_module_a_once(app)
         # The probes of the workshop (order 44) go where a real request would
         # go — through the gate the host serves, not past it.
         app.state.admin_workshop_client_factory = workshop_clients(app)
@@ -498,12 +499,7 @@ def confirming_bodies() -> dict[str, dict[str, Any]]:
     """
     routes = admin_router_module
     return {
-        routes.START_SOLVE_PATH: {
-            "subexerciseId": OPEN_SUBEXERCISE,
-            "confirmation": OPEN_SUBEXERCISE,
-        },
-        routes.START_RECONSULT_PATH: {"subexerciseId": SUBEXERCISE, "confirmation": SUBEXERCISE},
-        routes.SINGLE_RUN_PATH: {"module": "b"},
+        routes.SINGLE_RUN_PATH: {"module": "a"},
     }
 
 
@@ -775,11 +771,11 @@ __all__ = [
     "places_that_carry",
     "route_label",
     "row_changes",
+    "run_module_a_once",
     "solve_once",
-    "solve_through_module_b",
     "symbol_check_bodies",
     "symbol_label",
     "table_fingerprints",
-    "wants_module_b",
+    "wants_a_run",
     "workshop_clients",
 ]

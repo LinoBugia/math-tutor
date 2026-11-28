@@ -263,7 +263,7 @@ class TestADatabaseAtStep10:
             pruefe_version(at_step_10)
 
         # Every step from 11 to the code's version is missing — since order
-        # W1-02 that is 11 and 12.
+        # W1-02 that is 11 and 12, and since modules B and C were removed 13 too.
         missing = ", ".join(str(version) for version in range(11, SCHEMA_VERSION + 1))
         assert f"Fehlende Schritte: {missing}." in str(refusal.value)
         assert "python -m tools.datenbank migrieren" in str(refusal.value)

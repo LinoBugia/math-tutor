@@ -19,9 +19,16 @@ ohne Modellaufruf prüfbar; genau dafür ist `OracleProvider` ein Port.
 Strukturen des alten Pfads — Canvasbild, Lernkontext, Manifest,
 Payload-Repository, Reconsultationsturn —, und keine davon gibt es noch.
 
-An ihre Stelle treten `rueckfrage_output()` und `lege_loesung_an()`, beide auf
-der Datenbank: Die Ausgangslage von Modul C ist eine Teilaufgabe mit einer
-Loesung, und mehr braucht es nicht.
+An ihre Stelle traten `rueckfrage_output()` und `lege_loesung_an()`, beide auf
+der Datenbank: Die Ausgangslage von Modul C war eine Teilaufgabe mit einer
+Loesung, und mehr brauchte es nicht.
+
+## What the cut of modules B and C removed here
+
+`solver_output()`, `rueckfrage_output()`, `rueckfrage_request_payload()`,
+`TorProvider` and `warte_auf_lauf()` — the outputs and inputs of modules B and
+C, and the provider that held module B's solve. `lege_loesung_an()` stays: a
+stored solution is what the read path of `get_solution` answers from.
 
 ## Was Auftrag 28 hier geändert hat
 
@@ -31,7 +38,6 @@ Die Bausteine des alten Eingabevertrags von Modul A sind entfallen;
 
 from __future__ import annotations
 
-import asyncio
 from collections import deque
 from typing import Any
 
@@ -151,48 +157,6 @@ def solution(
     }
 
 
-def solver_output(**overrides: Any) -> dict[str, Any]:
-    """Eine vollstaendige, gueltige Modellausgabe von **Modul B**.
-
-    Strukturgleich mit `solution()`: Modul B liefert genau eine Loesung und
-    sonst nichts.
-    """
-    return solution(**overrides)
-
-
-def rueckfrage_output(
-    *,
-    response: str = (
-        "Die Substitution ist zulaessig; die Ruecksubstitution fehlt. Frage nach, was $u$ war."
-    ),
-    revised_solution: dict[str, Any] | None = None,
-) -> dict[str, Any]:
-    """Eine vollstaendige, gueltige Modellausgabe von **Modul C** (Auftrag 30).
-
-    Zwei Felder, und die Vorgabe ist der haeufigere Fall: eine Antwort **ohne**
-    Aenderung an der Loesung. Wer die Aenderung meint, uebergibt
-    `revised_solution=solution(...)` — dieselbe Struktur, die Modul B liefert,
-    weil beide in dieselbe Zeile schreiben.
-    """
-    return {"responseMarkdown": response, "revisedSolution": revised_solution}
-
-
-def rueckfrage_request_payload(**overrides: Any) -> dict[str, Any]:
-    """Der Koerper von `POST /reconsult`.
-
-    Drei Felder, keines davon Referenzzustand: `subexerciseMd` und `solutionMd`
-    holt der Dienst aus der Datenbank, und der Aufrufer kann sie deshalb nicht
-    unterschieben.
-    """
-    payload: dict[str, Any] = {
-        "subexerciseId": "sub_1",
-        "query": "Ist dieser Weg korrekt?",
-        "currentCanvasMarkdown": "$u = 4$",
-    }
-    payload.update(overrides)
-    return payload
-
-
 # --- Provider -------------------------------------------------------------------
 
 
@@ -259,39 +223,27 @@ class ScriptedProvider:
 class RoutedProvider:
     """Ein `OracleProvider`, der nach **Ausgabeschema** antwortet statt nach Reihenfolge.
 
-    Nach dem Split von Auftrag 21 laufen in einem Szenario drei verschiedene
-    Module über denselben Providerport, und zwar in einer Reihenfolge, die der
-    Test nicht immer festlegt: Modul B läuft im Hintergrund, und der Abruf des
-    Agenten kann ihn selbst anstoßen. Ein rein positionsgebundenes Skript wäre
-    dann kein Prüfmittel mehr, sondern eine Wette auf die Ablaufreihenfolge.
-
-    Dieser Provider antwortet deshalb anhand von `schema_name` — genau der
-    Angabe, die das aufrufende Modul selbst gesetzt hat. Wo die *Reihenfolge*
-    der Läufe geprüft werden soll (Wiederholungen, Fehlerskripte), bleibt
-    `ScriptedProvider` das richtige Werkzeug.
+    Until the cut of modules B and C three modules ran over the same provider
+    port, in an order the test did not always fix. Since the cut module A is the
+    one that runs; the provider still answers by `schema_name` — the name the
+    calling module set itself —, so that a test reads which module it answers.
+    Wo die *Reihenfolge* der Läufe geprüft werden soll (Wiederholungen,
+    Fehlerskripte), bleibt `ScriptedProvider` das richtige Werkzeug.
     """
 
-    #: Schemaname je Modul. Er kommt aus `app/oracle/*/service.py`.
+    #: Schemaname von Modul A (`app/oracle/aufgabe/modellausgabe.py`).
     AUFGABE_SCHEMA = "oracle_aufgabenerfassung"
-    SOLVER_SCHEMA = "oracle_teilaufgabenloesung"
-    RECONSULT_SCHEMA = "oracle_reconsultation"
 
     def __init__(
         self,
         *,
         aufgabe: dict[str, Any] | OracleProviderError | None = None,
-        solver: dict[str, Any] | OracleProviderError | None = None,
-        reconsult: dict[str, Any] | OracleProviderError | None = None,
         provider: str = "fake-provider",
         model: str = "fake-model-1",
         available: bool = True,
     ) -> None:
         self._antworten: dict[str, dict[str, Any] | OracleProviderError] = {
             self.AUFGABE_SCHEMA: aufgabe if aufgabe is not None else aufgaben_output(),
-            self.SOLVER_SCHEMA: solver if solver is not None else solver_output(),
-            self.RECONSULT_SCHEMA: (
-                reconsult if reconsult is not None else rueckfrage_output()
-            ),
         }
         self._provider = provider
         self._model = model
@@ -345,46 +297,7 @@ class RoutedProvider:
         )
 
 
-# --- A provider that holds the solve until the test lets it go -------------------
-#
-# Moved here from `tests/oracle/test_regel_z.py`, so that no test module takes
-# a helper from another test module.
-
-
-class TorProvider(RoutedProvider):
-    """Ein Provider, dessen Solverlauf erst auf ein Signal hin antwortet.
-
-    Damit lässt sich der Zustand `pending` beliebig lange halten, ohne dass ein
-    Test auf eine Uhr angewiesen wäre.
-    """
-
-    def __init__(self, **kwargs: object) -> None:
-        super().__init__(**kwargs)  # type: ignore[arg-type]
-        self.tor = asyncio.Event()
-        #: Wird gesetzt, sobald der Solverlauf wirklich am Tor steht.
-        #:
-        #: Nicht `calls` abfragen: Die Liste fuellt `RoutedProvider.complete()`,
-        #: und die laeuft erst **nach** dem Tor. Ein Test, der darauf wartete,
-        #: wartete auf etwas, das genau dann nicht passiert.
-        self.angefangen = asyncio.Event()
-
-    async def complete(self, request: OracleProviderRequest) -> OracleProviderResult:
-        if request.schema_name == RoutedProvider.SOLVER_SCHEMA:
-            self.angefangen.set()
-            await self.tor.wait()
-        return await super().complete(request)
-
-
-async def warte_auf_lauf(provider: TorProvider) -> None:
-    """Gibt der Event-Loop so lange nach, bis der Solverlauf wirklich haengt.
-
-    Kein `sleep` mit einer geratenen Zahl: Der Test wartet auf einen
-    **Zustand** — den ersten Aufruf des Providers — und nicht auf eine Zeit.
-    """
-    await asyncio.wait_for(provider.angefangen.wait(), timeout=5)
-
-
-# --- Ausgangslage von Modul B ---------------------------------------------------
+# --- Ausgangslage: a subexercise and its stored solution -----------------------------
 
 
 def lege_teilaufgabe_an(
@@ -400,10 +313,9 @@ def lege_teilaufgabe_an(
 ) -> Any:
     """Eine Aufgabe samt **einer** Teilaufgabe in der Datenbank.
 
-    Die Ausgangslage von Modul B, ausdruecklich hingeschrieben statt durch einen
-    A-Lauf erzeugt: Ein Test ueber den Solver soll zeigen, worauf er laeuft, und
-    nicht ein anderes Modul dafuer starten (dieselbe Entscheidung wie bei
-    `lege_payload_an` in Auftrag 28).
+    Ausdruecklich hingeschrieben statt durch einen A-Lauf erzeugt: Ein Test ueber
+    den Leseweg soll zeigen, worauf er liest, und nicht ein Modul dafuer starten
+    (dieselbe Entscheidung wie bei `lege_payload_an` in Auftrag 28).
     """
     from datetime import UTC, datetime
 
@@ -431,6 +343,42 @@ def lege_teilaufgabe_an(
         symbol_classes=symbol_classes,
         jetzt=zeitpunkt,
     )
+
+
+def lege_alte_loesung_an(
+    datenbank: Any,
+    *,
+    origin: str = "reconsult",
+    teilaufgabe_id: str = "sub_1",
+    solution_md: str = "## Final answer\n\n$x = 2$\n",
+    loesung_id: str = "sol_1",
+    jetzt: Any = None,
+) -> Any:
+    """A version an earlier writer left in the database, of an origin that is
+    readable only now (`reconsult`, written by module C until it was removed).
+
+    Module C wrote it through `Inhalte.schreibe_loesung()`, so the row is laid
+    down by exactly that writer, with the writable set widened for this one call
+    and restored at once. An `INSERT` by hand would leave `sol_counter` behind,
+    for the reason `lege_loesung_an` gives.
+    """
+    from unittest import mock
+
+    from app.storage import inhalte as inhalte_module
+
+    assert origin in inhalte_module.READABLE_ORIGINS, origin
+    assert origin not in inhalte_module.WRITABLE_ORIGINS, origin
+    with mock.patch.object(
+        inhalte_module, "WRITABLE_ORIGINS", (*inhalte_module.WRITABLE_ORIGINS, origin)
+    ):
+        return lege_loesung_an(
+            datenbank,
+            teilaufgabe_id=teilaufgabe_id,
+            solution_md=solution_md,
+            origin=origin,
+            loesung_id=loesung_id,
+            jetzt=jetzt,
+        )
 
 
 def lege_loesung_an(

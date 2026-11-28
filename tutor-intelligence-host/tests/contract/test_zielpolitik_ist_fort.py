@@ -254,9 +254,13 @@ class TestDieGrundmengeTraegt:
         """Die Gegenprobe zur Suchfunktion selbst.
 
         Ohne sie bewiese „nichts gefunden" nur, dass die Suche nicht sucht.
+
+        Two names that stay: module A and, since the cut of modules B and C took
+        module C's `RueckfrageModul` that stood here, the write path of the
+        oracle sub-agent.
         """
         assert fundstellen("AufgabenModul"), "Die Suche findet nicht einmal Modul A."
-        assert fundstellen("RueckfrageModul"), "Die Suche findet nicht einmal Modul C."
+        assert fundstellen("AgentSaves"), "Die Suche findet nicht einmal den Schreibweg."
 
 
 class TestDieZielpolitikIstFort:

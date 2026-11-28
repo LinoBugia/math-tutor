@@ -31,14 +31,15 @@
 >
 > — order 44 §4, quoted
 
-Order 44 builds the routes that run something, and three of them leave rows
-behind. The check above is **not** switched off for them and not weakened for
-the others:
+Order 44 builds the routes that run something, and three of them left rows
+behind. Since modules B and C were removed one is left: the single run of
+module A, which writes a sheet. The check above is **not** switched off for it
+and not weakened for the others:
 
 * **Every route outside `WRITING_ROUTES` is still driven** — now with its own
   method and, for a `POST`, with the bodies of `tests/admin_support.py`: on the
-  solved subexercise *and* on the unsolved one, where a careless probe would
-  start a solve. A `POST` nobody described is driven with `{}`.
+  solved subexercise *and* on the unsolved one, where a careless probe could
+  once start a solve. A `POST` nobody described is driven with `{}`.
 * **Counter-probe A:** a route that writes and is **not** named turns the check
   red — as a `GET` (order 43) and as a `POST`, which is the form a new writing
   route would really have.
@@ -61,8 +62,6 @@ from app.admin.router import (
     RUNNING_ROUTES,
     SETTING_ROUTES,
     SINGLE_RUN_PATH,
-    START_RECONSULT_PATH,
-    START_SOLVE_PATH,
     WEBHOOK_PROBE_PATH,
     WRITING_ROUTES,
     WritingRoute,
@@ -71,7 +70,6 @@ from app.aussen import ADMIN_MODUL, aussen_app
 from app.core.ids import FixedClock, SequenceIdFactory
 from tests.admin_support import (
     ADMIN_ROUTES_AT_LEAST,
-    OPEN_SUBEXERCISE,
     SUBEXERCISE,
     add_open_and_blocked,
     admin_door,
@@ -85,7 +83,7 @@ from tests.admin_support import (
     inner_door,
     key_headers,
     table_fingerprints,
-    wants_module_b,
+    wants_a_run,
 )
 
 #: Floor of the tables the fingerprint runs over: the nine of the data model.
@@ -105,18 +103,15 @@ READING_ROUTES_AT_LEAST = 20
 #: The routes that *set* something stand in `SETTING_ROUTES` and are held to
 #: other invariants, in `tests/integration/test_admin_setting.py`; their equality
 #: stands there.
-THE_WRITING_ROUTES = {START_SOLVE_PATH, START_RECONSULT_PATH, SINGLE_RUN_PATH}
+#: Since modules B and C were removed it holds one route.
+THE_WRITING_ROUTES = {SINGLE_RUN_PATH}
 #: The routes that run something, **by name** — written out, not imported. The
 #: set above is built from the router's own constants: a route taken out of the
 #: router together with its constant would leave it a smaller set, and the
 #: equality with `RUNNING_ROUTES` green. Here the names stand as text, so that
-#: every change to what runs — when module B and C go, three becomes one — is
-#: an edit in this file.
-RUNNING_ROUTE_NAMES = (
-    "/admin/api/workshop/single-run",
-    "/admin/api/workshop/start-reconsult",
-    "/admin/api/workshop/start-solve",
-)
+#: every change to what runs is an edit in this file. When modules B and C went,
+#: three became one: `start-solve` and `start-reconsult` went with them.
+RUNNING_ROUTE_NAMES = ("/admin/api/workshop/single-run",)
 #: How many routes set something (order 45: six; order 46: four more, curated
 #: content; order 49: one, a symbol of the catalog). The number here, the names
 #: there.
@@ -135,7 +130,7 @@ async def built(
     request: pytest.FixtureRequest,
 ) -> AsyncIterator[Any]:
     async with built_admin_app(
-        eingerichteter_pfad, clock, id_factory, through_module_b=wants_module_b(request)
+        eingerichteter_pfad, clock, id_factory, with_a_run=wants_a_run(request)
     ) as app:
         # The lamps knock at the outer way **through the gate the host serves**.
         gate = aussen_app(app)
@@ -286,7 +281,8 @@ class TestTheRunningRoutesByName:
             assert_the_running_routes_are_the_named_ones(planted)
 
     def test_counter_probe_a_running_route_gone_is_red(self) -> None:
-        fewer = {path: entry for path, entry in RUNNING_ROUTES.items() if path != START_SOLVE_PATH}
+        fewer = {path: entry for path, entry in RUNNING_ROUTES.items() if path != SINGLE_RUN_PATH}
+        assert fewer == {}, "the one running route is taken out"
 
         with pytest.raises(AssertionError, match="A route that runs is a decision"):
             assert_the_running_routes_are_the_named_ones(fewer)
@@ -297,11 +293,11 @@ class TestTheRunningRoutesByName:
 
 
 class TestNoAdminRouteWrites:
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_the_fingerprint_is_identical_after_every_route(self, built: Any) -> None:
         assert await assert_every_admin_route_reads_only(built) >= READING_ROUTES_AT_LEAST
 
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_twice_in_a_row_as_well(self, built: Any) -> None:
         """A first read could create something a second one then finds."""
         await assert_every_admin_route_reads_only(built)
@@ -335,11 +331,12 @@ class TestNoAdminRouteWrites:
 class TestTheExceptionSetIsNamedAndNarrow:
     """Order 44 criterion 1 — the positive half. The counter-probes follow below."""
 
-    def test_it_is_exactly_the_three_routes_with_a_reason_and_tables_each(self) -> None:
+    def test_it_is_exactly_the_named_route_with_a_reason_and_tables(self) -> None:
         assert set(RUNNING_ROUTES) == THE_WRITING_ROUTES
         for path, entry in RUNNING_ROUTES.items():
             assert len(entry.reason) >= 80, path
-            assert entry.tables and entry.tables <= {"runs", "solutions", "subexercises"}, path
+            # Module A's single run writes its run and the sheet it read.
+            assert entry.tables == {"exercises", "runs", "subexercises"}, path
 
     def test_everything_that_writes_is_the_two_lists_and_nothing_else(self) -> None:
         """`WRITING_ROUTES` is derived, not a third list — and the two are
@@ -352,7 +349,7 @@ class TestTheExceptionSetIsNamedAndNarrow:
             assert WRITING_ROUTES[path] is (RUNNING_ROUTES.get(path) or SETTING_ROUTES[path])
             assert len(entry.reason) >= 80 and entry.tables, path
 
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_every_entry_changes_something_and_only_what_it_names(
         self, built: Any
     ) -> None:
@@ -360,11 +357,9 @@ class TestTheExceptionSetIsNamedAndNarrow:
 
         assert set(changed) == THE_WRITING_ROUTES
         # What the real way leaves behind, per route — not "something moved".
-        assert changed[START_SOLVE_PATH] == ["runs", "solutions", "subexercises"]
-        assert "runs" in changed[START_RECONSULT_PATH]
-        assert changed[SINGLE_RUN_PATH] == ["runs"]
+        assert changed[SINGLE_RUN_PATH] == ["exercises", "runs", "subexercises"]
 
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_the_routes_under_the_check_are_all_the_others(self, built: Any) -> None:
         driven = await assert_every_admin_route_reads_only(built)
 
@@ -373,18 +368,19 @@ class TestTheExceptionSetIsNamedAndNarrow:
             SETTING_ROUTES
         )
 
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_the_free_probes_stay_under_the_check_also_after_the_writing_ones_ran(
         self, built: Any
     ) -> None:
-        """Order 44 §4.2: the webhook probe on a solved subexercise changes
-        nothing — also on the one the workshop has just solved.
+        """Order 44 §4.2: the webhook probe changes nothing — also after the
+        workshop's single run has written its sheet (until modules B and C
+        went, after the workshop had solved a subexercise).
         """
+        sheets = "SELECT COUNT(*) AS n FROM exercises"
+        before = built.state.datenbank.eine_zeile(sheets)
         await assert_the_exception_set_is_narrow(built)
-        solved = built.state.datenbank.eine_zeile(
-            "SELECT COUNT(*) AS n FROM solutions WHERE subexercise_id = ?", (OPEN_SUBEXERCISE,)
-        )
-        assert solved is not None and solved["n"] == 1
+        after = built.state.datenbank.eine_zeile(sheets)
+        assert before is not None and after is not None and after["n"] == before["n"] + 1
 
         await assert_every_admin_route_reads_only(built)
 
@@ -394,7 +390,7 @@ class TestCounterProbeBAnEntryThatChangesNothingIsReported:
     Ausnahme ein Freibrief und kein Schnitt."
     """
 
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_a_reading_route_in_the_exception_set_is_named(self, built: Any) -> None:
         planted = {
             **RUNNING_ROUTES,
@@ -412,18 +408,18 @@ class TestCounterProbeBAnEntryThatChangesNothingIsReported:
         ):
             await assert_the_exception_set_is_narrow(built, planted, bodies)
 
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_an_entry_that_writes_outside_its_tables_is_named_too(self, built: Any) -> None:
         too_narrow = {
             **RUNNING_ROUTES,
-            START_SOLVE_PATH: WritingRoute(
-                reason=RUNNING_ROUTES[START_SOLVE_PATH].reason, tables=frozenset({"runs"})
+            SINGLE_RUN_PATH: WritingRoute(
+                reason=RUNNING_ROUTES[SINGLE_RUN_PATH].reason, tables=frozenset({"runs"})
             ),
         }
-        with pytest.raises(AssertionError, match=r"start-solve changed tables .* does not name"):
+        with pytest.raises(AssertionError, match=r"single-run changed tables .* does not name"):
             await assert_the_exception_set_is_narrow(built, too_narrow)
 
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_an_entry_nobody_can_drive_is_no_silent_pass(self, built: Any) -> None:
         unknown = {
             **RUNNING_ROUTES,
@@ -462,7 +458,7 @@ class TestTheFingerprintSeesAWrite:
         app.state.admin_realm_paths = app.state.admin_realm_paths | {path}
         return path
 
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     @pytest.mark.parametrize("method", PLANTED_METHODS)
     async def test_a_route_that_writes_a_row_turns_the_check_red(
         self, built: Any, method: str
@@ -478,7 +474,7 @@ class TestTheFingerprintSeesAWrite:
         with pytest.raises(AssertionError, match=r"The database changed.*users"):
             await assert_every_admin_route_reads_only(built)
 
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_naming_the_route_is_what_takes_it_out_of_the_check(self, built: Any) -> None:
         """The other direction of A: the same planted route, **named** — and the
         read-only check passes. The check depends on the list, not on luck.
@@ -513,6 +509,6 @@ class TestTheFingerprintSeesAWrite:
 
 def test_the_floors_of_this_file_are_no_zeros() -> None:
     assert TABLES_AT_LEAST >= 9 and ROWS_AT_LEAST >= 350 and ADMIN_ROUTES_AT_LEAST >= 29
-    assert READING_ROUTES_AT_LEAST >= 20 and len(THE_WRITING_ROUTES) == 3
+    assert READING_ROUTES_AT_LEAST >= 20 and len(THE_WRITING_ROUTES) == 1
     assert SETTING_ROUTES_EXACTLY == 11
     assert len(PLANTED_METHODS) == 2

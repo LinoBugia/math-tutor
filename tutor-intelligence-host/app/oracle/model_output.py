@@ -1,10 +1,9 @@
 """Die gemeinsame Basis der Modellausgaben — und der Fehler, wenn eine unbrauchbar ist.
 
-Seit Auftrag 30 steht hier **kein Ausgabeschema** mehr. Die drei Fachmodule
-fuehren ihres bei sich (`app/oracle/aufgabe/modellausgabe.py`,
-`app/oracle/solver/modellausgabe.py`, `app/oracle/rueckfrage/modellausgabe.py`)
-und benutzen von hier nur noch `ModelOutput`, `structured_output_schema()` und
-`OracleOutputError`.
+Seit Auftrag 30 steht hier **kein Ausgabeschema** mehr. Ein Fachmodul fuehrt
+seines bei sich (`app/oracle/aufgabe/modellausgabe.py`; modules B and C, which
+had theirs too, are archived) und benutzt von hier nur noch `ModelOutput`,
+`structured_output_schema()` und `OracleOutputError`.
 
 Das ist die schaerfste Form der Modulgrenze, die es hier gibt: Ein Modul, das
 seine Ausgabeform bei sich hat, laesst sich austauschen, ohne eine gemeinsame
@@ -35,7 +34,8 @@ schema-valider, aber fachlich unhaltbarer Output faellt dort — nicht hier.
 
 Bis Auftrag 30 stand er in `app/oracle/assembly.py`, zusammen mit der Montage
 des alten Pfads. Die Montage ist mit Modul C entfallen; der Fehler nicht — ihn
-werfen alle drei Fachmodule und `provider_runner.py` liest ihn als
+wirft Modul A (bis Modul B und C entfernt wurden: alle drei Fachmodule), und
+`provider_runner.py` liest ihn als
 **Wiederholgrund**. Eine Datei namens `assembly.py`, in der nur noch eine
 Ausnahmeklasse steht, waere ein Name, der etwas anderes verspricht als sein
 Inhalt. Er gehoert zur Modellausgabe: Er sagt, dass eine solche unbrauchbar war.
@@ -140,9 +140,9 @@ def _normalisiere(knoten: Any) -> Any:
 
     `properties` wird ausdrücklich anders behandelt als jeder andere Schlüssel:
     Seine **Schlüssel sind Feldnamen**, keine Schemaschlüsselwörter. Würde hier
-    generisch gefiltert, verschwände das Feld `title` von `ModelSolutionStep`
-    aus dem Schema, während `required` es weiter verlangt — ein Schema, das kein
-    Anbieter erfüllen kann.
+    generisch gefiltert, verschwände ein Feld namens `title` (bis Modul B entfernt
+    wurde: das von `ModelSolutionStep`) aus dem Schema, während `required` es
+    weiter verlangt — ein Schema, das kein Anbieter erfüllen kann.
     """
     if isinstance(knoten, list):
         return [_normalisiere(eintrag) for eintrag in knoten]

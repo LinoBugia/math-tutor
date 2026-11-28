@@ -40,7 +40,6 @@ import pytest
 
 from app.core.middleware import AGENT_SECRET_HEADER
 from app.oracle.router_agent import (
-    ORACLE_RECONSULT_PATH,
     ORACLE_SAVE_SOLUTION_PATH,
     ORACLE_SOLUTION_PATH,
     ORACLE_SYMBOL_CLASSES_PATH,
@@ -141,6 +140,11 @@ async def geloeste_teilaufgabe(agent_client: httpx.AsyncClient) -> str:
 
     app: Any = agent_client.app  # type: ignore[attr-defined]
     builders.lege_teilaufgabe_an(app.state.datenbank, teilaufgabe_id=TEILAUFGABE)
+    # Stored the way the oracle agent's save leaves it: the read route only
+    # reads the store since modules B and C were removed.
+    builders.lege_loesung_an(
+        app.state.datenbank, teilaufgabe_id=TEILAUFGABE, loesung_id=f"sol_{TEILAUFGABE}"
+    )
 
     fertig = await agent_client.get(loesungspfad(), headers=agent_headers())
     assert fertig.status_code == 200, fertig.text
@@ -178,7 +182,7 @@ class TestKeinCorsImAgentRealm:
         ("methode", "pfad", "kwargs"),
         [
             ("GET", "/get-solution/sub_gibt-es-nicht", {}),
-            ("POST", ORACLE_RECONSULT_PATH, {"json": {}}),
+            ("POST", ORACLE_SAVE_SOLUTION_PATH, {"json": {}}),
         ],
     )
     async def test_auch_die_fehlerantwort_traegt_keine_freigabe(
@@ -196,7 +200,7 @@ class TestKeinCorsImAgentRealm:
         assert antwort.status_code >= 400
         ohne_jede_freigabe(antwort, f"{methode} {pfad} ({antwort.status_code})")
 
-    @pytest.mark.parametrize("pfad", [loesungspfad(), ORACLE_RECONSULT_PATH])
+    @pytest.mark.parametrize("pfad", [loesungspfad(), ORACLE_SAVE_SOLUTION_PATH])
     @pytest.mark.parametrize("methode", ["GET", "POST"])
     async def test_der_preflight_bekommt_keine_freigabe(
         self, agent_client: httpx.AsyncClient, pfad: str, methode: str
@@ -260,12 +264,12 @@ class TestKeinCorsImAgentRealm:
         aus_dem_router = {getattr(route, "path", "") for route in agent_router.routes}
 
         assert app.state.agent_realm_paths == aus_dem_router
-        # Since order W1-02 four: the oracle sub-agent saves its solution and
-        # reads the class list — two more paths to enter in the agent
-        # platform's tools, which is why they are spelled out here as well.
+        # Since order W1-02 the oracle sub-agent saves its solution and reads
+        # the class list — two more paths to enter in the agent platform's
+        # tools, which is why they are spelled out here as well. `/reconsult`
+        # went with module C: three paths are left.
         assert app.state.agent_realm_paths == {
             "/get-solution/{subexerciseId}",
-            "/reconsult",
             "/save-solution",
             "/symbol-classes",
         }
@@ -273,7 +277,6 @@ class TestKeinCorsImAgentRealm:
         # Test über die Zeichenketten von den Namen entkoppelt, mit denen die
         # übrigen Tests dieser Datei arbeiten.
         assert ORACLE_SOLUTION_PATH == "/get-solution/{subexerciseId}"
-        assert ORACLE_RECONSULT_PATH == "/reconsult"
         assert ORACLE_SAVE_SOLUTION_PATH == "/save-solution"
         assert ORACLE_SYMBOL_CLASSES_PATH == "/symbol-classes"
 
@@ -430,7 +433,7 @@ class TestAgentSecret:
         Vertrag sie erwartet — und die Ablehnung wäre nicht mehr einheitlich.
         """
         antwort = await agent_client.post(
-            ORACLE_RECONSULT_PATH,
+            ORACLE_SAVE_SOLUTION_PATH,
             content=b"{kein gueltiges json",
             headers={"content-type": "application/json"},
         )
@@ -564,7 +567,12 @@ PARAMETERWERT = TEILAUFGABE
 #: `POST /save-solution` and `GET /symbol-classes`, the oracle sub-agent's way
 #: back. The rule above holds as written — the number
 #: rises when a route joins.
-MINDESTENS_AGENT_ROUTEN = 4
+#:
+#: **Three since modules B and C were removed:** `POST /reconsult` went with
+#: module C — a route that really disappeared, so the number falls. Three is
+#: the exact count; the names are held by
+#: `test_die_geschuetzte_pfadliste_ist_genau_der_agent_router`.
+MINDESTENS_AGENT_ROUTEN = 3
 
 #: Methoden, die eine eigene Anfrage wert sind.
 #:
@@ -631,6 +639,7 @@ class TestJedeAgentRouteVerlangtDasSecret:
         umgezogen, nicht dazugekommen (siehe `MINDESTENS_AGENT_ROUTEN`).
 
         **Four since order W1-02** — `save-solution` and `symbol-classes` joined.
+        **Three since modules B and C were removed** — `reconsult` went.
         """
         gefunden = anzufahrende_agent_routen(agent_client.app)  # type: ignore[attr-defined]
 
@@ -744,14 +753,14 @@ class TestJedeAgentRouteVerlangtDasSecret:
         from app.oracle import router_agent
 
         vorher = router_agent.geschuetzte_pfade()
-        assert ORACLE_RECONSULT_PATH in vorher
+        assert ORACLE_SAVE_SOLUTION_PATH in vorher
 
         monkeypatch.setattr(
-            router_agent, "AGENT_REALM_AUSNAHMEN", {ORACLE_RECONSULT_PATH: "nur zum Nachweis"}
+            router_agent, "AGENT_REALM_AUSNAHMEN", {ORACLE_SAVE_SOLUTION_PATH: "nur zum Nachweis"}
         )
         nachher = router_agent.geschuetzte_pfade()
 
-        assert nachher == vorher - {ORACLE_RECONSULT_PATH}
+        assert nachher == vorher - {ORACLE_SAVE_SOLUTION_PATH}
         assert router_agent.alle_pfade() == vorher, "die Ratengrenze verliert nichts"
 
 

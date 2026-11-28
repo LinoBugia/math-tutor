@@ -188,7 +188,7 @@ class TestTheValueStandsNowhere:
     ) -> None:
         with every_log_line() as lines:
             async with built_admin_app(
-                eingerichteter_pfad, clock, id_factory, through_module_b=True
+                eingerichteter_pfad, clock, id_factory, with_a_run=True
             ) as app:
                 bodies = await use_every_key_route(app)
                 stored = KeyStore(app.state.datenbank).stored()
@@ -312,7 +312,7 @@ class TestTheSearchTurnsRedWhenAValueIsWrittenOut:
         monkeypatch.setattr(setting, "set_key", echoes)
         with every_log_line() as lines:
             async with built_admin_app(
-                eingerichteter_pfad, clock, id_factory, through_module_b=True
+                eingerichteter_pfad, clock, id_factory, with_a_run=True
             ) as app:
                 bodies = await use_every_key_route(app)
 
@@ -333,7 +333,7 @@ class TestTheSearchTurnsRedWhenAValueIsWrittenOut:
         monkeypatch.setattr(keystore, "check_value", talkative)
         with every_log_line() as lines:
             async with built_admin_app(
-                eingerichteter_pfad, clock, id_factory, through_module_b=True
+                eingerichteter_pfad, clock, id_factory, with_a_run=True
             ) as app:
                 bodies = await use_every_key_route(app)
 
@@ -357,7 +357,7 @@ class TestTheSearchTurnsRedWhenAValueIsWrittenOut:
         monkeypatch.setattr(setting, "set_key", logs_it)
         with every_log_line() as lines:
             async with built_admin_app(
-                eingerichteter_pfad, clock, id_factory, through_module_b=True
+                eingerichteter_pfad, clock, id_factory, with_a_run=True
             ) as app:
                 await use_every_key_route(app)
 

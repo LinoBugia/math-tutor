@@ -79,7 +79,7 @@ class TestTheKeyStandsNowhere:
     ) -> None:
         with every_log_line() as lines:
             async with built_admin_app(
-                eingerichteter_pfad, clock, id_factory, through_module_b=True
+                eingerichteter_pfad, clock, id_factory, with_a_run=True
             ) as app:
                 bodies, errors = await knock_everywhere(app)
 
@@ -147,7 +147,7 @@ class TestTheSearchTurnsRedWhenTheKeyIsWrittenOut:
 
         with every_log_line() as lines:
             async with built_admin_app(
-                eingerichteter_pfad, clock, id_factory, through_module_b=True
+                eingerichteter_pfad, clock, id_factory, with_a_run=True
             ) as app:
                 await knock_everywhere(app)
 
@@ -172,7 +172,7 @@ class TestTheSearchTurnsRedWhenTheKeyIsWrittenOut:
 
         with every_log_line() as lines:
             async with built_admin_app(
-                eingerichteter_pfad, clock, id_factory, through_module_b=True
+                eingerichteter_pfad, clock, id_factory, with_a_run=True
             ) as app:
                 await knock_everywhere(app)
 
@@ -194,7 +194,7 @@ class TestTheSearchTurnsRedWhenTheKeyIsWrittenOut:
         monkeypatch.setattr(AdminRealmMiddleware, "_reject", echoing_reject)
 
         async with built_admin_app(
-            eingerichteter_pfad, clock, id_factory, through_module_b=True
+            eingerichteter_pfad, clock, id_factory, with_a_run=True
         ) as app:
             bodies, _ = await knock_everywhere(app)
 

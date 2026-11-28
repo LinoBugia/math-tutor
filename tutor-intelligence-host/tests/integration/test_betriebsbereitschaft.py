@@ -15,6 +15,12 @@ auf Millisekunden herunter, damit kein Test wartet. Genau richtig — und genau
 deshalb konnte die Grenze *darüber* nie zuschlagen. Der Fehler wäre erst im
 ersten echten Gespräch aufgefallen, als Tool-Fehler im Failure-Path.
 
+Since modules B and C were removed, `get-solution` only reads the store and
+waits for nothing: the long poll and its exception from the time limit are
+gone. What stays here is the host-wide limit itself and the mechanism of an
+exception, which no path uses any more
+(`tests/oracle/test_zeitschichten.py` says so as a statement of its own).
+
 ## 2. `/health/ready` meldet **ob**, nie womit
 
 ## 3. Die Prompts liegen im Image
@@ -46,24 +52,10 @@ from app.core.middleware import TimeoutMiddleware
 from app.main import create_app
 from app.oracle.prompts import MODUL_JE_PROMPT, PROMPT_ROOT
 from app.oracle.router_agent import ORACLE_SOLUTION_PATH
-from app.oracle.zeitschichten import (
-    LONG_POLL_ZUSCHLAG_SECONDS,
-    TOOL_FENSTER_SECONDS,
-)
-from app.storage.konfiguration import ZEILEN
 from tests.baum import BAUM
 from tests.conftest import TEST_AGENT_SECRET, agent_headers, konfiguriere, run_lifespan
 
 DOCKERFILE = BAUM / "Dockerfile"
-
-#: Tool-Fenster von ElevenLabs für Webhook-Tools
-#: (`ELEVENLABS-TOOL-LIMITS-VERIFIED.md` §2).
-#:
-#: Seit Auftrag 25a steht die Zahl im Hostcode (`app/oracle/zeitschichten.py`)
-#: und wird von dort geholt statt hier ein zweites Mal geschrieben: Zwei Kopien
-#: derselben Plattformgrenze driften, und die stillere gewinnt.
-TOOL_FENSTER_SEKUNDEN = TOOL_FENSTER_SECONDS
-
 
 @contextmanager
 def beobachte_log() -> Iterator[io.StringIO]:
@@ -99,104 +91,10 @@ def _zeilen(strom: io.StringIO, ereignis: str) -> list[dict[str, Any]]:
     return gefunden
 
 
-# --- 1. Der Long-Poll darf nicht von der Zeitgrenze abgeschnitten werden ---------
+# --- 1. The host-wide time limit and the mechanism of an exception ---------------
 
 
-#: The paths the host-wide time limit makes an exception for, **by name** — the
-#: long poll of rule Z and the two workshop routes that wait on it. Written out
-#: as text: when module B and C go, all three go, and the set becomes empty.
-#: That is a change someone makes here, not one that passes unseen.
-TIME_LIMIT_EXCEPTIONS = frozenset(
-    {
-        "/get-solution/{subexerciseId}",
-        "/admin/api/workshop/start-reconsult",
-        "/admin/api/workshop/start-solve",
-    }
-)
-
-
-def path_limits_of(app: Any) -> dict[str, float]:
-    """The `pfadgrenzen` the built app hands its `TimeoutMiddleware` — read from
-    the app's own middleware list, not rebuilt here."""
-    found = [
-        middleware.kwargs["pfadgrenzen"]
-        for middleware in app.user_middleware
-        if middleware.cls is TimeoutMiddleware
-    ]
-    assert len(found) == 1, f"{len(found)} TimeoutMiddleware in the app"
-    limits: dict[str, float] = found[0]
-    return limits
-
-
-def assert_the_exceptions_are_the_named_ones(limits: dict[str, float]) -> None:
-    assert frozenset(limits) == TIME_LIMIT_EXCEPTIONS, (
-        f"The time limit makes exceptions for {sorted(limits)}, and this file names "
-        f"{sorted(TIME_LIMIT_EXCEPTIONS)}."
-    )
-
-
-class TestTheExceptionsOfTheTimeLimitByName:
-    def test_they_are_exactly_the_named_paths_and_each_one_raises_the_limit(
-        self, settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory
-    ) -> None:
-        app = create_app(settings, clock=clock, id_factory=id_factory)
-        limits = path_limits_of(app)
-
-        assert_the_exceptions_are_the_named_ones(limits)
-        assert ORACLE_SOLUTION_PATH in limits
-        assert all(
-            limit > app.state.zeitstaffel.routengrenze_sekunden for limit in limits.values()
-        )
-
-    def test_counter_probe_a_planted_and_a_missing_exception_are_red(
-        self, settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory
-    ) -> None:
-        limits = path_limits_of(create_app(settings, clock=clock, id_factory=id_factory))
-        planted = {**limits, "/api/exercises": 999.0}
-        missing = {path: limit for path, limit in limits.items() if path != ORACLE_SOLUTION_PATH}
-
-        with pytest.raises(AssertionError, match="/api/exercises"):
-            assert_the_exceptions_are_the_named_ones(planted)
-        with pytest.raises(AssertionError, match="get-solution"):
-            assert_the_exceptions_are_the_named_ones(missing)
-
-
-class TestDieZeitgrenzeSchneidetRegelZNichtAb:
-    def test_die_ausnahme_gilt_genau_fuer_die_long_poll_route(
-        self, settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory
-    ) -> None:
-        """Die Pfadgrenzen kommen aus der geprueften Staffel — jetzt aus der Tabelle.
-
-        Frueher standen hier zwei handgeschriebene 30,0 — einmal fuer die App und
-        einmal fuer die nachgebaute Schicht. Genau so entsteht ein Test, der eine
-        Zahl prueft, die im Betrieb gar nicht gilt.
-
-        Seit Auftrag 28 ist die Staffel ein Attribut der **gebauten App**
-        (`app.state.zeitstaffel`) statt einer Funktion ueber `Settings`. Damit
-        prueft dieser Test dieselbe Staffel, die die Middleware wirklich
-        bekommen hat, und nicht eine nachgebaute.
-        """
-        app = create_app(settings, clock=clock, id_factory=id_factory)
-        staffel = app.state.zeitstaffel
-        schicht = TimeoutMiddleware(
-            app,
-            timeout_seconds=staffel.routengrenze_sekunden,
-            pfadgrenzen={ORACLE_SOLUTION_PATH: staffel.long_poll_routengrenze_sekunden},
-        )
-
-        assert schicht.grenze_fuer(ORACLE_SOLUTION_PATH) > float(
-            ZEILEN["solution_wait_seconds"].vorgabe
-        )
-        assert schicht.grenze_fuer("/api/exercises") == staffel.routengrenze_sekunden
-        assert schicht.grenze_fuer("/health/ready") == staffel.routengrenze_sekunden
-
-    def test_die_ausnahme_bleibt_unter_dem_toolfenster(self) -> None:
-        """Sonst wäre der Fehler nur verschoben: Dann liefe ElevenLabs ins Timeout."""
-        grenze = float(ZEILEN["solution_wait_seconds"].vorgabe) + LONG_POLL_ZUSCHLAG_SECONDS
-
-        assert grenze < TOOL_FENSTER_SEKUNDEN
-        assert TOOL_FENSTER_SEKUNDEN - grenze >= 30.0
-
+class TestTheHostWideTimeLimit:
     def test_eine_ausnahme_kann_die_grenze_nur_anheben_nie_senken(
         self, settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory
     ) -> None:
@@ -219,19 +117,20 @@ class TestDieZeitgrenzeSchneidetRegelZNichtAb:
         Tool-Fehler, den Regel Z verhindert.
 
         Der Test faehrt deshalb den **konkreten** Pfad und nicht die Schablone.
+
+        No path has an exception since the long poll went with module B; the
+        mechanism stays, and with it this property of it.
         """
         app = create_app(settings, clock=clock, id_factory=id_factory)
         staffel = app.state.zeitstaffel
+        angehoben = staffel.routengrenze_sekunden + 60.0
         schicht = TimeoutMiddleware(
             app,
             timeout_seconds=staffel.routengrenze_sekunden,
-            pfadgrenzen={ORACLE_SOLUTION_PATH: staffel.long_poll_routengrenze_sekunden},
+            pfadgrenzen={ORACLE_SOLUTION_PATH: angehoben},
         )
 
-        assert (
-            schicht.grenze_fuer("/get-solution/sub_7")
-            == staffel.long_poll_routengrenze_sekunden
-        )
+        assert schicht.grenze_fuer("/get-solution/sub_7") == angehoben
         # Und ein Pfad, der nur so **aussieht**, faellt nicht darunter.
         assert schicht.grenze_fuer("/get-solution/sub_7/extra") == (
             staffel.routengrenze_sekunden
@@ -253,12 +152,14 @@ class TestDieZeitgrenzeSchneidetRegelZNichtAb:
         Was bleibt, ist die Aussage darueber, **warum** es nicht passieren kann.
         Sie steht hier als Test und nicht nur im Bericht, weil eine spaeter
         gelockerte Ordnung sie wieder zur offenen Frage machen wuerde.
+
+        The long poll went with module B; the order of module A's chain is what
+        is left of it.
         """
         app = create_app(settings, clock=clock, id_factory=id_factory)
         staffel = app.state.zeitstaffel
 
         assert staffel.providerbudget_sekunden < staffel.routengrenze_sekunden
-        assert staffel.routengrenze_sekunden <= staffel.long_poll_routengrenze_sekunden
 
     async def test_die_gewoehnliche_route_behaelt_ihre_kurze_grenze(
         self,
@@ -288,8 +189,6 @@ class TestDieZeitgrenzeSchneidetRegelZNichtAb:
             eingerichteter_pfad,
             request_timeout_seconds=0.05,
             oracle__timeout_seconds=0.01,
-            solution_wait_seconds=0.06,
-            long_poll_zuschlag_seconds=0.01,
         )
         eng = Settings(
             environment="test",

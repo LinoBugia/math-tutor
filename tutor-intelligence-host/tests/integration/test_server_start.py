@@ -82,17 +82,15 @@ class TestTheBoundHasARange:
 
 class TestTheLinesSayNumbers:
     def test_the_line_of_the_first_signal(self) -> None:
-        line = waiting_line(2, 1, 10)
+        line = waiting_line(2, 10)
 
         assert "\n" not in line
-        assert "Waiting at most 10 s for 2 open request(s); 1 running solve(s) are " in line
+        assert "Waiting at most 10 s for 2 open request(s)." in line
         assert "Ctrl-C again stops at once" in line
         assert "cancelled:host_shutdown" in line
 
     def test_the_line_of_the_second_signal(self) -> None:
-        assert stopping_line(3, 0) == (
-            "Stopping now: 3 open request(s) cut off, 0 running solve(s) cancelled."
-        )
+        assert stopping_line(3) == "Stopping now: 3 open request(s) cut off."
 
 
 def record_with(exception: BaseException | None) -> logging.LogRecord:

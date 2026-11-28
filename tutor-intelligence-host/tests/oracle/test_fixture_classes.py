@@ -29,9 +29,10 @@ from typing import Any
 from tests.baum import BAUM, files_below
 from tests.catalog_support import facts
 from tests.oracle import builders
-from tests.oracle.fixtures import AUFGABEN_FIXTURES, RECONSULT_FIXTURES, SOLVER_FIXTURES
+from tests.oracle.fixtures import AUFGABEN_FIXTURES
 
-#: The replay answers of `python -m tools.oracle_dev` — one per module call.
+#: The replay answers of `python -m tools.oracle_dev` — one per module call; one
+#: since the cut of modules B and C, module A's.
 REPLAY_ANSWERS = BAUM / "tools" / "oracle_dev" / "fixtures" / "antworten-01"
 
 #: The member a model answer carries its classes in.
@@ -53,16 +54,9 @@ def fixture_answers() -> dict[str, Any]:
     answers: dict[str, Any] = {
         "builders.modell_teilaufgabe": builders.modell_teilaufgabe("1", "x"),
         "builders.aufgaben_output": builders.aufgaben_output(),
-        "builders.solution": builders.solution(),
-        "builders.solver_output": builders.solver_output(),
-        "builders.rueckfrage_output": builders.rueckfrage_output(),
     }
     for task in AUFGABEN_FIXTURES:
         answers[f"fixtures.{task.name}"] = task.ausgabe
-    for solve in SOLVER_FIXTURES:
-        answers[f"fixtures.{solve.name}"] = solve.loesung
-    for reconsult in RECONSULT_FIXTURES:
-        answers[f"fixtures.{reconsult.name}"] = [reconsult.ausgabe, reconsult.initial.loesung]
     return answers
 
 
@@ -77,8 +71,7 @@ class TestTheFixturesNameClassesOfTheCatalog:
         invented = declared_invented()
         named = {where: named_classes(answer) for where, answer in fixture_answers().items()}
 
-        assert len(AUFGABEN_FIXTURES) >= 3 and len(SOLVER_FIXTURES) >= 3
-        assert len(RECONSULT_FIXTURES) >= 3
+        assert len(AUFGABEN_FIXTURES) >= 3
         assert sum(len(found) for found in named.values()) >= 20, "a search over nothing"
         assert {
             where: sorted(set(found) - namable - invented)
@@ -99,7 +92,7 @@ class TestTheFixturesNameClassesOfTheCatalog:
         namable = facts().namable
         named = {
             path.name: named_classes(json.loads(path.read_text(encoding="utf-8")))
-            for path in files_below(REPLAY_ANSWERS, at_least=4)
+            for path in files_below(REPLAY_ANSWERS, at_least=1)
         }
 
         assert sum(len(found) for found in named.values()) >= 6, "a search over nothing"

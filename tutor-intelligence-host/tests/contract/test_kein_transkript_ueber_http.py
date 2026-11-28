@@ -143,6 +143,11 @@ from tests.baum import BAUM, python_dateien
 #: delivers a `runs` row** and neither reads the transcript store: the first
 #: answers a status, the second master data. Their endpoints are read below like
 #: every other one, and this equality turned red twice.
+#:
+#: **THE CUT OF MODULES B AND C: fifty-two.** Four routes go: `POST /reconsult`
+#: (module C), `POST /api/subexercises/{subexerciseId}/prepare` (the client's
+#: trigger of module B's solve) and the two workshop routes that started a run,
+#: `start-solve` and `start-reconsult`. The equality turned red four times.
 ERWARTETE_ROUTEN = {
     "/admin/api/symbols",
     "/admin/api/symbols/check",
@@ -181,8 +186,6 @@ ERWARTETE_ROUTEN = {
     "/admin/api/workshop/proofs/client-realm-absent",
     "/admin/api/workshop/proofs/tunnel",
     "/admin/api/workshop/single-run",
-    "/admin/api/workshop/start-reconsult",
-    "/admin/api/workshop/start-solve",
     "/admin/api/workshop/time-ladder",
     "/admin/api/workshop/webhook-probe",
     "/api/exercise-list",
@@ -190,11 +193,9 @@ ERWARTETE_ROUTEN = {
     "/api/exercises/markdown",
     "/api/instance",
     "/api/exercises/{exerciseId}",
-    "/api/subexercises/{subexerciseId}/prepare",
     "/api/tutor/token",
     "/api/tutor/tts",
     "/get-solution/{subexerciseId}",
-    "/reconsult",
     "/save-solution",
     "/symbol-classes",
     "/docs",
@@ -213,7 +214,6 @@ ERWARTETE_ROUTEN = {
 ERWARTETE_ENDPUNKTE = {
     "app.core.health.live",
     "app.core.health.ready",
-    "app.oracle.router_agent.reconsult",
     "app.oracle.router_agent.solution",
     # Since order W1-02 — the oracle sub-agent's way back.
     "app.oracle.router_agent.save_solution",
@@ -224,7 +224,6 @@ ERWARTETE_ENDPUNKTE = {
     "app.oracle.router_client.upload_exercise",
     # Since order 54 — the client flow.
     "app.oracle.router_client.markdown_exercise",
-    "app.oracle.router_client.prepare_subexercise",
     "app.oracle.router_client.tutor_token",
     "app.oracle.router_client.tutor_tts",
     # Since order 49 — the symbol catalog.
@@ -267,8 +266,6 @@ ERWARTETE_ADMIN_ENDPUNKTE = {
     "app.admin.router.seven_lamps",
     "app.admin.router.sheet_runs",
     "app.admin.router.single_run",
-    "app.admin.router.start_reconsult",
-    "app.admin.router.start_solve",
     "app.admin.router.state",
     "app.admin.router.subexercise_runs",
     "app.admin.router.symbol_check",
@@ -410,10 +407,10 @@ class TestDieRoutenlisteIstDieBekannte:
         into the old one — and the exemption in `verdaechtige_endpunkte()` would
         cover a module nobody enumerates.
         """
-        assert len(ERWARTETE_ADMIN_ENDPUNKTE) == 40
+        assert len(ERWARTETE_ADMIN_ENDPUNKTE) == 38
         # Both sets are iterated below, so both carry their number
         # (`tests/grundmengen.py` reported the second one while this was built).
-        assert len(ERWARTETE_ENDPUNKTE) == 15
+        assert len(ERWARTETE_ENDPUNKTE) == 13
         assert not ERWARTETE_ENDPUNKTE & ERWARTETE_ADMIN_ENDPUNKTE
         assert all(name.startswith(f"{ADMIN_MODUL}.") for name in ERWARTETE_ADMIN_ENDPUNKTE)
         assert not any(name.startswith(f"{ADMIN_MODUL}.") for name in ERWARTETE_ENDPUNKTE)
@@ -441,11 +438,15 @@ class TestKeinEndpunktLiefertEinTranskript:
 
         **From 13 to 15 with order W1-02** — the two agent routes of the oracle
         sub-agent (the step from 12 to 13 was order 49's symbol catalog).
+
+        **From 15 to 13 with the cut of modules B and C** — `reconsult` and
+        `prepare_subexercise`. The same number as before order W1-02, by chance:
+        the set above holds which endpoints they are.
         """
         _, geprueft = verdaechtige_endpunkte(baue_app(eingerichteter_pfad))
 
         assert geprueft == len(ERWARTETE_ENDPUNKTE)
-        assert geprueft >= 15
+        assert geprueft >= 13
 
     def test_keiner_der_endpunkte_kennt_die_transkripte(
         self, eingerichteter_pfad: pathlib.Path

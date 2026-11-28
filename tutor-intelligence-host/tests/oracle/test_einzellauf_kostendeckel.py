@@ -388,12 +388,17 @@ class TestDieBedienung:
         assert code != EXIT_OK
         assert "--datei" in text
 
-    def test_modul_b_mit_datei_ist_ein_bedienfehler(self, blatt: pathlib.Path) -> None:
-        """Zwei Eingabeformen nebeneinander waeren eine Einladung zum Vertippen."""
-        code, text = cli("run-modul", "--modul", "b", "--datei", str(blatt))
+    @pytest.mark.parametrize("archiviert", ["b", "c"])
+    def test_ein_archiviertes_modul_wird_abgewiesen(
+        self, blatt: pathlib.Path, archiviert: str, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        """Modules B and C went with the cut; the command line refuses them before
+        anything runs, and says which modules it knows."""
+        with pytest.raises(SystemExit) as beendet:
+            cli("run-modul", "--modul", archiviert, "--datei", str(blatt))
 
-        assert code != EXIT_OK
-        assert "--datei gilt nur fuer Modul A" in text
+        assert beendet.value.code != EXIT_OK
+        assert "invalid choice" in capsys.readouterr().err
 
     def test_eine_unbekannte_dateiendung_wird_abgewiesen(
         self, tmp_path: pathlib.Path

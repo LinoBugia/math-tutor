@@ -4,7 +4,6 @@
  * ```text
  * Connect (the chat's own button, a message sent while disconnected, or a
  *          change of mode — order 56)
- *   → POST /api/subexercises/{id}/prepare   its reply is not read
  *   → GET  /api/tutor/token?mode=…          fetched anew for every connection
  *   → startSession(…)                       text: WebSocket + signed URL, textOnly
  *                                           voice: WebRTC + conversation token
@@ -56,8 +55,6 @@ export class SessionCancelled extends Error {
 export type TimerHandle = unknown;
 
 export type TutorSessionDeps = {
-  /** `POST …/prepare`. Must resolve in every case; its outcome is not read. */
-  prepare: (subexerciseId: string) => Promise<void>;
   /** `GET /api/tutor/token?mode=…` — the access of that mode, or a throw. */
   fetchAccess: (mode: TutorMode) => Promise<TutorAccessView>;
   /** The SDK's `startSession` for the access's mode, with these five variables. */
@@ -104,7 +101,7 @@ export function createTutorSession(deps: TutorSessionDeps) {
   }
 
   /**
-   * Prepare, token, start — and wait until the session is there.
+   * Token, start — and wait until the session is there.
    *
    * Cancelled before the start: nothing is started. Cancelled after it: the
    * start belongs to the SDK now, and `close()` ends it; this call learns of it
@@ -115,12 +112,6 @@ export function createTutorSession(deps: TutorSessionDeps) {
     cancel: OpenCancel,
     mode: TutorMode = "text",
   ): Promise<void> {
-    const subexerciseId = variables.subexercise_id ?? "";
-    if (subexerciseId) {
-      // Awaited for the order (the host hears of the part before the token is
-      // asked for), and nothing more: `prepare` resolves in every case.
-      await deps.prepare(subexerciseId);
-    }
     if (cancel.cancelled) throw new SessionCancelled();
 
     const access = await deps.fetchAccess(mode);

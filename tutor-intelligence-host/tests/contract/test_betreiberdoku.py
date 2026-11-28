@@ -198,8 +198,6 @@ class TestDieZahlenDerDokuStehenInDerTabelle:
             "rate_limit_window_seconds",
             "rate_limit_global_requests",
             "rate_limit_user_requests",
-            "max_concurrent_long_polls",
-            "max_concurrent_long_polls_per_user",
             "max_provider_runs_per_window",
             "provider_run_window_seconds",
         ],
@@ -208,6 +206,22 @@ class TestDieZahlenDerDokuStehenInDerTabelle:
         from app.storage.konfiguration import ZEILEN
 
         assert zeile in ZEILEN
+
+    def test_the_rows_of_the_long_poll_are_gone_from_the_table_and_the_readme(self) -> None:
+        """`max_concurrent_long_polls` and `max_concurrent_long_polls_per_user`
+        moved from `.env.example` into the table and left it with migration
+        step 13, when modules B and C were removed. The README's table of rows
+        names neither — an operator would look for a row that is not there.
+        """
+        from app.storage.konfiguration import ZEILEN
+
+        gone = ("max_concurrent_long_polls", "max_concurrent_long_polls_per_user")
+        readme = (BAUM / "README.md").read_text(encoding="utf-8")
+        rows = re.findall(r"^\| `([a-z_.]+)` \|", readme, flags=re.MULTILINE)
+
+        assert len(rows) >= 10, "a search over no table rows finds nothing"
+        assert not set(gone) & set(ZEILEN)
+        assert not set(gone) & set(rows)
 
 
 class TestKeinErfundenerLadeweg:

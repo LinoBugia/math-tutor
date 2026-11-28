@@ -140,7 +140,7 @@ def adapter(transport: CountingTransport, key: str = "probe-key-local-only") -> 
 @pytest.fixture
 def writer(datenbank: Datenbank, kennungen: IdFactory, uhr: Clock) -> Transkriptschreiber:
     Promptspeicher(datenbank).schreibe_fassung(
-        prompt_id="oracle-solver-v1", modul="b", text=SYSTEM_PROMPT, jetzt=JETZT
+        prompt_id="oracle-aufgabe-v1", modul="a", text=SYSTEM_PROMPT, jetzt=JETZT
     )
     return oeffne_schreiber(datenbank, ids=kennungen, clock=uhr)
 
@@ -529,27 +529,29 @@ class TestThreeReadersOneSet:
         self, eingerichteter_pfad: pathlib.Path, clock: FixedClock, id_factory: SequenceIdFactory
     ) -> None:
         """Finding B-4 of report 44, as it happened: a host in the branch
-        `replay`, a reconsult on a solved subexercise — and afterwards lamp 7 was
+        `replay`, a run that cannot reach a provider — and afterwards lamp 7 was
         red. The run is real here, not planted: it goes through the real module,
         the real gateway and `NotConfiguredOracleProvider`.
+
+        Until the cut of modules B and C the walk was the reconsult of the
+        manual's proof 1; since the cut it is the upload from the inside the
+        manual names for the replay branch (`docs/betrieb.md` §4.3: "ein Upload
+        von innen liefert im Replay-Zweig `503`") — a run of module A.
         """
         from app.main import create_app
         from tests.admin_support import admin_settings, inner_door
-        from tests.conftest import agent_headers, run_lifespan
-        from tests.oracle import builders
+        from tests.conftest import make_png, run_lifespan
 
         app = create_app(admin_settings(eingerichteter_pfad), clock=clock, id_factory=id_factory)
-        builders.lege_teilaufgabe_an(app.state.datenbank, teilaufgabe_id="sub_walk")
-        builders.lege_loesung_an(app.state.datenbank, teilaufgabe_id="sub_walk")
         knock_through_the_gate(app)
         async with run_lifespan(app):
             async with inner_door(app) as client:
                 answer = await client.post(
-                    "/reconsult",
-                    headers=agent_headers(),
-                    json={"subexerciseId": "sub_walk", "query": "Stimmt mein dritter Schritt?"},
+                    "/api/exercises",
+                    content=make_png(16, 8),
+                    headers={"content-type": "image/png"},
                 )
-            assert answer.status_code == 200 and answer.json()["status"] == "failed"
+            assert answer.status_code == 503, answer.text
             rows = errors_of(app.state.datenbank)
             assert rows == ["provider_not_configured:not_configured"]
 

@@ -38,6 +38,7 @@ from datetime import UTC, datetime
 
 from app.core.config import Settings
 from app.oracle.prompts import MODUL_JE_PROMPT, PROMPT_ROOT
+from app.oracle.tutor_voice import REPLY_WAIT_ROWS, reply_wait_findings
 from app.storage.datenbank import Datenbank, DatenbankPfadError, verbinde
 from app.storage.konfiguration import (
     ZEILEN,
@@ -321,7 +322,8 @@ def _migrieren(datenbank: Datenbank, schreiben: Schreiber) -> None:
 
 
 def _prompts_import(datenbank: Datenbank, quelle: pathlib.Path, schreiben: Schreiber) -> None:
-    """Uebernimmt die drei Promptdateien **byte-genau**.
+    """Uebernimmt die Promptdateien der laufenden Module **byte-genau** — one since
+    modules B and C were removed.
 
     Der Hash der Zeile muss der Hash der Datei sein, sonst ist er im Transkript
     wertlos (Auftrag 27 §3.2). Deshalb wird der Text gelesen und **unveraendert**
@@ -331,10 +333,6 @@ def _prompts_import(datenbank: Datenbank, quelle: pathlib.Path, schreiben: Schre
     speicher = Promptspeicher(datenbank)
     jetzt = datetime.now(UTC)
     for prompt_id, modul in sorted(MODUL_JE_PROMPT.items()):
-        if modul not in ACTIVE_PROMPT_MODULES:
-            # A module that no longer runs gets no new version; the versions it
-            # has stay readable. Today every module runs.
-            continue
         datei = quelle / f"{prompt_id}.md"
         try:
             text = datei.read_text(encoding="utf-8")
@@ -565,6 +563,14 @@ def _stand(datenbank: Datenbank, schreiben: Schreiber) -> list[tuple[str, str | 
         str(zeile["key"]) for zeile in datenbank.abfragen("SELECT key FROM config")
     }
     fehlende_zeilen = set(ZEILEN) - vorhandene_zeilen
+    # The order of the voice mode's reply wait — the host asks it at its start.
+    # Only when both rows are there; a row out of its range is named above already.
+    if not set(REPLY_WAIT_ROWS) & fehlende_zeilen:
+        gruende += [
+            grund
+            for grund in reply_wait_findings(Konfiguration(datenbank))
+            if grund not in gruende
+        ]
     schreiben("")
     schreiben(
         "Konfiguration        : in Ordnung"
@@ -766,7 +772,7 @@ def _beispielaufgabe(datenbank: Datenbank, schreiben: Schreiber) -> None:
     schreiben("")
     schreiben(
         "  Damit ist der positive Nachweis in docs/betrieb.md 4.3 abarbeitbar: "
-        "GET /get-solution/<Kennung> liefert `ready` und loest KEINEN Solve aus."
+        "GET /get-solution/<Kennung> liefert `ready` aus der Ablage, ohne Lauf."
     )
 
 

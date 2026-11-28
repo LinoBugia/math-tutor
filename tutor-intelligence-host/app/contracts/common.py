@@ -54,36 +54,12 @@ class InstanceView(CamelModel):
 
 # --- The client flow (order 54) ------------------------------------------------------
 #
-# Three answers the browser receives since order 54, all in **this** file for the
+# Two answers the browser receives since order 54, both in **this** file for the
 # reason `InstanceView` gives above: the client tree reads the contract modules
 # of the client realm, and a response model anywhere else would be `UNREAD`
-# there. Each forbids a field it does not declare. Since order 54c a fourth
+# there. Each forbids a field it does not declare. Since order 54c a third
 # stands with them: `TutorSignedUrl`, the token route's answer to a text session.
-
-#: The contract of the answer to `POST /api/subexercises/{subexerciseId}/prepare`.
-PREPARE_CONTRACT: Final = "ai-math-tutor-prepare@v1"
-
-
-class PrepareAccepted(CamelModel):
-    """The answer to "this subexercise is about to be discussed" — **it can say nothing.**
-
-    > Die Antwort ist bytegleich, egal ob keine Lösung existiert und ein Lauf
-    > startet, ein Lauf schon läuft, eine Lösung (auch kuratiert) schon da ist,
-    > die Teilaufgabe als unklar gilt.
-    >
-    > — order 54 §2, quoted, not translated
-
-    One field, and its type admits **exactly one value**: a `Literal`. With
-    `extra="forbid"` this model has a single possible instance, so no state of
-    the host can find its way into the body — not by a new field and not by a
-    value. That the whole answer (status, headers, body) is byte-identical in all
-    four states is held by `tests/integration/test_prepare_route.py`.
-    """
-
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid")
-
-    contract: Literal["ai-math-tutor-prepare@v1"] = PREPARE_CONTRACT
-
+# Order 54 brought one more, the answer to `prepare`; it went with module B.
 
 class TutorToken(CamelModel):
     """`GET /api/tutor/token` — **`{ token, voiceIdleSeconds, voiceReplyWaitSeconds }`
@@ -100,10 +76,11 @@ class TutorToken(CamelModel):
 
     `voice_reply_wait_seconds` (order 56b) is the second limit of the voice
     mode, and it is **derived, not a row**: `solution_wait_seconds +
-    long_poll_zuschlag_seconds`, in whole seconds, rounded up — the longest the
-    agent legitimately waits for a tool of this host, and the number the
-    console's ElevenLabs sheet names as the least `response_timeout_secs`. A
-    learner who waits for the tutor's answer is not silent; the client lets the
+    long_poll_zuschlag_seconds`, in whole seconds, rounded up — how long the
+    client waits in the voice mode for the tutor's reply. (The two rows keep
+    the names of the long poll that `get-solution` held until modules B and C
+    were removed; the sum and its value are the same as then.) A learner who
+    waits for the tutor's answer is not silent; the client lets the
     silence limit rest for at most this long, and takes the bound from here
     instead of from a constant (`app/oracle/tutor_voice.py`, `REPLY_WAIT_ROWS`).
 

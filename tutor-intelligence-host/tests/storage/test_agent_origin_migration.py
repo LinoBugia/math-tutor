@@ -33,6 +33,9 @@ from tests.storage.test_curated_name_migration import every_row
 
 #: The steps before step 12 — a database as the code before order W1-02 left it.
 BEFORE_STEP_12 = tuple(step for step in MIGRATIONEN if step.version < SCHRITT_12.version)
+#: Up to and including step 12 — the steps after it (13: the rows of the long
+#: poll) are not this file's business.
+UP_TO_STEP_12 = (*BEFORE_STEP_12, SCHRITT_12)
 
 MOMENT = "2026-11-20T09:00:00+00:00"
 
@@ -122,8 +125,8 @@ def schema_of(datenbank: Datenbank) -> dict[str, Any]:
 
 
 def test_the_ground_sets_of_this_file_are_not_empty() -> None:
-    assert SCHRITT_12.version == 12 and SCHRITT_12 is MIGRATIONEN[-1]
-    assert len(BEFORE_STEP_12) == 11
+    assert SCHRITT_12.version == 12 and SCHRITT_12 in MIGRATIONEN
+    assert len(BEFORE_STEP_12) == 11 and len(UP_TO_STEP_12) == 12
     assert len(STEP_11_SOLUTIONS) == 5
     assert len(STEP_11_RUNS) == 4
     assert {solution[5] for solution in STEP_11_SOLUTIONS} == {"solver", "reconsult", "curated"}
@@ -138,10 +141,10 @@ class TestEveryRowStays:
         anchors_before = anchors(at_step_11)
         assert len(before["solutions"]) == len(STEP_11_SOLUTIONS)
 
-        ran = migriere(at_step_11)
+        ran = migriere(at_step_11, migrationen=UP_TO_STEP_12)
 
         assert [step.version for step in ran] == [12]
-        assert lies_version(at_step_11.verbindung) == SCHEMA_VERSION == 12
+        assert lies_version(at_step_11.verbindung) == 12 <= SCHEMA_VERSION
         after = every_row(at_step_11)
         assert set(after) == set(before), "a table came or went"
         for table, rows in before.items():
@@ -233,7 +236,10 @@ class TestTheCommand:
         with pytest.raises(DatenbankVersionError) as refusal:
             pruefe_version(at_step_11)
 
-        assert "Fehlende Schritte: 12." in str(refusal.value)
+        # Every step from 12 to the code's version — since modules B and C were
+        # removed that is 12 and 13.
+        missing = ", ".join(str(version) for version in range(12, SCHEMA_VERSION + 1))
+        assert f"Fehlende Schritte: {missing}." in str(refusal.value)
         assert "python -m tools.datenbank migrieren" in str(refusal.value)
 
     def test_the_command_takes_the_step_and_says_so(
@@ -249,7 +255,7 @@ class TestTheCommand:
 
         assert code == EXIT_OK, lines
         assert f"  Migration 12: {SCHRITT_12.zweck}" in lines
-        assert lines[-1] == "Schema 11 -> 12."
+        assert lines[-1] == f"Schema 11 -> {SCHEMA_VERSION}."
         with verbinde(datenbankpfad, anlegen=False) as migrated:
             after = every_row(migrated)
         assert len(after["solutions"]) == len(before["solutions"])

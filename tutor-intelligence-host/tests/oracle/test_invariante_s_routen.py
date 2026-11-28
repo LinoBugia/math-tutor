@@ -160,10 +160,6 @@ LISTENFELDER = frozenset(
 #: first step from "a name" to "a status page for the browser".
 INSTANZFELDER = frozenset({"id", "label"})
 
-#: The fields of `POST /api/subexercises/{subexerciseId}/prepare` (order 54 §2) —
-#: **one**, and its type admits one value (`PrepareAccepted`). The answer is the
-#: same bytes in every state; `tests/integration/test_prepare_route.py` holds it.
-VORBEREITUNGSFELDER = frozenset({"contract"})
 
 #: The fields of `GET /api/tutor/token` (order 54 §3) — "`{ token,
 #: voiceIdleSeconds }` und nichts sonst". No agent id, no key, no expiry.
@@ -295,14 +291,14 @@ CATALOG_FIELDS = frozenset(
 )
 
 #: Alle Felder, die der **Client-Router** ausliefert — Ansicht, Liste und Instanz,
-#: and since order 54 the three answers of the client flow. The Markdown entry
+#: and since order 54 the answers of the client flow (two since the cut of
+#: modules B and C took the answer of `prepare`). The Markdown entry
 #: answers with the view of an upload and brings no field of its own. **Since
 #: order 49 the symbol catalog as well.**
 CLIENT_ROUTER_FELDER = (
     ERLAUBTE_FELDER
     | LISTENFELDER
     | INSTANZFELDER
-    | VORBEREITUNGSFELDER
     | TOKENFELDER
     | SIGNED_URL_FIELDS
     | SPRACHFELDER
@@ -353,8 +349,9 @@ ALLE_CLIENT_REALM_FELDER = CLIENT_ROUTER_FELDER | frozenset(
 #: dieses Projekt Ausnahmen sammelt.
 ABGELEITETE_SIGNALE: dict[str, str] = {
     "symbolClasses": (
-        "Waechst, wenn Modul B oder C eine Klasse ergaenzt, die die Palette noch "
-        "nicht hatte (solver/service.py, rueckfrage/service.py). Zwei Lesungen "
+        "Waechst, wenn eine Speicherung des Oracle-Subagenten eine Klasse ergaenzt, "
+        "die die Palette noch nicht hatte (app/oracle/save_solution.py; bis zum "
+        "Schnitt der Module B und C taten es B und C). Zwei Lesungen "
         "verraten damit, DASS eine Loesung entstand — nie, was darin steht. "
         "Zulaessig, weil die Palette nach FEATURE-MATH-SYMBOLS.md §4 dem "
         "Loesungsweg folgt: Sie ist da, damit der Lernende die Zeichen hat, die "
@@ -439,7 +436,10 @@ def verdaechtige(namen: set[str]) -> set[str]:
 #: **Ten since order 54** — the four routes of the client flow.
 #:
 #: **Eleven since order 49** — `GET /api/symbol-catalog`.
-MINDESTENS_CLIENT_ROUTEN = 11
+#:
+#: **Ten since the cut of modules B and C** — the client's `prepare` went with
+#: module B.
+MINDESTENS_CLIENT_ROUTEN = 10
 
 
 def antwortmodell_von(eintrag: Routeneintrag) -> type[BaseModel]:
@@ -750,22 +750,20 @@ class TestDieAntwortmodelleTragenGenauDieseFelder:
             InstanceView.model_validate({"id": "local", "label": "x", "solutionCount": 3})
 
     def test_the_answers_of_the_client_flow_are_registered_and_closed(self) -> None:
-        """Order 54: each of the four routes answers with the model it names — and
-        each model has exactly the fields its route promises and forbids a third.
+        """Order 54: each route of the client flow answers with the model it names —
+        and each model has exactly the fields its route promises and forbids a
+        third. Three routes since the cut of modules B and C took `prepare`.
         """
-        from app.contracts.common import PrepareAccepted, TutorSpeech, TutorToken
+        from app.contracts.common import TutorSpeech, TutorToken
         from app.oracle.router_client import (
             MARKDOWN_EXERCISE_PATH,
-            PREPARE_PATH,
             TUTOR_TOKEN_PATH,
             TUTOR_TTS_PATH,
         )
 
         assert ANTWORTMODELLE[MARKDOWN_EXERCISE_PATH] is AufgabeAnsicht
-        assert ANTWORTMODELLE[PREPARE_PATH] is PrepareAccepted
         assert ANTWORTMODELLE[TUTOR_TOKEN_PATH] is TutorToken
         assert ANTWORTMODELLE[TUTOR_TTS_PATH] is TutorSpeech
-        assert felder_von(PrepareAccepted) == VORBEREITUNGSFELDER
         assert felder_von(TutorToken) == TOKENFELDER
         assert felder_von(TutorSpeech) == SPRACHFELDER
         # Since order 56b the token has a third required field. Each refusal
@@ -778,8 +776,6 @@ class TestDieAntwortmodelleTragenGenauDieseFelder:
         with pytest.raises(ValidationError, match="agentId") as refused:
             TutorToken.model_validate({"token": "t", **limits, "agentId": "a"})
         assert refused.value.error_count() == 1
-        with pytest.raises(ValueError, match="hasSolution"):
-            PrepareAccepted.model_validate({"hasSolution": True})
 
     def test_the_two_answers_of_the_token_route_are_registered_and_closed(self) -> None:
         """Order 54c: "Zwei geschlossene Antwortmodelle in `ANTWORTMODELLE`."
@@ -883,16 +879,6 @@ class TestDieAntwortmodelleTragenGenauDieseFelder:
             model.model_validate(valid)
             with pytest.raises(ValueError, match="solutionMd"):
                 model.model_validate({**valid, "solutionMd": "x = 3"})
-
-    def test_the_prepare_answer_has_exactly_one_possible_value(self) -> None:
-        """"Die Antwort ist bytegleich" (order 54 §2) — held at the **model**, too:
-        its one field admits one value, so no state of the host fits into it.
-        """
-        from app.contracts.common import PREPARE_CONTRACT, PrepareAccepted
-
-        assert PrepareAccepted().model_dump(by_alias=True) == {"contract": PREPARE_CONTRACT}
-        with pytest.raises(ValueError, match="contract"):
-            PrepareAccepted.model_validate({"contract": "ai-math-tutor-prepare@v1-stored"})
 
     def test_die_aufgabenliste_ist_abgeschlossen(self) -> None:
         """Dieselbe Aussage am Modell der Liste (Auftrag 37 §2.2)."""

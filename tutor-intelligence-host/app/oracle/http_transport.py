@@ -59,7 +59,7 @@ from app.oracle.anthropic_provider import (
 #: Der Host ist der einzige Dienst, der Geld ausgibt; der Kostendeckel begrenzt
 #: die Läufe. Diese Zahl begrenzt etwas anderes — wie viele davon gleichzeitig
 #: offen sein dürfen —, damit ein Lastspitze nicht in hunderte offene Sockets
-#: läuft. Sie ist bewusst großzügiger als `TIH_MAX_CONCURRENT_LONG_POLLS`.
+#: läuft.
 MAX_VERBINDUNGEN: Final = 32
 
 #: Wie lange eine ungenutzte Verbindung offen bleibt, in Sekunden.

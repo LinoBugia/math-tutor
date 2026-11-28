@@ -20,7 +20,7 @@ from app.core.config import Settings
 from app.core.ids import FixedClock, SequenceIdFactory
 from app.main import create_app
 from app.oracle.composition import ORACLE_STATE_KEY, install_oracle_module
-from app.oracle.router_agent import ORACLE_RECONSULT_PATH, ORACLE_SOLUTION_PATH
+from app.oracle.router_agent import ORACLE_SOLUTION_PATH
 from app.oracle.router_client import EXERCISE_PATH, UPLOAD_EXERCISE_PATH
 from tests.conftest import agent_headers, make_png, run_lifespan
 from tests.oracle import builders
@@ -71,7 +71,7 @@ async def lade_hoch(client: httpx.AsyncClient, **overrides: Any) -> dict[str, An
 
 
 def lege_teilaufgabe_an(client: httpx.AsyncClient, **overrides: Any) -> str:
-    """Eine Teilaufgabe in der Datenbank der laufenden App — die Lage von Modul B."""
+    """Eine Teilaufgabe in der Datenbank der laufenden App."""
     app: Any = client.tutor_app  # type: ignore[attr-defined]
     teil = builders.lege_teilaufgabe_an(app.state.datenbank, **overrides)
     kennung: str = teil.id
@@ -83,13 +83,8 @@ def loesungspfad(subexercise_id: str) -> str:
 
 
 def lege_loesung_an(client: httpx.AsyncClient, **overrides: Any) -> Any:
-    """Eine fertige Referenzloesung — die Ausgangslage von Modul C.
-
-    Bis Auftrag 30 lag sie im Payload-Repository einer Oracle-Sitzung; seit
-    Auftrag 30 ist sie eine Zeile in `solutions`, und Modul C liest genau die,
-    die auch `GET /get-solution` liefert. Ein zweiter Speicher fuer dieselbe
-    Sache gibt es nicht mehr.
-    """
+    """Eine fertige Referenzloesung — eine Zeile in `solutions`, die
+    `GET /get-solution` liefert."""
     app: Any = client.tutor_app  # type: ignore[attr-defined]
     return builders.lege_loesung_an(app.state.datenbank, **overrides)
 
@@ -206,16 +201,16 @@ class TestExerciseAnsichtRoute:
 
 
 class TestSolutionRoute:
-    """Modul B, die eine Stelle mit Loesungsinhalt — Agent-Realm.
+    """Die eine Stelle mit Loesungsinhalt — Agent-Realm.
 
-    Bis Auftrag 29 standen hier zwei weitere Klassen: `TestSolveStartRoute` und
-    `TestStatusRoute` fuer die beiden Client-Routen von Modul B. Beide sind mit
-    dem Sitzungsmodell entfallen (§7); der Solve entsteht aus der Frage des
-    Agenten, und einen Fortschritt ueber einer Loesung gibt es nicht.
+    Since the cut of modules B and C the route reads the stored solution; the
+    tests below store one first (`lege_loesung_an`), as the oracle sub-agent
+    would through `POST /save-solution`.
     """
 
     async def test_loesung_wird_geliefert(self, oracle_client: httpx.AsyncClient) -> None:
         teil = lege_teilaufgabe_an(oracle_client)
+        lege_loesung_an(oracle_client, teilaufgabe_id=teil)
 
         antwort = await oracle_client.get(loesungspfad(teil))
 
@@ -239,6 +234,7 @@ class TestSolutionRoute:
         hier auf, ohne dass jemand daran denken muss.
         """
         teil = lege_teilaufgabe_an(oracle_client)
+        lege_loesung_an(oracle_client, teilaufgabe_id=teil)
 
         koerper = (await oracle_client.get(loesungspfad(teil))).json()
 
@@ -246,6 +242,7 @@ class TestSolutionRoute:
 
     async def test_camelcase_auf_der_leitung(self, oracle_client: httpx.AsyncClient) -> None:
         teil = lege_teilaufgabe_an(oracle_client)
+        lege_loesung_an(oracle_client, teilaufgabe_id=teil)
 
         koerper = (await oracle_client.get(loesungspfad(teil))).json()
 
@@ -287,128 +284,6 @@ class TestSolutionRoute:
         assert set(koerper) == {"subexerciseId", "status", "ambiguity"}
         assert koerper["status"] == "blocked"
         assert koerper["ambiguity"] == "Der Exponent ist nicht lesbar."
-
-
-class TestReconsultRoute:
-    """Modul C, Agent-Realm: `POST /reconsult`."""
-
-    async def test_eine_rueckfrage_ohne_aenderung_traegt_nur_die_antwort(
-        self, oracle_client: httpx.AsyncClient
-    ) -> None:
-        """**Der haeufige Fall** — und der Nachweis der Minimalregel.
-
-        Ohne Aenderung **fehlt** `solutionUpdate` im Koerper. Nicht `null`,
-        nicht leer: Es ist nicht da (Redesign §7).
-        """
-        lege_teilaufgabe_an(oracle_client)
-        lege_loesung_an(oracle_client)
-
-        antwort = await oracle_client.post(
-            ORACLE_RECONSULT_PATH, json=builders.rueckfrage_request_payload()
-        )
-
-        assert antwort.status_code == 200, antwort.text
-        koerper = antwort.json()
-        assert koerper["status"] == "answered"
-        assert koerper["response"]
-        assert "solutionUpdate" not in koerper
-        assert set(koerper) == {"subexerciseId", "status", "response"}
-
-    async def test_eine_rueckfrage_mit_aenderung_traegt_die_neue_loesung(
-        self, oracle_client: httpx.AsyncClient, provider: RoutedProvider
-    ) -> None:
-        lege_teilaufgabe_an(oracle_client)
-        lege_loesung_an(oracle_client)
-        provider.setze(
-            RoutedProvider.RECONSULT_SCHEMA,
-            builders.rueckfrage_output(
-                revised_solution=builders.solution(final_answer="$x = 2$, eindeutig")
-            ),
-        )
-
-        antwort = await oracle_client.post(
-            ORACLE_RECONSULT_PATH, json=builders.rueckfrage_request_payload()
-        )
-
-        assert antwort.status_code == 200, antwort.text
-        koerper = antwort.json()
-        assert koerper["status"] == "answered"
-        assert "$x = 2$, eindeutig" in koerper["solutionUpdate"]
-
-    async def test_camelcase_auf_der_leitung(
-        self, oracle_client: httpx.AsyncClient
-    ) -> None:
-        lege_teilaufgabe_an(oracle_client)
-        lege_loesung_an(oracle_client)
-
-        koerper = (
-            await oracle_client.post(
-                ORACLE_RECONSULT_PATH, json=builders.rueckfrage_request_payload()
-            )
-        ).json()
-
-        assert "subexerciseId" in koerper
-        assert "subexercise_id" not in koerper
-
-    async def test_ohne_loesung_gibt_es_kein_urteil(
-        self, oracle_client: httpx.AsyncClient, provider: RoutedProvider
-    ) -> None:
-        """Ein Urteil ohne Referenzloesung waere erfundene Mathematik.
-
-        HTTP 200 und `no_solution`, kein 404: Die Auskunft ist korrekt, und ein
-        4xx nimmt bei ElevenLabs den Failure-Path (Regel Z). **Und es kostet
-        nichts** — kein Providerlauf.
-        """
-        lege_teilaufgabe_an(oracle_client)
-
-        antwort = await oracle_client.post(
-            ORACLE_RECONSULT_PATH, json=builders.rueckfrage_request_payload()
-        )
-
-        assert antwort.status_code == 200, antwort.text
-        assert antwort.json() == {"subexerciseId": "sub_1", "status": "no_solution"}
-        assert provider.calls_for(RoutedProvider.RECONSULT_SCHEMA) == []
-
-    async def test_eine_unbekannte_teilaufgabe_bleibt_ein_transportfehler(
-        self, oracle_client: httpx.AsyncClient
-    ) -> None:
-        """Dieselbe Grenze wie bei Modul B: Eine erfundene Kennung ist 404."""
-        antwort = await oracle_client.post(
-            ORACLE_RECONSULT_PATH,
-            json=builders.rueckfrage_request_payload(subexerciseId="sub_gibt-es-nicht"),
-        )
-
-        assert antwort.status_code == 404
-        assert antwort.json()["error"]["details"]["reason"] == "no_subexercise"
-
-    async def test_referenzzustand_laesst_sich_nicht_mitschicken(
-        self, oracle_client: httpx.AsyncClient
-    ) -> None:
-        """Es gibt kein Feld dafuer, und `extra="forbid"` macht daraus ein 422.
-
-        Sonst koennte der Aufrufer die Loesung unterschieben, ueber die geurteilt
-        wird — und der Host schriebe eine „Korrektur" an einer Aufgabe, die er
-        nie gesehen hat.
-        """
-        antwort = await oracle_client.post(
-            ORACLE_RECONSULT_PATH,
-            json=builders.rueckfrage_request_payload(solutionMd="# Meine Loesung"),
-        )
-
-        assert antwort.status_code == 422
-
-    async def test_ein_bild_laesst_sich_nicht_mitschicken(
-        self, oracle_client: httpx.AsyncClient
-    ) -> None:
-        """Kriterium 4: Kein Bild erreicht Modul C — auch nicht auf Ansage."""
-        antwort = await oracle_client.post(
-            ORACLE_RECONSULT_PATH,
-            json=builders.rueckfrage_request_payload(
-                canvasImage={"mediaType": "image/png", "dataBase64": "x"},
-            ),
-        )
-
-        assert antwort.status_code == 422
 
 
 class TestNichtKonfiguriert:
@@ -473,15 +348,18 @@ class TestVertragsflaeche:
     async def test_die_zurueckgebauten_routen_gibt_es_nicht_mehr(
         self, oracle_client: httpx.AsyncClient
     ) -> None:
-        """`analyze` und `consult` mit Auftrag 21, der Anstoss mit Auftrag 29."""
+        """`analyze` und `consult` mit Auftrag 21, der Anstoss mit Auftrag 29 —
+        and since the cut of modules B and C module C's route and the client's
+        trigger of module B's solve."""
         for pfad in (
             "/api/oracle/analyze",
             "/api/oracle/consult",
             "/api/oracle/solution/start",
-            # Mit Auftrag 30: Modul C liegt jetzt auf `POST /reconsult`.
             "/api/oracle/reconsult",
+            "/reconsult",
+            "/api/subexercises/sub_1/prepare",
         ):
-            antwort = await oracle_client.post(pfad, json={})
+            antwort = await oracle_client.post(pfad, json={}, headers=agent_headers())
             assert antwort.status_code == 404, pfad
 
     async def test_die_echten_routen_stehen_im_schema(
@@ -493,12 +371,14 @@ class TestVertragsflaeche:
         assert UPLOAD_EXERCISE_PATH in dokument["paths"]
         assert EXERCISE_PATH in dokument["paths"]
         assert ORACLE_SOLUTION_PATH in dokument["paths"]
-        assert ORACLE_RECONSULT_PATH in dokument["paths"]
         assert "/api/oracle/analyze" not in dokument["paths"]
         assert "/api/oracle/consult" not in dokument["paths"]
         # Und die beiden Client-Routen von Modul B sind mit Auftrag 29 fort.
         assert "/api/oracle/solution/start" not in dokument["paths"]
         assert "/api/oracle/session/{oracleSessionId}/status" not in dokument["paths"]
+        # And with the cut of modules B and C module C's route and the trigger.
+        assert "/reconsult" not in dokument["paths"]
+        assert "/api/subexercises/{subexerciseId}/prepare" not in dokument["paths"]
 
     async def test_health_meldet_das_oracle_unveraendert(
         self, oracle_client: httpx.AsyncClient

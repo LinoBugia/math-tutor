@@ -2,8 +2,11 @@
 
 ```text
 python -m tools.oracle_dev run-modul --modul a --datei blatt.pdf
-python -m tools.oracle_dev run-modul --modul b --eingabe modul-b.json
 ```
+
+Since the cut of modules B and C module A is the one module this command runs;
+`--modul b` and `--modul c` with their `--eingabe` are archived at the git tag
+`archive/oracle-modules-b-c`.
 
 ## Was Auftrag 28 hier entfernt hat
 
@@ -42,14 +45,11 @@ from app.storage.migrationen import DatenbankVersionError, pruefe_version
 from app.storage.promptspeicher import PromptError
 from app.storage.transkript import REGISTER, oeffne_schreiber
 from tools.oracle_dev.einzellauf import (
-    BEISPIELEINGABE,
-    JSON_MODULE,
     MEDIENTYP_JE_ENDUNG,
     MODULE,
     STANDARDANTWORT,
     EinzellaufError,
     fuehre_einzellauf_aus,
-    lies_eingabedatei,
     lies_quelldatei,
     protokollzeilen,
     schreibe_datei,
@@ -100,30 +100,19 @@ def baue_parser() -> argparse.ArgumentParser:
             "und zeigt Zweig, Modell, Prompt-ID und -Hash, die gesendeten Bloecke, "
             "die Rohantwort, das geparste Ergebnis und die Dauer."
         ),
-        epilog=(
-            "Modul A nimmt --datei ("
-            + ", ".join(sorted(MEDIENTYP_JE_ENDUNG))
-            + "). Beispieleingaben fuer B und C: "
-            + ", ".join(f"{modul}={BEISPIELEINGABE[modul]}" for modul in JSON_MODULE)
-        ),
+        epilog="Modul A nimmt --datei (" + ", ".join(sorted(MEDIENTYP_JE_ENDUNG)) + ").",
     )
     einzeln.add_argument(
         "--modul",
         choices=list(MODULE),
         required=True,
-        help="a = Aufgabe (Datei), b = Solver, c = Reconsult.",
+        help="a = Aufgabe (Datei).",
     )
     einzeln.add_argument(
         "--datei",
         type=pathlib.Path,
         default=None,
-        help="Das Aufgabenblatt fuer Modul A: Bild oder PDF. Nur fuer --modul a.",
-    )
-    einzeln.add_argument(
-        "--eingabe",
-        type=pathlib.Path,
-        default=None,
-        help="JSON-Eingabe fuer Modul B oder C. Beispiele siehe unten.",
+        help="Das Aufgabenblatt fuer Modul A: Bild oder PDF.",
     )
     einzeln.add_argument(
         "--user",
@@ -161,7 +150,7 @@ def baue_parser() -> argparse.ArgumentParser:
         default=None,
         help=(
             "Protokoll zusaetzlich in diese Datei schreiben, damit zwei Laeufe "
-            "vergleichbar sind. ACHTUNG: enthaelt bei Modul B und C die Loesung — "
+            "vergleichbar sind. ACHTUNG: enthaelt den Text des Blatts — "
             "deshalb ist ein Pfad im Quellbaum ausgeschlossen."
         ),
     )
@@ -177,25 +166,10 @@ async def _run_modul(args: argparse.Namespace, schreiben: Schreiber) -> int:
     es keinen Systemprompt — und einen Ersatztext gibt es ausdruecklich nicht.
     """
     settings = Settings()
-    eingabe = None
-    datei = None
-    if args.modul == "a":
-        if args.datei is None:
-            raise BedienungsError("Modul A braucht --datei (Bild oder PDF).")
-        if args.eingabe is not None:
-            raise BedienungsError("--eingabe gilt fuer Modul B und C, nicht fuer A.")
-        datei = lies_quelldatei(args.datei)
-        schreiben(f"Eingabe              : {args.datei} ({datei.media_type})")
-    else:
-        if args.datei is not None:
-            raise BedienungsError("--datei gilt nur fuer Modul A.")
-        if args.eingabe is None:
-            raise BedienungsError(
-                f"Modul {args.modul.upper()} braucht --eingabe. "
-                f"Beispiel: {BEISPIELEINGABE[args.modul]}"
-            )
-        eingabe = lies_eingabedatei(args.eingabe)
-        schreiben(f"Eingabe              : {args.eingabe}")
+    if args.datei is None:
+        raise BedienungsError("Modul A braucht --datei (Bild oder PDF).")
+    datei = lies_quelldatei(args.datei)
+    schreiben(f"Eingabe              : {args.datei} ({datei.media_type})")
 
     provider, zweig = _waehle_einzellaufprovider(args, settings)
     datenbank = _oeffne_datenbank(settings, schreiben)
@@ -206,7 +180,6 @@ async def _run_modul(args: argparse.Namespace, schreiben: Schreiber) -> int:
             provider=provider,
             zweig=zweig,
             datenbank=datenbank,
-            eingabe=eingabe,
             datei=datei,
             user_id=args.user,
             ohne_deckel=args.ohne_deckel,

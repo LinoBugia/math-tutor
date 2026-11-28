@@ -18,6 +18,17 @@
 > der eine Sitzung, ein Manifest oder ein Urteil nennt, beschreibt damit einen
 > Zustand, den es nicht mehr gibt.
 >
+> **Nachtrag: Modul B und C sind entfernt (2026-11-28).** Der Oracle läuft als
+> Subagent auf der Agentenplattform und legt seine Lösung über
+> `POST /save-solution` ab. Modul B (lösen), Modul C (Rückfrage), die Route des
+> Reconsults, der Anstoß des Lösens aus dem Client, der Long-Poll von
+> `get-solution` und ihre Prompt-Dateien sind aus dem Host entfernt; der Stand
+> davor steht am Git-Tag `archive/oracle-modules-b-c`. Im Host läuft nur noch
+> Modul A; `get-solution` liest die Ablage und antwortet sofort. Was dieses
+> Dokument über B, C, die Regel Z und die Zeitstaffel mit Long-Poll und
+> Tool-Fenster sagt (auch §14), beschreibt einen Stand von früher. Der Einzellauf
+> kennt nur noch `run-modul --modul a`.
+>
 > Was hier weiterhin gilt: die Begründungen der Fachregeln —
 > Verifikationsehrlichkeit, Vertrauensgrenze, „kein vorgespieltes Teilergebnis".
 > Was hier **nicht** mehr gilt: Routen, Dateiaufteilung, Prompt-IDs,

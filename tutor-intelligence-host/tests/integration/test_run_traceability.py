@@ -7,7 +7,7 @@ columns are not the subject of this file. This is:
 > den beiden Spalten steht — ein Wert oder begründet `NULL`." (Auftrag 38 §3)
 
 Two columns that are always `NULL` would look like a guarantee and be none —
-the error family of this project. Hence three parts:
+the error family of this project. Hence two parts:
 
 1. **The ways, read from the code.** `RUN_ORIGINS` names every call site in
    `app/` and `tools/` from which a provider run can start.
@@ -15,29 +15,25 @@ the error family of this project. Hence three parts:
    is added, removed or renamed, and when the set falls below its floor.
 2. **One test class per way**, each pinning both values — including the run
    that ends in an error.
-3. **The measurement of criterion 3.** The background solve carries the id of
-   the request that started it, also after that request has been answered, and
-   a second waiter does not change it.
+
+Module A is the one module left that runs in the host. The ways of modules B
+and C — `get-solution` with its background solve, `POST /reconsult` and their
+single runs — were removed with those modules, and with them the measurement of
+the background solve's request id. Their rows in a database stay readable;
+`TestTheSecondAnchorSurvivesDeletion` writes one the way the writer wrote it.
 
 | Way | `request_id` | `exercise_id` |
 |---|---|---|
 | A, `POST /api/exercises` | the request | the sheet it created |
 | A, retried after an invalid first attempt | the request, on both rows | the sheet, on both rows |
 | A, ends in an error | the request | `NULL` — no sheet came out of it |
-| B, `get-solution`, the starter waits | the request | the subexercise's sheet |
-| B, the starter was answered `pending` first | the **starting** request | the subexercise's sheet |
-| B, a second request joins the solve | still the **starting** request | the subexercise's sheet |
-| B, ends in an error | the request | the subexercise's sheet |
-| C, `POST /reconsult`, success and error | the request | the subexercise's sheet |
 | CLI A | `NULL` — there was no request | the sheet it created |
-| CLI B and C | `NULL` — there was no request | `NULL` — free text, no subexercise |
 | CLI, ends in an error | `NULL` | `NULL` |
 
-**Why the outcome of a run changes neither value.** Both are fixed before the
-outcome is known: `request_id` when the gateway starts the attempt, and for B
-and C `exercise_id` in the statement that writes the row. The one exception is
-A, whose sheet exists only after a successful run — which is why A has a test
-for each of success, retry and error.
+**Why the outcome of a run changes neither value.** `request_id` is fixed when
+the gateway starts the attempt, before the outcome is known. A's sheet exists
+only after a successful run — which is why A has a test for each of success,
+retry and error.
 
 ## Why every request is sent from a task of its own
 
@@ -64,22 +60,23 @@ from app.core.config import Settings
 from app.core.context import REQUEST_ID_HEADER, current_request_id, set_request_id
 from app.core.ids import FixedClock, RandomIdFactory, SequenceIdFactory, SystemClock
 from app.main import create_app
-from app.oracle.composition import get_oracle_module, install_oracle_module
+from app.oracle.composition import install_oracle_module
 from app.oracle.provider import (
     OracleProviderError,
-    OracleProviderRequest,
-    OracleProviderResult,
     ProviderErrorCode,
 )
-from app.oracle.router_agent import ORACLE_RECONSULT_PATH, ORACLE_SOLUTION_PATH
 from app.oracle.router_client import UPLOAD_EXERCISE_PATH
-from app.oracle.rueckfrage.contracts import Reconsultstand
-from app.oracle.solver import Loesungsstand
-from app.storage.datenbank import Datenbank, verbinde
+from app.storage.datenbank import verbinde
 from app.storage.inhalte import Inhalte
-from app.storage.transkript import REGISTER, Laufzeile, Transkripte, oeffne_schreiber
+from app.storage.transkript import (
+    REGISTER,
+    Laufprotokoll,
+    Laufzeile,
+    Transkripte,
+    oeffne_schreiber,
+)
 from tests.baum import BAUM, python_dateien
-from tests.conftest import agent_headers, konfiguriere, make_png, run_lifespan
+from tests.conftest import make_png, run_lifespan
 from tests.integration.test_transkripte_im_lebenszyklus import Mitschnitt
 from tests.integration.test_transkripte_im_lebenszyklus import zeilen as log_entries
 from tests.oracle import builders
@@ -87,18 +84,15 @@ from tests.oracle.builders import RoutedProvider, ScriptedProvider
 from tests.oracle.conftest import make_module
 from tools.oracle_dev.__main__ import EXIT_OK
 from tools.oracle_dev.__main__ import main as oracle_dev_main
-from tools.oracle_dev.einzellauf import BEISPIELEINGABE, fuehre_einzellauf_aus, lies_quelldatei
+from tools.oracle_dev.einzellauf import fuehre_einzellauf_aus, lies_quelldatei
 
 # --- The ways, read from the code ---------------------------------------------------
 
-#: The methods from which a provider run of module A, B or C can start.
-#:
-#: `erfasse`, `loese_text` and `beurteile_text` are the only functions that call
-#: the gateway (`test_only_the_three_modules_call_the_gateway`); `hole` and
-#: `beantworte` are the use cases through which a route reaches two of them.
-ENTRY_METHODS: frozenset[str] = frozenset(
-    {"erfasse", "hole", "loese_text", "beantworte", "beurteile_text"}
-)
+#: The methods from which a provider run can start — module A's `erfasse`, the
+#: only function that calls the gateway (`test_only_module_a_calls_the_gateway`).
+#: `hole`, `loese_text`, `beantworte` and `beurteile_text` went with modules B
+#: and C.
+ENTRY_METHODS: frozenset[str] = frozenset({"erfasse"})
 
 #: Every call site of an entry method in `app/` and `tools/` — file, enclosing
 #: function, method — and the test class that pins both columns on that way.
@@ -108,26 +102,12 @@ ENTRY_METHODS: frozenset[str] = frozenset(
 #: question of what the two columns say on the new way.
 RUN_ORIGINS: dict[tuple[str, str, str], str] = {
     ("app/oracle/router_client.py", "upload_exercise", "erfasse"): "TestModuleAOverTheRoute",
-    ("app/oracle/router_agent.py", "solution", "hole"): "TestModuleBOverGetSolution",
-    ("app/oracle/solver/service.py", "_solve", "loese_text"): "TestModuleBOverGetSolution",
-    ("app/oracle/router_agent.py", "reconsult", "beantworte"): "TestModuleCOverReconsult",
-    (
-        "app/oracle/rueckfrage/service.py",
-        "_beantworte",
-        "beurteile_text",
-    ): "TestModuleCOverReconsult",
     ("tools/oracle_dev/einzellauf.py", "_lauf_a", "erfasse"): "TestSingleRunCli",
-    ("tools/oracle_dev/einzellauf.py", "_lauf_b", "loese_text"): "TestSingleRunCli",
-    ("tools/oracle_dev/einzellauf.py", "_lauf_c", "beurteile_text"): "TestSingleRunCli",
 }
 
 #: The functions that hand a run to the gateway — `.run(..., schema_name=...)`.
 GATEWAY_CALLERS: frozenset[tuple[str, str]] = frozenset(
-    {
-        ("app/oracle/aufgabe/service.py", "erfasse"),
-        ("app/oracle/solver/service.py", "loese_text"),
-        ("app/oracle/rueckfrage/service.py", "beurteile_text"),
-    }
+    {("app/oracle/aufgabe/service.py", "erfasse")}
 )
 
 #: The functions whose SQL writes to `runs`. All in the one writer.
@@ -137,7 +117,8 @@ RUNS_WRITERS: frozenset[tuple[str, str]] = frozenset(
         ("app/storage/transkript.py", "ergaenze_notiz"),
         ("app/storage/transkript.py", "link_exercise"),
         # Order 46 §7.2: the anchor from a run to the version it produced —
-        # `runs.solution_id`, a column nobody wrote until then.
+        # `runs.solution_id`, a column nobody wrote until then. Its callers
+        # were modules B and C; the writer keeps it with the column.
         ("app/storage/transkript.py", "link_solution"),
     }
 )
@@ -245,9 +226,9 @@ class TestEveryWayIsEnumerated:
         found = across_the_code(entry_call_sites)
 
         # The floor against the empty set: an enumeration that finds no ways is
-        # broken, not finished (task 38 §3).
-        assert len(RUN_ORIGINS) >= 8
-        assert len(found) >= 8
+        # broken, not finished (task 38 §3). Two since modules B and C went.
+        assert len(RUN_ORIGINS) >= 2
+        assert len(found) >= 2
         assert found == set(RUN_ORIGINS), (
             "The call sites from which a provider run can start have changed.\n"
             f"  new, without a test of both columns: {sorted(found - set(RUN_ORIGINS))}\n"
@@ -265,12 +246,12 @@ class TestEveryWayIsEnumerated:
             if not isinstance(globals().get(name), type)
             or not any(attribute.startswith("test_") for attribute in vars(globals()[name]))
         )
-        assert len(named) >= 4
+        assert named == {"TestModuleAOverTheRoute", "TestSingleRunCli"}
         assert not missing, f"RUN_ORIGINS names test classes that do not exist: {missing}"
 
-    def test_only_the_three_modules_call_the_gateway(self) -> None:
-        """There is no way to a row that avoids the three entry methods."""
-        assert len(GATEWAY_CALLERS) == 3
+    def test_only_module_a_calls_the_gateway(self) -> None:
+        """There is no way to a row that avoids the entry method."""
+        assert len(GATEWAY_CALLERS) == 1
         assert across_the_code(gateway_call_sites) == set(GATEWAY_CALLERS)
 
     def test_only_the_gateway_builds_a_run_protocol(self) -> None:
@@ -293,8 +274,10 @@ class TestEveryWayIsEnumerated:
         """
         planted = (
             "async def tuning_loop(modul):\n"
+            "    await modul.erfasse(blatt)\n"
             "    await modul.loese_text('Loese $x$.')\n"
-            "    handler = lambda: modul.erfasse(datei)\n"
+            "def schedule(modul):\n"
+            "    return lambda: modul.erfasse(datei)\n"
             "async def elsewhere(gateway):\n"
             "    await gateway.run(system_prompt='', schema_name='x', montiere=None)\n"
             "def writer(db):\n"
@@ -303,9 +286,10 @@ class TestEveryWayIsEnumerated:
             "    '''INSERT INTO runs in a docstring is no write'''\n"
         )
 
+        # `loese_text` was an entry method of module B; it is no longer one.
         assert entry_call_sites("x.py", planted) == {
-            ("x.py", "tuning_loop", "loese_text"),
             ("x.py", "tuning_loop", "erfasse"),
+            ("x.py", "schedule", "erfasse"),
         }
         assert gateway_call_sites("x.py", planted) == {("x.py", "elsewhere")}
         assert runs_write_sites("x.py", planted) == {("x.py", "writer")}
@@ -349,25 +333,6 @@ def upload(
         content=make_png(16, 8),
         headers=headers,
         params={"filename": "blatt.png"},
-    )
-
-
-def get_solution(
-    client: httpx.AsyncClient, subexercise_id: str, request_id: str
-) -> Coroutine[Any, Any, httpx.Response]:
-    return client.get(
-        ORACLE_SOLUTION_PATH.format(subexerciseId=subexercise_id),
-        headers={**agent_headers(), REQUEST_ID_HEADER: request_id},
-    )
-
-
-def reconsult(
-    client: httpx.AsyncClient, subexercise_id: str, request_id: str
-) -> Coroutine[Any, Any, httpx.Response]:
-    return client.post(
-        ORACLE_RECONSULT_PATH,
-        json=builders.rueckfrage_request_payload(subexerciseId=subexercise_id),
-        headers={**agent_headers(), REQUEST_ID_HEADER: request_id},
     )
 
 
@@ -460,303 +425,6 @@ class TestModuleAOverTheRoute:
         assert {trace(row) for row in rows} == {("a", "trace-a-error", None, None)}
 
 
-# --- Module B -------------------------------------------------------------------------
-
-
-class TestModuleBOverGetSolution:
-    """`GET /get-solution/{id}`: `router_agent.solution` → `_solve` → `loese_text`."""
-
-    async def test_the_starting_request_waits_and_the_row_names_it(
-        self, settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory
-    ) -> None:
-        async with running_host(settings, clock, id_factory, RoutedProvider()) as (client, app):
-            builders.lege_teilaufgabe_an(
-                app.state.datenbank, teilaufgabe_id="sub_fg", aufgabe_id="ex_fg"
-            )
-            response = await send(get_solution(client, "sub_fg", "trace-b-foreground"))
-            rows = runs_of(app)
-
-        assert response.json()["status"] == Loesungsstand.READY.value
-        assert [trace(row) for row in rows] == [("b", "trace-b-foreground", "sub_fg", "ex_fg")]
-
-    async def test_a_solve_that_ends_in_an_error_keeps_both_values(
-        self, settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory
-    ) -> None:
-        provider = RoutedProvider(solver={"kaputt": True})
-        async with running_host(settings, clock, id_factory, provider) as (client, app):
-            builders.lege_teilaufgabe_an(
-                app.state.datenbank, teilaufgabe_id="sub_err", aufgabe_id="ex_err"
-            )
-            response = await send(get_solution(client, "sub_err", "trace-b-error"))
-            rows = runs_of(app)
-
-        assert response.json()["status"] == Loesungsstand.FAILED.value
-        assert len(rows) == 2
-        assert all(row.error == "schema_invalid" for row in rows)
-        assert {trace(row) for row in rows} == {("b", "trace-b-error", "sub_err", "ex_err")}
-
-
-class GatedSolverProvider(RoutedProvider):
-    """Holds module B at a gate — and fails every held attempt once the gate opens.
-
-    **Why the held attempt fails.** The gateway reads the request id when it
-    *starts* an attempt (`_beginne_protokoll`), not when it writes the row. A
-    first attempt starts right after the request that created the solve, so its
-    row carries the right id under any plausible implementation — also under one
-    that took "the latest request in the process" instead of the task's own
-    context. Counter-probe G5 of task 38 showed exactly that: such an
-    implementation stayed green on these tests.
-
-    A held attempt that fails makes the gateway retry at once, and the retry
-    reads the request id **after** the test has sent further requests. By then
-    only the task's own context still names the request that started the solve.
-
-    The tests wait on **states** — a solve has arrived, a request has reached
-    the module — never on a guessed number of seconds.
-    """
-
-    def __init__(self) -> None:
-        super().__init__()
-        self.gate = asyncio.Event()
-        self._arrived = 0
-        self._changed = asyncio.Condition()
-
-    @property
-    def solver_attempts(self) -> int:
-        """Every attempt of module B that reached the provider, held ones included."""
-        return self._arrived
-
-    async def complete(self, request: OracleProviderRequest) -> OracleProviderResult:
-        if request.schema_name == RoutedProvider.SOLVER_SCHEMA:
-            held = not self.gate.is_set()
-            async with self._changed:
-                self._arrived += 1
-                self._changed.notify_all()
-            await self.gate.wait()
-            if held:
-                raise OracleProviderError(ProviderErrorCode.UNAVAILABLE)
-        return await super().complete(request)
-
-    async def wait_for_solves(self, count: int) -> None:
-        async def arrived() -> None:
-            async with self._changed:
-                await self._changed.wait_for(lambda: self._arrived >= count)
-
-        await asyncio.wait_for(arrived(), timeout=5)
-
-
-@asynccontextmanager
-async def gated_host(
-    settings: Settings,
-    clock: FixedClock,
-    id_factory: SequenceIdFactory,
-    *,
-    long_poll_places: int,
-) -> AsyncIterator[tuple[httpx.AsyncClient, Any, GatedSolverProvider]]:
-    """A host whose solves wait at a gate, with a given number of long-poll places.
-
-    The number is set in `config`, where the host reads it — not on a private
-    field of the module.
-    """
-    konfiguriere(
-        pathlib.Path(str(settings.db_path)),
-        max_concurrent_long_polls=long_poll_places,
-        max_concurrent_long_polls_per_user=long_poll_places,
-    )
-    provider = GatedSolverProvider()
-    async with running_host(settings, clock, id_factory, provider) as (client, app):
-        try:
-            yield client, app, provider
-        finally:
-            provider.gate.set()
-
-
-async def until_rows_for(datenbank: Datenbank, subexercise_id: str, count: int) -> None:
-    """Waits for the rows of a solve that no request is waiting for any more.
-
-    A state, polled: nothing else signals the end of such a solve. The five
-    seconds are a bound against hanging, not an assumption about timing.
-    """
-
-    async def rows_exist() -> None:
-        while len(Transkripte(datenbank).fuer_teilaufgabe(subexercise_id)) < count:
-            await asyncio.sleep(0.01)
-
-    await asyncio.wait_for(rows_exist(), timeout=5)
-
-
-class TestTheBackgroundSolveKeepsTheStartingRequest:
-    """Criterion 3 — measured over the real route, not assumed.
-
-    `asyncio.create_task` copies the context when the solve task is created. The
-    two tests below check what that means for the row, in the two situations in
-    which "the request of the solve" could be understood differently.
-    """
-
-    async def test_the_solve_outlives_its_request_and_keeps_its_id(
-        self, settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory
-    ) -> None:
-        """The request that started the solve has been answered before the row exists.
-
-        One long-poll place. The first request takes it and holds its own solve
-        at the gate. The second request starts a solve for another subexercise,
-        finds no place and is answered `pending` at once — while the solve it
-        started is still running. Only after that is anything written.
-
-        Then an unrelated request passes through the host with an id of its own,
-        and only then does the gate open. The held attempts fail and are retried
-        (`GatedSolverProvider`), so the retry reads the request id after the
-        unrelated request: an implementation that took "the latest request"
-        instead of the task's own context would write that id on the second row.
-        """
-        async with gated_host(settings, clock, id_factory, long_poll_places=1) as (
-            client,
-            app,
-            provider,
-        ):
-            datenbank = app.state.datenbank
-            builders.lege_teilaufgabe_an(datenbank, teilaufgabe_id="sub_hold", aufgabe_id="ex_hold")
-            builders.lege_teilaufgabe_an(datenbank, teilaufgabe_id="sub_bg", aufgabe_id="ex_bg")
-
-            holder = asyncio.create_task(
-                get_solution(client, "sub_hold", "trace-b-holds-the-place")
-            )
-            await provider.wait_for_solves(1)
-
-            starter = await send(get_solution(client, "sub_bg", "trace-b-started-the-solve"))
-            await provider.wait_for_solves(2)
-            rows_when_answered = Transkripte(datenbank).fuer_teilaufgabe("sub_bg")
-
-            unrelated = await send(
-                client.get("/health/live", headers={REQUEST_ID_HEADER: "trace-unrelated-later"})
-            )
-
-            provider.gate.set()
-            held = await holder
-            await until_rows_for(datenbank, "sub_bg", 2)
-            rows = runs_of(app)
-
-        assert starter.json()["status"] == Loesungsstand.PENDING.value
-        assert starter.headers[REQUEST_ID_HEADER] == "trace-b-started-the-solve"
-        assert rows_when_answered == []
-        assert unrelated.headers[REQUEST_ID_HEADER] == "trace-unrelated-later"
-        assert held.json()["status"] == Loesungsstand.READY.value
-        assert sorted((trace(row), row.error or "-") for row in rows) == [
-            (("b", "trace-b-holds-the-place", "sub_hold", "ex_hold"), "-"),
-            (("b", "trace-b-holds-the-place", "sub_hold", "ex_hold"), "unavailable"),
-            (("b", "trace-b-started-the-solve", "sub_bg", "ex_bg"), "-"),
-            (("b", "trace-b-started-the-solve", "sub_bg", "ex_bg"), "unavailable"),
-        ]
-
-    async def test_a_second_waiter_does_not_change_the_id(
-        self,
-        settings: Settings,
-        clock: FixedClock,
-        id_factory: SequenceIdFactory,
-        monkeypatch: pytest.MonkeyPatch,
-    ) -> None:
-        """Two requests for the same subexercise, both with a place to wait.
-
-        The second one reaches the module while the first one's solve is held at
-        the gate, so it can only join that solve (`_starte_oder_finde` finds a
-        task that is not done). When the gate opens, the held attempt fails and
-        the gateway retries — and the retry reads the request id after the second
-        request came in. One solve, two attempts, two rows, and both name the
-        first request.
-
-        The spy on `hole` changes nothing. It records the request id each call
-        ran with, so the test knows that the second request really ran with its
-        own id, and that it had joined before the gate opened.
-        """
-        async with gated_host(settings, clock, id_factory, long_poll_places=2) as (
-            client,
-            app,
-            provider,
-        ):
-            builders.lege_teilaufgabe_an(
-                app.state.datenbank, teilaufgabe_id="sub_join", aufgabe_id="ex_join"
-            )
-            loesungen = get_oracle_module(app).loesungen
-            original = loesungen.hole
-            seen: list[str | None] = []
-            both_arrived = asyncio.Event()
-
-            async def recording_hole(subexercise_id: str) -> Any:
-                seen.append(current_request_id())
-                if len(seen) == 2:
-                    both_arrived.set()
-                return await original(subexercise_id)
-
-            monkeypatch.setattr(loesungen, "hole", recording_hole)
-
-            first = asyncio.create_task(get_solution(client, "sub_join", "trace-b-first"))
-            await provider.wait_for_solves(1)
-            second = asyncio.create_task(get_solution(client, "sub_join", "trace-b-second"))
-            await asyncio.wait_for(both_arrived.wait(), timeout=5)
-
-            provider.gate.set()
-            answers = [await first, await second]
-            rows = runs_of(app)
-            solver_attempts = provider.solver_attempts
-
-        assert seen == ["trace-b-first", "trace-b-second"]
-        assert [answer.headers[REQUEST_ID_HEADER] for answer in answers] == [
-            "trace-b-first",
-            "trace-b-second",
-        ]
-        assert [answer.json()["status"] for answer in answers] == [
-            Loesungsstand.READY.value,
-            Loesungsstand.READY.value,
-        ]
-        # Two attempts of one solve. A second solve for the second request would
-        # have reached the provider at least once more.
-        assert solver_attempts == 2
-        assert sorted((trace(row), row.error or "-") for row in rows) == [
-            (("b", "trace-b-first", "sub_join", "ex_join"), "-"),
-            (("b", "trace-b-first", "sub_join", "ex_join"), "unavailable"),
-        ]
-
-
-# --- Module C -------------------------------------------------------------------------
-
-
-class TestModuleCOverReconsult:
-    """`POST /reconsult`: `router_agent.reconsult` → `_beantworte` → `beurteile_text`."""
-
-    async def test_the_row_names_the_request_and_the_sheet(
-        self, settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory
-    ) -> None:
-        async with running_host(settings, clock, id_factory, RoutedProvider()) as (client, app):
-            datenbank = app.state.datenbank
-            builders.lege_teilaufgabe_an(datenbank, teilaufgabe_id="sub_c", aufgabe_id="ex_c")
-            builders.lege_loesung_an(datenbank, teilaufgabe_id="sub_c")
-            response = await send(reconsult(client, "sub_c", "trace-c"))
-            rows = runs_of(app)
-
-        assert response.json()["status"] == Reconsultstand.ANSWERED.value
-        assert [trace(row) for row in rows] == [("c", "trace-c", "sub_c", "ex_c")]
-
-    async def test_a_reconsult_that_ends_in_an_error_keeps_both_values(
-        self, settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory
-    ) -> None:
-        provider = RoutedProvider(
-            reconsult=OracleProviderError(ProviderErrorCode.INVALID_REQUEST)
-        )
-        async with running_host(settings, clock, id_factory, provider) as (client, app):
-            datenbank = app.state.datenbank
-            builders.lege_teilaufgabe_an(
-                datenbank, teilaufgabe_id="sub_c_err", aufgabe_id="ex_c_err"
-            )
-            builders.lege_loesung_an(datenbank, teilaufgabe_id="sub_c_err")
-            response = await send(reconsult(client, "sub_c_err", "trace-c-error"))
-            rows = runs_of(app)
-
-        assert response.json()["status"] == Reconsultstand.FAILED.value
-        assert [(trace(row), row.error) for row in rows] == [
-            (("c", "trace-c-error", "sub_c_err", "ex_c_err"), "internal_error:invalid_request")
-        ]
-
-
 # --- The single-run CLI ---------------------------------------------------------------
 
 
@@ -782,7 +450,7 @@ def sheet_file(tmp_path: pathlib.Path) -> pathlib.Path:
 
 
 class TestSingleRunCli:
-    """`python -m tools.oracle_dev run-modul` — `_lauf_a`, `_lauf_b`, `_lauf_c`.
+    """`python -m tools.oracle_dev run-modul` — `_lauf_a`, module A's single run.
 
     There is no request, so `request_id` is `NULL` on every row. That is the
     meaning `current_request_id()` gives it — no request handler ran in this
@@ -800,23 +468,6 @@ class TestSingleRunCli:
             sheets = [entry.aufgabe.id for entry in Inhalte(datenbank).juengste_aufgaben(10)]
         assert len(sheets) == 1
         assert [trace(row) for row in rows] == [("a", None, None, sheets[0])]
-
-    def test_module_b_on_free_text_names_neither(self, cli_database: pathlib.Path) -> None:
-        """No request, and no subexercise: the input is text from a file."""
-        code, output = run_cli("--modul", "b", "--eingabe", str(BEISPIELEINGABE["b"]))
-
-        assert code == EXIT_OK, output
-        with verbinde(cli_database, anlegen=False) as datenbank:
-            rows = Transkripte(datenbank).letzte(10)
-        assert [trace(row) for row in rows] == [("b", None, None, None)]
-
-    def test_module_c_on_free_text_names_neither(self, cli_database: pathlib.Path) -> None:
-        code, output = run_cli("--modul", "c", "--eingabe", str(BEISPIELEINGABE["c"]))
-
-        assert code == EXIT_OK, output
-        with verbinde(cli_database, anlegen=False) as datenbank:
-            rows = Transkripte(datenbank).letzte(10)
-        assert [trace(row) for row in rows] == [("c", None, None, None)]
 
     def test_a_single_run_that_ends_in_an_error_names_neither(
         self, cli_database: pathlib.Path, sheet_file: pathlib.Path
@@ -857,27 +508,58 @@ class TestSingleRunCli:
 
 
 class TestTheSecondAnchorSurvivesDeletion:
-    """Why `exercise_id` is stored for B and C although it can be derived (criterion 4)."""
+    """Why `exercise_id` is stored although it can be derived (criterion 4).
+
+    Module A's row names the sheet and no subexercise. The rows of modules B and
+    C named both, and such rows stay in a database after those modules were
+    removed — the second test writes one the way the writer wrote it.
+    """
 
     async def test_deleting_the_sheet_keeps_the_cost_attributable(
         self, settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory
     ) -> None:
-        """`runs.subexercise_id` is `ON DELETE SET NULL`; `exercise_id` has no foreign key.
-
-        Deleting a sheet cascades to its subexercises, and the row loses its
-        first anchor. The second one stays — which is the whole reason it is
-        there, and the reason it must not be a foreign key with the same rule.
-        """
+        """`exercise_id` has no foreign key: a run of module A keeps its sheet."""
         async with running_host(settings, clock, id_factory, RoutedProvider()) as (client, app):
             datenbank = app.state.datenbank
+            response = await send(upload(client, "trace-a-deleted-later"))
+            sheet = response.json()["exerciseId"]
+            before = [trace(row) for row in runs_of(app)]
+            datenbank.ausfuehren("DELETE FROM exercises WHERE id = ?", (sheet,))
+            after = [trace(row) for row in runs_of(app)]
+
+        assert response.status_code == 201, response.text
+        assert before == [("a", "trace-a-deleted-later", None, sheet)]
+        assert after == before
+
+    async def test_an_old_row_of_a_subexercise_keeps_its_sheet(
+        self, settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory
+    ) -> None:
+        """`runs.subexercise_id` is `ON DELETE SET NULL`; `exercise_id` has no foreign key.
+
+        A row of module B, written by the host's writer as before the cut: the
+        writer takes the sheet from the subexercise. Deleting the sheet cascades
+        to its subexercises, and the row loses its first anchor. The second one
+        stays — which is the whole reason it is there, and the reason it must not
+        be a foreign key with the same rule.
+        """
+        async with running_host(settings, clock, id_factory, RoutedProvider()) as (_, app):
+            datenbank = app.state.datenbank
             builders.lege_teilaufgabe_an(datenbank, teilaufgabe_id="sub_del", aufgabe_id="ex_del")
-            await send(get_solution(client, "sub_del", "trace-b-deleted-later"))
+            oeffne_schreiber(datenbank, ids=RandomIdFactory(), clock=SystemClock()).schreibe(
+                Laufprotokoll(
+                    modul="b",
+                    model_id="fake-model-1",
+                    prompt_hash="0" * 64,
+                    parsed_ok=True,
+                    subexercise_id="sub_del",
+                )
+            )
             before = [trace(row) for row in runs_of(app)]
             datenbank.ausfuehren("DELETE FROM exercises WHERE id = 'ex_del'")
             after = [trace(row) for row in runs_of(app)]
 
-        assert before == [("b", "trace-b-deleted-later", "sub_del", "ex_del")]
-        assert after == [("b", "trace-b-deleted-later", None, "ex_del")]
+        assert before == [("b", None, "sub_del", "ex_del")]
+        assert after == [("b", None, None, "ex_del")]
 
 
 # --- The mechanism the ways rely on ---------------------------------------------------
@@ -895,7 +577,11 @@ class TestRequestIdIsReadFromTheContext:
             contextvars.Context().run(set_request_id, "")
 
     async def test_a_task_keeps_the_id_of_the_context_it_was_created_in(self) -> None:
-        """The language mechanism behind the background solve, on its own."""
+        """The language mechanism a task started from a request relies on, on its own.
+
+        The background solve of module B relied on it until that module went;
+        the property belongs to the context and holds without it.
+        """
         observed: list[str | None] = []
         release = asyncio.Event()
 

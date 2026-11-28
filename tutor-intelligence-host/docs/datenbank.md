@@ -25,24 +25,28 @@ aus Auftrag 27, und seit Auftrag 49 die des Symbolkatalogs:
 **Stand seit Auftrag 30:** Die Datenbank ist der **einzige** Speicher des Hosts.
 Der Systemprompt kommt in jedem Pfad aus `prompts`; Zeit-, Raten- und
 Dateigrenzen aus `config`; `POST /api/exercises` schreibt `exercises` und
-`subexercises`, und `GET /get-solution/{subexerciseId}` schreibt `solutions` —
-lazy, bei der ersten Frage des Agenten, und **einmal** je Teilaufgabe.
+`subexercises`. `GET /get-solution/{subexerciseId}` **liest** `solutions` nur und
+schreibt nichts.
 
-**`solutions` hat seit Auftrag 30 zwei Schreiber.** Neben Modul B schreibt Modul
-C: `POST /reconsult` legt eine neue Fassung an, wenn die Rueckfrage ergibt, dass
-die geltende falsch ist — `origin = "reconsult"`, und die alte bleibt stehen.
+**Wer `solutions` schreibt:** der Rueckweg des Oracle-Subagenten
+(`POST /save-solution`, Herkunft `agent`, Schritt 12), die kuratierten Inhalte
+der Konsole (Herkunft `curated`, Schritt 7) und die Beispieldaten
+(`python -m tools.datenbank beispielaufgabe`, Herkunft `solver`). Bis Modul B und
+C entfernt wurden (Stand am Git-Tag `archive/oracle-modules-b-c`), schrieben sie
+`solver` beim Loesen und `reconsult` nach einer Rueckfrage; solche Zeilen bleiben
+lesbar, neu geschrieben wird `reconsult` nicht mehr.
 
-Die Kette ist damit versioniert statt ueberschrieben, und die Zusicherung dazu
-haengt an **einer** Stelle: `Inhalte.schreibe_loesung()` liest `sol_counter`,
-schreibt die Zeile und schreibt den Zaehler zurueck — in einer Transaktion, ohne
-`await` dazwischen, abgesichert durch `UNIQUE (subexercise_id, version)`. Zwei
+Die Kette ist versioniert statt ueberschrieben, und die Zusicherung dazu
+haengt an **einer** Stelle: Der Schreiber liest `sol_counter`, schreibt die
+Zeile und schreibt den Zaehler zurueck — in einer Transaktion, ohne `await`
+dazwischen, abgesichert durch `UNIQUE (subexercise_id, version)`. Zwei
 gleichzeitige Schreiber vergeben deshalb zwei Nummern und nicht zweimal
 dieselbe (`tests/oracle/test_zwei_schreiber.py`).
 
 Das alte In-Memory-Modell ist mit Auftrag 30 **fort**: keine Tutor-Sitzung, keine
 Oracle-Sitzung, kein Payload-Repository, kein Manifest (Redesign §9.1).
 
-**Schemastand: 12.** Die Schritte, in `app/storage/migrationen.py`:
+**Schemastand: 13.** Die Schritte, in `app/storage/migrationen.py`:
 
 | Schritt | Zweck |
 |---|---|
@@ -58,6 +62,7 @@ Oracle-Sitzung, kein Payload-Repository, kein Manifest (Redesign §9.1).
 | 10 | Der Symbolkatalog und das Klassenvokabular einer Teilaufgabe (Auftrag 49; §4) |
 | 11 | Die Zeilen `tts.voice_id` und `tts.model_id` entfallen (Auftrag 56c) |
 | 12 | Speicherungen des Oracle-Subagenten: `solutions` neu gebaut fuer die Herkunft `agent`, dazu `solutions.sub_conversation_id` (Auftrag W1-02; §2) |
+| 13 | Modul B und C entfernt: die Zeilen `max_concurrent_long_polls` und `max_concurrent_long_polls_per_user` entfallen (§2) |
 
 Ein spaeterer Schritt ist **immer** ein neuer Eintrag und niemals eine Aenderung
 an einem alten: Zwei Datenbanken mit derselben `user_version` haetten sonst
@@ -170,9 +175,11 @@ python -m tools.datenbank konfiguration-anlegen    # reconsult.revise_curated = 
   role logic reads it; it is there so a later rule can be written without a
   rebuild, like `user_id` in step 1. `subexercises.symbol_classes_locked` — the
   latch of the symbol palette, per subexercise, off. Every old row reads `0`.
-- **From this step on `runs.solution_id` is written** (`link_solution()`): a
-  solve and a reconsult attach their successful run to the version it produced.
-  Rows from before keep `NULL` — no backfill.
+- **From this step on `runs.solution_id` was written** (`link_solution()`): a
+  solve and a reconsult attached their successful run to the version it
+  produced. Rows from before keep `NULL` — no backfill. Since modules B and C
+  were removed nothing writes it; a version saved by the oracle sub-agent has no
+  run in this host.
 
 ### Schritt 12 (Auftrag W1-02): Speicherungen des Oracle-Subagenten — `solutions` wird noch einmal neu gebaut
 
@@ -202,16 +209,38 @@ python -m tools.datenbank migrieren                # Migration 12: agent saves .
   Kette ab Schritt 6 faehrt.
 - **Eine frisch angelegte Datei hat dasselbe Schema wie eine migrierte** — beide
   laufen durch dieselben Schritte; die Gleichheit prueft derselbe Test.
-- **Ein dritter Schreiber.** Neben Modul B und C schreibt seit diesem Schritt der
-  Schreibweg von `POST /save-solution` in `solutions`: jede angenommene
-  Speicherung eine neue Fassung, die juengste gilt; eine geltende kuratierte
-  Fassung bleibt, solange `reconsult.revise_curated` auf `off` steht
-  (`docs/betrieb.md` §13).
+- **Ein neuer Schreiber.** Seit diesem Schritt schreibt der Schreibweg von
+  `POST /save-solution` in `solutions`: jede angenommene Speicherung eine neue
+  Fassung, die juengste gilt; eine geltende kuratierte Fassung bleibt, solange
+  `reconsult.revise_curated` auf `off` steht (`docs/betrieb.md` §13). Seit Modul
+  B und C entfernt sind, ist er der einzige, der Loesungen eines Modells
+  ablegt.
+
+### Schritt 13: Modul B und C entfernt — zwei Zeilen von `config` entfallen
+
+```bash
+cp "$TIH_DB_PATH" "$TIH_DB_PATH.before-step-13"
+python -m tools.datenbank migrieren                # Migration 13: modules B and C removed ...  Schema 12 -> 13.
+```
+
+- **Was er tut.** Genau ein `DELETE` ueber zwei Schluessel:
+  `max_concurrent_long_polls` und `max_concurrent_long_polls_per_user`, die
+  Grenzen gleichzeitiger Long-Polls von `get-solution`. Den Long-Poll gibt es
+  nicht mehr, und eine Zeile, die niemand liest, waere ein Befund von `stand`.
+  Ein von Hand geaenderter Wert geht mit.
+- **Was er stehen laesst.** Kein Neubau, kein `CHECK` aendert sich. Loesungen der
+  Herkuenfte `solver` und `reconsult`, Laeufe von B und C in `runs` und die
+  Prompt-Fassungen der Module b und c bleiben, wie sie sind, und lesbar.
+- **Frisch angelegt und migriert ergeben dieselben Zeilen** — bewiesen in
+  `tests/storage/test_long_poll_rows_migration.py` auf einer Datenbank mit
+  Schema 12, die die alten Daten von B und C und von Hand geaenderte Werte traegt;
+  dort auch die Gegenproben.
 
 ### The symbol palette: complete unless the operator restricts it
 
 `subexercises.symbol_classes` is the palette a learner gets for a subexercise.
-Module A proposes it, modules B and C **add** to it. Order 40 shows the supply
+Module A proposes it, the oracle sub-agent's save **adds** to it (modules B and C
+did until they were removed). Order 40 shows the supply
 permanently complete; order 46 adds the one exception, and it does not
 contradict that:
 
@@ -230,9 +259,17 @@ learner is a later order.
 
 ### 3.1 Prompts
 
-Die drei Texte liegen **byte-genau** als Zeilen in `prompts`; die Dateien unter
-`prompts/` bleiben als Herkunftsnachweis liegen. Der Hash der Zeile ist der Hash
-der Datei — sonst waere er im Transkript wertlos.
+Der Text von Modul A liegt **byte-genau** als Zeile in `prompts`; seine Datei
+ist `prompts/oracle-aufgabe-v1.md`, die aelteren Dateien darunter bleiben als
+Herkunftsnachweis liegen. Der Hash der Zeile ist der Hash der Datei — sonst waere
+er im Transkript wertlos.
+
+**Seit Modul B und C entfernt sind, laeuft ein Modul.** Ihre Prompt-Dateien sind
+aus dem Baum entfernt; eine Datenbank, die sie lief, behaelt ihre Fassungen, denn
+alte `runs`-Zeilen nennen sie. Der `CHECK` auf `prompts.module` laesst weiter
+`a`, `b` und `c` zu. Gelesen wird eine Fassung von b oder c weiter; geschrieben
+oder wieder aktiviert wird keine (`app/storage/promptspeicher.py`,
+`ACTIVE_PROMPT_MODULES`).
 
 Zwei Grenzen, die dabei nicht fallen:
 
@@ -273,8 +310,11 @@ koennte.
 ### 3.3 Die Zeitstaffel bleibt eine Ordnung
 
 `zeitstaffel_aus_konfiguration()` in `app/oracle/zeitschichten.py` liest die
-fuenf Zahlen aus der Tabelle und laesst dieselbe `verstoesse()` darueber laufen
-wie der Start aus den Settings. **Die Ordnungspruefung greift damit beim Lesen**
+drei Zahlen der Kette von Modul A aus der Tabelle (`oracle.timeout_seconds`,
+`max_provider_attempts`, `request_timeout_seconds`) und laesst dieselbe
+`verstoesse()` darueber laufen wie der Start. Fuenf waren es, bis Modul B und C
+entfernt wurden: `solution_wait_seconds` und `long_poll_zuschlag_seconds`
+gehoerten zur Kette des Long-Polls. **Die Ordnungspruefung greift damit beim Lesen**
 und nicht nur beim Start mit Vorgabewerten — eine Zeile aendert sich, ohne dass
 jemand neu startet.
 
@@ -286,9 +326,16 @@ keine Zeitgrenze sind.
 
 `TOOL_FENSTER_SECONDS` (300 s) steht **nicht** in der Tabelle. Der Wert gehoert
 ElevenLabs; ihn verstellbar zu machen hiesse, eine Tatsache zur Meinung zu
-erklaeren.
+erklaeren. Er bleibt die Obergrenze der zwei Zeitzeilen `oracle.timeout_seconds`
+und `request_timeout_seconds`, und die Routengrenze muss **streng** darunter
+liegen — bis Modul B und C entfernt wurden, erzwang das die Kette des Long-Polls,
+seitdem eine eigene Regel der Staffel.
 
 ### 3.4 Die Zeilen im Ueberblick
+
+**30 Zeilen**, abgelesen am Register `ZEILEN` in `app/storage/konfiguration.py`
+(Stand Schema 13); `python -m tools.datenbank konfiguration` zeigt sie mit Wert
+und Bereich einer Datenbank.
 
 | Schluessel | Vorgabe | Bereich |
 |---|---|---|
@@ -297,25 +344,59 @@ erklaeren.
 | `request_timeout_seconds` | 180 | [0.001, 300] |
 | `solution_wait_seconds` | 240 | [0.001, 300] |
 | `long_poll_zuschlag_seconds` | 15 | [0.001, 60] |
+| `solution_retry_after_seconds` | 5 | [0.1, 60] |
 | `oracle.branch` | `replay` | `replay` \| `anthropic` |
 | `oracle.model` | *(leer)* | Laenge [0, 100] |
+| `symbols.fallback_locale` | `de` | Laenge [2, 5] |
+| `symbols.base_symbols` | acht Grundzeichen (`plus`, `minus`, `gleich`, …) | Laenge [0, 800] |
+| `symbols.stage_rule` | `cumulative` | `cumulative` \| `exact` |
 | `max_provider_runs_per_user_window` | 40 | [1, 1000] |
 | `max_provider_runs_per_window` | 200 | [1, 100000] |
 | `provider_run_window_seconds` | 3600 | [60, 86400] |
 | `rate_limit_window_seconds` | 60 | [1, 3600] |
 | `rate_limit_global_requests` | 600 | [1, 100000] |
 | `rate_limit_user_requests` | 60 | [1, 10000] |
-| `max_concurrent_long_polls` | 64 | [1, 4096] |
-| `max_concurrent_long_polls_per_user` | 4 | [1, 64] |
+| `upload.max_file_bytes` | 8388608 (8 MiB) | [1024, 33554432] |
+| `upload.max_pdf_pages` | 20 | [1, 100] |
+| `upload.media_types` | `application/pdf,image/jpeg,image/png,image/webp` | Laenge [3, 200] |
 | `exercise_list.max_entries` | 50 | [1, 200] — seit Auftrag 37, Obergrenze von `GET /api/exercise-list` |
+| `cli.default_user_id` | die Nutzerkennung der Einzellauf-CLI | Laenge [1, 100] |
+| `instance.id` | `local` | Laenge [1, 40] |
+| `instance.label` | `Local test instance` | Laenge [1, 80] |
+| `reconsult.revise_curated` | `off` | `off` \| `on` |
+| `markdown.max_bytes` | 65536 | [256, 1048576] |
+| `elevenlabs.agent_id` | *(leer)* | Laenge [0, 100] |
+| `tutor.voice_idle_seconds` | 10 | [5, 300] |
+| `tts.voice_refresh_seconds` | 300 | [1, 3600] |
+| `tts.max_characters` | 1500 | [1, 5000] |
+
+**`solution_wait_seconds` und `long_poll_zuschlag_seconds`** tragen ihre Namen aus
+der Zeit des Long-Polls. Seit Modul B und C entfernt sind, gehoeren sie zu keiner
+Zeitstaffel; ihre Summe ist die Wartezeit des Sprachmodus auf die Antwort des
+Tutors (`voiceReplyWaitSeconds` der Zugangsantwort, aufgerundet auf ganze
+Sekunden), bei den Vorgaben zusammen 255 s. **Ihre Summe liegt zwischen 30 s und
+300 s, beide Grenzen eingeschlossen** (`reply_wait_sum()` in
+`app/oracle/tutor_voice.py`), zusaetzlich zu den eigenen Wertebereichen der
+Zeilen ([0.001, 300] und [0.001, 60]). Unter 30 s legte der Client den
+Sprachmodus auf, waehrend der Tutor noch zu Recht arbeitet; ueber 300 s wartet
+kein einzelner Werkzeugaufruf der Plattform. Eine Summe ausserhalb bricht den
+Start ab, `stand --strict` und die Pruefung der Konsole melden sie, und die
+Zugangsantwort weist sie ab wie eine Zeile ausserhalb ihres Bereichs. Bis zum
+Schnitt hielt die Kette des Long-Polls die Summe ueber der Routengrenze und unter
+dem Tool-Fenster; die Zeitstaffel von Modul A liest die zwei Zeilen nicht.
+**`reconsult.revise_curated`** heisst nach Modul C, das sie las; heute
+entscheidet sie, ob eine Speicherung des Oracle-Subagenten eine kuratierte
+Fassung abloest. Die zwei Long-Poll-Grenzen hat Schritt 13 geloescht.
 
 **V-4, mit diesem Auftrag entschieden:** Der Kostendeckel zaehlt je **Nutzer und
 Zeitfenster** plus global je Zeitfenster; die Oracle-Sitzung faellt mit Redesign
-§9.1 weg. 40 Laeufe je Nutzer und Stunde decken eine Erfassung (A, bis zu zwei
-Versuche), drei bis fuenf lazy geloeste Teilaufgaben (B, bis zu zwei Versuche je
-Solve) und rund 25 Rueckfragen (C) — etwa 35 — mit Luft fuer eine misslungene
-Serie, aber ohne ein zweites vollstaendiges Blatt in derselben Stunde. Solange
-`users` leer ist, greift der globale Deckel allein.
+§9.1 weg. Die Vorgabe 40 wurde fuer A, B und C zusammen gerechnet: eine
+Erfassung (A, bis zu zwei Versuche), drei bis fuenf lazy geloeste Teilaufgaben
+(B, bis zu zwei Versuche je Solve) und rund 25 Rueckfragen (C) — etwa 35. Seit
+Modul B und C entfernt sind, zaehlt der Deckel nur noch Modul A; die Vorgabe
+bleibt 40 und laesst damit mindestens 20 Erfassungen je Stunde zu, auch
+wenn jede beide Versuche braucht. Solange `users` leer
+ist, greift der globale Deckel allein.
 
 ## 4. The symbol catalog (order 49, migration step 10)
 
@@ -440,9 +521,9 @@ Je Providerlauf **eine Zeile** — je **Versuch**, nicht je Anwendungsfall: Ein
 Wiederholversuch kostet genauso viel wie der erste.
 
 Geschrieben wird in `ProviderGateway.run()` (`app/oracle/provider_runner.py`).
-Das ist die Stelle, an der die Laeufe aller drei Module ohnehin durchgehen und
-die einzige, die zugleich das Providerergebnis **und** den Ausgang der Montage
-sieht.
+Das ist die Stelle, an der jeder Lauf ohnehin durchgeht — seit Modul B und C
+entfernt sind, die von Modul A — und die einzige, die zugleich das
+Providerergebnis **und** den Ausgang der Montage sieht.
 
 Woher der Zugang weiss, welchen Prompt er sendet: aus dem **Hash** des
 Systemprompts. Er hat den Text in der Hand, und `prompts` findet darueber
@@ -451,8 +532,9 @@ aendern muesste.
 
 **Zwei harte Grenzen:**
 
-1. **Kein Transkript verlaesst je den Host ueber HTTP.** Eine `runs`-Zeile zu
-   einem Solve enthaelt die Loesung im Klartext.
+1. **Kein Transkript verlaesst je den Host ueber HTTP.** Eine `runs`-Zeile traegt
+   die Modellausgabe im Klartext; die Zeile eines Solves von Modul B, aus der
+   Zeit vor seinem Entfernen, die Loesung.
    `tests/contract/test_kein_transkript_ueber_http.py` weist das **positiv**
    nach — Routenliste als Gleichheit, jede Endpunktfunktion gelesen, mit
    Untergrenze, und einer Gegenprobe, die im Test stehen bleibt.
@@ -518,14 +600,14 @@ an equality with a floor, and each has a test that pins both values:
 |---|---|---|
 | A via `POST /api/exercises` | that request | the sheet it created, on every attempt |
 | A, ends in an error | that request | `NULL`: no sheet came out of the run |
-| B via `get-solution`, the starting request waits | that request | the sheet of the subexercise |
-| B, the starting request was answered `pending` before the row | the **starting** request | the sheet of the subexercise |
-| B, a second request joins the running solve | unchanged: the **starting** request | the sheet of the subexercise |
-| B, ends in an error | the starting request | the sheet of the subexercise |
-| C via `POST /reconsult`, success or error | that request | the sheet of the subexercise |
 | single-run CLI, module A | `NULL`: there was no request | the sheet it created |
-| single-run CLI, module B or C | `NULL`: there was no request | `NULL`: free text, no subexercise |
 | any row written before step 5 | `NULL` | `NULL` |
+
+**Rows of modules B and C** from before their removal keep what they were written
+with: a solve of B named the request that started it (also after that request
+was answered `pending`, and also when a second request joined) and the sheet of
+its subexercise; a follow-up of C named its request and the sheet; a single run of
+B or C named neither. No way writes such a row any more.
 
 **`request_id` can be foreign input.** The middleware adopts an incoming
 `x-request-id` once `sanitize_request_id()` accepts it. The value is a
@@ -536,19 +618,16 @@ itself.
 
 **Where it is read.** In `ProviderGateway._beginne_protokoll`, from the
 `ContextVar` in `app/core/context.py`, inside the task that runs the attempt.
-The background solve of module B is a task created inside the request that
-starts it, and `asyncio.create_task` copies the context at that moment. The row
-therefore names that request even after it has been answered, and a request that
-joins the solve later changes nothing. An empty id cannot be set, so `NULL` means
-"there was no request" and not "the id got lost".
+An empty id cannot be set, so `NULL` means "there was no request" and not "the
+id got lost".
 
-**Where `exercise_id` comes from.** For B and C the writer reads it from the
-subexercise in the same `INSERT`, so the two anchors cannot disagree. For A the
-sheet exists only after the run: `AufgabenModul.erfasse` links every attempt of
+**Where `exercise_id` comes from.** A row that names a subexercise gets it from
+that subexercise in the same `INSERT`, so the two anchors cannot disagree (the
+rows of B and C did). For A the sheet exists only after the run: `AufgabenModul.erfasse` links every attempt of
 the run once the sheet is written (`link_exercise`), touching only rows that name
 no sheet yet.
 
-**Why B and C store it although it can be derived.** `runs.subexercise_id` is
+**Why a row with a subexercise stores it although it can be derived.** `runs.subexercise_id` is
 `ON DELETE SET NULL`; when a subexercise disappears, the row loses that anchor.
 `exercise_id` stays — and for exactly that reason it has **no** foreign key.
 Deleting a sheet cascades to its subexercises, and a second `SET NULL` would

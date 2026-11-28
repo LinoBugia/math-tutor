@@ -11,12 +11,11 @@
  * ```text
  * Client-Realm  (hier, CORS, Browser)   Agent-Realm  (NICHT hier, Bearer, kein CORS)
  *   POST /api/exercises                   GET  /get-solution/{subexerciseId}
- *   GET  /api/exercises/{exerciseId}      POST /reconsult
- *   GET  /api/exercise-list
+ *   GET  /api/exercises/{exerciseId}      POST /save-solution
+ *   GET  /api/exercise-list               GET  /symbol-classes
  *   GET  /health/ready          (55)
  *   GET  /api/instance          (55)
  *   POST /api/exercises/markdown             (55)
- *   POST /api/subexercises/{id}/prepare      (55)
  *   GET  /api/tutor/token                    (55)   ?mode=text|voice since 56
  *   GET  /api/symbol-catalog                 (49b)
  *   POST /api/tutor/tts                      (56)
@@ -24,11 +23,11 @@
  *
  * **Order 55 adds five, and none of them reaches the agent realm.** `/health/ready`
  * and `/api/instance` answer "is the host there, and which one" for *Connect to
- * TIHS*; the Markdown entry is the third way to a sheet; `prepare` tells the
- * host that a subexercise is about to be discussed — **its answer is never
- * read** (order 55 §6: it can say nothing, and the client does not ask it to);
- * the token route replaces the local token service, so the ElevenLabs key lives
- * on the host alone. **Order 56 adds the read-aloud route of order 54 and the
+ * TIHS*; the Markdown entry is the third way to a sheet; the token route
+ * replaces the local token service, so the ElevenLabs key lives on the host
+ * alone. The fifth, `POST /api/subexercises/{id}/prepare`, told the host that a
+ * subexercise was about to be discussed and started module B's solve; it went
+ * with module B, and the oracle on the agent platform solves now. **Order 56 adds the read-aloud route of order 54 and the
  * `mode` of the token route (order 54c):** a text session is opened over a
  * WebSocket with a signed URL, a voice session over WebRTC with a conversation
  * token; the browser says which transport it takes and nothing else. Every path
@@ -115,19 +114,6 @@ export const INSTANCE_PATH = "/api/instance";
 
 /** `POST /api/exercises/markdown` — a sheet from Markdown, no vision run (order 54 §1). */
 export const MARKDOWN_EXERCISE_PATH = "/api/exercises/markdown";
-
-/**
- * `POST /api/subexercises/{subexerciseId}/prepare` — the host's template, verbatim.
- *
- * Kept as the template the host declares (`PREPARE_PATH` in
- * `app/oracle/router_client.py`) so that a test can compare the two strings
- * directly; `preparePath()` fills in the id.
- */
-export const PREPARE_PATH_TEMPLATE = "/api/subexercises/{subexerciseId}/prepare";
-
-export function preparePath(subexerciseId: string): string {
-  return PREPARE_PATH_TEMPLATE.replace("{subexerciseId}", encodeURIComponent(subexerciseId));
-}
 
 /**
  * `GET /api/tutor/token` — the way into a conversation with this instance's agent.

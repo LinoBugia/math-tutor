@@ -2,97 +2,62 @@
 it is read from the store.
 
 The counterpart of `app/oracle/save_solution.py`: that file is the way a
-solution comes **in**, this one the way it goes **out** to the agent. Both lie
-outside module B, so that the read contract and the read path stay when module
-B goes. Until then module B calls the read path below and adds the one thing
-only it does: a run, when the store holds nothing (`when_absent`).
+solution comes **in** — the oracle sub-agent saves it through
+`POST /save-solution` —, this one the way it goes **out** to the agent. The
+route reads the store and answers at once. It starts no provider run, writes
+no row into `runs` and waits for nothing: the host no longer solves a
+subexercise itself. Modules B and C, which did, are archived at the git tag
+`archive/oracle-modules-b-c`.
 
 What lives here:
 
 - the contract: `Loesungsstand`, `Loesungsantwort` and the literal
   `LOESUNGSTRAGENDE_FELDER`, which the client suite reads as text
   (`math-tutor-poc/scripts/spuren.ts`, both lists of contract modules);
-- the decision "ambiguity first, then the store" (`stored_state()`), which
-  module B's preview for the admin workshop asks as well;
+- the decision "ambiguity first, then the store" (`stored_state()`);
 - the read path with its log line `oracle_solution_read` (`read_solution()`).
 
-What follows is the description of the contract as it stood in
-`app/oracle/solver/contracts.py`, moved with it unchanged:
+**This is the only answer body of the whole host that carries solution
+content.** Invariant S says: `solution_md` never reaches the browser. It crosses
+the HTTP border here and nowhere else — behind the bearer secret, without CORS,
+in a router no browser can address.
 
----
+## The minimal rule
 
-Die Antwort von `GET /get-solution/{subexerciseId}` — **Agent-Realm**.
+Every tool answer lands in the context of the conversational agent, and that
+context is a budget. The question for each field is: what would the tutor do
+worse without it? Five fields pass it, and the reason stands at each of them.
+What deliberately does not go along: `solution_json` (the structured version
+stays in the database; the tutor teaches, it does not compute on the
+structure), `version` and `solCounter` (which version holds is the host's
+decision), `provider`, `model` and `promptVersion` (they belong in `runs`), a
+`reason` for `failed` (there is no fifth tutor behaviour), and `contract` (the
+only caller is a hand-configured webhook tool that checks no contract id).
 
-> **Dies ist der einzige Antwortkoerper des ganzen Hosts, der Loesungsinhalt
-> traegt.** Invariante S sagt: `solution_md` erreicht den Browser nie. Diese
-> Datei ist die eine Stelle, an der er die HTTP-Grenze ueberschreitet — und sie
-> liegt hinter dem Bearer-Secret, ohne CORS, in einem Router, den kein Browser
-> ansprechen kann.
-
-## Die Minimalregel, angewendet (Redesign §7, Auftrag 29 §5)
-
-Jede Toolantwort landet im Kontext des Gespraechsagenten, und dieser Kontext ist
-ein Budget: Jede unnoetige Zeile darin verdraengt Didaktik. Die Prueffrage lautet
-deshalb nicht „koennte das nuetzlich sein", sondern:
-
-> **Was wuerde der Tutor ohne dieses Feld schlechter machen?**
-
-Fuenf Felder bestehen sie, und die Begruendung steht an jedem einzelnen. Was
-ausdruecklich **nicht** mitgeht:
-
-**`solution_json`** — die strukturierte Fassung liegt in der Datenbank und dient
-dem spaeteren Scheiben-Ausbau. Der Tutor unterrichtet, er rechnet nicht auf der
-Struktur (Redesign §3.1, §7).
-
-**`version`, `solCounter`** — kein Tutorverhalten haengt daran. Welche Fassung
-gilt, entscheidet der Host; Modul C reicht eine neue Fassung in **seiner**
-eigenen Antwort durch (Auftrag 30).
-
-**`provider`, `model`, `promptVersion`** — womit gelaufen wurde, gehoert in
-`runs`; dort wird es ausgewertet. Ein Tutor unterrichtet nicht anders, weil ein
-anderes Modell geantwortet hat.
-
-**`reason` bei `failed`** — es gibt kein fuenftes Tutorverhalten. `failed` heisst
-„keine Referenzloesung, und Warten hilft nicht"; **warum** steht in `runs.error`.
-
-**`contract`** — bewusste Abweichung von der Vertragskonvention des Projekts. Der
-einzige Aufrufer ist ein von Hand konfiguriertes Webhook-Tool; es prueft keine
-Vertragskennung und koennte auf sie auch nicht reagieren. Sie bestuende die
-Prueffrage nicht.
-
-## Vier Zustaende, vier Verhaltensweisen
+## Four states, four behaviours
 
 ```text
-ready    Loesung liegt bei          → unterrichten
-pending  Solve laeuft noch          → hinhalten, nach retryAfterSeconds erneut fragen
-blocked  Aufgabe ist nicht lesbar   → den Lernenden nach genau dieser Stelle fragen
-failed   kein Ergebnis, kein Warten → ohne Referenzloesung weitermachen
+ready    a solution is stored                  → teach
+pending  the store holds nothing yet           → ask again after retryAfterSeconds
+blocked  the sheet is not legible at one place → ask the learner about that place
+failed   the host could not answer             → go on without a reference solution
 ```
 
-Mehr Zustaende gibt es nicht, weil es mehr Verhaltensweisen nicht gibt. Jeder
-weitere waere ein Wort, das der Agent lesen, aber nicht befolgen koennte.
-
-## `failed` kostet beim naechsten Mal Geld (Auftrag 29a §6)
-
-**Eine erneute Frage nach einem `failed` startet einen neuen, bezahlten
-Providerlauf.** Das ist Absicht — ein Fehlschlag muss wiederholbar sein, sonst
-waere eine Teilaufgabe nach einem Netzfehler dauerhaft verloren. Aber es
-unterscheidet `failed` von `pending`, wo die Wiederholung an denselben Lauf
-andockt und **nichts** kostet.
-
-Fuer den Workflow in ElevenLabs (Auftrag 24) heisst das: Der Failure-Zweig darf
-auf `failed` **nicht** automatisch noch einmal fragen. Jeder Umlauf ist ein
-bezahlter Lauf mit bis zu zwei Versuchen, bis der Kostendeckel greift (Vorgabe
-40 Laeufe je Nutzer und Stunde, also 20 solcher Umlaeufe). Eine Wiederholung
-gehoert an eine Entscheidung des Lernenden oder an einen Abstand, nicht in eine
-Schleife.
+There are no more states because there are no more behaviours. `pending` means
+the store holds nothing for this subexercise; its `retryAfterSeconds` comes from
+the row `solution_retry_after_seconds`. A solution arrives only when the oracle
+saves one, so the answer stays `pending` until then. `failed` comes only from a
+request the host could not answer internally (`_failed_internally()` in
+`app/oracle/router_agent.py`). Asking again after either costs nothing: every
+answer of this route is a read.
 """
 
 from __future__ import annotations
 
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable
 from enum import StrEnum
+from typing import Final
 
 from pydantic import Field, model_validator
 
@@ -128,11 +93,11 @@ class Loesungsstand(StrEnum):
 
     #: Eine Loesung liegt vor. `solutionMd` ist gesetzt.
     READY = "ready"
-    #: Ein Solve laeuft, die Wartegrenze ist erreicht. `retryAfterSeconds` ist gesetzt.
+    #: The store holds nothing for this subexercise yet. `retryAfterSeconds` is set.
     PENDING = "pending"
     #: Die Aufgabe traegt eine blockierende Unklarheit. `ambiguity` ist gesetzt.
     BLOCKED = "blocked"
-    #: Der Solve ist gescheitert. Erneutes Warten hilft nicht.
+    #: The host could not answer the request internally. Waiting does not help.
     FAILED = "failed"
 
 
@@ -162,8 +127,7 @@ class Loesungsantwort(OracleModel):
     #: und ein `reference_body` traefe sie nicht mehr.
     #:
     #: The bound is the column's own (`MAX_SOLUTION_MD`): one
-    #: number for the write side and the read side. Module B checks its rendered
-    #: Markdown against the same number (`MAX_LOESUNG_MARKDOWN`).
+    #: number for the write side and the read side.
     solution_md: str | None = Field(
         default=None,
         max_length=MAX_SOLUTION_MD,
@@ -213,7 +177,7 @@ class Loesungsantwort(OracleModel):
 
 
 class StoredState(StrEnum):
-    """What the store alone says about a subexercise — before anyone runs anything."""
+    """What the store says about a subexercise."""
 
     #: The subexercise carries a blocking ambiguity. Nothing is handed out, also
     #: not a version stored earlier: the ambiguity says the sheet is not reliably
@@ -221,14 +185,17 @@ class StoredState(StrEnum):
     BLOCKED = "blocked"
     #: A version is stored. The youngest one holds.
     STORED = "stored"
-    #: The store holds nothing for this subexercise. What then happens is the
-    #: caller's (`when_absent` of `read_solution()`).
+    #: The store holds nothing for this subexercise. The answer is `pending`.
     ABSENT = "absent"
 
 
-#: What the read path does when the store holds nothing: it gets the subexercise
-#: and returns the answer. Module B passes its run here.
-WhenAbsent = Callable[[Teilaufgabe], Awaitable[Loesungsantwort]]
+#: The row the answer `pending` takes its `retryAfterSeconds` from.
+RETRY_AFTER_ROW: Final = "solution_retry_after_seconds"
+
+#: How the read path gets the number of `retryAfterSeconds`: a call, so that the
+#: row is read at the request that needs it and not at a start (Grundsatz K: a
+#: changed row takes effect at the next request).
+RetryAfter = Callable[[], float]
 
 
 #: What the store says, and the version it holds when it holds one.
@@ -245,14 +212,6 @@ def stored_state(inhalte: Inhalte, teilaufgabe: Teilaufgabe) -> StoredLookup:
 
     The other way round a blocked subexercise could hand out a solution written
     earlier. The stored version comes with `STORED` only.
-
-    One place for the decision: the read path below asks it, and so does module
-    B's preview for the admin workshop (`LoesungsModul.branch_for()`). Two
-    copies of these lines would be two truths about when a run starts.
-
-    No `await` in here, and none on the way to it: module B's guarantee "one run
-    per subexercise" rests on the path from the request to its run table being
-    free of suspension points (`LoesungsModul._starte_oder_finde`).
     """
     if teilaufgabe.ambiguity:
         return StoredState.BLOCKED, None
@@ -262,8 +221,10 @@ def stored_state(inhalte: Inhalte, teilaufgabe: Teilaufgabe) -> StoredLookup:
     return StoredState.ABSENT, None
 
 
-def answer_from_store(inhalte: Inhalte, teilaufgabe: Teilaufgabe) -> Loesungsantwort | None:
-    """The answer the store alone can give — `blocked` or `ready` — or `None`."""
+def answer_from_store(inhalte: Inhalte, teilaufgabe: Teilaufgabe, retry_after: RetryAfter) -> (
+    Loesungsantwort
+):
+    """The answer the store gives: `blocked`, `ready`, or `pending` when it holds nothing."""
     zustand, vorhanden = stored_state(inhalte, teilaufgabe)
     if zustand is StoredState.BLOCKED:
         return Loesungsantwort(
@@ -277,17 +238,22 @@ def answer_from_store(inhalte: Inhalte, teilaufgabe: Teilaufgabe) -> Loesungsant
             status=Loesungsstand.READY,
             solution_md=vorhanden.solution_md,
         )
-    return None
+    return Loesungsantwort(
+        subexercise_id=teilaufgabe.id,
+        status=Loesungsstand.PENDING,
+        retry_after_seconds=retry_after(),
+    )
 
 
-async def read_solution(inhalte: Inhalte, subexercise_id: str, *, when_absent: WhenAbsent) -> (
+def read_solution(inhalte: Inhalte, subexercise_id: str, *, retry_after: RetryAfter) -> (
     Loesungsantwort
 ):
     """The answer of `GET /get-solution/{subexerciseId}`, and its one log line.
 
-    An unknown id is a real transport error and gets the normal error envelope
-    (`404`, reason `no_subexercise`). Everything else is HTTP 200 (rule Z): a
-    status code here describes the transport, not the state of the solution.
+    A read and nothing else: no provider run, no row in `runs`, no waiting. An
+    unknown id is a real transport error and gets the normal error envelope
+    (`404`, reason `no_subexercise`). Everything else is HTTP 200: a status code
+    here describes the transport, not the state of the solution.
 
     The line `oracle_solution_read` names the subexercise, the time taken and
     the state of the answer — never a word of the solution.
@@ -297,9 +263,7 @@ async def read_solution(inhalte: Inhalte, subexercise_id: str, *, when_absent: W
     if teilaufgabe is None:
         raise HostError(ErrorCode.NOT_FOUND, {"module": "oracle", "reason": "no_subexercise"})
 
-    antwort = answer_from_store(inhalte, teilaufgabe)
-    if antwort is None:
-        antwort = await when_absent(teilaufgabe)
+    antwort = answer_from_store(inhalte, teilaufgabe, retry_after)
     logger.info(
         "oracle solution read",
         extra={

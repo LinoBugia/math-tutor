@@ -1,7 +1,7 @@
 """Modul-eigener Kompositionspunkt (Auftrag 14 §4, §10).
 
 `app/main.py` verdrahtet aus Welle A nur den fachlich leeren `OracleEngine`-Port
-und kennt weder die drei Fachmodule noch den Promptresolver. Ohne einen Weg, das
+und kennt weder die Fachmodule noch den Promptresolver. Ohne einen Weg, das
 Modul **ohne** Änderung an der App-Factory zusammenzusetzen, wäre das gesamte
 Oracle in Welle B nicht erreichbar.
 
@@ -32,7 +32,6 @@ from typing import Any
 
 from app.core.config import Settings
 from app.core.ids import Clock, IdFactory, SystemClock
-from app.core.rate_limit import Gleichzeitigkeit
 from app.oracle.aufgabe import (
     AufgabeAnsicht,
     AufgabenEintrag,
@@ -44,9 +43,7 @@ from app.oracle.aufgabe import (
 from app.oracle.cost_guard import Nutzerdeckel
 from app.oracle.provider import NotConfiguredOracleProvider, OracleProvider
 from app.oracle.provider_runner import ProviderGateway
-from app.oracle.rueckfrage import RueckfrageModul
 from app.oracle.save_solution import AgentSaves
-from app.oracle.solver import LoesungsModul
 from app.oracle.unpaid import UNPAID_REASONS
 from app.oracle.zeitschichten import Zeitstaffel, zeitstaffel_aus_konfiguration
 from app.storage.datenbank import Datenbank
@@ -81,11 +78,14 @@ KLASSENBLOCK_SPRACHE = "en"
 
 @dataclass(frozen=True)
 class OracleModule:
-    """Die zusammengesetzten Bausteine des Oracle-Moduls."""
+    """Die zusammengesetzten Bausteine des Oracle-Moduls.
+
+    Since the cut of modules B and C one module runs a provider: module A
+    (`aufgaben`). The solution comes from the oracle sub-agent (`saves`), and
+    `GET /get-solution/{subexerciseId}` reads it from the store (`inhalte`).
+    """
 
     aufgaben: AufgabenModul
-    loesungen: LoesungsModul
-    rueckfragen: RueckfrageModul
     provider: OracleProvider
     prompts: PromptResolver
     inhalte: Inhalte
@@ -234,11 +234,13 @@ def build_oracle_module(
     also in Wahrheit das Doppelte ausgegeben, und keiner der beiden Zähler hätte
     davon gewusst.
 
-    Jetzt gibt es **einen** Deckel, gebaut an genau dieser Stelle und an alle drei
-    Fachmodule durchgereicht. Er zählt je Nutzer und je Zeitfenster, über
-    Prozessgrenzen hinweg (`bestand` über `runs`, Auftrag 28a §3) und innerhalb
-    des Prozesses gegen gleichzeitige Anfragen. Die Oracle-Sitzung als Schlüssel
-    ist mit dem Sitzungsmodell entfallen (Redesign §9.1).
+    Jetzt gibt es **einen** Deckel, gebaut an genau dieser Stelle. Er zählt je
+    Nutzer und je Zeitfenster, über Prozessgrenzen hinweg (`bestand` über
+    `runs`, Auftrag 28a §3) und innerhalb des Prozesses gegen gleichzeitige
+    Anfragen. Die Oracle-Sitzung als Schlüssel ist mit dem Sitzungsmodell
+    entfallen (Redesign §9.1). Since the cut of modules B and C the one module it
+    counts is module A; the command line's single run goes through the same cap
+    (`baue_zugang()`).
     """
     tatsaechlicher_provider = provider or build_oracle_provider(settings)
 
@@ -252,9 +254,9 @@ def build_oracle_module(
     inhalte = Inhalte(datenbank)
     uhr = clock or SystemClock()
 
-    #: Der **eine** Kostendeckel des Hosts. Er wird hier gebaut und geteilt;
-    #: jedes Fachmodul, das ihn selbst baute, hätte einen eigenen Prozesszähler
-    #: und damit ein eigenes Kontingent.
+    #: Der **eine** Kostendeckel des Hosts. Er wird hier gebaut; ein Fachmodul,
+    #: das ihn selbst baute, hätte einen eigenen Prozesszähler und damit ein
+    #: eigenes Kontingent.
     deckel = baue_nutzerdeckel(konfiguration, datenbank=datenbank, clock=uhr)
     vorgabenutzer = konfiguration.text("cli.default_user_id")
 
@@ -288,56 +290,23 @@ def build_oracle_module(
         ids=id_factory,
         sprache=KLASSENBLOCK_SPRACHE,
     )
-    loesungen = LoesungsModul(
-        zugang=zugang,
-        prompts=resolver,
-        inhalte=inhalte,
-        stammdaten=Symbolstammdaten(datenbank, konfiguration=konfiguration),
-        ids=id_factory,
-        clock=uhr,
-        sprache=KLASSENBLOCK_SPRACHE,
-        # Beide Zahlen aus der geprüften Staffel und nicht aus einer Konstanten:
-        # eine Lesestelle, eine Ordnung, ein Startabbruch (Grundsatz K). Die
-        # Wartegrenze ist die der Regel Z — 240 s gegen ein Tool-Fenster von
-        # 300 s, und die Ordnung dazwischen ist beim Start geprüft.
-        warte_sekunden=staffel.long_poll_warten_sekunden,
-        retry_after_seconds=konfiguration.zahl("solution_retry_after_seconds"),
-        long_polls=Gleichzeitigkeit(
-            global_grenze=konfiguration.ganzzahl("max_concurrent_long_polls"),
-            je_schluessel=konfiguration.ganzzahl("max_concurrent_long_polls_per_user"),
-        ),
-    )
-    rueckfragen = RueckfrageModul(
-        zugang=zugang,
-        prompts=resolver,
-        inhalte=inhalte,
-        stammdaten=Symbolstammdaten(datenbank, konfiguration=konfiguration),
-        ids=id_factory,
-        clock=uhr,
-        sprache=KLASSENBLOCK_SPRACHE,
-        # Read **at the moment module C would write**, not bound here: the row is
-        # one the operator sets in the console, and it takes effect at the next
-        # request (order 46 §7.1). `auswahl()` is the checked reader — a value
-        # outside `off|on` ends the request loudly instead of reading as "off".
-        may_revise_curated=lambda: konfiguration.auswahl("reconsult.revise_curated") == "on",
-    )
     saves = AgentSaves(
         inhalte=inhalte,
         stammdaten=Symbolstammdaten(datenbank, konfiguration=konfiguration),
         ids=id_factory,
         clock=uhr,
-        # The class block module B gets, in the language module B asks for:
+        # The class block in the language module A asks for:
         # `GET /symbol-classes` hands the oracle exactly that list.
         sprache=KLASSENBLOCK_SPRACHE,
-        # The row module C reads, read the same way and at the same moment: when
-        # a curated version is in effect and a save would write over it. The
-        # check itself stands in the write path (`Inhalte.save_agent_version`).
+        # Read at the moment a save would write over a curated version in
+        # effect — the row the operator sets in the console, so it takes effect
+        # at the next request. `auswahl()` is the checked reader: a value outside
+        # `off|on` ends the request loudly instead of reading as "off". The check
+        # itself stands in the write path (`Inhalte.save_agent_version`).
         may_revise_curated=lambda: konfiguration.auswahl("reconsult.revise_curated") == "on",
     )
     return OracleModule(
         aufgaben=aufgaben,
-        loesungen=loesungen,
-        rueckfragen=rueckfragen,
         provider=tatsaechlicher_provider,
         prompts=resolver,
         inhalte=inhalte,
@@ -390,9 +359,8 @@ def baue_zugang(
 
     Bis Auftrag 29 hiess diese Funktion `baue_aufgaben_gateway` und gehoerte
     Modul A. Sie gehoert jetzt keinem Modul mehr: Seit die beiden Deckel einer
-    sind, baut `build_oracle_module()` den Zugang fuer alle drei Fachmodule
-    selbst, und was hier bleibt, ist die Bauform fuer **einen** Lauf ausserhalb
-    einer laufenden App.
+    sind, baut `build_oracle_module()` den Zugang des Hosts selbst, und was hier
+    bleibt, ist die Bauform fuer **einen** Lauf ausserhalb einer laufenden App.
 
     Sie steht weiterhin hier und nicht in `tools/`: Ein Werkzeug, das die einzige
     Kostenbremse umgeht, ist genau dann gefaehrlich, wenn es am meisten benutzt
@@ -402,7 +370,7 @@ def baue_zugang(
     `user_id` ohne Angabe ist `cli.default_user_id` — eine Zeile und keine
     Konstante, damit Lino zwei Tuning-Sessions auseinanderhalten kann, ohne Code
     anzufassen. `subexercise_id` steht in jeder `runs`-Zeile dieses Zugangs; ein
-    B-Lauf der CLI ist damit im Transkript von einem Betriebslauf nicht zu
+    Lauf der CLI ist damit im Transkript von einem Betriebslauf nicht zu
     unterscheiden, und genau dafuer ist die CLI da.
     """
     nutzer = user_id or konfiguration.text("cli.default_user_id")
@@ -485,26 +453,3 @@ def install_oracle_module(app: Any, modul: OracleModule) -> None:
     ohne dass diese Datei ihn kennen müsste.
     """
     setattr(app.state, ORACLE_STATE_KEY, modul)
-
-
-async def shutdown_oracle_module(app: Any) -> int:
-    """Fährt ein bereits gebautes Modul geordnet herunter.
-
-    Modul B löst im Hintergrund. Ein laufender Solve darf den Shutdown nicht
-    zerreißen; abgebrochen wird er ausdrücklich, statt ihn ins Leere laufen zu
-    lassen.
-
-    **Er hinterlässt dabei nichts Halbes.** Seit Auftrag 29 gibt es keinen
-    Zwischenstand `pending` mehr, den jemand nachträglich auf `failed` setzen
-    müsste: Was ein Lauf erzeugt, steht in `solutions` oder es steht nicht da.
-    Ein Wartender, dessen Lauf abgebrochen wird, bekommt `failed` — die eine
-    Auskunft, nach der er nicht weiterwartet.
-
-    Wurde das Modul nie gebaut, passiert nichts: Es gibt dann auch keinen
-    laufenden Solve. Ausdrücklich **kein** Bauen im Shutdown — das würde beim
-    Herunterfahren einen Zustand erzeugen, den niemand mehr benutzt.
-    """
-    vorhanden = getattr(app.state, ORACLE_STATE_KEY, None)
-    if not isinstance(vorhanden, OracleModule):
-        return 0
-    return await vorhanden.loesungen.shutdown()

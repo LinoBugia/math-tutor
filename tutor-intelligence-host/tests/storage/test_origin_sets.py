@@ -72,7 +72,9 @@ class TestReadableIsTheCheck:
 
     def test_the_values_are_these(self) -> None:
         assert READABLE_ORIGINS == ("solver", "reconsult", "curated", "agent")
-        assert WRITABLE_ORIGINS == ("solver", "reconsult", "curated")
+        # `reconsult` left the writable set with module C; `solver` stays for the
+        # sample data and the set-up of tests.
+        assert WRITABLE_ORIGINS == ("solver", "curated")
 
     def test_the_old_name_is_the_readable_set(self) -> None:
         assert HERKUENFTE is READABLE_ORIGINS
@@ -111,9 +113,46 @@ class TestWritableIsASubsetThatIsReallyWritten:
         )
         readable_only = [origin for origin in READABLE_ORIGINS if origin not in WRITABLE_ORIGINS]
 
-        assert readable_only == ["agent"]
+        assert readable_only == ["reconsult", "agent"]
         with pytest.raises(InhaltNichtGefundenError, match=r"save_agent_version\(\) only"):
             write(eingerichtete_datenbank, "agent")
+        with pytest.raises(InhaltNichtGefundenError, match="'reconsult' is readable only"):
+            write(eingerichtete_datenbank, "reconsult")
+        assert eingerichtete_datenbank.abfragen(
+            "SELECT id FROM solutions WHERE subexercise_id = ?", (SUB,)
+        ) == []
+
+    def test_an_old_version_of_module_c_stays_readable(
+        self, eingerichtete_datenbank: Datenbank
+    ) -> None:
+        """Module C wrote `reconsult` until it was removed; such a row is read
+        like any other, and it is the youngest when it was written last."""
+        from app.storage.inhalte import Inhalte
+
+        builders.lege_teilaufgabe_an(
+            eingerichtete_datenbank, teilaufgabe_id=SUB, aufgabe_id="ex_origins"
+        )
+        write(eingerichtete_datenbank, "solver", 1)
+        builders.lege_alte_loesung_an(
+            eingerichtete_datenbank, teilaufgabe_id=SUB, loesung_id="sol_old_c", origin="reconsult"
+        )
+
+        youngest = Inhalte(eingerichtete_datenbank).juengste_loesung(SUB)
+        assert youngest is not None
+        assert (youngest.id, youngest.origin, youngest.version) == ("sol_old_c", "reconsult", 2)
+
+    def test_counter_probe_reconsult_put_back_is_written_again(
+        self, eingerichtete_datenbank: Datenbank, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The refusal above comes from the set, not from a rule of its own."""
+        builders.lege_teilaufgabe_an(
+            eingerichtete_datenbank, teilaufgabe_id=SUB, aufgabe_id="ex_origins"
+        )
+        monkeypatch.setattr(
+            inhalte_module, "WRITABLE_ORIGINS", ("solver", "reconsult", "curated")
+        )
+
+        write(eingerichtete_datenbank, "reconsult")
 
     def test_an_unknown_origin_is_refused_naming_the_readable_set(
         self, eingerichtete_datenbank: Datenbank

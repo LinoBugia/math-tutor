@@ -7,7 +7,7 @@ exception from. This file holds the rest:
 | Criterion | Class |
 |---|---|
 | 2 running is `POST` | `TestRunningIsPost`, `TestTheStartCheckOfTheExceptionSet` |
-| 3 the paid way is locked, both ways | `TestThePaidWayIsLocked`, `TestThePreviewIsTheBehaviour` |
+| 3 the probes run nothing | `TestTheProbesRunNothing`, `TestAnAmbiguityWinsOverTheStore` |
 | 4 the verdict follows the raw answer | `TestTheVerdictFollowsTheRawAnswer` |
 | 5 the tunnel probe tells the ports apart | `TestTheTunnelProbeTellsThePortsApart` |
 | 6 the entry sheet computes | `TestTheEntrySheetComputes`, `TestTheTimeLadderIsShown` |
@@ -41,8 +41,6 @@ from app.admin.router import (
     PURPOSES,
     RUNNING_ROUTES,
     SINGLE_RUN_PATH,
-    START_RECONSULT_PATH,
-    START_SOLVE_PATH,
     TIME_LADDER_PATH,
     TUNNEL_PROBE_PATH,
     WEBHOOK_PROBE_PATH,
@@ -83,18 +81,15 @@ EXECUTING_ROUTES = (
     PROOF_CLIENT_REALM_ABSENT_PATH,
     TUNNEL_PROBE_PATH,
     WEBHOOK_PROBE_PATH,
-    START_SOLVE_PATH,
-    START_RECONSULT_PATH,
     SINGLE_RUN_PATH,
 )
 
-#: The three branches of `GET /get-solution/…` — `(subexercise, would a solve
-#: start, would a reconsult start)`.
-BRANCHES = (
-    (SUBEXERCISE, False, True),
-    (OPEN_SUBEXERCISE, True, False),
-    (BLOCKED_SUBEXERCISE, False, False),
-)
+#: The three states a subexercise of the fixture can be in — solved, open,
+#: blocked. Proof 1 is complete and free on each of them.
+PROOF_SUBEXERCISES = (SUBEXERCISE, OPEN_SUBEXERCISE, BLOCKED_SUBEXERCISE)
+
+#: The modules whose single run went with them.
+GONE_SINGLE_RUN_MODULES = ("b", "c")
 
 #: Public addresses that must **never** turn the tunnel probe green, with the
 #: diagnosis the operator needs.
@@ -122,17 +117,21 @@ MANUAL = BAUM / "docs" / "betrieb.md"
 
 
 def test_the_ground_sets_of_this_file_are_not_empty() -> None:
-    assert len(EXECUTING_ROUTES) == 7
-    assert len(BRANCHES) == 3
+    # Five since modules B and C were removed: `start-solve` and
+    # `start-reconsult` went with them.
+    assert len(EXECUTING_ROUTES) == 5
+    assert len(PROOF_SUBEXERCISES) == 3
+    assert len(GONE_SINGLE_RUN_MODULES) == 2
     assert len(BAD_TUNNELS) == 4
     assert len(REFUSED_ADDRESSES) == 6
     assert len(FORGERIES) == 3
     # Order 45 split the exception set by kind. This file is about the routes that
     # *run* something; the ones that *set* something have a file of their own
     # (`test_admin_setting.py`).
-    assert len(RUNNING_ROUTES) == 3
-    # Ten since order 54: the four routes of the client flow joined §4.4.
-    assert len(workshop.CLIENT_REALM_PROBE_PATHS) == 10
+    assert len(RUNNING_ROUTES) == 1
+    # Ten since order 54: the four routes of the client flow joined §4.4. Nine
+    # since modules B and C were removed: `prepare` went with module B.
+    assert len(workshop.CLIENT_REALM_PROBE_PATHS) == 9
 
 
 @pytest.fixture
@@ -183,7 +182,7 @@ async def assert_no_get_runs_anything(app: Any) -> int:
     query = {
         "subexerciseId": OPEN_SUBEXERCISE,
         "confirmation": OPEN_SUBEXERCISE,
-        "module": "b",
+        "module": "a",
         "publicAddress": TUNNEL_RIGHT_PORT,
     }
     before, _ = database_fingerprint(app.state.datenbank)
@@ -227,7 +226,7 @@ class TestRunningIsPost:
 
         async def single_run_by_get() -> dict[str, Any]:
             return await workshop.single_run(
-                workshop.Workshop(app=built, request_id="req-planted-get"), "b"
+                workshop.Workshop(app=built, request_id="req-planted-get"), "a"
             )
 
         single_run_by_get.__module__ = "app.admin.router"
@@ -242,9 +241,9 @@ class TestTheStartCheckOfTheExceptionSet:
         assert set(checked_writing_routes()) == set(WRITING_ROUTES)
 
     def test_a_writing_route_that_also_answers_to_get_stops_the_start(self) -> None:
-        methods = {**route_methods(), START_SOLVE_PATH: frozenset({"GET", "POST"})}
+        methods = {**route_methods(), SINGLE_RUN_PATH: frozenset({"GET", "POST"})}
 
-        with pytest.raises(AdminRealmError, match=r"start-solve.*Running is never a\s+GET"):
+        with pytest.raises(AdminRealmError, match=r"single-run.*Running is never a\s+GET"):
             checked_writing_routes(methods)
 
     def test_an_entry_without_a_route_and_one_without_a_reason_stop_it_too(self) -> None:
@@ -261,59 +260,16 @@ class TestTheStartCheckOfTheExceptionSet:
             checked_writing_routes(writing=nowhere)
 
 
-# --- Criterion 3: the paid way is locked — in both directions ---------------------------
+# --- Criterion 3: the probes run nothing ----------------------------------------------------
 
 
-class TestThePaidWayIsLocked:
-    async def test_without_the_confirmation_no_run_and_nothing_sent(self, built: Any) -> None:
-        runs, calls = run_count(built), provider_calls(built)
-        bodies = (
-            {"subexerciseId": OPEN_SUBEXERCISE},
-            {"subexerciseId": OPEN_SUBEXERCISE, "confirmation": ""},
-            {"subexerciseId": OPEN_SUBEXERCISE, "confirmation": SUBEXERCISE},
-            {"subexerciseId": OPEN_SUBEXERCISE, "confirmation": "true"},
-        )
-        for body in bodies:
-            answer = await post(built, START_SOLVE_PATH, body, expect=422)
-            assert reason_of(answer) == "confirmation_required"
-
-        assert run_count(built) == runs
-        assert provider_calls(built) == calls
-        assert built.state.sent == []
-
-    async def test_with_the_confirmation_there_is_one(self, built: Any) -> None:
-        """The other direction — otherwise the test above would also pass on a
-        route that can never run.
-        """
-        runs = run_count(built)
-        answer = await post(
-            built,
-            START_SOLVE_PATH,
-            {"subexerciseId": OPEN_SUBEXERCISE, "confirmation": OPEN_SUBEXERCISE},
-        )
-
-        assert run_count(built) == runs + 1
-        assert answer["verdict"]["state"] == "green"
-        body = json.loads(answer["exchanges"][0]["response"]["body"])
-        assert body["status"] == "ready" and body["solutionMd"]
-        # What the call left behind stands next to it — found by its request id.
-        assert [run["subexerciseId"] for run in answer["runs"]] == [OPEN_SUBEXERCISE]
-        assert answer["runs"][0]["requestId"] == (
-            answer["exchanges"][0]["request"]["headers"]["x-request-id"]
-        )
-        assert answer["capHit"] is None
-
-    async def test_the_free_probe_does_not_send_what_would_start_a_solve(
-        self, built: Any
-    ) -> None:
-        runs = run_count(built)
-        answer = await post(built, WEBHOOK_PROBE_PATH, {"subexerciseId": OPEN_SUBEXERCISE})
-        exchange = answer["exchanges"][0]
-
-        assert exchange["state"] == "locked" and exchange["reason"] == "would_start_solve_run"
-        assert exchange["response"] is None
-        assert answer["verdict"]["state"] == "incomplete"  # not checked is not green
-        assert run_count(built) == runs and built.state.sent == []
+class TestTheProbesRunNothing:
+    """Until modules B and C were removed this was criterion 3, "the paid way is
+    locked": a probe that would have started a solve or a reconsult was not
+    sent, and two confirmed routes started them. Those routes went with the
+    modules; `get-solution` only reads the store. Every probe is sent now, on
+    every subexercise, and none of them runs or writes anything.
+    """
 
     async def test_a_solved_one_is_one_click_and_costs_nothing(self, built: Any) -> None:
         runs, calls = run_count(built), provider_calls(built)
@@ -322,108 +278,66 @@ class TestThePaidWayIsLocked:
         assert answer["verdict"]["state"] == "green"
         assert run_count(built) == runs and provider_calls(built) == calls
 
-    async def test_the_starting_route_refuses_what_starts_nothing(self, built: Any) -> None:
-        """A solved subexercise belongs to the free probe — the writing route
-        does not take it, so it cannot become the comfortable way for everything.
-        """
-        answer = await post(
-            built,
-            START_SOLVE_PATH,
-            {"subexerciseId": SUBEXERCISE, "confirmation": SUBEXERCISE},
-            expect=422,
-        )
-        assert reason_of(answer) == "no_run_would_start"
-        assert built.state.sent == []
-
-    async def test_the_reconsult_of_proof_1_is_locked_on_a_solved_subexercise(
+    async def test_an_open_one_is_sent_answers_pending_and_runs_nothing(
         self, built: Any
     ) -> None:
-        """The third writing way, the one order 44 §4 does not list: `POST
-        /reconsult` on the **solved** subexercise — the manual's sample sheet —
-        is a module C run.
+        """The case that once had to be locked: a subexercise without a
+        solution. The probe is sent, the host answers `pending` with the time to
+        wait, and nothing runs, nothing is written.
         """
+        before, _ = database_fingerprint(built.state.datenbank)
         runs, calls = run_count(built), provider_calls(built)
-        answer = await post(built, PROOF_AGENT_ROUTES_PATH, {"subexerciseId": SUBEXERCISE})
-        states = {exchange["label"]: exchange["state"] for exchange in answer["exchanges"]}
+        answer = await post(built, WEBHOOK_PROBE_PATH, {"subexerciseId": OPEN_SUBEXERCISE})
+        exchange = answer["exchanges"][0]
+        after, _ = database_fingerprint(built.state.datenbank)
 
-        assert states == {"get_solution": "sent", "reconsult": "locked", "wrong_secret": "sent"}
-        assert answer["verdict"]["state"] == "incomplete"
-        assert run_count(built) == runs and provider_calls(built) == calls
-
-        refused = await post(
-            built, START_RECONSULT_PATH, {"subexerciseId": SUBEXERCISE}, expect=422
-        )
-        assert reason_of(refused) == "confirmation_required"
-        assert run_count(built) == runs
-
-        started = await post(
-            built,
-            START_RECONSULT_PATH,
-            {"subexerciseId": SUBEXERCISE, "confirmation": SUBEXERCISE},
-        )
-        assert run_count(built) == runs + 1
-        assert started["runs"][0]["module"] == "c"
-
-    async def test_on_a_blocked_subexercise_proof_1_is_complete_and_free(
-        self, built: Any
-    ) -> None:
-        runs = run_count(built)
-        answer = await post(built, PROOF_AGENT_ROUTES_PATH, {"subexerciseId": BLOCKED_SUBEXERCISE})
-
-        assert [exchange["state"] for exchange in answer["exchanges"]] == ["sent"] * 3
+        assert exchange["state"] == "sent"
+        body = json.loads(exchange["response"]["body"])
+        assert body["status"] == "pending" and body["retryAfterSeconds"] > 0
         assert answer["verdict"]["state"] == "green"
-        assert run_count(built) == runs
+        assert run_count(built) == runs and provider_calls(built) == calls
+        assert before == after
+        assert [entry[1] for entry in built.state.sent] == [
+            f"/get-solution/{OPEN_SUBEXERCISE}"
+        ]
+
+    @pytest.mark.parametrize("subexercise", PROOF_SUBEXERCISES)
+    async def test_proof_1_is_complete_and_free_on_every_subexercise(
+        self, built: Any, subexercise: str
+    ) -> None:
+        """Solved, open, blocked: the three agent routes and the wrong secret
+        are all sent, and nothing runs or is written — `save-solution` is
+        refused at its contract.
+        """
+        before, _ = database_fingerprint(built.state.datenbank)
+        runs = run_count(built)
+        answer = await post(built, PROOF_AGENT_ROUTES_PATH, {"subexerciseId": subexercise})
+        after, _ = database_fingerprint(built.state.datenbank)
+
+        assert {exchange["label"]: exchange["state"] for exchange in answer["exchanges"]} == {
+            "get_solution": "sent",
+            "symbol_classes": "sent",
+            "save_solution": "sent",
+            "wrong_secret": "sent",
+        }
+        assert answer["verdict"]["state"] == "green"
+        assert run_count(built) == runs and before == after
 
     async def test_an_unknown_subexercise_is_a_404_with_a_reason(self, built: Any) -> None:
-        for path in (WEBHOOK_PROBE_PATH, PROOF_AGENT_ROUTES_PATH, START_SOLVE_PATH):
+        for path in (WEBHOOK_PROBE_PATH, PROOF_AGENT_ROUTES_PATH):
             answer = await post(built, path, {"subexerciseId": "sub_nobody"}, expect=404)
             assert reason_of(answer) == "no_subexercise"
         assert built.state.sent == []
 
 
-class TestThePreviewIsTheBehaviour:
-    """`would_start_run()` and the route it previews — held together, so that
-    the lock of the workshop is a statement about the solver and not about a
-    copy of it.
-    """
-
-    @pytest.mark.parametrize(("subexercise", "solve", "reconsult"), BRANCHES)
-    async def test_what_the_preview_says_is_what_the_agent_route_does(
-        self, built: Any, subexercise: str, solve: bool, reconsult: bool
-    ) -> None:
-        modul = get_oracle_module(built)
-        assert modul.loesungen.would_start_run(subexercise) is solve
-        assert modul.rueckfragen.would_start_run(subexercise) is reconsult
-
-        from tests.admin_support import inner_door
-
-        # The reconsult first: it does not change what `get_solution` will do.
-        async with inner_door(built) as client:
-            before = run_count(built)
-            answer = await client.post(
-                "/reconsult",
-                headers=agent_headers(),
-                json={"subexerciseId": subexercise, "query": "Is step three right?"},
-            )
-            assert answer.status_code == 200
-            assert (run_count(built) - before == 1) is reconsult
-
-            before = run_count(built)
-            answer = await client.get(f"/get-solution/{subexercise}", headers=agent_headers())
-            assert answer.status_code == 200
-            assert (run_count(built) - before == 1) is solve
-
-    async def test_an_ambiguity_wins_over_a_stored_solution_in_both_modules(
-        self, built: Any
-    ) -> None:
+class TestAnAmbiguityWinsOverTheStore:
+    async def test_an_ambiguity_wins_over_a_stored_solution(self, built: Any) -> None:
         """**The one case that tells the two orders apart** — blocked *and* solved.
 
-        `solver/service.py` calls the order a decision: an ambiguity says the
-        sheet is not reliably legible, "und die gilt auch rueckwirkend". Found
-        while writing the report to order 44: with the two checks of
-        `branch_for()` swapped, the whole suite stayed green — no test had a
-        subexercise in both states. For module C the swap would be worse than a
-        wrong answer: a **paid run** on a subexercise that must not get one.
+        An ambiguity says the sheet is not reliably legible, and that holds for
+        a version stored before it too. Found while writing the report to order
+        44: with the two checks swapped, the whole suite stayed green — no test
+        had a subexercise in both states.
         """
         from tests.admin_support import inner_door
         from tests.oracle import builders
@@ -438,29 +352,14 @@ class TestThePreviewIsTheBehaviour:
         builders.lege_loesung_an(
             built.state.datenbank, teilaufgabe_id=both, loesung_id="sol_both"
         )
-        modul = get_oracle_module(built)
-        assert modul.loesungen.would_start_run(both) is False
-        assert modul.rueckfragen.would_start_run(both) is False
 
         runs, calls = run_count(built), provider_calls(built)
         async with inner_door(built) as client:
             solution = await client.get(f"/get-solution/{both}", headers=agent_headers())
-            reconsult = await client.post(
-                "/reconsult",
-                headers=agent_headers(),
-                json={"subexerciseId": both, "query": "Is step three right?"},
-            )
 
         assert solution.json()["status"] == "blocked"
         assert "solutionMd" not in solution.json()  # the stored one is NOT handed out
-        assert reconsult.json()["status"] == "no_solution"
         assert run_count(built) == runs and provider_calls(built) == calls
-
-    def test_an_unknown_id_is_none_and_not_false(self, built: Any) -> None:
-        modul = get_oracle_module(built)
-
-        assert modul.loesungen.would_start_run("sub_nobody") is None
-        assert modul.rueckfragen.would_start_run("sub_nobody") is None
 
 
 # --- Criterion 4: the verdict follows the raw answer ------------------------------------
@@ -474,11 +373,7 @@ async def every_probe(app: Any) -> dict[str, Any]:
             app, PROOF_AGENT_ROUTES_PATH, {"subexerciseId": BLOCKED_SUBEXERCISE}
         ),
         "webhook": await post(app, WEBHOOK_PROBE_PATH, {"subexerciseId": SUBEXERCISE}),
-        "start_solve": await post(
-            app,
-            START_SOLVE_PATH,
-            {"subexerciseId": OPEN_SUBEXERCISE, "confirmation": OPEN_SUBEXERCISE},
-        ),
+        "webhook_open": await post(app, WEBHOOK_PROBE_PATH, {"subexerciseId": OPEN_SUBEXERCISE}),
     }
 
 
@@ -488,7 +383,7 @@ def forge(exchange: dict[str, Any], how: str) -> None:
     elif how == "echo":
         exchange["response"]["headers"]["x-request-id"] = "req-somebody-else"
     else:
-        exchange["state"] = "locked"
+        exchange["state"] = "skipped"
 
 
 class TestTheVerdictFollowsTheRawAnswer:
@@ -551,13 +446,36 @@ class TestTheVerdictFollowsTheRawAnswer:
     async def test_the_single_run_shows_its_raw_answer_and_the_verdict_follows(
         self, built: Any
     ) -> None:
-        answer = await post(built, SINGLE_RUN_PATH, {"module": "b"})
+        answer = await post(built, SINGLE_RUN_PATH, {"module": "a"})
 
         assert answer["verdict"]["state"] == "green"
-        assert answer["rawResponse"] and answer["parsed"]["solutionMd"]
+        assert answer["rawResponse"] and answer["parsed"]["exercise"]["subexercises"]
         assert workshop.judge_single_run(json.loads(json.dumps(answer))) == answer["verdict"]
         assert workshop.judge_single_run({**answer, "error": "HostError: x"})["state"] == "red"
         assert workshop.judge_single_run({**answer, "parsed": None})["state"] == "red"
+
+    @pytest.mark.parametrize("module", GONE_SINGLE_RUN_MODULES)
+    async def test_a_module_that_is_gone_is_refused_and_runs_nothing(
+        self, built: Any, module: str
+    ) -> None:
+        """Modules B and C had a single run here until they were removed; the body
+        of the route accepts module A alone, and a refused body writes no row."""
+        before = built.state.datenbank.eine_zeile("SELECT COUNT(*) AS n FROM runs")
+
+        answer = await post(built, SINGLE_RUN_PATH, {"module": module}, expect=422)
+
+        after = built.state.datenbank.eine_zeile("SELECT COUNT(*) AS n FROM runs")
+        assert answer["error"]["code"] == "validation_failed"
+        assert before is not None and after is not None and after["n"] == before["n"]
+
+    def test_the_modules_of_the_single_run_are_module_a(self) -> None:
+        """The workshop's set and the command line's are the same one module."""
+        from tools.oracle_dev.einzellauf import MODULE, MODULNAMEN, STANDARDANTWORT
+
+        assert workshop.SINGLE_RUN_MODULES == ("a",)
+        assert MODULE == workshop.SINGLE_RUN_MODULES
+        assert set(MODULNAMEN) == set(MODULE)
+        assert set(STANDARDANTWORT) == set(MODULE)
 
 
 # --- Criterion 5: the tunnel probe tells the ports apart -----------------------------------
@@ -578,12 +496,14 @@ class TestTheTunnelProbeTellsThePortsApart:
         without = await post(built, TUNNEL_PROBE_PATH, {"publicAddress": TUNNEL_RIGHT_PORT})
         assert without["verdict"]["state"] == "incomplete"
 
-        half = await post(
+        # On the solved subexercise as well: nothing is locked since the paid
+        # ways went with modules B and C, so no stage stays unchecked.
+        solved = await post(
             built,
             TUNNEL_PROBE_PATH,
             {"publicAddress": TUNNEL_RIGHT_PORT, "subexerciseId": SUBEXERCISE},
         )
-        assert half["verdict"]["state"] == "incomplete"
+        assert solved["verdict"]["state"] == "green"
 
     async def test_the_wrong_port_is_red_and_says_so(self, built: Any) -> None:
         """**The worst possible error of this order would be green here.**
@@ -686,43 +606,34 @@ def set_row(app: Any, key: str, value: str) -> None:
 
 
 class TestTheEntrySheetComputes:
-    async def test_response_timeout_secs_follows_the_rows(self, built: Any) -> None:
-        before = (await get(built, ENTRY_SHEET_PATH))["responseTimeoutSecs"]
-        assert before["atLeast"] == before["runningProcess"] and not before["restartPending"]
-        assert before["atLeast"] == sum(before["from"].values())
-
-        set_row(built, "solution_wait_seconds", "120")
-        set_row(built, "long_poll_zuschlag_seconds", "15.5")
-        after = (await get(built, ENTRY_SHEET_PATH))["responseTimeoutSecs"]
-
-        assert after["atLeast"] == 136 != before["atLeast"]  # 135.5, rounded **up**
-        assert after["neverAbove"] == 300
-        # The running process still waits as long as it was started to.
-        assert after["runningProcess"] == before["runningProcess"] and after["restartPending"]
-
-    async def test_a_row_out_of_range_is_a_finding_and_no_number(self, built: Any) -> None:
-        set_row(built, "solution_wait_seconds", "100000")
-        sheet = await get(built, ENTRY_SHEET_PATH)
-
-        assert sheet["responseTimeoutSecs"]["atLeast"] is None
-        assert "solution_wait_seconds" in sheet["findings"][0]
-
     async def test_it_is_the_table_of_the_manual_with_this_hosts_values(self, built: Any) -> None:
         sheet = await get(built, ENTRY_SHEET_PATH)
         tools = {tool["name"]: tool for tool in sheet["tools"]}
 
-        assert set(tools) == {"get_solution", "reconsult_oracle"}
-        assert (tools["get_solution"]["method"], tools["get_solution"]["path"]) == (
-            "GET",
-            "/get-solution/{subexerciseId}",
-        )
-        assert (tools["reconsult_oracle"]["method"], tools["reconsult_oracle"]["path"]) == (
-            "POST",
-            "/reconsult",
-        )
-        assert {(field["name"], field["required"]) for field in tools["reconsult_oracle"][
+        # The three agent routes there are since modules B and C were removed.
+        assert {name: (tool["method"], tool["path"]) for name, tool in tools.items()} == {
+            "get_solution": ("GET", "/get-solution/{subexerciseId}"),
+            "save_solution": ("POST", "/save-solution"),
+            "get_symbol_classes": ("GET", "/symbol-classes"),
+        }
+        assert {(field["name"], field["required"]) for field in tools["save_solution"][
             "parameters"
-        ]} == {("subexerciseId", True), ("query", True), ("currentCanvasMarkdown", False)}
+        ]} == {
+            ("subexerciseId", True),
+            ("solutionMd", True),
+            ("subConversationId", True),
+            ("symbolClasses", False),
+        }
+        # No number for the tool's timeout: it was derived from the host's wait
+        # on `get-solution`, and the host waits no more. Held as an equality over
+        # the key names of the sheet, of every tool and of every parameter, so a
+        # timeout under any name and at any level of the sheet turns this red.
+        assert set(sheet) == {"manual", "tools", "secretHeader", "agent"}
+        for tool in tools.values():
+            assert set(tool) == {"name", "method", "path", "parameters"}, tool["name"]
+            for field in tool["parameters"]:
+                assert set(field) == {"name", "in", "required"}, (tool["name"], field)
+        assert "responseTimeoutSecs" not in sheet
         manual = MANUAL.read_text(encoding="utf-8")
         for tool in tools.values():
             assert f"`{tool['name']}`" in manual and tool["path"] in manual
@@ -763,8 +674,10 @@ class TestTheTimeLadderIsShown:
         seconds = {layer["key"]: layer["seconds"] for layer in ladder["layers"]}
 
         assert ladder["checkedAt"] == "start"
-        assert seconds["rule_z_wait"] == staffel.long_poll_warten_sekunden
-        assert seconds["tool_window"] == 300
+        # Module A's chain — the wait of rule Z, the long poll and the tool
+        # window left the ladder with modules B and C.
+        assert list(seconds) == ["provider_run", "provider_budget", "route_limit"]
+        assert seconds["route_limit"] == staffel.routengrenze_sekunden
         assert seconds["provider_budget"] == (
             staffel.provider_versuche * staffel.provider_lauf_sekunden
         )
@@ -776,7 +689,8 @@ class TestTheTimeLadderIsShown:
 
         assert rows["request_timeout_seconds"]["now"] == 99
         assert rows["request_timeout_seconds"]["restartPending"] is True
-        assert rows["solution_wait_seconds"]["restartPending"] is False
+        assert rows["max_provider_attempts"]["restartPending"] is False
+        assert "solution_wait_seconds" not in rows
 
     def test_the_console_does_not_check_the_order_a_second_time(self) -> None:
         """Order 44 §5f, §7: shown, not checked. Held as a property of the
@@ -804,8 +718,9 @@ class TestTheTimeLadderIsShown:
             for node in ast.walk(ast.parse(file.read_text(encoding="utf-8"))):
                 if isinstance(node, ast.ImportFrom) and node.module == "app.oracle.zeitschichten":
                     imported.setdefault(file.name, set()).update(alias.name for alias in node.names)
+        # `views.py` read the tool window for the sheet's number until the host
+        # stopped waiting on `get-solution`; the sheet names no number since.
         assert imported == {
-            "views.py": {"TOOL_FENSTER_SECONDS"},
             # The gate in front of a configuration write (order 45 §3): the
             # reader the host starts with, and the error it raises. Not the class.
             "setting.py": {"zeitstaffel_aus_konfiguration", "ZeitstaffelError"},
@@ -826,7 +741,6 @@ class TestTheTimeLadderIsShown:
 
 async def drive_everything(app: Any) -> list[str]:
     """Every new way, the refused ones included. Returns every body that came back."""
-    confirmed = {"subexerciseId": OPEN_SUBEXERCISE, "confirmation": OPEN_SUBEXERCISE}
     requests: list[tuple[str, dict[str, Any]]] = [
         (PROOF_CLIENT_REALM_ABSENT_PATH, {}),
         (PROOF_CLIENT_REALM_ABSENT_PATH, {"target": "public", "publicAddress": TUNNEL_WRONG_PORT}),
@@ -835,13 +749,13 @@ async def drive_everything(app: Any) -> list[str]:
         (PROOF_AGENT_ROUTES_PATH, {"subexerciseId": "sub_nobody"}),
         (WEBHOOK_PROBE_PATH, {"subexerciseId": SUBEXERCISE}),
         (WEBHOOK_PROBE_PATH, {"subexerciseId": OPEN_SUBEXERCISE}),
-        (START_SOLVE_PATH, {"subexerciseId": OPEN_SUBEXERCISE}),
-        (START_SOLVE_PATH, {"subexerciseId": OPEN_SUBEXERCISE, "confirmation": TEST_AGENT_SECRET}),
-        (START_SOLVE_PATH, confirmed),
-        (START_RECONSULT_PATH, {"subexerciseId": SUBEXERCISE, "confirmation": SUBEXERCISE}),
-        (SINGLE_RUN_PATH, {"module": "b"}),
-        (SINGLE_RUN_PATH, {"module": "c"}),
+        (PROOF_AGENT_ROUTES_PATH, {"subexerciseId": OPEN_SUBEXERCISE}),
         (SINGLE_RUN_PATH, {"module": "a"}),
+        # A module that is gone, and the secret typed where a module goes: a
+        # validation error quotes no input.
+        (SINGLE_RUN_PATH, {"module": "b"}),
+        (SINGLE_RUN_PATH, {"module": TEST_AGENT_SECRET}),
+        (TUNNEL_PROBE_PATH, {"publicAddress": TUNNEL_RIGHT_PORT, "subexerciseId": SUBEXERCISE}),
         (TUNNEL_PROBE_PATH, {"publicAddress": f"https://{TEST_AGENT_SECRET}@example.org"}),
         *(
             (TUNNEL_PROBE_PATH, {"publicAddress": address, "subexerciseId": BLOCKED_SUBEXERCISE})
@@ -867,8 +781,8 @@ class TestTheAgentSecretStandsNowhere:
         # … and what came back and what was logged is a lot of text.
         assert len(bodies) >= 20 and sum(len(body) for body in bodies) >= 20_000
         assert len(lines) >= 300
-        # The one body that echoes it is the one where the **caller** typed it
-        # into the confirmation field: a validation error quotes no input.
+        # The secret typed into the module field comes back in no body: a
+        # validation error quotes no input.
         assert places_that_carry(TEST_AGENT_SECRET, bodies) == []
         assert places_that_carry(TEST_AGENT_SECRET, lines) == []
 
@@ -912,7 +826,7 @@ class TestPurposes:
         # `provisorisch` — it exists only because there is no hosting and falls
         # away with stage W. Every other executing route stays `werkstatt`.
         assert PURPOSES[TUNNEL_PROBE_PATH] is Purpose.PROVISIONAL
-        assert len(EXECUTING_ROUTES) >= 6
+        assert len(EXECUTING_ROUTES) >= 5
         for path in EXECUTING_ROUTES:
             if path != TUNNEL_PROBE_PATH:
                 assert PURPOSES[path] is Purpose.WORKSHOP, path
@@ -927,10 +841,11 @@ class TestTheProbesAreTheManuals:
         assert loop is not None
         assert tuple(re.findall(r'"([^"]+)"', loop.group(1))) == workshop.CLIENT_REALM_PROBE_PATHS
 
-    def test_the_question_the_wrong_secret_and_the_knocks_are_the_manuals(self) -> None:
+    def test_the_empty_save_the_wrong_secret_and_the_knocks_are_the_manuals(self) -> None:
         manual = MANUAL.read_text(encoding="utf-8")
 
-        assert f'"query":"{workshop.MANUAL_RECONSULT_QUERY}"' in manual
+        assert workshop.MANUAL_EMPTY_SAVE_BODY == {}
+        assert "  -d '{}' \\\n  \"$OEFFENTLICH/save-solution\"" in manual
         assert f'"X-Oracle-Agent-Secret: {workshop.MANUAL_WRONG_SECRET}"' in manual
         assert '"$OEFFENTLICH/get-solution/x"' in manual
         assert '"$OEFFENTLICH/es-gibt-mich-nicht"' in manual
@@ -956,7 +871,7 @@ class TestTheProbesAreTheManuals:
         self, built: Any
     ) -> None:
         manual = MANUAL.read_text(encoding="utf-8")
-        answer = await post(built, SINGLE_RUN_PATH, {"module": "b"})
+        answer = await post(built, SINGLE_RUN_PATH, {"module": "a"})
 
         assert " ".join(answer["command"].split()) in " ".join(manual.replace("\\\n", " ").split())
         assert answer["runBranch"] == "replay" and answer["costsMoney"] is False
@@ -973,7 +888,7 @@ class TestTheProbesAreTheManuals:
         writer = REGISTER.aktiv()
         assert writer is not None
         runs = run_count(built)
-        await post(built, SINGLE_RUN_PATH, {"module": "c"})
+        await post(built, SINGLE_RUN_PATH, {"module": "a"})
 
         assert REGISTER.aktiv() is writer
         assert run_count(built) == runs + 1
@@ -1023,16 +938,6 @@ class TestTheConsoleScript:
             assert not re.search(rf"\bapi\(API\.{name}\b", script), name
         assert script.count('method: "POST"') == 1
 
-    def test_the_sentence_of_the_order_stands_before_the_paid_button(self) -> None:
-        script = self.SCRIPT.read_text(encoding="utf-8")
-
-        assert "Dieser Aufruf startet einen bezahlten Solve." in script
-        assert "Dieser Aufruf startet einen bezahlten Modul-C-Lauf (Reconsult)." in script
-        # Armed by typing the id, not by a click: the button starts disabled.
-        assert 'class: "scharf", disabled: true' in script
-        assert "start.disabled = confirm.value !== sub.id" in script
-
-
 # --- §4.5: the same counters as real traffic --------------------------------------------
 
 
@@ -1055,11 +960,12 @@ class TestTheSameCounters:
         monkeypatch.setattr(composition, "SystemClock", lambda: clock)
 
         async with built_admin_app(
-            eingerichteter_pfad, clock, id_factory, through_module_b=True
+            eingerichteter_pfad, clock, id_factory, with_a_run=True
         ) as app:
             add_open_and_blocked(app)
-            # One paid run stands in `runs` (the fixture solved once). A cap of
-            # one is therefore reached — for the workshop as for ElevenLabs.
+            # One paid run stands in `runs` (the fixture ran module A once). A
+            # cap of one is therefore reached — for the workshop as for the
+            # upload of the client.
             set_row(app, "max_provider_runs_per_user_window", "1")
             install_oracle_module(
                 app,
@@ -1071,21 +977,13 @@ class TestTheSameCounters:
                     clock,
                 ),
             )
-            with every_log_line() as lines:
-                answer = await post(
-                    app,
-                    START_SOLVE_PATH,
-                    {"subexerciseId": OPEN_SUBEXERCISE, "confirmation": OPEN_SUBEXERCISE},
-                )
-            single = await post(app, SINGLE_RUN_PATH, {"module": "b"})
+            single = await post(app, SINGLE_RUN_PATH, {"module": "a"})
 
-        body = json.loads(answer["exchanges"][0]["response"]["body"])
-        assert body["status"] == "failed"  # rule Z: HTTP 200, the state says it
-        assert answer["capHit"] == NUTZER_REASON
-        assert answer["runs"][0]["error"].endswith(f":{NUTZER_REASON}")
-        assert [line for line in lines if NUTZER_REASON in line and "oracle_solve" in line]
-        # The single run counts against the same cap, through the same table.
+        # The single run counts against the same cap, through the same table,
+        # and says so in the words the run row and the log use.
         assert single["verdict"]["state"] == "red" and NUTZER_REASON in single["error"]
+        assert single["capHit"] == NUTZER_REASON
+        assert single["runs"][0]["error"].endswith(f":{NUTZER_REASON}")
 
     async def test_the_probe_goes_through_the_rate_limit_of_real_traffic(
         self, built: Any

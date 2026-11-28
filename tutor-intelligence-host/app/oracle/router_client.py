@@ -1,4 +1,4 @@
-"""**Client-Realm.** Die neun Routen, die der Browser aufrufen darf.
+"""**Client-Realm.** The eight routes the browser may call.
 
 ```text
 POST /api/exercises                             Modul A   Datei rein, Eintraege raus
@@ -6,33 +6,33 @@ POST /api/exercises/markdown                    —         Markdown rein, Eintr
 GET  /api/exercises/{exerciseId}                —         Aufgabe samt Teilaufgaben
 GET  /api/exercise-list                         —         die vorhandenen Aufgaben, zum Waehlen
 GET  /api/instance                              —         the name of this instance: id and label
-POST /api/subexercises/{subexerciseId}/prepare  Modul B   starts the solve, answers nothing
 GET  /api/tutor/token                           —         a short-lived way into a conversation:
                                                           a token (voice) or a signed URL (text)
 POST /api/tutor/tts                             —         audio for a text
 GET  /api/symbol-catalog                        —         the whole symbol catalog, with a revision
 ```
 
-**Since order 49 the ninth**: the symbol catalog — classes, symbols,
+**Since order 49 the symbol catalog** — classes, symbols,
 explanations, speech, writing order, base symbols, stage rule — read from the
 database at every request (`app/oracle/symbol_catalog_view.py`). Master data
 and two settings; nothing in it is about a sheet or a solution.
 
 Die zwei aus Redesign §9, seit Auftrag 37 die Liste und seit Auftrag 43 der Name
-der Instanz. **Since order 54 four more** — the client flow of the target
-picture of 2026-09-26: Markdown in without a vision run, the solve started
-without a word about it, the tutor's token and the read-aloud, the ElevenLabs
-key behind the host. Their modules: `app/oracle/markdown_sheet.py`,
-`app/oracle/prepare.py`, `app/oracle/tutor_voice.py`.
+der Instanz. **Since order 54 three more** — the client flow of the target
+picture of 2026-09-26: Markdown in without a vision run, the tutor's token and
+the read-aloud, the ElevenLabs key behind the host. Their modules:
+`app/oracle/markdown_sheet.py`, `app/oracle/tutor_voice.py`. Order 54 brought a
+fourth, `POST /api/subexercises/{subexerciseId}/prepare`, which started module
+B's solve; it went with module B (git tag `archive/oracle-modules-b-c`).
 
 ## Die Aufgabenliste — und die eine Eigenschaft, die sie traegt (Auftrag 37 §2)
 
 > **Kein Feld dieser Antwort aendert sich, wenn eine Loesung geschrieben wird.**
 
-Der Host gibt eine vorhandene Loesung kostenlos heraus (`solver/service.py`:
-erst Unklarheit, dann Bestand, dann Lauf). Was fehlte, war der Weg zurueck
-hinein: Ohne Liste hiess „dasselbe Blatt noch einmal testen" neuer Upload, neuer
-bezahlter Vision-Lauf, neue Kennungen, neuer bezahlter Solve. Die Liste nennt,
+Der Host gibt eine vorhandene Loesung kostenlos heraus
+(`app/oracle/read_solution.py`: first the ambiguity, then the store). Was
+fehlte, war der Weg zurueck hinein: Ohne Liste hiess „dasselbe Blatt noch einmal
+testen" neuer Upload, neuer bezahlter Vision-Lauf, neue Kennungen, neue Loesung. Die Liste nennt,
 was da ist — Kennung, Name, Zeitpunkt, Zahl der Teilaufgaben —, und sonst nichts.
 
 Die Frage „**was ist schon geloest**" beantwortet sie ausdruecklich nicht. Das
@@ -61,19 +61,18 @@ geliefert, die Liste nachzuziehen.
 **Was Auftrag 29 hier entfernt hat:** `POST /api/oracle/solution/start` und
 `GET /api/oracle/session/{id}/status`. Die erste stiess einen Solve an und
 lieferte nur Status; die zweite meldete den Fortschritt samt `solveTarget`.
-Beide gehoerten zum eager geloesten Sitzungsmodell. Seit Modul B **lazy** loest
-(Redesign §5), stoesst der Agent den Solve mit seiner ersten Frage selbst an —
-ein Anstoss aus dem Browser waere ein zweiter Weg, Geld auszugeben, und ein
-Fortschrittsbalken ueber einer Loesung ist eine Aussage ueber Loesungen.
+Beide gehoerten zum eager geloesten Sitzungsmodell. Von Auftrag 29 an loeste
+Modul B **lazy** (Redesign §5): Der Agent stiess den Solve mit seiner ersten
+Frage selbst an — ein Anstoss aus dem Browser waere ein zweiter Weg gewesen,
+Geld auszugeben, und ein Fortschrittsbalken ueber einer Loesung ist eine Aussage
+ueber Loesungen.
 
-**What order 54 brought back, and what it did not.** The trigger is back —
-Lino's decision in the target picture of 2026-09-26: the client's Connect
-starts the solve, so that the agent's first `get_solution` finds it running or
-done. The second way to spend money is taken knowingly; the cost cap and the
-rate limit apply to it unchanged. **The status is not back.** `prepare` answers
-byte for byte the same in every state, before anything about the solution is
-read (`app/oracle/prepare.py`) — the progress bar stays what it was: a
-statement about solutions, and the browser gets none.
+**What order 54 brought back, and what the cut of modules B and C took away
+again.** Order 54 brought the trigger back: the client's Connect started the
+solve through `prepare`. With module B the solve is gone, and so is the
+trigger: the oracle sub-agent on the agent platform solves and saves through
+the agent realm. **The status never came back.** The browser gets no statement
+about solutions — no progress bar, no "solved".
 
 **Since order 54c the token route has two answers.** `GET /api/tutor/token?mode=text`
 answers a text session with a signed URL (WebSocket), `?mode=voice` — and the
@@ -122,7 +121,6 @@ from fastapi import APIRouter, Path, Query, Request, Response
 
 from app.contracts.common import (
     InstanceView,
-    PrepareAccepted,
     SpeechRequest,
     SymbolCatalog,
     TutorSignedUrl,
@@ -131,7 +129,6 @@ from app.contracts.common import (
 )
 from app.core.errors import ErrorCode, HostError, error_responses
 from app.core.instance import view_of
-from app.oracle import prepare
 from app.oracle.aufgabe import AufgabeAnsicht, AufgabenListe, Quelldatei
 from app.oracle.composition import get_oracle_module
 from app.oracle.http import antwort
@@ -168,9 +165,6 @@ INSTANCE_PATH = "/api/instance"
 #: `GET /api/exercises/{exerciseId}`: Starlette routes by path **and** method, and
 #: no other route of this router answers `POST` on a path of that shape.
 MARKDOWN_EXERCISE_PATH = "/api/exercises/markdown"
-#: "This subexercise is about to be discussed" — starts the solve, says nothing
-#: (order 54 §2). The id in the path: it is the resource, as at `get-solution`.
-PREPARE_PATH = "/api/subexercises/{subexerciseId}/prepare"
 #: The short-lived token of a conversation with this instance's agent (order 54 §3).
 TUTOR_TOKEN_PATH = "/api/tutor/token"  # noqa: S105 - a route path, not a secret
 #: The one query parameter of the token route (order 54c): which of the two ways
@@ -353,36 +347,6 @@ async def markdown_exercise(
     return antwort(ansicht.model_dump(mode="json", by_alias=True), status_code=201)
 
 
-@router.post(
-    PREPARE_PATH,
-    status_code=prepare.ACCEPTED_STATUS,
-    summary="Starts the solve of a subexercise. The answer is the same in every state.",
-    responses=error_responses(ErrorCode.VALIDATION_FAILED, ErrorCode.NOT_FOUND),
-)
-async def prepare_subexercise(
-    request: Request,
-    subexercise_id: str = Path(alias="subexerciseId", min_length=1, max_length=200),
-) -> Response:
-    """"This subexercise is about to be discussed" — order 54 §2.
-
-    **The answer is a constant**, and it leaves **before** anything about the
-    solution is read: the ambiguity, the stock and the run are asked in the
-    background task, which Starlette runs after the body has been sent. The one
-    question before it is whether the id exists at all — an unknown id is `404`
-    like at every client route, and says nothing about solutions.
-
-    Why that holds, and what it costs: `app/oracle/prepare.py`.
-    """
-    modul = get_oracle_module(request.app)
-    if not prepare.subexercise_exists(modul, subexercise_id):
-        raise HostError(ErrorCode.NOT_FOUND, {"module": "oracle", "reason": "no_subexercise"})
-    return antwort(
-        prepare.accepted_payload(),
-        status_code=prepare.ACCEPTED_STATUS,
-        background=prepare.background_for(modul, subexercise_id),
-    )
-
-
 def _tutor_access(request: Request) -> TutorAccess:
     """The tutor's access of this process — built once by `app/main.py`."""
     access: TutorAccess = request.app.state.tutor_access
@@ -496,11 +460,12 @@ async def symbol_catalog(request: Request) -> Response:
 #: nobody enters in this register is exactly the mistake the register was built
 #: against.
 #:
-#: **Since order 54 four more.** The Markdown entry answers with the view of an
-#: upload — the same model, on purpose. The other three are new, and each is in
-#: `app/contracts/common.py`, where the client tree reads them: `PrepareAccepted`
-#: (one possible value), `TutorToken` (two fields), `TutorSpeech` (the audio as
-#: base64 — JSON, so that this register can hold its shape at all).
+#: **Since order 54 three more.** The Markdown entry answers with the view of an
+#: upload — the same model, on purpose. The other two are new, and each is in
+#: `app/contracts/common.py`, where the client tree reads them: `TutorToken` (two
+#: fields), `TutorSpeech` (the audio as base64 — JSON, so that this register can
+#: hold its shape at all). The fourth of order 54, `PrepareAccepted`, went with
+#: module B.
 #:
 #: **Since order 49 the catalog.** `SymbolCatalog` and every model it is built
 #: from stand in `app/contracts/common.py` as well; its field set is held as an
@@ -524,7 +489,6 @@ ANTWORTMODELLE: dict[
         AufgabeAnsicht
         | AufgabenListe
         | InstanceView
-        | PrepareAccepted
         | TutorToken
         | TutorSignedUrl
         | TutorSpeech
@@ -536,7 +500,6 @@ ANTWORTMODELLE: dict[
     EXERCISE_PATH: AufgabeAnsicht,
     EXERCISE_LIST_PATH: AufgabenListe,
     INSTANCE_PATH: InstanceView,
-    PREPARE_PATH: PrepareAccepted,
     TUTOR_TOKEN_PATH: TutorToken,
     TUTOR_TOKEN_TEXT_KEY: TutorSignedUrl,
     TUTOR_TTS_PATH: TutorSpeech,

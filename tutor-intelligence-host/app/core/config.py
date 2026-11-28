@@ -17,7 +17,9 @@ Auftrag 22 ergaenzt drei Gruppen, alle **flach** auf `Settings` und nicht in
 einem eigenen Namespace:
 
 * das Agent-Secret des Agent-Realms (`TIH_AGENT_SECRET`),
-* die Ratengrenzen und die Obergrenze gleichzeitig offener Long-Polls,
+* die Ratengrenzen und die Obergrenze gleichzeitig offener Long-Polls (die
+  Zahlen stehen heute in der Tabelle; die Long-Poll-Grenze ist mit Modul B und
+  C entfallen),
 * den Kostendeckel der Provider-Laeufe.
 
 Flach, weil `tests/integration/test_settings_env.py` aus `Settings.model_fields`
@@ -233,10 +235,10 @@ class Settings(BaseSettings):
     #: so. Like `host` and `port` it is a property of the start.
     #:
     #: **Why 10 and why 1 to 60.** The requests that hold a shutdown are the
-    #: ones that wait for a model: a long poll of `get-solution` (up to
-    #: `solution_wait_seconds`, 240 by default) and an upload or a reconsult in
-    #: which module A or C runs (up to the provider budget, 150). Cutting them off
-    #: is the purpose; a shorter request — the list, a token, a read-aloud —
+    #: ones that wait for a model: an upload in which module A runs (up to the
+    #: route limit, 180 by default; until modules B and C were removed also a
+    #: long poll of `get-solution` and a reconsult). Cutting them off is the
+    #: purpose; a shorter request — the list, a token, a read-aloud —
     #: ends within a few seconds, and 10 leaves it that. Below 1 the grace would
     #: cut off even the answer being written (0 would be a second Ctrl-C by
     #: another name). Above 60 the bound no longer does what it is for: someone

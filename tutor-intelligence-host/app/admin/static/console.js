@@ -26,8 +26,6 @@
     proofClientRealmAbsent: "/admin/api/workshop/proofs/client-realm-absent",
     tunnelProbe: "/admin/api/workshop/proofs/tunnel",
     webhookProbe: "/admin/api/workshop/webhook-probe",
-    startSolve: "/admin/api/workshop/start-solve",
-    startReconsult: "/admin/api/workshop/start-reconsult",
     singleRun: "/admin/api/workshop/single-run",
     configurationCheck: "/admin/api/configuration/check",
     configurationSet: "/admin/api/configuration/set",
@@ -79,8 +77,8 @@
   // sentence "this console changes nothing" is true of every view but one —
   // and since order 45 of every view but four.
   const FOOTER_READS = "Diese Ansicht liest. Sie schreibt nichts, startet nichts und ruft kein Modell.";
-  const FOOTER_WORKSHOP = "Die Werkstatt führt aus, was docs/betrieb.md ausführt. Drei Wege verändern " +
-    "etwas — Solve starten, Reconsult starten, Einzellauf — und jeder sagt es vorher.";
+  const FOOTER_WORKSHOP = "Die Werkstatt führt aus, was docs/betrieb.md ausführt. One way changes " +
+    "something — the single run of module A — and it says so first.";
   // Order 45: no confirmation dialogue anywhere. What protects the host is the
   // checked range — a value outside it is refused, and a refused value changes nothing.
   const FOOTER_SETS = {
@@ -179,10 +177,6 @@
   }
 
   const REFUSAL = {
-    confirmation_required: "Nicht gestartet: Die Bestätigung fehlt oder stimmt nicht. Tippe die " +
-      "Kennung der Teilaufgabe genau so, wie sie dasteht.",
-    no_run_would_start: "Nicht gestartet: Dieser Aufruf würde gar keinen Lauf starten — er gehört " +
-      "zur kostenlosen Probe darüber.",
     no_subexercise: "Diese Teilaufgabe gibt es in diesem Bestand nicht.",
     no_outer_listener: "Es ist kein TIH_PUBLIC_PORT gesetzt — es gibt keinen äußeren Weg, über den " +
       "die Probe gehen könnte. Das ist nicht grün.",
@@ -311,6 +305,12 @@
     clean_start: "Ist die Ausgangslage sauber?",
   };
 
+  // Since modules B and C were removed the cap counts one module; the lamp says
+  // so, because its three numbers were reckoned for three.
+  const CAP_COUNTS =
+    "Counts the paid runs of module A: uploads and single runs. Modules B and C, whose runs " +
+    "it counted as well, are removed.";
+
   const NOT_CHECKED_OUTSIDE =
     "Nicht geprüft: Es ist kein TIH_PUBLIC_PORT gesetzt, es gibt also keinen äußeren Weg, an dem " +
     "man klopfen könnte. Das ist nicht grün.";
@@ -376,6 +376,7 @@
       case "cap": {
         const values = facts.values || {};
         return [
+          el("p", { class: "satz" }, CAP_COUNTS),
           list(Object.keys(values).map((name) => name + " = " + values[name])),
           (facts.findings || []).length ? list(facts.findings) : null,
         ];
@@ -561,7 +562,7 @@
         : [el("p", { class: "satz" }, "Mit den Zeilen, wie sie jetzt dastehen, startet der Host NICHT:"),
            el("ul", {}, next.findings.map((line) => el("li", {}, line)))],
       el("p", { class: "leise" }, "Ein Wert außerhalb seines Bereichs wird abgewiesen, und ein abgewiesener " +
-        "Wert verändert nichts. Die fünf Zahlen der Zeitstaffel sind ein Verbund: Abgewiesen wird auch ein " +
+        "Wert verändert nichts. Die drei Zahlen der Zeitstaffel sind ein Verbund: Abgewiesen wird auch ein " +
         "Wert, mit dem die Staffel nicht mehr hält — in den Worten der Startprüfung. Dasselbe tut " +
         "`python -m tools.datenbank konfiguration-setzen`, nur prüft die Kommandozeile erst nach dem Schreiben."),
       table(["Schlüssel", "Wert", "Vorgabe", "Bereich der Zeile", "Rahmen im Code", "neuer Wert", "wozu"],
@@ -1136,7 +1137,6 @@
     cors_header_present: "Kopfzeile access-control-allow-origin VORHANDEN",
     rejection_leaks: "die Ablehnung nennt einen Pfad, einen Modulnamen oder einen Stacktrace",
     unexpected_answer_state: "das Feld status im Körper ist keiner der bekannten Zustände",
-    slower_than_the_tool_window: "langsamer als response_timeout_secs — ElevenLabs hätte abgebrochen",
     body_truncated: "der Körper war zu groß und ist gekürzt gezeigt",
     nothing_to_compare_with: "der Vergleichspfad hat nicht geantwortet",
     differs_from_unknown_path: "NICHT dieselbe Antwort wie auf einen Pfad, den es nirgends gibt",
@@ -1149,14 +1149,7 @@
   const STAGE_TITLE = {
     outside_learns_nothing: "1 · Ohne Secret: verrät die Adresse etwas, geht der Upload? (§6 Punkt 4 und 5)",
     client_realm_absent: "2 · Mit Secret: der Client-Realm ist nicht vorhanden (§4.4)",
-    agent_routes_answer: "3 · Mit Secret: die zwei Agent-Routen antworten (§4.3)",
-  };
-
-  const LOCKED = {
-    would_start_solve_run: "Nicht gesendet: Diese Teilaufgabe hat keine Lösung — der Aufruf würde einen " +
-      "Solve starten. Das geht nur unten, mit Bestätigung.",
-    would_start_reconsult_run: "Nicht gesendet: Diese Teilaufgabe hat eine Lösung — POST /reconsult würde " +
-      "einen Modul-C-Lauf starten. Das geht nur unten, mit Bestätigung.",
+    agent_routes_answer: "3 · Mit Secret: die drei Agent-Routen antworten (§4.3)",
   };
 
   function verdictNode(verdict, extra) {
@@ -1193,8 +1186,8 @@
       el("span", { class: "leise" }, exchange.manual),
     ];
     if (exchange.state !== "sent") {
-      const why = exchange.state === "locked" ? (LOCKED[exchange.reason] || exchange.reason)
-        : exchange.state === "skipped" ? "Nicht gesendet: eine Stufe davor ist rot, oder die Adresse antwortet nicht."
+      const why = exchange.state === "skipped"
+        ? "Nicht gesendet: eine Stufe davor ist rot, oder die Adresse antwortet nicht."
         : "Nicht erreichbar (" + show(exchange.transportError) + ").";
       return el("details", { class: "austausch ungesendet" + (bad ? " befund" : ""), open: true },
         el("summary", {}, ...head), el("div", { class: "roh" }, el("div", {}, why)));
@@ -1217,8 +1210,7 @@
     return [
       el("h2", {}, "Was dieser Aufruf in runs hinterlassen hat"),
       result.capHit ? el("p", { class: "satz" }, "Der Kostendeckel hat gegriffen: " + result.capHit +
-        " — dieselben Worte stehen in runs.error und in der Logzeile (event oracle_solve / " +
-        "oracle_reconsult, Feld reason). Der Deckel der Werkstatt ist der des Betriebs.") : null,
+        " — the same words stand in runs.error. Der Deckel der Werkstatt ist der des Betriebs.") : null,
       runsTable(result.runs),
     ];
   }
@@ -1286,53 +1278,11 @@
       return button;
     };
 
-    // The confirmed way: a sentence that says what happens, and a field in which
-    // the id has to be typed. A click alone starts nothing.
-    const paidBox = el("div", {});
-    function renderPaidBox() {
-      const sub = chosen();
-      if (!sub) { paidBox.replaceChildren(); return; }
-      const blocked = sub.state === "blockiert";
-      const solved = sub.state === "GELOEST";
-      if (blocked) {
-        paidBox.replaceChildren(el("p", { class: "leise" }, sub.id + " ist blockiert (Unklarheit auf dem Blatt): " +
-          "Weder get_solution noch reconsult starten hier einen Lauf. Beide gehören zur kostenlosen Probe oben."));
-        return;
-      }
-      const confirm = el("input", { type: "text", autocomplete: "off", spellcheck: "false",
-        placeholder: "Kennung der Teilaufgabe tippen", maxlength: 200 });
-      const start = el("button", { type: "button", class: "scharf", disabled: true },
-        solved ? "Reconsult starten" : "Solve starten");
-      confirm.addEventListener("input", () => { start.disabled = confirm.value !== sub.id; });
-      start.addEventListener("click", () => run(start, solved ? API.startReconsult : API.startSolve,
-        { ...target(), subexerciseId: sub.id, confirmation: confirm.value }));
-      paidBox.replaceChildren(
-        el("p", { class: "warnung" }, solved
-          ? "Dieser Aufruf startet einen bezahlten Modul-C-Lauf (Reconsult)."
-          : "Dieser Aufruf startet einen bezahlten Solve."),
-        el("p", {}, paid
-          ? "Der Host läuft im Zweig „" + overview.oracleBranch + "“: KOSTET GELD. Er hinterlässt eine runs-Zeile" +
-            (solved ? " und, wenn Modul C die Lösung ändert, eine neue Fassung." : " und eine Lösungsfassung.")
-          : "Der Host läuft im Zweig „replay“: Es kostet nichts — und beweist auch nichts über einen echten " +
-            "Lauf. Der Aufruf endet in „failed“ und hinterlässt eine runs-Zeile, die nirgends als bezahlt " +
-            "zählt — nicht am Kostendeckel, nicht an Lampe 7, nicht im Katalog: Sie hat keinen Provider " +
-            "erreicht. Den Zweig schaltet die Konsole nicht um: Er steht in der Umgebung " +
-            "(TIH_ORACLE_BRANCH), und der Neustart ist die Bremse."),
-        el("p", {}, solved
-          ? sub.id + " hat eine Lösung: get_solution gibt sie kostenlos heraus — POST /reconsult aus " +
-            "Nachweis 1 (§4.3) ist dagegen ein echter Lauf. Frage: „Stimmt mein dritter Schritt?“"
-          : sub.id + " hat keine Lösung: GET /get-solution/" + sub.id + " erzeugt jetzt eine."),
-        el("div", { class: "reihe" }, el("label", {}, "Zur Bestätigung ", el("code", {}, sub.id), " tippen:"),
-          confirm, start));
-    }
-    picker.addEventListener("change", renderPaidBox);
-    renderPaidBox();
-
     render(
       toolbar("Werkstatt — ausführen, was die Anleitung ausführt", route),
       el("p", { class: paid ? "satz" : "satz ruhig" }, paid
-        ? "Zweig „" + overview.oracleBranch + "“: KOSTET GELD. Die Proben in den ersten zwei Kästen starten " +
-          "trotzdem keinen Lauf — was einen starten würde, senden sie nicht."
+        ? "Zweig „" + overview.oracleBranch + "“: KOSTET GELD. None of the probes starts a run: the agent " +
+          "routes read the store and the master data, and save-solution is refused at its contract."
         : "Zweig „replay“: kostenlos. Grün heißt hier: Der Weg steht. Über einen echten Providerlauf sagt es nichts."),
       el("div", { class: "werkbank" },
         el("section", { class: "kasten" },
@@ -1351,43 +1301,34 @@
           el("div", { class: "reihe" },
             action("Nachweis 2 (§4.4): der Client-Realm ist von außen nicht vorhanden",
               API.proofClientRealmAbsent, () => target()),
-            action("Nachweis 1 (§4.3): die zwei Agent-Routen antworten",
+            action("Nachweis 1 (§4.3): die drei Agent-Routen antworten",
               API.proofAgentRoutes, () => ({ ...target(), subexerciseId: picker.value })),
             action("Webhook-Probe: get_solution, wie ElevenLabs es sieht",
               API.webhookProbe, () => ({ ...target(), subexerciseId: picker.value }))),
           el("div", { class: "reihe" },
             action("Tunnelprobe (§4.2.3): alles durch die öffentliche Adresse, das Secret zuletzt",
               API.tunnelProbe, () => (subs.length
-                ? { publicAddress, subexerciseId: picker.value } : { publicAddress }))),
-          el("p", { class: "leise" }, "Ein Aufruf, der einen Lauf starten würde, wird hier nicht gesendet, sondern " +
-            "als „nicht geprüft“ gezeigt — und das Urteil ist dann nicht grün.")),
-        el("section", { class: "kasten bezahlt" },
-          el("h2", {}, "Der echte Weg — verändert den Bestand"), paidBox),
+                ? { publicAddress, subexerciseId: picker.value } : { publicAddress })))),
         el("section", { class: "kasten" },
-          el("h2", {}, "Einzellauf eines Moduls (docs/betrieb.md §7)"),
-          el("p", {}, "Fährt `python -m tools.oracle_dev run-modul` auf der mitgelieferten Eingabe. ",
+          el("h2", {}, "Einzellauf von Modul A (docs/betrieb.md §7)"),
+          el("p", {}, "Runs `python -m tools.oracle_dev run-modul --modul a` on the sample sheet of the tools. ",
             el("strong", {}, "Immer Replay — auch wenn der Host im Zweig anthropic läuft: "),
             "Die Kommandozeile entscheidet über `--echt`, nicht über TIH_ORACLE_BRANCH, und die Konsole " +
-            "schaltet keinen Zweig um. Kostet nichts, beweist nichts über einen echten Lauf, hinterlässt " +
-            "eine runs-Zeile und zählt gegen denselben Kostendeckel."),
+            "schaltet keinen Zweig um. It costs nothing and proves nothing about a real run; it leaves a " +
+            "runs row and the sheet it read in the store, and counts against the same cost cap."),
           el("div", { class: "reihe" },
-            action("Modul B (Solver)", API.singleRun, () => ({ module: "b" })),
-            action("Modul C (Reconsult)", API.singleRun, () => ({ module: "c" }))))),
+            action("Modul A (Aufgabe)", API.singleRun, () => ({ module: "a" }))))),
       el("h2", {}, "Ergebnis"), out);
   }
 
   async function viewEntrySheet() {
     const sheet = await api(API.entrySheet);
     const base = publicAddress || "$OEFFENTLICH";
-    const timeout = sheet.responseTimeoutSecs;
     const parameters = (tool) => tool.parameters.map((parameter) => parameter.name +
-      (parameter.in === "path" ? " im Pfad" : parameter.required ? "" : " (optional)")).join(", ");
+      (parameter.in === "path" ? " im Pfad" : parameter.required ? "" : " (optional)")).join(", ") || "—";
     const secret = sheet.secretHeader;
-    const timeoutText = timeout.atLeast === null ? "— (siehe Befund)"
-      : "mindestens " + timeout.atLeast + ", nie über " + timeout.neverAbove;
     render(
       toolbar("Was in ElevenLabs einzutragen ist — " + sheet.manual, route),
-      sheet.findings.length ? el("ul", { class: "satz" }, sheet.findings.map((line) => el("li", {}, line))) : null,
       secret.configured ? null : el("p", { class: "satz" }, "Das Agent-Secret dieses Hosts ist ERZEUGT, nicht " +
         "konfiguriert: Was in ElevenLabs steht, ist dann nicht das, was dieser Host erwartet, und jeder " +
         "Werkzeugaufruf endet in 404. TIH_AGENT_SECRET setzen (docs/betrieb.md §2) oder in der Ansicht " +
@@ -1399,20 +1340,14 @@
         el("tr", {}, el("th", {}, "Parameter"), sheet.tools.map((tool) => el("td", {}, parameters(tool)))),
         el("tr", {}, el("th", {}, "Header"), sheet.tools.map(() =>
           el("td", { class: "mono" }, secret.name + ": <Workspace-Secret>"))),
-        el("tr", {}, el("th", {}, "response_timeout_secs"), sheet.tools.map(() => el("td", {}, timeoutText))),
       ]),
-      el("h2", {}, "Woher die Zahl kommt"),
-      el("p", {}, Object.keys(timeout.from).map((key) => key + " = " + timeout.from[key]).join("  +  ") +
-        (timeout.atLeast === null ? "" : "  →  aufgerundet " + timeout.atLeast) +
-        ". Gerechnet aus den Konfigurationszeilen dieses Hosts, nicht abgeschrieben. Nach oben begrenzt " +
-        "sie, was die Tunnelgrenze zulässt, und das Tool-Fenster von " + timeout.neverAbove + " s."),
-      timeout.restartPending ? el("p", { class: "satz" }, "Der laufende Prozess wartet noch " +
-        timeout.runningProcess + " s: Die Zeilen wurden seit dem Start geändert und wirken erst nach einem Neustart.") : null,
+      el("p", { class: "leise" }, "No timeout of this host to enter: every agent route answers at once, " +
+        "from the store or the master data, and waits for nothing."),
       el("h2", {}, "Der Agent dieser Instanz"),
       sheet.agent.finding ? el("p", { class: "satz" }, "Die Agent-ID ist nicht lesbar: " + sheet.agent.finding)
         : sheet.agent.set
           ? el("p", {}, "Agent-ID: ", el("code", {}, sheet.agent.agentId), " — aus der Konfigurationszeile ",
-            el("code", {}, sheet.agent.row), ". Die beiden Werkzeuge gehören zu genau diesem Agenten; " +
+            el("code", {}, sheet.agent.row), ". Die drei Werkzeuge gehören zu genau diesem Agenten; " +
             "für ihn holt der Host das Gesprächstoken (GET /api/tutor/token).")
           : el("p", { class: "satz" }, "Keine Agent-ID gesetzt (Konfigurationszeile ", el("code", {}, sheet.agent.row),
             "). Ohne sie gibt GET /api/tutor/token kein Gesprächstoken aus. Die ID steht im ElevenLabs-Dashboard " +
@@ -1433,10 +1368,6 @@
     provider_run: "Providerlauf (einzeln)",
     provider_budget: "Providerbudget",
     route_limit: "Routengrenze (hostweit)",
-    solve_upper_bound: "Obergrenze eines Solves",
-    rule_z_wait: "Wartegrenze Regel Z",
-    long_poll_route_limit: "Routengrenze Long-Poll",
-    tool_window: "Tool-Fenster ElevenLabs",
   };
 
   // The width goes in through the CSSOM, not through a `style` attribute: the
@@ -1457,11 +1388,11 @@
         "sie nicht stimmt. Diese Ansicht zeigt sie — sie prüft sie nicht ein zweites Mal."),
       ladder.findings.length ? el("ul", { class: "satz" }, ladder.findings.map((line) => el("li", {}, line))) : null,
       el("div", { class: "staffel" }, ladder.layers.map((layer) =>
-        el("div", { class: "stufe" + (layer.key === "tool_window" ? " fremd" : "") },
+        el("div", { class: "stufe" },
           el("div", {}, LAYER_TITLE[layer.key] || layer.key, el("div", { class: "leise mono" }, layer.source)),
           el("div", { class: "bahn" }, bar(100 * layer.seconds / widest)),
           el("div", { class: "zahl mono" }, layer.seconds + " s")))),
-      el("h2", {}, "Die fünf Zeilen dahinter"),
+      el("h2", {}, "Die drei Zeilen dahinter"),
       table(["Schlüssel", "beim Start gelesen", "jetzt in der Tabelle", ""],
         ladder.rows.map((row) => el("tr", { class: row.restartPending ? "abweichend" : null },
           el("td", { class: "mono" }, row.key),
@@ -1605,7 +1536,7 @@
           { subexerciseId, locked: !data.symbolClassesLocked });
         reload(done.symbolClassesLocked
           ? "Riegel gesetzt: Der Symbolvorrat dieser Teilaufgabe gilt jetzt abschließend."
-          : "Riegel gelöst: Ein Solve ergänzt den Symbolvorrat wieder.");
+          : "Riegel gelöst: A save of the oracle adds to the symbol palette again.");
       } catch (error) {
         say.replaceChildren(curatedRefusal(error));
         latch.disabled = false;
@@ -1623,7 +1554,7 @@
       el("h2", {}, "Symbolvorrat"),
       el("p", {}, (data.symbolClasses.length ? data.symbolClasses.join(", ") : "leer") + " — " +
         (data.symbolClassesLocked ? "vom Betreiber beschnitten (Riegel an): abschließend."
-          : "Riegel aus: Ein Solve ergänzt."), " ", latch),
+          : "Riegel aus: A save of the oracle adds to it."), " ", latch),
       (data.refusedByLatch || []).length ? table(["Zeitpunkt", "Modul", "request_id", "abgewiesen"],
         data.refusedByLatch.map((entry) => el("tr", {},
           el("td", {}, jump("lauf/" + encodeURIComponent(entry.runId), entry.createdAt)),

@@ -53,7 +53,7 @@ AUSNAHMEN: dict[tuple[str, str], str] = {}
 #: Auftrag 30a `BILDFREIE_PAKETE`, `BILDFREIE_BLOCKBAUER` und
 #: `GELOESCHTE_DATEIEN`.
 LITERALE_PARAMETRISIERUNGEN: dict[str, int] = {
-    "tests.contract.test_betreiberdoku": 13,
+    "tests.contract.test_betreiberdoku": 11,
     # Neu mit Auftrag 31: die drei Stichprobenwerte, an denen die
     # Betriebsanleitung zeigt, dass ihre Werterkennung ueberhaupt greift.
     "tests.contract.test_betriebsanleitung": 3,
@@ -70,8 +70,10 @@ LITERALE_PARAMETRISIERUNGEN: dict[str, int] = {
     "tests.oracle.test_anthropic_provider": 22,
     "tests.oracle.test_aufgabe_modul": 4,
     "tests.oracle.test_einzellauf": 4,
+    # Since the cut of modules B and C: the two archived modules the command
+    # line refuses.
+    "tests.oracle.test_einzellauf_kostendeckel": 2,
     "tests.oracle.test_http_transport": 5,
-    "tests.oracle.test_modulgrenze_gegenprobe": 7,
     # New with order W1-02: the refusals of `POST /save-solution` (missing and
     # empty fields, inadmissible ids, wrong secrets, absent class lists).
     "tests.oracle.test_save_solution": 20,

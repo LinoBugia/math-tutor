@@ -8,9 +8,12 @@ Deshalb prüft diese Datei **kein** „request_timeout ist 180". Sie prüft die
 Kette:
 
 ```text
-Providerlauf < Providerbudget < Routengrenze < Wartegrenze Regel Z
-            < Routengrenze Long-Poll < Tool-Fenster ElevenLabs
+Providerlauf < Providerbudget < Routengrenze
 ```
+
+— die Kette von Modul A. Bis Modul B und C entfernt wurden, ging sie weiter:
+Wartegrenze der Regel Z, Routengrenze des Long-Polls, Tool-Fenster von
+ElevenLabs. Die Tests dieser Glieder sind mit ihnen entfallen.
 
 Der Unterschied ist der zwischen einem Test, der bei jeder Anpassung nachgezogen
 werden muss, und einem, der bei jeder falschen Anpassung anschlägt. Die Zahlen
@@ -34,25 +37,14 @@ from app.main import create_app
 from app.oracle.provider_runner import MAX_PROVIDER_ATTEMPTS
 from app.oracle.zeitschichten import (
     GRENZEN,
-    LONG_POLL_ZUSCHLAG_SECONDS,
     TOOL_FENSTER_SECONDS,
     Zeitstaffel,
     ZeitstaffelError,
     zeitstaffel_aus_konfiguration,
 )
 from app.storage.datenbank import verbinde
-from app.storage.konfiguration import ZEILEN, Konfiguration
+from app.storage.konfiguration import Konfiguration
 from tests.conftest import konfiguriere
-
-#: Die Wartegrenze der Regel Z — aus der **Vorgabezeile** der Konfiguration.
-#:
-#: Bis Auftrag 29 stand hier `MAX_SOLUTION_WAIT_SECONDS` aus `app/oracle/service.py`.
-#: Die Konstante ist mit dem alten Modul B entfallen; die Zahl kommt seit
-#: Auftrag 28 ohnehin aus der Tabelle (Grundsatz K). Sie hier aus `ZEILEN` zu
-#: lesen ist die eine verbliebene Quelle — eine Kopie im Test waere die zweite
-#: Wahrheit, gegen die diese Datei ueberhaupt geschrieben ist.
-WARTEGRENZE = float(ZEILEN["solution_wait_seconds"].vorgabe)
-
 
 
 def staffel_aus(pfad: pathlib.Path) -> Zeitstaffel:
@@ -72,9 +64,9 @@ class TestDieOrdnung:
     ) -> None:
         """Die eigentliche Aussage: von innen nach außen, jede Schicht kleiner.
 
-        Als **eine** Kette geschrieben und nicht als sechs Einzelvergleiche: So
-        steht die Ordnung im Test genauso da, wie sie in `zeitschichten.py`
-        begründet ist, und ein Leser sieht sofort, was gemeint ist.
+        Als **eine** Kette geschrieben und nicht als Einzelvergleiche: So steht
+        die Ordnung im Test genauso da, wie sie in `zeitschichten.py` begründet
+        ist, und ein Leser sieht sofort, was gemeint ist.
         """
         staffel = staffel_aus(eingerichteter_pfad)
 
@@ -82,29 +74,8 @@ class TestDieOrdnung:
             staffel.provider_lauf_sekunden
             < staffel.providerbudget_sekunden
             < staffel.routengrenze_sekunden
-            < staffel.long_poll_warten_sekunden
-            < staffel.long_poll_routengrenze_sekunden
-            < staffel.tool_fenster_sekunden
         )
         assert staffel.verstoesse() == []
-
-    def test_ein_hintergrund_solve_passt_in_das_fenster_der_regel_z(
-        self, eingerichteter_pfad: pathlib.Path
-    ) -> None:
-        """Sonst wäre Regel Z eine Zusage, die der Solve nicht einhalten kann.
-
-        Der Agent bekäme dann bei jedem ersten `get_solution` ein `pending` —
-        und nach dem Redesign vom 03.09. ist genau dieser erste Aufruf der
-        Normalfall (§5.1), nicht die Ausnahme.
-        """
-        staffel = staffel_aus(eingerichteter_pfad)
-
-        # **Die Obergrenze und nicht das Providerbudget** (Auftrag 29a §5,
-        # Host-Review 29 B-3): Das Providerbudget ist die reine Rechenzeit; ein
-        # Solve kann durch einen `retry-after` bis an die Routengrenze laufen.
-        # Der Bericht zu 29 hat mit der falschen der beiden Zahlen begruendet.
-        assert staffel.solve_obergrenze_sekunden < staffel.long_poll_warten_sekunden
-        assert staffel.solve_obergrenze_sekunden == staffel.routengrenze_sekunden
 
     def test_die_staffel_ist_aus_der_konfiguration_abgeleitet(
         self, eingerichteter_pfad: pathlib.Path
@@ -120,29 +91,21 @@ class TestDieOrdnung:
         assert staffel.provider_lauf_sekunden == 90.0
         assert staffel.routengrenze_sekunden == 200.0
         assert staffel.providerbudget_sekunden == MAX_PROVIDER_ATTEMPTS * 90.0
-        assert staffel.long_poll_warten_sekunden == WARTEGRENZE
-        assert (
-            staffel.long_poll_routengrenze_sekunden
-            == WARTEGRENZE + LONG_POLL_ZUSCHLAG_SECONDS
-        )
-        assert staffel.tool_fenster_sekunden == TOOL_FENSTER_SECONDS
 
     def test_die_tabelle_nennt_jede_schicht_mit_ihrer_quelle(
         self, eingerichteter_pfad: pathlib.Path
     ) -> None:
-        """Für Bericht und CLI: sechs Zeilen, jede mit dem Ort ihrer Zahl.
+        """Für Bericht und CLI: drei Zeilen, jede mit dem Ort ihrer Zahl.
 
         Ohne die Quelle ist die Tabelle eine Zahlenkolonne, und wer etwas ändern
         soll, sucht sie im Quelltext zusammen.
         """
         zeilen = staffel_aus(eingerichteter_pfad).als_tabelle()
 
-        # Sieben seit Auftrag 29a: die **Obergrenze eines Solves** ist
-        # dazugekommen. Sie steht in der Tabelle und nicht nur im Bericht, weil
-        # sie die Zahl ist, die Lino fuer Auftrag 24 braucht — und weil eine
-        # Zahl, die nur in einem Bericht steht, mit dem naechsten Auftrag
-        # veraltet (`als_tabelle()`, dieselbe Begruendung wie 25a).
-        assert len(zeilen) == 7
+        # Sieben seit Auftrag 29a, drei seit Modul B und C entfernt wurden: Die
+        # Obergrenze eines Solves, die Wartegrenze der Regel Z, die Routengrenze
+        # des Long-Polls und das Tool-Fenster gingen mit ihnen.
+        assert len(zeilen) == 3
         assert [sekunden for _, sekunden, _ in zeilen] == sorted(
             sekunden for _, sekunden, _ in zeilen
         )
@@ -160,9 +123,6 @@ class TestGegenprobe:
             provider_lauf_sekunden=60.0,
             provider_versuche=2,
             routengrenze_sekunden=30.0,
-            long_poll_warten_sekunden=WARTEGRENZE,
-            long_poll_zuschlag_sekunden=LONG_POLL_ZUSCHLAG_SECONDS,
-            tool_fenster_sekunden=TOOL_FENSTER_SECONDS,
         )
 
         gruende = staffel.verstoesse()
@@ -171,103 +131,52 @@ class TestGegenprobe:
         assert "Providerbudget 120 s" in gruende[0]
         assert "504 request_timeout" in gruende[0]
 
-    def test_ein_providerbudget_ueber_der_wartegrenze_faellt_auf(self) -> None:
-        staffel = Zeitstaffel(
-            provider_lauf_sekunden=200.0,
-            provider_versuche=2,
-            routengrenze_sekunden=290.0,
-            long_poll_warten_sekunden=WARTEGRENZE,
-            long_poll_zuschlag_sekunden=LONG_POLL_ZUSCHLAG_SECONDS,
-            tool_fenster_sekunden=TOOL_FENSTER_SECONDS,
-        )
-
-        gruende = " ".join(staffel.verstoesse())
-
-        assert "Wartegrenze der Regel Z" in gruende
-        assert "Routengrenze 290 s ist groesser" in gruende
-        # Seit Auftrag 29a nennt die Meldung die **Obergrenze eines Solves** und
-        # nicht mehr nur das Providerbudget: Sie ist die Zahl, die die
-        # Wartegrenze wirklich reissen kann (Host-Review 29, B-3).
-        assert "Obergrenze eines Solves 400 s" in gruende
-
-    def test_die_routengrenze_dicht_unter_der_wartegrenze_faellt_auf(self) -> None:
-        """**Der Fall, der bis Auftrag 29a durchging** (Host-Review 29, B-3).
-
-        `request_timeout_seconds = 180` neben `solution_wait_seconds = 170`:
-        Jede einzelne Zahl liegt in ihrem Bereich, das Providerbudget (150 s)
-        liegt unter beiden — die alte Regel `Providerbudget ≤ Wartegrenze` sah
-        nichts. Trotzdem kann ein Solve mit einem 30-s-Wartehinweis nach 180 s
-        enden, also **nach** der Wartegrenze: Der Agent bekommt `pending`,
-        obwohl das Ergebnis Sekunden spaeter da ist.
-
-        Die Kette im Modulkopf verlangt `Routengrenze < Wartegrenze` seit
-        Auftrag 25a. Geprueft wird sie erst jetzt.
-        """
-        staffel = Zeitstaffel(
-            provider_lauf_sekunden=75.0,
-            provider_versuche=2,
-            routengrenze_sekunden=180.0,
-            long_poll_warten_sekunden=170.0,
-            long_poll_zuschlag_sekunden=LONG_POLL_ZUSCHLAG_SECONDS,
-            tool_fenster_sekunden=TOOL_FENSTER_SECONDS,
-        )
-
-        # Die Zahlen selbst sind unauffaellig: Das Providerbudget liegt unter
-        # beiden Grenzen, die alte Regel haette geschwiegen.
-        assert staffel.providerbudget_sekunden == 150.0
-        assert staffel.providerbudget_sekunden <= staffel.long_poll_warten_sekunden
-
-        gruende = " ".join(staffel.verstoesse())
-
-        assert "Obergrenze eines Solves 180 s" in gruende
-        assert "Wartegrenze der Regel Z" in gruende
-
     def test_die_gegenrichtung_eine_ordnung_die_haelt_meldet_nichts(self) -> None:
         """Ohne sie bewiese die Regel nur, dass sie alles ablehnt.
 
-        Dieselben Zahlen, die Wartegrenze eine Sekunde ueber der Obergrenze:
-        Das ist die knappste Staffel, die noch zulaessig ist.
+        Die Routengrenze eine halbe Sekunde ueber dem Providerbudget: Das ist
+        die knappste Staffel, die noch zulaessig ist — und an der Grenze selbst
+        die erste, die es nicht mehr ist. (Bis Modul B und C entfernt wurden,
+        stand hier die Wartegrenze eine Sekunde ueber der Obergrenze eines
+        Solves.)
+        """
+        knapp = Zeitstaffel(
+            provider_lauf_sekunden=75.0, provider_versuche=2, routengrenze_sekunden=150.5
+        )
+        gleich = Zeitstaffel(
+            provider_lauf_sekunden=75.0, provider_versuche=2, routengrenze_sekunden=150.0
+        )
+
+        assert knapp.verstoesse() == []
+        assert len(gleich.verstoesse()) == 1
+
+    def test_a_route_limit_at_the_tool_window_is_refused(self) -> None:
+        """The host's own limit lies strictly below the tool window.
+
+        Until modules B and C were removed the long poll's chain forced that
+        (`test_eine_long_poll_grenze_ueber_dem_toolfenster_faellt_auf`); the range
+        of the row alone is inclusive and would let exactly 300 s through.
         """
         staffel = Zeitstaffel(
             provider_lauf_sekunden=75.0,
             provider_versuche=2,
-            routengrenze_sekunden=180.0,
-            long_poll_warten_sekunden=181.0,
-            long_poll_zuschlag_sekunden=LONG_POLL_ZUSCHLAG_SECONDS,
-            tool_fenster_sekunden=TOOL_FENSTER_SECONDS,
+            routengrenze_sekunden=TOOL_FENSTER_SECONDS,
         )
 
-        assert staffel.solve_obergrenze_sekunden == 180.0
+        gruende = staffel.verstoesse()
+
+        assert len(gruende) == 1
+        assert "tool window" in gruende[0]
+        assert "TIH_REQUEST_TIMEOUT_SECONDS=300 s" in gruende[0]
+
+    def test_counter_probe_just_below_the_tool_window_holds(self) -> None:
+        staffel = Zeitstaffel(
+            provider_lauf_sekunden=75.0,
+            provider_versuche=2,
+            routengrenze_sekunden=TOOL_FENSTER_SECONDS - 0.5,
+        )
+
         assert staffel.verstoesse() == []
-
-    def test_eine_long_poll_grenze_ueber_dem_toolfenster_faellt_auf(self) -> None:
-        """Sonst wäre der Fehler nur verschoben: Dann liefe ElevenLabs ins Timeout."""
-        staffel = Zeitstaffel(
-            provider_lauf_sekunden=1.0,
-            provider_versuche=2,
-            routengrenze_sekunden=10.0,
-            long_poll_warten_sekunden=290.0,
-            long_poll_zuschlag_sekunden=20.0,
-            tool_fenster_sekunden=TOOL_FENSTER_SECONDS,
-        )
-
-        gruende = " ".join(staffel.verstoesse())
-
-        assert "Tool-Fenster" in gruende
-
-    def test_eine_wartegrenze_ohne_zuschlag_faellt_auf(self) -> None:
-        staffel = Zeitstaffel(
-            provider_lauf_sekunden=1.0,
-            provider_versuche=2,
-            routengrenze_sekunden=10.0,
-            long_poll_warten_sekunden=240.0,
-            long_poll_zuschlag_sekunden=0.0,
-            tool_fenster_sekunden=TOOL_FENSTER_SECONDS,
-        )
-
-        gruende = " ".join(staffel.verstoesse())
-
-        assert "keinen Zuschlag" in gruende
 
     @pytest.mark.parametrize("wert", [0.0, -1.0, TOOL_FENSTER_SECONDS + 1.0])
     def test_ein_wert_ausserhalb_seines_bereichs_faellt_auf(self, wert: float) -> None:
@@ -284,9 +193,6 @@ class TestGegenprobe:
             provider_lauf_sekunden=1.0,
             provider_versuche=2,
             routengrenze_sekunden=wert,
-            long_poll_warten_sekunden=WARTEGRENZE,
-            long_poll_zuschlag_sekunden=LONG_POLL_ZUSCHLAG_SECONDS,
-            tool_fenster_sekunden=TOOL_FENSTER_SECONDS,
         )
 
         assert any("request_timeout_seconds" in grund for grund in staffel.verstoesse())
@@ -297,9 +203,6 @@ class TestGegenprobe:
             provider_lauf_sekunden=1.0,
             provider_versuche=0,
             routengrenze_sekunden=10.0,
-            long_poll_warten_sekunden=WARTEGRENZE,
-            long_poll_zuschlag_sekunden=LONG_POLL_ZUSCHLAG_SECONDS,
-            tool_fenster_sekunden=TOOL_FENSTER_SECONDS,
         )
 
         assert any("MAX_PROVIDER_ATTEMPTS" in grund for grund in staffel.verstoesse())
@@ -373,7 +276,47 @@ class TestDerStartabbruch:
         gebaut = TimeoutMiddleware(app, **schicht.kwargs)
 
         assert gebaut.grenze_fuer("/api/exercises") == staffel.routengrenze_sekunden
+        # Since the cut of modules B and C `get-solution` reads the store and has
+        # no limit of its own: the host-wide one holds for it too.
         assert (
-            gebaut.grenze_fuer(ORACLE_SOLUTION_PATH)
-            == staffel.long_poll_routengrenze_sekunden
+            gebaut.grenze_fuer(ORACLE_SOLUTION_PATH.format(subexerciseId="sub_1"))
+            == staffel.routengrenze_sekunden
         )
+
+    def test_no_path_waits_longer_than_the_host_wide_limit(
+        self, settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory
+    ) -> None:
+        """The app hands the middleware no path exception at all.
+
+        Until the cut of modules B and C three paths had one: the long poll of
+        rule Z and the two workshop routes that waited on it or on
+        `POST /reconsult`. Said as its own statement and not as an equality over
+        an empty map: the factory passes no `pfadgrenzen`, and the middleware it
+        builds knows none.
+        """
+        from app.core.middleware import TimeoutMiddleware
+
+        app = create_app(settings, clock=clock, id_factory=id_factory)
+        schicht = next(
+            eintrag for eintrag in app.user_middleware if eintrag.cls is TimeoutMiddleware
+        )
+
+        assert "pfadgrenzen" not in schicht.kwargs
+        assert not TimeoutMiddleware(app, **schicht.kwargs).pfadgrenzen
+
+    def test_counter_probe_a_path_exception_would_be_seen(
+        self, settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory
+    ) -> None:
+        """The same reading over a middleware that has one: it raises that path's
+        limit — so the check above can tell an exception from none."""
+        from app.core.middleware import TimeoutMiddleware
+        from app.oracle.router_agent import ORACLE_SOLUTION_PATH
+
+        app = create_app(settings, clock=clock, id_factory=id_factory)
+        mit_ausnahme = TimeoutMiddleware(
+            app, timeout_seconds=10.0, pfadgrenzen={ORACLE_SOLUTION_PATH: 99.0}
+        )
+
+        assert mit_ausnahme.pfadgrenzen
+        assert mit_ausnahme.grenze_fuer(ORACLE_SOLUTION_PATH.format(subexerciseId="s")) == 99.0
+        assert mit_ausnahme.grenze_fuer("/api/exercises") == 10.0

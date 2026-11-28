@@ -60,7 +60,11 @@ HERKUENFTE: Final = READABLE_ORIGINS
 #: sub-conversation and follows the rules of `save_agent_version()` (repetition,
 #: curated versions), so it has a write path of its own. Each origin here has a
 #: writer behind it; one whose writer goes leaves this set and stays readable.
-WRITABLE_ORIGINS: Final = ("solver", "reconsult", "curated")
+#:
+#: `reconsult` left with module C. `solver` lost its writer with module B but
+#: stays writable on purpose: the sample data (`tools/datenbank/beispiel.py`) and
+#: the set-up of tests lay down a stored solution through it.
+WRITABLE_ORIGINS: Final = ("solver", "curated")
 
 #: The origin of a version no model wrote (order 46 §3).
 CURATED: Final = "curated"
@@ -189,11 +193,10 @@ def kuerze(text: str, grenze: int, *, feld: str) -> str:
     Rest, als waere er das Ende. Deshalb ist die Marke Klartext in der
     Produktsprache und keine Kennung.
 
-    **Fuer Modul B ist das die letzte Instanz, nicht die erste.**
-    `LoesungsModul.loese_text()` weist eine zu lange Modellausgabe schon
-    **innerhalb** des Providerzugangs ab (`OracleOutputError("loesung_zu_lang")`)
-    und bekommt dafuer einen zweiten Versuch. Erst was auch dann noch zu lang
-    ist, kommt hier an.
+    **Fuer Modul B war das die letzte Instanz, nicht die erste** (until the cut of
+    modules B and C): module B refused a model output that was too long already
+    inside the provider gateway and got a second attempt for it. Erst was auch
+    dann noch zu lang war, kam hier an.
     """
     if len(text) <= grenze:
         return text
@@ -595,23 +598,6 @@ class Inhalte:
             created_at=jetzt.isoformat(),
         )
 
-    def subexercise_exists(self, teilaufgabe_id: str) -> bool:
-        """Whether this id names a subexercise — **and nothing else** (order 54 §2).
-
-        The one question `POST /api/subexercises/{subexerciseId}/prepare` asks
-        before it answers: an unknown id is `404`, like at every client route.
-        It reads the key and no column — not `ambiguity`, not `sol_counter`, not
-        `solutions`. The query is the same whether a solution exists, a run is
-        going, the subexercise is unclear or none of that; what differs between
-        those four states is decided **after** the answer has left.
-        """
-        return (
-            self._datenbank.eine_zeile(
-                "SELECT 1 FROM subexercises WHERE id = ?", (teilaufgabe_id,)
-            )
-            is not None
-        )
-
     def teilaufgabe(self, teilaufgabe_id: str) -> Teilaufgabe | None:
         zeile = self._datenbank.eine_zeile(
             "SELECT id, exercise_id, ordinal, label, subexercise_md, ambiguity, "
@@ -902,10 +888,9 @@ class Inhalte:
         """Legt die naechste Fassung an und zaehlt `sol_counter` in einem Zug hoch.
 
         `solution_md` wird auf `MAX_SOLUTION_MD` gekuerzt — dieselbe Zahl, die das
-        Antwortmodell bindet. Fuer Modul B ist das die letzte Instanz (sein
-        Providerzugang weist eine zu lange Ausgabe schon als Wiederholgrund ab);
-        fuer Modul C, das ab Auftrag 30 eigene Fassungen schreibt, ist es die
-        einzige.
+        Antwortmodell bindet. Until modules B and C were removed this was the last
+        instance for module B and the only one for module C; today it writes the
+        sample data, curated versions and the set-up of tests.
 
         ## `erwarteter_stand` — die juengste Fassung ist die zuletzt **begonnene**
 
@@ -939,7 +924,7 @@ class Inhalte:
                     "origin 'agent' is written by save_agent_version() only."
                 )
             # Readable, because old versions carry it — but nothing writes it
-            # any more. Today no origin takes this branch.
+            # any more: `reconsult`, since module C was removed.
             raise InhaltNichtGefundenError(
                 f"origin {origin!r} is readable only; nothing writes it through "
                 f"schreibe_loesung()."

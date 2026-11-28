@@ -28,7 +28,8 @@ stored text: solution content in the terminal.
 
 1. **The three ways, through the outer gate** — the object the operation uses
    (`aussen_app`), as ElevenLabs reaches the host: `200`, `failed`, no CORS.
-2. **The property behind them**: whatever is raised around the run, the answer
+2. **The property behind them**: whatever is raised around the read of the
+   store (the route starts no run since modules B and C were removed), the answer
    is `200` and `failed` — a `HostError` that would be a 5xx included, and a
    module that cannot be composed.
 3. **What stays an error on purpose**: an unknown id is `404`, an id beyond the
@@ -68,7 +69,7 @@ from app.core.ids import FixedClock, SequenceIdFactory
 from app.core.middleware import AGENT_SECRET_HEADER
 from app.main import create_app
 from app.oracle import router_agent
-from app.oracle.composition import get_oracle_module, install_oracle_module
+from app.oracle.composition import install_oracle_module
 from app.oracle.limits import MAX_ID_LENGTH
 from app.oracle.router_agent import ORACLE_SOLUTION_PATH
 from app.storage.inhalte import MAX_AMBIGUITY, MAX_SOLUTION_MD
@@ -162,10 +163,10 @@ def every_statement() -> list[tuple[str, tuple[Any, ...]]]:
 #: answer and every log line.
 EXCEPTION_TEXT = "TEXT-OF-THE-EXCEPTION-54C-never-in-an-answer-or-a-line"
 
-#: **What may be raised around the run** — name → the exception. Ordinary
+#: **What may be raised around the read** — name → the exception. Ordinary
 #: exceptions, the one a closed database raises, a refused configuration row,
 #: and every `HostError` whose status would be a 5xx.
-FAILURES_AROUND_THE_RUN: dict[str, Exception] = {
+FAILURES_AROUND_THE_READ: dict[str, Exception] = {
     "RuntimeError": RuntimeError(EXCEPTION_TEXT),
     "KeyError": KeyError(EXCEPTION_TEXT),
     "ProgrammingError": sqlite3.ProgrammingError(EXCEPTION_TEXT),
@@ -189,7 +190,7 @@ ERRORS_THAT_PASS: dict[str, tuple[HostError, int]] = {
 def test_the_ground_sets_of_this_file_are_not_empty() -> None:
     assert len(ROWS_THE_ANSWER_CANNOT_CARRY) == 3
     assert len(ROWS_IN_ORDER) == 4
-    assert len(FAILURES_AROUND_THE_RUN) == 10
+    assert len(FAILURES_AROUND_THE_READ) == 10
     assert len(ERRORS_THAT_PASS) == 3
     # The texts really are one character over what the answer allows — a row
     # within the bound would prove nothing.
@@ -269,8 +270,8 @@ class TestTheThreeWaysOfOrder54c:
         }
 
 
-class TestWhateverIsRaisedAroundTheRun:
-    @pytest.mark.parametrize("name", sorted(FAILURES_AROUND_THE_RUN))
+class TestWhateverIsRaisedAroundTheRead:
+    @pytest.mark.parametrize("name", sorted(FAILURES_AROUND_THE_READ))
     async def test_the_answer_is_200_and_failed_and_carries_no_text(
         self,
         built: Any,
@@ -278,12 +279,12 @@ class TestWhateverIsRaisedAroundTheRun:
         monkeypatch: pytest.MonkeyPatch,
         name: str,
     ) -> None:
-        failure = FAILURES_AROUND_THE_RUN[name]
+        failure = FAILURES_AROUND_THE_READ[name]
 
-        async def raising(subexercise_id: str) -> Any:
+        def raising(inhalte: Any, subexercise_id: str, *, retry_after: Any) -> Any:
             raise failure
 
-        monkeypatch.setattr(get_oracle_module(built).loesungen, "hole", raising)
+        monkeypatch.setattr(router_agent, "read_solution", raising)
         with every_log_line() as lines:
             answer = await outside.get(path_of(HEALTHY))
 
@@ -319,10 +320,10 @@ class TestWhateverIsRaisedAroundTheRun:
     ) -> None:
         """The net builds its answer from the id of the path — which must fit."""
 
-        async def raising(subexercise_id: str) -> Any:
+        def raising(inhalte: Any, subexercise_id: str, *, retry_after: Any) -> Any:
             raise RuntimeError(EXCEPTION_TEXT)
 
-        monkeypatch.setattr(get_oracle_module(built).loesungen, "hole", raising)
+        monkeypatch.setattr(router_agent, "read_solution", raising)
         longest = "a" * MAX_ID_LENGTH
 
         answer = await outside.get(path_of(longest))
@@ -356,10 +357,10 @@ class TestWhatStaysAnErrorOnPurpose:
     ) -> None:
         failure, status = ERRORS_THAT_PASS[name]
 
-        async def raising(subexercise_id: str) -> Any:
+        def raising(inhalte: Any, subexercise_id: str, *, retry_after: Any) -> Any:
             raise failure
 
-        monkeypatch.setattr(get_oracle_module(built).loesungen, "hole", raising)
+        monkeypatch.setattr(router_agent, "read_solution", raising)
 
         answer = await outside.get(path_of(HEALTHY))
 
@@ -373,10 +374,10 @@ class TestWhatStaysAnErrorOnPurpose:
         `failed` to a cancellation would hold the request the shutdown ends.
         """
 
-        async def cancelled(subexercise_id: str) -> Any:
+        def cancelled(inhalte: Any, subexercise_id: str, *, retry_after: Any) -> Any:
             raise asyncio.CancelledError
 
-        monkeypatch.setattr(get_oracle_module(built).loesungen, "hole", cancelled)
+        monkeypatch.setattr(router_agent, "read_solution", cancelled)
         request = SimpleNamespace(app=built, url=SimpleNamespace(path=path_of(HEALTHY)))
 
         with pytest.raises(asyncio.CancelledError):

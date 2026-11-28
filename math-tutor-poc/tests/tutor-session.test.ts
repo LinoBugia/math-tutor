@@ -4,9 +4,9 @@
  * Two things are shown here, both on the real `tutorSession.ts` and the real
  * `turnPipeline.ts`, against a fake of the SDK:
  *
- *   1. **The order of Connect.** `prepare`, then the token, then the session —
- *      and `prepare`'s outcome changes nothing: the token is asked for whatever
- *      it did. No start without a token; no start after a cancel.
+ *   1. **The order of Connect.** The token, then the session. No start without
+ *      a token; no start after a cancel. (Until the cut of modules B and C a
+ *      `prepare` of the host came first; it went with module B.)
  *   2. **Property (d): a change of subexercise ends the session before a new one
  *      is possible.** Not as three examples but over random, reproducible runs:
  *      connect, send, switch, disconnect, the agent hanging up, the SDK's
@@ -190,11 +190,6 @@ function setup(seed: number, options: { withSwitchHandling?: boolean } = {}): Se
   const calls: string[] = [];
 
   const session = createTutorSession({
-    prepare: (id) =>
-      new Promise((resolve) => {
-        calls.push(`prepare ${id}`);
-        world.later(() => resolve());
-      }),
     fetchAccess: (mode) =>
       new Promise((resolve, reject) => {
         calls.push("token");
@@ -246,7 +241,7 @@ async function drain(world: World): Promise<void> {
   await settle();
 }
 
-test("Connect: prepare first, then the token, then the session — for the chosen part", async () => {
+test("Connect: the token, then the session — for the chosen part", async () => {
   // A seed under which the fake connects on the first try.
   let seed = 1;
   for (;; seed += 1) {
@@ -255,42 +250,15 @@ test("Connect: prepare first, then the token, then the session — for the chose
     await drain(world);
     await connecting;
     if (provider.live !== "sub_a") continue;
-    assert.deepEqual(calls, ["prepare sub_a", "token", "start sub_a"]);
+    assert.deepEqual(calls, ["token", "start sub_a"]);
     break;
   }
   assert.ok(seed < 50, "no seed connected on the first try");
 });
 
-test("prepare's outcome changes nothing: the token is asked for after it, whatever it did", async () => {
+test("no subexercise — the demos connect without one", async () => {
   const order: string[] = [];
   const session = createTutorSession({
-    // A prepare that "fails" as far as it can: it takes long and reports nothing.
-    prepare: async () => {
-      await settle();
-      order.push("prepare done");
-    },
-    fetchAccess: async (mode) => {
-      order.push("token");
-      return fakeAccess(mode);
-    },
-    start: () => {
-      order.push("start");
-      session.onConnect();
-    },
-    end: () => undefined,
-    connectTimeoutMs: 1000,
-    disconnectWaitMs: 1000,
-  });
-  await session.open({ subexercise_id: "sub_x" }, { cancelled: false });
-  assert.deepEqual(order, ["prepare done", "token", "start"]);
-});
-
-test("no subexercise, no prepare — the demos connect without one", async () => {
-  const order: string[] = [];
-  const session = createTutorSession({
-    prepare: async () => {
-      order.push("prepare");
-    },
     fetchAccess: async (mode) => fakeAccess(mode),
     start: () => {
       order.push("start");
@@ -308,7 +276,6 @@ test("the mode decides which access is fetched and what the start gets — text 
   const asked: TutorMode[] = [];
   const started: TutorAccessView[] = [];
   const session = createTutorSession({
-    prepare: async () => undefined,
     fetchAccess: async (mode) => {
       asked.push(mode);
       return fakeAccess(mode, 7);
@@ -340,7 +307,6 @@ test("the mode decides which access is fetched and what the start gets — text 
 test("no token, no session — and the error reaches the caller", async () => {
   let started = 0;
   const session = createTutorSession({
-    prepare: async () => undefined,
     fetchAccess: async () => {
       throw new Error("provider_not_configured");
     },
@@ -355,15 +321,12 @@ test("no token, no session — and the error reaches the caller", async () => {
   assert.equal(started, 0);
 });
 
-test("cancelled before the start: nothing is started, whether after prepare or after the token", async () => {
-  for (const moment of ["prepare", "token"] as const) {
-    const cancel = { cancelled: false };
+test("cancelled before the start: nothing is started, whether before the token or after it", async () => {
+  for (const moment of ["before", "token"] as const) {
+    const cancel = { cancelled: moment === "before" };
     let started = 0;
     let tokens = 0;
     const session = createTutorSession({
-      prepare: async () => {
-        if (moment === "prepare") cancel.cancelled = true;
-      },
       fetchAccess: async (mode) => {
         tokens += 1;
         if (moment === "token") cancel.cancelled = true;
@@ -378,7 +341,7 @@ test("cancelled before the start: nothing is started, whether after prepare or a
     });
     await assert.rejects(session.open({ subexercise_id: "sub_x" }, cancel), SessionCancelled);
     assert.equal(started, 0, `started after a cancel at ${moment}`);
-    assert.equal(tokens, moment === "prepare" ? 0 : 1, `token asked for after a cancel at ${moment}`);
+    assert.equal(tokens, moment === "before" ? 0 : 1, `token asked for after a cancel at ${moment}`);
   }
 });
 

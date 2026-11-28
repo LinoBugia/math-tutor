@@ -76,21 +76,14 @@ ERLAUBTE_VERBRAUCHER = {
     # Klassenblock lesen, Ergebnis schreiben.
     "app/oracle/aufgabe/datei.py",
     "app/oracle/aufgabe/service.py",
-    # Seit Auftrag 29: Modul B selbst — Teilaufgabe lesen, Prompt lesen,
-    # Klassenblock lesen, Loesung schreiben. Es war bis dahin ein **gesperrtes**
-    # Paket (siehe `GESPERRTE_PAKETE`); Auftrag 29 ist der Auftrag, der es neu
-    # baut, und damit der, der es darf.
-    "app/oracle/solver/service.py",
-    # Seit Auftrag 30: Modul C selbst — Teilaufgabe und Loesung lesen, Prompt
-    # lesen, Klassenblock lesen, neue Fassung schreiben. Es ist der **zweite**
-    # Schreiber in `solutions`, und genau deshalb steht es hier: Wer schreibt,
-    # steht in dieser Liste.
-    "app/oracle/rueckfrage/service.py",
-    "app/oracle/rueckfrage/contracts.py",
+    # Modules B (`app/oracle/solver/service.py`, `contracts.py`, since order 29)
+    # and C (`app/oracle/rueckfrage/service.py`, `contracts.py`, since order 30)
+    # stood here as writers in `solutions` until the cut of modules B and C.
+    #
     # Since order W1-02: the write path of the oracle sub-agent — subexercise and
-    # class block read, a version written, the palette extended. The **third**
-    # writer in `solutions`, and the reason it stands here is the one above: who
-    # writes, stands in this list. Its contract shares the column's numbers
+    # class block read, a version written, the palette extended. Since the cut
+    # the one model writer in `solutions`, and the reason it stands here is the
+    # one of this list: who writes, stands in it. Its contract shares the column's numbers
     # (`MAX_SOLUTION_MD`, `MAX_SUBEXERCISE_CLASSES`) from the same import.
     "app/oracle/save_solution.py",
     # Seit Auftrag 29a: die beiden Antwortvertraege. Sie lesen aus
@@ -105,7 +98,7 @@ ERLAUBTE_VERBRAUCHER = {
     # Abhaengigkeit hier herum.
     #
     # Wie eng diese Ausnahme ist, haelt `TestDieVertraegeLesenNurZahlen` fest.
-    "app/oracle/solver/contracts.py",
+    # One since the cut of modules B and C: module B's contract went with it.
     "app/oracle/aufgabe/contracts.py",
     # Die Werkzeuge des Betreibers.
     "tools/datenbank/__main__.py",
@@ -212,10 +205,13 @@ GESPERRTE_PAKETE = ("app/contracts",)
 #: autorisierten Ziel, nummerierten Unsicherheiten und einem Lernkontext — vier
 #: Dinge, die es im neuen Eingang nicht gibt. Beide alten Dateien bleiben als
 #: Herkunftsnachweis liegen und werden von keinem Codepfad geladen.
+#:
+#: Since modules B and C were removed, `oracle-loesung-v1` and
+#: `oracle-rueckfrage-v1` are gone from the tree with their modules; their rows
+#: and hashes stay in the databases that ran them (`d332e28ddb2e…` and
+#: `bbc4a1acf0ce…`, as `stand` printed them).
 PROMPT_HASHES = {
     "oracle-aufgabe-v1": "19102b6d8d1f57c2b460fb792716bf040ce7c2c91a2b7cfaf189a965074a1095",
-    "oracle-loesung-v1": "d332e28ddb2e699cdb6bcee5016cd6d85f4c4133b84da62bc38eaa22cafa5e11",
-    "oracle-rueckfrage-v1": "bbc4a1acf0ce139e06443caf5b0299183237afa76235c3d7176924f9f9b26759",
 }
 
 
@@ -285,11 +281,12 @@ class TestDiePersistenzHatGenauEinenVerbraucher:
 
         assert "app.storage.transkript" in importierte(provider_runner)
 
-    def test_die_zwei_vertraege_lesen_nur_zahlen_aus_der_persistenz(self) -> None:
+    def test_die_vertraege_lesen_nur_zahlen_aus_der_persistenz(self) -> None:
         """Die Ausnahme aus Auftrag 29a bleibt so eng, wie sie begruendet ist.
 
-        `app/oracle/solver/contracts.py` und `app/oracle/aufgabe/contracts.py`
-        duerfen aus `app.storage.inhalte` die **Laengengrenzen** holen, damit
+        `app/oracle/aufgabe/contracts.py` (and until the cut of modules B and C
+        `app/oracle/solver/contracts.py`) darf aus `app.storage.inhalte` die
+        **Laengengrenzen** holen, damit
         Schreib- und Leseseite eine Zahl teilen — und sonst nichts. Ohne diese
         Zeile waere „nur zwei Zahlen" eine Absicht im Kommentar, und die naechste
         Zeile holte `Inhalte` gleich mit.
@@ -312,7 +309,7 @@ class TestDiePersistenzHatGenauEinenVerbraucher:
             "MAX_AUFGABENLISTE",
             "MAX_SUBEXERCISE_CLASSES",
         }
-        for pfad in ("app/oracle/solver/contracts.py", "app/oracle/aufgabe/contracts.py"):
+        for pfad in ("app/oracle/aufgabe/contracts.py",):
             baum = ast.parse((BAUM / pfad).read_text(encoding="utf-8"), filename=pfad)
             geholt = {
                 alias.name
@@ -343,8 +340,9 @@ class TestDiePersistenzHatGenauEinenVerbraucher:
 class TestDiePrompttexteSindUnveraendert:
     """§2: Kein Wort wird beim Umzug umformuliert."""
 
-    def test_es_gibt_drei_dateien_zu_pruefen(self) -> None:
-        assert len(PROMPT_HASHES) == 3
+    def test_there_is_one_file_per_running_module_to_check(self) -> None:
+        """Three until modules B and C were removed; one since, and never none."""
+        assert len(PROMPT_HASHES) == 1
         assert set(PROMPT_HASHES) == set(MODUL_JE_PROMPT)
 
     @pytest.mark.parametrize("prompt_id", sorted(PROMPT_HASHES), ids=sorted(PROMPT_HASHES))

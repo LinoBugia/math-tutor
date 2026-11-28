@@ -22,8 +22,8 @@
  * kommen aus dem Client-Quellbaum — nicht kopiert, sondern importiert.
  *
  * **Since order 55 it fakes the client flow too**: `GET /health/ready` and
- * `GET /api/instance` for *Connect to TIHS*, the Markdown entry, `prepare`
- * (the constant 202) and the token route — which it **refuses**
+ * `GET /api/instance` for *Connect to TIHS*, the Markdown entry and the token
+ * route — which it **refuses**
  * (`provider_not_configured`): this fake has no ElevenLabs, and a made-up token
  * would only fail one step later, at ElevenLabs. Its Markdown reading is the
  * host's format in its simplest form (`## <label>`, nothing before the first);
@@ -55,7 +55,6 @@ import {
   HOST_READY_PATH,
   INSTANCE_PATH,
   MARKDOWN_EXERCISE_PATH,
-  PREPARE_PATH_TEMPLATE,
   SYMBOL_CATALOG_PATH,
   TUTOR_TOKEN_PATH,
   TUTOR_TTS_PATH,
@@ -330,15 +329,6 @@ const server = createServer((req, res) => {
     return;
   }
 
-  const vorbereitung = new RegExp(
-    `^${PREPARE_PATH_TEMPLATE.replace("{subexerciseId}", "([^/]+)").replace(/\//g, "\\/")}$`,
-  ).exec(pfad);
-  if (req.method === "POST" && vorbereitung) {
-    // The same bytes in every state, as the host sends them — the fake starts nothing.
-    json(res, 202, { contract: "ai-math-tutor-prepare@v1" });
-    return;
-  }
-
   if ((req.method === "GET" && pfad === TUTOR_TOKEN_PATH) || (req.method === "POST" && pfad === TUTOR_TTS_PATH)) {
     // No ElevenLabs here: the refusal the host gives when key and agent id are
     // missing — for both modes of the token route (order 54c) and for the
@@ -380,7 +370,6 @@ server.listen(PORT, "127.0.0.1", () => {
   console.log(`  GET  ${HOST_READY_PATH}, GET ${INSTANCE_PATH}`);
   console.log(`  GET  ${SYMBOL_CATALOG_PATH}   built from ../symbol-taxonomie, revision ${String(catalogAnswer.revision).slice(0, 12)}…`);
   console.log(`  POST ${MARKDOWN_EXERCISE_PATH}   raw Markdown, "## <label>" per part`);
-  console.log(`  POST ${PREPARE_PATH_TEMPLATE}   202, always the same`);
   console.log(`  GET  ${TUTOR_TOKEN_PATH}   refused (both modes): this fake has no ElevenLabs`);
   console.log(`  POST ${TUTOR_TTS_PATH}     refused: this fake has no ElevenLabs`);
 });

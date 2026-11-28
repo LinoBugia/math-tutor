@@ -10,33 +10,30 @@ und sie hatte einen Fehler, den erst die Zusammenlegung sichtbar macht:
 > **Beide führten eine eigene globale Notbremse**, beide gespeist aus derselben
 > Zeile `max_provider_runs_per_window`. Wer 200 Läufe konfigurierte, bekam 400.
 
-Geprüft wird deshalb dreierlei: dass ein Deckel **existiert**, dass er **über
-alle drei Module hinweg** greift, dass er **Wiederholversuche mitzählt** — und
-dass eine Überschreitung **ehrlich abgewiesen** wird statt still zu passieren.
+Geprüft wird deshalb dreierlei: dass ein Deckel **existiert**, dass er **am
+einen Zugang** greift, dass er **Wiederholversuche mitzählt** — und dass eine
+Überschreitung **ehrlich abgewiesen** wird statt still zu passieren. Since the
+cut of modules B and C the one module that runs is module A; the cap, its rows
+and its default stay as they are.
 
 Nicht geprüft wird, ob 40 die richtige Zahl ist. Das ist eine Produktfrage und
 gehört Lino; die Zahlen kommen aus der Konfiguration.
 
-## Warum `MAX_RECONSULT_TURNS` hier nicht vorkommt
-
-Weil es keine Kostengrenze ist. 50 Reconsults sind 50 bezahlte Läufe, und A und
-B kommen davor. Bei der Vorgabe greift der Kostendeckel **vor** der Turngrenze —
-das ist gewollt und in `test_service_reconsult` ausdrücklich festgehalten.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-import httpx
 import pytest
 
 from app.core.config import Settings
 from app.core.errors import ErrorCode, HostError
-from app.core.ids import FixedClock, SequenceIdFactory
+from app.core.ids import SequenceIdFactory
 from app.core.rate_limit import Fensterzaehler
-from app.main import create_app
-from app.oracle.composition import baue_nutzerdeckel, install_oracle_module
+from app.oracle.aufgabe import AufgabenModul, Dateigrenzen, Quelldatei
+from app.oracle.aufgabe.datei import RAHMEN_MAX_BYTES, RAHMEN_MAX_SEITEN, RAHMEN_MEDIENTYPEN
+from app.oracle.composition import baue_nutzerdeckel
 from app.oracle.cost_guard import GLOBAL_REASON, NUTZER_REASON, Nutzerdeckel
 from app.oracle.provider import (
     OracleProviderError,
@@ -44,25 +41,44 @@ from app.oracle.provider import (
     OracleProviderResult,
     ProviderErrorCode,
 )
-from app.oracle.router_agent import ORACLE_SOLUTION_PATH
-from app.oracle.rueckfrage import Reconsultanfrage, Reconsultstand
-from app.oracle.solver import Loesungsstand
+from app.oracle.provider_runner import ProviderGateway
 from app.storage.datenbank import Datenbank
+from app.storage.inhalte import Inhalte
 from app.storage.konfiguration import Konfiguration
-from tests.conftest import agent_headers, konfiguriere, run_lifespan
-from tests.oracle import builders
+from app.storage.promptspeicher import PromptResolver
+from app.storage.symbolstammdaten import Symbolstammdaten
+from tests.conftest import JETZT, make_png
 from tests.oracle.builders import RoutedProvider
-from tests.oracle.conftest import (
-    TEST_NUTZER,
-    make_loesungsmodul,
-    make_module,
-    make_rueckfragemodul,
-)
+from tests.oracle.conftest import TEST_NUTZER
 
 
 def enger_deckel(laeufe: int) -> Nutzerdeckel:
     """Ein Deckel, der in diesem Test wirklich greifen soll."""
     return Nutzerdeckel(je_nutzer=laeufe, je_fenster=10_000, fenster_sekunden=3600.0)
+
+
+def aufgabenmodul(provider: Any, datenbank: Datenbank, deckel: Nutzerdeckel) -> AufgabenModul:
+    """Modul A behind a gateway bound to `deckel` — as `build_oracle_module` binds it."""
+    gateway = ProviderGateway(provider=provider, timeout_seconds=60.0).gebunden_an(
+        lambda: deckel.verbrauche(TEST_NUTZER), user_id=TEST_NUTZER, subexercise_id=None
+    )
+    return AufgabenModul(
+        gateway=gateway,
+        prompts=PromptResolver(datenbank),
+        stammdaten=Symbolstammdaten(datenbank),
+        inhalte=Inhalte(datenbank),
+        grenzen=Dateigrenzen(
+            medientypen=RAHMEN_MEDIENTYPEN,
+            max_bytes=RAHMEN_MAX_BYTES,
+            max_seiten=RAHMEN_MAX_SEITEN,
+        ),
+        ids=SequenceIdFactory(),
+        sprache="en",
+    )
+
+
+def blatt() -> Quelldatei:
+    return Quelldatei(name="blatt.png", media_type="image/png", inhalt=make_png(16, 8))
 
 
 # --- Das Zählwerk für sich -------------------------------------------------------
@@ -188,10 +204,10 @@ class TestDerDeckel:
         assert global_.value.code is ErrorCode.PROVIDER_UNAVAILABLE
 
 
-# --- Ein Deckel über A, B und C (Kriterium 10) -----------------------------------
+# --- Ein Deckel (Kriterium 10) -------------------------------------------------------
 
 
-class TestEinDeckelUeberAlleDreiModule:
+class TestEinDeckelFuerDenHost:
     """Der Kern von Auftrag 29 §7: aus zwei Deckeln wird einer."""
 
     def test_die_komposition_baut_genau_einen_deckel(
@@ -245,61 +261,26 @@ class TestEinDeckelUeberAlleDreiModule:
         ]
         assert len(klassenaufrufe) == 1
 
-    async def test_b_und_c_zaehlen_auf_dasselbe_kontingent(
+    async def test_ein_lauf_von_a_findet_das_verbrauchte_kontingent_vor(
         self, eingerichtete_datenbank: Datenbank
     ) -> None:
-        """Genau ein Lauf frei: B verbraucht ihn, C findet nichts mehr vor.
+        """Ein Lauf ist frei; wer ihn verbraucht, verbraucht ihn fuer den Host.
 
-        Ein Deckel je Modul waere kein Kostendeckel — er waere drei Deckel, und
-        die Rechnung waere ihre Summe.
-
-        **Was Auftrag 30 daran geaendert hat:** C laeuft nicht mehr ueber eine
-        Sitzung, sondern ueber dieselbe Teilaufgabe wie B. Damit ist der Test
-        genauer geworden — er teilt jetzt wirklich **eine** Teilaufgabe, und die
-        Antwort von C auf den erreichten Deckel ist sichtbar: `failed`, HTTP 200,
-        genau wie bei B.
+        Until the cut of modules B and C module A shared the quota with them; the
+        statement that stays is the one cap at the gateway: a run of module A
+        finds what was booked against the same user before it — by a run of the
+        command line, say — and is refused before it goes out.
         """
         deckel = enger_deckel(1)
-        teil = builders.lege_teilaufgabe_an(eingerichtete_datenbank)
-        loesungen = make_loesungsmodul(
-            RoutedProvider(), eingerichtete_datenbank, deckel=deckel
-        )
-        rueckfragen = make_rueckfragemodul(
-            RoutedProvider(), eingerichtete_datenbank, deckel=deckel
-        )
-
-        antwort = await loesungen.hole(teil.id)
-        assert antwort.status is Loesungsstand.READY
-
-        urteil = await rueckfragen.beantworte(
-            Reconsultanfrage.model_validate(
-                builders.rueckfrage_request_payload(subexerciseId=teil.id)
-            )
-        )
-
-        assert urteil.status is Reconsultstand.FAILED
-        assert urteil.response is None
-
-    async def test_a_und_b_zaehlen_auf_dasselbe_kontingent(
-        self, eingerichtete_datenbank: Datenbank
-    ) -> None:
-        """Dasselbe fuer den Vision-Lauf: Auch er ist bezahlt.
-
-        Geprueft ueber den gemeinsamen Zugang statt ueber zwei Module: Was hier
-        zaehlt, ist der **eine** Deckel, und der ist derselbe Rueckruf.
-        """
-        deckel = enger_deckel(1)
-        teil = builders.lege_teilaufgabe_an(eingerichtete_datenbank)
-        loesungen = make_loesungsmodul(
-            RoutedProvider(), eingerichtete_datenbank, deckel=deckel
-        )
-
-        # Ein Lauf „von Modul A" — derselbe Deckel, derselbe Nutzer.
+        provider = RoutedProvider()
         deckel.verbrauche(TEST_NUTZER)
 
-        antwort = await loesungen.hole(teil.id)
+        with pytest.raises(HostError):
+            await aufgabenmodul(provider, eingerichtete_datenbank, deckel).erfasse(
+                blatt(), jetzt=JETZT
+            )
 
-        assert antwort.status is Loesungsstand.FAILED
+        assert provider.call_count == 0
 
     async def test_der_wiederholversuch_kostet_und_wird_gezaehlt(
         self, eingerichtete_datenbank: Datenbank
@@ -325,109 +306,38 @@ class TestEinDeckelUeberAlleDreiModule:
 
         deckel = enger_deckel(2)
         provider = StolpertEinmal()
-        teil = builders.lege_teilaufgabe_an(eingerichtete_datenbank)
-        modul = make_loesungsmodul(provider, eingerichtete_datenbank, deckel=deckel)
 
-        antwort = await modul.hole(teil.id)
+        await aufgabenmodul(provider, eingerichtete_datenbank, deckel).erfasse(
+            blatt(), jetzt=JETZT
+        )
 
-        assert antwort.status is Loesungsstand.READY
         assert provider.versuche == 2
         # Zwei Laeufe, zwei Buchungen: Der dritte findet nichts mehr vor.
         with pytest.raises(HostError):
             deckel.verbrauche(TEST_NUTZER)
-
-    async def test_zwei_nutzer_teilen_sich_ihr_kontingent_nicht(
-        self, eingerichtete_datenbank: Datenbank
-    ) -> None:
-        """Der Deckel ist je Nutzer; die Notbremse ist das andere Werkzeug."""
-        deckel = enger_deckel(1)
-        eine = builders.lege_teilaufgabe_an(
-            eingerichtete_datenbank,
-            teilaufgabe_id="sub_a",
-            aufgabe_id="ex_a",
-            user_id="lernende-1",
-        )
-        andere = builders.lege_teilaufgabe_an(
-            eingerichtete_datenbank,
-            teilaufgabe_id="sub_b",
-            aufgabe_id="ex_b",
-            user_id="lernende-2",
-        )
-        modul = make_loesungsmodul(
-            RoutedProvider(), eingerichtete_datenbank, deckel=deckel
-        )
-
-        assert (await modul.hole(eine.id)).status is Loesungsstand.READY
-        assert (await modul.hole(andere.id)).status is Loesungsstand.READY
 
 
 # --- Ehrlich abgewiesen ----------------------------------------------------------
 
 
 class TestEhrlichAbgewiesen:
-    async def test_der_agent_sieht_regel_z_und_keinen_toolfehler(
-        self, settings: Settings, clock: FixedClock, id_factory: SequenceIdFactory
-    ) -> None:
-        """HTTP 200 mit `status: failed`, nicht 4xx.
-
-        Ein erschoepftes Budget ist ein **Endzustand der Loesung**, kein
-        Transportfehler. Ein 422 waere bei ElevenLabs ein Tool-Fehler und naehme
-        den Failure-Path, obwohl die Auskunft korrekt und verwertbar ist.
-
-        Der Deckel wird ueber die `config`-Zeile kleingezogen und nicht ueber ein
-        Settingsfeld: Seit Auftrag 29 gibt es keines mehr (Grundsatz K).
-        """
-        konfiguriere(
-            settings.db_path,  # type: ignore[arg-type]
-            max_provider_runs_per_user_window=1,
-        )
-        app = create_app(settings, clock=clock, id_factory=id_factory)
-        teil = builders.lege_teilaufgabe_an(app.state.datenbank)
-        install_oracle_module(
-            app,
-            make_module(
-                settings,
-                RoutedProvider(),
-                id_factory,
-                app.state.datenbank,
-                clock=clock,
-            ),
-        )
-        # Das Kontingent ist eins, und dieser eine Lauf verbraucht es.
-        modul_deckel = baue_nutzerdeckel(Konfiguration(app.state.datenbank))
-        modul_deckel.verbrauche("egal")
-
-        async with run_lifespan(app):
-            transport = httpx.ASGITransport(app=app)
-            async with httpx.AsyncClient(
-                transport=transport, base_url="http://host.test", headers=agent_headers()
-            ) as client:
-                erste = await client.get(
-                    ORACLE_SOLUTION_PATH.format(subexerciseId=teil.id)
-                )
-                zweite = await client.get(
-                    ORACLE_SOLUTION_PATH.format(subexerciseId=teil.id)
-                )
-
-        # Der erste Abruf hat das Kontingent verbraucht und eine Loesung
-        # geschrieben; der zweite bekommt sie aus der Datenbank, **ohne** Lauf.
-        assert erste.status_code == zweite.status_code == 200
-        assert erste.json()["status"] == "ready"
-        assert zweite.json()["status"] == "ready"
-
     async def test_die_ablehnung_ist_kein_leerer_erfolg(
         self, eingerichtete_datenbank: Datenbank
     ) -> None:
-        """Ein `ready` ohne Inhalt waere die schlimmste aller Antworten."""
-        teil = builders.lege_teilaufgabe_an(eingerichtete_datenbank)
-        modul = make_loesungsmodul(
-            RoutedProvider(), eingerichtete_datenbank, deckel=enger_deckel(0)
-        )
+        """Ein Blatt ohne Inhalt waere die schlimmste aller Antworten.
 
-        antwort = await modul.hole(teil.id)
+        A refused run of module A ends in `HostError` — and lays down nothing.
+        Until the cut this stood for module B's `failed` without a solution.
+        """
+        provider = RoutedProvider()
 
-        assert antwort.status is Loesungsstand.FAILED
-        assert antwort.solution_md is None
+        with pytest.raises(HostError):
+            await aufgabenmodul(provider, eingerichtete_datenbank, enger_deckel(0)).erfasse(
+                blatt(), jetzt=JETZT
+            )
+
+        assert provider.call_count == 0
+        assert Inhalte(eingerichtete_datenbank).juengste_aufgaben(10) == []
 
 
 # --- Was der Deckel aus der Konfiguration liest -----------------------------------
@@ -463,25 +373,19 @@ def test_kein_fachmodul_baut_sich_seinen_zugang_selbst(
     Der Deckel hatte ein `__len__`; ein noch leerer war damit **falsy**, und der
     uebergebene wurde stillschweigend durch die Vorgabe ersetzt.
 
-    Seit Auftrag 29 kann das nicht mehr passieren, und zwar strukturell: Die
-    Fachmodule bekommen einen **fertigen Zugang** und kennen den Deckel gar
-    nicht. Bis Auftrag 30 war `OracleService` die Ausnahme — er nahm ihn als
-    Pflichtargument entgegen. Mit ihm faellt auch die Ausnahme: **Alle drei**
-    Module nehmen einen Zugangsbau entgegen, keines einen Deckel.
+    Seit Auftrag 29 kann das nicht mehr passieren, und zwar strukturell: Ein
+    Fachmodul bekommt einen **fertigen Zugang** und kennt den Deckel gar nicht.
+    Since the cut of modules B and C module A is the one module that takes a
+    gateway; it takes no cap.
 
     Geprueft an den Signaturen und nicht an einem Lauf: Ein Modul, das einen
     Deckel annaehme, koennte auch einen bauen.
     """
     import inspect
 
-    from app.oracle.aufgabe import AufgabenModul
-    from app.oracle.rueckfrage import RueckfrageModul
-    from app.oracle.solver import LoesungsModul
-
-    for modul in (AufgabenModul, LoesungsModul, RueckfrageModul):
-        parameter = set(inspect.signature(modul.__init__).parameters)
-        assert "deckel" not in parameter, modul.__name__
-        assert parameter & {"zugang", "gateway"}, modul.__name__
+    parameter = set(inspect.signature(AufgabenModul.__init__).parameters)
+    assert "deckel" not in parameter
+    assert parameter & {"zugang", "gateway"}
 
 
 def test_die_unbezahlten_gruende_decken_jede_ablehnung_ab() -> None:

@@ -7,7 +7,7 @@
 
 Order 43 built the seeing. This file builds the buttons: the two proofs of
 `docs/betrieb.md` §4.3 and §4.4, the same proofs through the tunnel, the webhook
-probe, and the single run of a module. Three rules follow from the sentence
+probe, and the single run of module A. Three rules follow from the sentence
 above, and each of them is a property of this file that a test holds.
 
 ## 1. Every probe sends what the manual's `curl` sends
@@ -16,11 +16,11 @@ above, and each of them is a property of this file that a test holds.
 |---|---|
 | `plan_outside_learns_nothing()` | §6 points 4 and 5 — no secret |
 | `plan_client_realm_absent()` | §4.4 — ten paths, **with** the valid secret, each `404` |
-| `plan_agent_routes()` | §4.3 — both agent routes with the secret, one with a wrong one |
+| `plan_agent_routes()` | §4.3 — the three agent routes with the secret, one with a wrong one |
 | `plan_webhook_call()` | §4.3, first `curl` — what ElevenLabs sees |
-| `single_run()` | §7 "Ein einzelner Modullauf" — `run-modul`, the fixtures |
+| `single_run()` | §7 "Ein einzelner Modullauf" — `run-modul` for module A, the sample sheet |
 
-The paths and the question of §4.3 are constants below, and
+The paths of §4.3 and §4.4 are constants below, and
 `tests/integration/test_admin_workshop.py` holds them against the text of the
 manual: a probe that drifts away from the manual turns red.
 
@@ -33,19 +33,23 @@ exactly that JSON — it sees nothing the page does not show. So "green" is neve
 a claim: whoever doubts it can read the exchange next to it, and a test forges a
 raw answer and demands that the verdict moves.
 
-"Not checked" is never green. An exchange that was not sent — locked, skipped,
-unreachable — makes the verdict `incomplete` or `red`, never `green`.
+"Not checked" is never green. An exchange that was not sent — skipped,
+unreachable, or shown in any other state than `sent` — makes the verdict
+`incomplete` or `red`, never `green`.
 
-## 3. No probe starts a provider run unless it says so first (order 44 §3)
+## 3. No probe starts a provider run (order 44 §3)
 
-`GET /get-solution/{subexerciseId}` returns a stored solution for free **and
-creates one otherwise**. `POST /reconsult` is the mirror image: free when there
-is **no** solution, a module C run when there is one. Which branch a call would
-take is asked of the modules themselves (`LoesungsModul.would_start_run()`,
-`RueckfrageModul.would_start_run()`) — the same lines that decide it in
-operation. A call that would start a run is **not sent** by the free probes; it
-is returned as `locked`. Only the two starting routes send it, and only with a
-confirmation that names the subexercise a second time.
+None of the three agent routes starts one: `GET /get-solution/{subexerciseId}`
+reads the store, `GET /symbol-classes` reads the master data, and the proof's
+`POST /save-solution` carries an empty body that the contract refuses with `422`
+before anything is written. Until the cut of modules B and C a `get_solution`
+on an unsolved subexercise was a solve and a `POST /reconsult` on a solved one a
+module C run; the probes held such a call back as `locked`, and two starting
+routes sent it after a confirmation. Both routes went with the modules.
+
+A subexercise the host does not know is refused before anything is sent
+(`no_subexercise`): a probe is about a subexercise of this host. The check was
+part of that preview until then; it stands on its own now.
 
 The branch (`replay` or `anthropic`) is read, never switched: it stands in the
 environment, and the restart a change requires is the brake.
@@ -64,9 +68,10 @@ The object has no attribute that returns it and a `repr` without it.
 lives for one run, and fatal inside a host: the host would stop writing `runs`
 rows until its next restart, silently. The single run therefore calls what
 `main()` calls — `fuehre_einzellauf_aus()` with the replay provider and the
-fixture the command line uses by default — and writes through the register the
-host already holds. Same function, same table, same cost cap (`baue_zugang()`
-counts over `runs`).
+sample sheet of the tools — and writes through the register the host already
+holds. Same function, same table, same cost cap (`baue_zugang()` counts over
+`runs`). A run of module A is a complete one: it lays down the sheet it read,
+in `exercises` and `subexercises`, as the command line does.
 
 **It is always a replay run.** The command line decides by `--echt`, not by
 `TIH_ORACLE_BRANCH`; the manual's command carries no `--echt`, and a console
@@ -81,10 +86,9 @@ It returns states, codes and raw exchanges; the sentences live in
 from __future__ import annotations
 
 import json
-import math
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Any, Final, Literal
 from urllib.parse import urlsplit
 
@@ -97,22 +101,27 @@ from app.core.fingerprint import FINGERPRINT_LENGTH, fingerprint
 from app.core.middleware import AGENT_SECRET_HEADER
 from app.oracle.composition import get_oracle_module
 from app.oracle.cost_guard import GLOBAL_REASON, NUTZER_REASON
-from app.oracle.router_agent import ORACLE_RECONSULT_PATH, ORACLE_SOLUTION_PATH
+from app.oracle.router_agent import (
+    ORACLE_SAVE_SOLUTION_PATH,
+    ORACLE_SOLUTION_PATH,
+    ORACLE_SYMBOL_CLASSES_PATH,
+)
+from app.oracle.save_solution import SaveSolutionRequest
 
 # --- What the manual sends -----------------------------------------------------------
 
 #: The ten paths of `docs/betrieb.md` §4.4, in its order. Held against the text
 #: of the manual by a test — not derived from the app on purpose: the workshop
 #: runs what the manual runs. The suite drives the *derived* set at every run
-#: (`tests/integration/test_aussenweg.py`). **Ten since order 54**: the four
-#: routes of the client flow — a paid solve, a conversation token, the
-#: read-aloud, the Markdown entry — are as absent from outside as the upload.
+#: (`tests/integration/test_aussenweg.py`). **Nine since the cut of modules B
+#: and C**: the routes of the client flow — a conversation token, the
+#: read-aloud, the Markdown entry — are as absent from outside as the upload;
+#: the tenth, the client's trigger of a solve, went with module B.
 CLIENT_REALM_PROBE_PATHS: Final[tuple[str, ...]] = (
     "/api/exercises",
     "/api/exercises/ex_1",
     "/api/exercise-list",
     "/api/exercises/markdown",
-    "/api/subexercises/sub_1/prepare",
     "/api/tutor/token",
     "/api/tutor/tts",
     "/health/live",
@@ -123,8 +132,9 @@ CLIENT_REALM_PROBE_PATHS: Final[tuple[str, ...]] = (
 #: The counter-probe from the inside (§4.4): the same route, the inner port.
 INNER_COUNTER_PROBE_PATH: Final = "/health/ready"
 
-#: The question of the second `curl` in §4.3, verbatim.
-MANUAL_RECONSULT_QUERY: Final = "Stimmt mein dritter Schritt?"
+#: The body of the `save-solution` call in §4.3, verbatim: empty, so that the
+#: contract refuses it with `422` and nothing is written.
+MANUAL_EMPTY_SAVE_BODY: Final[dict[str, Any]] = {}
 
 #: The wrong secret of the third `curl` in §4.3, verbatim.
 MANUAL_WRONG_SECRET: Final = "falsch"  # noqa: S105 - the manual's literal wrong value
@@ -133,11 +143,6 @@ MANUAL_WRONG_SECRET: Final = "falsch"  # noqa: S105 - the manual's literal wrong
 #: away and a stored solution both answer at once; through a tunnel a few
 #: seconds are normal, ten are "this address does not answer".
 PROBE_TIMEOUT_SECONDS: Final = 10.0
-
-#: Seconds added to the limit of the called route for the exchange that starts
-#: a run — the workshop must see the host's own answer (`pending` after the
-#: wait of rule Z), not its own timeout a moment earlier.
-STARTING_EXCHANGE_MARGIN_SECONDS: Final = 10.0
 
 #: Characters of a response body that are shown. Far above every answer of this
 #: host (`MAX_LOESUNG_MARKDOWN`); the bound is against a foreign address that
@@ -156,9 +161,8 @@ SECRET_HEADER_AS_WRITTEN: Final = "X-Oracle-Agent-Secret"  # noqa: S105 - a head
 #: carries the agent secret, and it does not travel in clear over a network.
 LOOPBACK_HOSTS: Final[frozenset[str]] = frozenset({"127.0.0.1", "localhost", "::1"})
 
-#: The states `GET /get-solution/…` and `POST /reconsult` answer with (rule Z).
+#: The states `GET /get-solution/…` answers with, each with HTTP 200.
 SOLUTION_STATES: Final[tuple[str, ...]] = ("ready", "pending", "blocked", "failed")
-RECONSULT_STATES: Final[tuple[str, ...]] = ("answered", "no_solution", "failed")
 
 TargetKind = Literal["listener", "public"]
 SecretUse = Literal["real", "wrong", "none"]
@@ -342,8 +346,6 @@ class Planned:
     with_origin: bool = False
     #: Goes to the **inner** listener instead of the target (§4.4 counter-probe).
     inner: bool = False
-    #: `get_solution` / `reconsult` when this call could start a provider run.
-    may_start_run: Literal["solve", "reconsult"] | None = None
     timeout_seconds: float = PROBE_TIMEOUT_SECONDS
 
 
@@ -518,51 +520,59 @@ def _solution_path(subexercise_id: str) -> str:
     return ORACLE_SOLUTION_PATH.replace("{subexerciseId}", subexercise_id)
 
 
-def plan_webhook_call(subexercise_id: str, *, max_seconds: float | None = None) -> Planned:
+def plan_webhook_call(subexercise_id: str) -> Planned:
     """The first `curl` of §4.3 — what the `get_solution` tool of ElevenLabs sends."""
-    expect: dict[str, Any] = {
-        "status": [200],
-        "answeredByHost": True,
-        "agentRoute": True,
-        "jsonStatus": list(SOLUTION_STATES),
-    }
-    if max_seconds is not None:
-        expect["maxDurationMs"] = round(max_seconds * 1000, 1)
     return Planned(
         "get_solution",
         "GET",
         _solution_path(subexercise_id),
         "real",
         "§4.3",
-        expect,
-        may_start_run="solve",
-    )
-
-
-def plan_reconsult_call(subexercise_id: str, query: str = MANUAL_RECONSULT_QUERY) -> Planned:
-    """The second `curl` of §4.3 — what the `reconsult_oracle` tool sends."""
-    return Planned(
-        "reconsult",
-        "POST",
-        ORACLE_RECONSULT_PATH,
-        "real",
-        "§4.3",
         {
             "status": [200],
             "answeredByHost": True,
             "agentRoute": True,
-            "jsonStatus": list(RECONSULT_STATES),
+            "jsonStatus": list(SOLUTION_STATES),
         },
-        json_body={"subexerciseId": subexercise_id, "query": query},
-        may_start_run="reconsult",
+    )
+
+
+def plan_symbol_classes_call() -> Planned:
+    """The `symbol-classes` `curl` of §4.3 — the class list of the oracle sub-agent."""
+    return Planned(
+        "symbol_classes",
+        "GET",
+        ORACLE_SYMBOL_CLASSES_PATH,
+        "real",
+        "§4.3",
+        {"status": [200], "answeredByHost": True, "agentRoute": True},
+    )
+
+
+def plan_save_solution_call() -> Planned:
+    """The `save-solution` `curl` of §4.3 — with an empty body, **refused with `422`**.
+
+    The refusal is the proof: the request got past the secret to the route, and
+    the contract turned it away before anything was written. A real save would
+    lay down a version that holds; that belongs to §13.2, not to a free probe.
+    """
+    return Planned(
+        "save_solution",
+        "POST",
+        ORACLE_SAVE_SOLUTION_PATH,
+        "real",
+        "§4.3",
+        {"status": [422], "answeredByHost": True, "envelope": "validation_failed"},
+        json_body=MANUAL_EMPTY_SAVE_BODY,
     )
 
 
 def plan_agent_routes(subexercise_id: str) -> list[Planned]:
-    """`docs/betrieb.md` §4.3 — both agent routes with the secret, one without."""
+    """`docs/betrieb.md` §4.3 — the three agent routes with the secret, one without."""
     return [
         plan_webhook_call(subexercise_id),
-        plan_reconsult_call(subexercise_id),
+        plan_symbol_classes_call(),
+        plan_save_solution_call(),
         Planned(
             "wrong_secret",
             "GET",
@@ -639,10 +649,6 @@ def _check(exchange: Mapping[str, Any], by_label: Mapping[str, Mapping[str, Any]
             findings.append("rejection_leaks")
     if "jsonStatus" in expect and _json_field(exchange, "status") not in expect["jsonStatus"]:
         findings.append("unexpected_answer_state")
-    if "maxDurationMs" in expect:
-        duration = exchange.get("durationMs")
-        if not isinstance(duration, int | float) or duration > expect["maxDurationMs"]:
-            findings.append("slower_than_the_tool_window")
     if response.get("bodyTruncated"):
         findings.append("body_truncated")
     same = expect.get("sameAs")
@@ -695,7 +701,7 @@ def judge(exchanges: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 
     `green` only if every exchange was sent and every expectation holds.
     `red` if one does not. `incomplete` if nothing is wrong and something was
-    not checked: locked, skipped — never shown as green.
+    not checked: skipped, or in any state but `sent` — never shown as green.
     """
     by_label = {str(exchange.get("label")): exchange for exchange in exchanges}
     findings = [
@@ -706,7 +712,7 @@ def judge(exchanges: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     unchecked = [
         {"exchange": exchange.get("label"), "state": exchange.get("state")}
         for exchange in exchanges
-        if exchange.get("state") in {"locked", "skipped"}
+        if exchange.get("state") != "sent"
     ]
     diagnosis: str | None = None
     if any(_points_at_client_realm(exchange) for exchange in exchanges):
@@ -791,25 +797,10 @@ class Workshop:
         self._count += 1
         return f"{self.request_id}.w{self._count}"
 
-    def would_start_run(self, planned: Planned) -> bool | None:
-        """Asked of the module that decides it in operation — not re-derived."""
-        if planned.may_start_run is None:
-            return False
-        modul = get_oracle_module(self.app)
-        subexercise_id = _subexercise_of(planned)
-        if planned.may_start_run == "solve":
-            return modul.loesungen.would_start_run(subexercise_id)
-        return modul.rueckfragen.would_start_run(subexercise_id)
-
     async def run(
-        self,
-        plans: Sequence[Planned],
-        target: Target,
-        *,
-        allow_runs: bool = False,
-        skip: str | None = None,
+        self, plans: Sequence[Planned], target: Target, *, skip: str | None = None
     ) -> list[dict[str, Any]]:
-        """Sends the plans in order — and **does not send** what would start a run.
+        """Sends the plans in order.
 
         An unreachable target ends the list: the rest is `skipped`, not sent
         into the same timeout one by one.
@@ -826,22 +817,6 @@ class Workshop:
                     _record(planned, url, headers, self.credential, "skipped", reason)
                 )
                 continue
-            if not allow_runs and planned.may_start_run is not None:
-                starts = self.would_start_run(planned)
-                if starts is None:
-                    raise WorkshopInputError("no_subexercise")
-                if starts:
-                    exchanges.append(
-                        _record(
-                            planned,
-                            base_url + planned.path,
-                            headers,
-                            self.credential,
-                            "locked",
-                            f"would_start_{planned.may_start_run}_run",
-                        )
-                    )
-                    continue
             exchange = await _send(
                 planned,
                 base_url=base_url,
@@ -856,12 +831,6 @@ class Workshop:
         return exchanges
 
 
-def _subexercise_of(planned: Planned) -> str:
-    if planned.json_body is not None:
-        return str(planned.json_body.get("subexerciseId", ""))
-    return planned.path.rsplit("/", 1)[-1]
-
-
 def _stage(name: str, manual: str, exchanges: list[dict[str, Any]]) -> dict[str, Any]:
     return {"stage": name, "manual": manual, "exchanges": exchanges, "verdict": judge(exchanges)}
 
@@ -872,6 +841,12 @@ def _branch(app: Any) -> dict[str, Any]:
 
 
 # --- The probes -----------------------------------------------------------------------
+
+
+def _known_subexercise(app: Any, subexercise_id: str) -> None:
+    """Refuses an id the host does not know, before anything is sent."""
+    if get_oracle_module(app).inhalte.teilaufgabe(subexercise_id) is None:
+        raise WorkshopInputError("no_subexercise")
 
 
 async def proof_client_realm_absent(workshop: Workshop, target: Target) -> dict[str, Any]:
@@ -887,12 +862,13 @@ async def proof_client_realm_absent(workshop: Workshop, target: Target) -> dict[
 async def proof_agent_routes(
     workshop: Workshop, target: Target, subexercise_id: str
 ) -> dict[str, Any]:
-    """Proof 1 (§4.3) — **only the calls that start no provider run.**
+    """Proof 1 (§4.3) — the three agent routes with the secret, one without.
 
-    For a solved subexercise that is `get_solution`; the reconsult is `locked`.
-    For an unsolved one it is the other way round. The verdict is then
-    `incomplete`, and says which call it was: not checked is not green.
+    None of them starts a provider run or writes: `get_solution` reads the
+    store, `symbol-classes` the master data, and `save-solution` is refused at
+    its contract.
     """
+    _known_subexercise(workshop.app, subexercise_id)
     stage = _stage(
         "agent_routes_answer",
         "docs/betrieb.md §4.3",
@@ -921,6 +897,8 @@ async def tunnel_probe(
        an address that turns everything away is also what a wrong port looks
        like that offers nothing at all.
     """
+    if subexercise_id is not None:
+        _known_subexercise(workshop.app, subexercise_id)
     stages: list[dict[str, Any]] = []
     skip: str | None = None
     plans: list[tuple[str, str, list[Planned]]] = [
@@ -962,11 +940,10 @@ async def tunnel_probe(
 
 async def webhook_probe(workshop: Workshop, target: Target, subexercise_id: str) -> dict[str, Any]:
     """`GET /get-solution/{subexerciseId}` over the outer way, with the real
-    secret — **only where it starts no run** (order 44 §5c, §3).
+    secret (order 44 §5c). A read: it starts no run on any subexercise.
     """
-    sheet = views.entry_sheet_numbers(workshop.app.state.datenbank)
-    planned = plan_webhook_call(subexercise_id, max_seconds=sheet["responseTimeoutSecs"]["atLeast"])
-    exchanges = await workshop.run([planned], target)
+    _known_subexercise(workshop.app, subexercise_id)
+    exchanges = await workshop.run([plan_webhook_call(subexercise_id)], target)
     return {
         "probe": "webhook",
         "target": target.as_json(),
@@ -978,9 +955,9 @@ async def webhook_probe(workshop: Workshop, target: Target, subexercise_id: str)
 
 
 def _runs_caused(workshop: Workshop, request_ids: Sequence[str]) -> dict[str, Any]:
-    """The `runs` rows an exchange left behind — found by its request id — and
-    whether the cost cap turned one away, in the words that stand in `runs.error`
-    and in the log line `oracle_solve` / `oracle_reconsult` (`reason`).
+    """The `runs` rows a workshop request left behind — found by its request id —
+    and whether the cost cap turned one away, in the words that stand in
+    `runs.error` (`reason`).
     """
     rows: list[dict[str, Any]] = []
     for request_id in request_ids:
@@ -997,94 +974,12 @@ def _runs_caused(workshop: Workshop, request_ids: Sequence[str]) -> dict[str, An
     return {"runs": rows, "capHit": cap_hit}
 
 
-async def _starting_call(
-    workshop: Workshop,
-    target: Target,
-    planned: Planned,
-    *,
-    subexercise_id: str,
-    confirmation: str | None,
-    probe: str,
-) -> dict[str, Any]:
-    """The one way a provider run starts from the console — **closed unless the
-    caller names the subexercise a second time**, and unless the call really
-    starts one (what starts none belongs to the free probes and needs no
-    exception).
-    """
-    starts = workshop.would_start_run(planned)
-    if starts is None:
-        raise WorkshopInputError("no_subexercise")
-    if not starts:
-        raise WorkshopInputError("no_run_would_start")
-    if confirmation != subexercise_id:
-        raise WorkshopInputError("confirmation_required")
-    exchanges = await workshop.run([planned], target, allow_runs=True)
-    request_ids = [
-        str(exchange["request"]["headers"][REQUEST_ID_HEADER]) for exchange in exchanges
-    ]
-    return {
-        "probe": probe,
-        "target": target.as_json(),
-        "subexerciseId": subexercise_id,
-        **_branch(workshop.app),
-        "exchanges": exchanges,
-        "verdict": judge(exchanges),
-        **_runs_caused(workshop, request_ids),
-    }
-
-
-async def start_solve(
-    workshop: Workshop, target: Target, subexercise_id: str, confirmation: str | None
-) -> dict[str, Any]:
-    """The webhook probe on an **unsolved** subexercise: a real solve.
-
-    Waits as long as the called route may: the workshop must see the host's own
-    `pending`, not its own timeout.
-    """
-    staffel = workshop.app.state.zeitstaffel
-    sheet = views.entry_sheet_numbers(workshop.app.state.datenbank)
-    planned = plan_webhook_call(subexercise_id, max_seconds=sheet["responseTimeoutSecs"]["atLeast"])
-    planned = replace(
-        planned,
-        timeout_seconds=staffel.long_poll_routengrenze_sekunden + STARTING_EXCHANGE_MARGIN_SECONDS,
-    )
-    return await _starting_call(
-        workshop,
-        target,
-        planned,
-        subexercise_id=subexercise_id,
-        confirmation=confirmation,
-        probe="start_solve",
-    )
-
-
-async def start_reconsult(
-    workshop: Workshop,
-    target: Target,
-    subexercise_id: str,
-    query: str,
-    confirmation: str | None,
-) -> dict[str, Any]:
-    """The reconsult of §4.3 on a **solved** subexercise: a real module C run."""
-    staffel = workshop.app.state.zeitstaffel
-    planned = plan_reconsult_call(subexercise_id, query)
-    planned = replace(
-        planned,
-        timeout_seconds=staffel.routengrenze_sekunden + STARTING_EXCHANGE_MARGIN_SECONDS,
-    )
-    return await _starting_call(
-        workshop,
-        target,
-        planned,
-        subexercise_id=subexercise_id,
-        confirmation=confirmation,
-        probe="start_reconsult",
-    )
-
-
 # --- The single run of a module -------------------------------------------------------
 
-SINGLE_RUN_MODULES: Final[tuple[str, ...]] = ("b", "c")
+#: The modules the console runs once. Module A only, since the cut of modules
+#: B and C: it is the one module left in the host, and it keeps a way to be
+#: tried without a browser (`tools/oracle_dev`).
+SINGLE_RUN_MODULES: Final[tuple[str, ...]] = ("a",)
 
 
 def judge_single_run(result: Mapping[str, Any]) -> dict[str, Any]:
@@ -1103,22 +998,23 @@ def judge_single_run(result: Mapping[str, Any]) -> dict[str, Any]:
 
 
 async def single_run(workshop: Workshop, module: str) -> dict[str, Any]:
-    """`python -m tools.oracle_dev run-modul --modul <b|c> --eingabe <fixture>` —
-    the function the command line calls, with what it uses by default.
+    """`python -m tools.oracle_dev run-modul --modul a --datei <sample sheet>` —
+    the function the command line calls, on the sample sheet of the tools.
 
     See the module docstring for why this is not `main()` and why it is always
-    a replay run. It writes one `runs` row through the host's own writer and
-    counts against the same cost cap; a cap that is reached ends it with the
-    reason in `error`, in the words of the log.
+    a replay run. It writes one `runs` row through the host's own writer, lays
+    down the sheet it read (`exercises`, `subexercises`) and counts against the
+    same cost cap; a cap that is reached ends it with the reason in `error`, in
+    the words of the log.
     """
     if module not in SINGLE_RUN_MODULES:
         raise WorkshopInputError("unknown_module")
     try:
         from tools.oracle_dev.einzellauf import (
-            BEISPIELEINGABE,
+            BEISPIELBLATT,
             STANDARDANTWORT,
             fuehre_einzellauf_aus,
-            lies_eingabedatei,
+            lies_quelldatei,
             protokollzeilen,
         )
         from tools.oracle_dev.providers import ReplayProvider, lies_eine_antwort
@@ -1127,7 +1023,6 @@ async def single_run(workshop: Workshop, module: str) -> dict[str, Any]:
             "The operator tools (`tools/`) are not installed next to this host."
         ) from fehler
 
-    fixture = BEISPIELEINGABE[module]
     answer = STANDARDANTWORT[module]
     lauf = await fuehre_einzellauf_aus(
         modul=module,
@@ -1135,14 +1030,14 @@ async def single_run(workshop: Workshop, module: str) -> dict[str, Any]:
         # The same words the command line prints for its default branch.
         zweig=f"replay (offline, keine Kosten, Antwort aus {answer.name})",
         datenbank=workshop.app.state.datenbank,
-        eingabe=lies_eingabedatei(fixture),
+        datei=lies_quelldatei(BEISPIELBLATT),
     )
     result: dict[str, Any] = {
         "probe": "single_run",
         "module": module,
         "command": (
             f"python -m tools.oracle_dev run-modul --modul {module} "
-            f"--eingabe tools/oracle_dev/fixtures/einzellauf/{fixture.name}"
+            f"--datei tools/oracle_dev/fixtures/einzellauf/{BEISPIELBLATT.name}"
         ),
         # Of this run, not of the host: the command carries no `--echt`.
         "runBranch": "replay",
@@ -1164,33 +1059,32 @@ async def single_run(workshop: Workshop, module: str) -> dict[str, Any]:
 # --- The ElevenLabs entry sheet and the time ladder ------------------------------------
 
 
-def _reconsult_parameters() -> list[dict[str, Any]]:
-    """The body fields of `POST /reconsult` — from the contract model, by wire name."""
-    from app.oracle.rueckfrage import Reconsultanfrage
-
+def _save_solution_parameters() -> list[dict[str, Any]]:
+    """The body fields of `POST /save-solution` — from the contract model, by wire name."""
     return [
         {"name": info.alias or name, "required": info.is_required()}
-        for name, info in Reconsultanfrage.model_fields.items()
+        for name, info in SaveSolutionRequest.model_fields.items()
     ]
 
 
 def entry_sheet(app: Any) -> dict[str, Any]:
     """The table of `docs/betrieb.md` §5 — **filled with the values of this host.**
 
-    Both tools, method, path, parameters, the name of the secret header and
-    `response_timeout_secs`, computed from the configuration rows as they stand
-    now. The public address is not known to the host; the page puts the one the
-    operator typed in front of the paths.
+    The three tools of the agent realm, method, path, parameters, and the name
+    of the secret header. The public address is not known to the host; the page
+    puts the one the operator typed in front of the paths.
+
+    **No number for the tool's timeout.** Until the cut of modules B and C the
+    sheet computed `response_timeout_secs` from the wait limit of rule Z: the
+    host held `get_solution` open while module B solved. The host waits for
+    nothing any more — every agent route answers at once —, so there is no
+    number of this host to enter there.
 
     **The value of the secret is not part of it** (order 44 §5d): its
     fingerprint and where it comes from are. A generated secret is flagged —
     what stands in ElevenLabs is then not what this host expects.
     """
     credential: AgentCredential = app.state.admin_agent_credential
-    numbers = views.entry_sheet_numbers(app.state.datenbank)
-    staffel = app.state.zeitstaffel
-    running = math.ceil(staffel.long_poll_routengrenze_sekunden)
-    at_least = numbers["responseTimeoutSecs"]["atLeast"]
     return {
         "manual": "docs/betrieb.md §5",
         "tools": [
@@ -1201,10 +1095,16 @@ def entry_sheet(app: Any) -> dict[str, Any]:
                 "parameters": [{"name": "subexerciseId", "in": "path", "required": True}],
             },
             {
-                "name": "reconsult_oracle",
+                "name": "save_solution",
                 "method": "POST",
-                "path": ORACLE_RECONSULT_PATH,
-                "parameters": [{**field, "in": "body"} for field in _reconsult_parameters()],
+                "path": ORACLE_SAVE_SOLUTION_PATH,
+                "parameters": [{**field, "in": "body"} for field in _save_solution_parameters()],
+            },
+            {
+                "name": "get_symbol_classes",
+                "method": "GET",
+                "path": ORACLE_SYMBOL_CLASSES_PATH,
+                "parameters": [],
             },
         ],
         "secretHeader": {
@@ -1218,19 +1118,10 @@ def entry_sheet(app: Any) -> dict[str, Any]:
                 f"{FINGERPRINT_LENGTH}"
             ),
         },
-        "responseTimeoutSecs": {
-            **numbers["responseTimeoutSecs"],
-            # What the running process was started with. Rows changed since then
-            # take effect at the next start — the sheet says so instead of
-            # silently showing one of the two.
-            "runningProcess": running,
-            "restartPending": at_least is not None and at_least != running,
-        },
         # Order 54 §3: "Das ElevenLabs-Eintragsblatt aus 44 nennt die Agent-ID."
         # The agent whose tools these are is the agent this instance asks tokens
         # for — one instance, one agent. Not a secret; read per request.
         "agent": views.agent_of_this_instance(app.state.datenbank),
-        "findings": numbers["findings"],
     }
 
 
@@ -1247,8 +1138,6 @@ def time_ladder(app: Any) -> dict[str, Any]:
         "oracle.timeout_seconds": staffel.provider_lauf_sekunden,
         "max_provider_attempts": float(staffel.provider_versuche),
         "request_timeout_seconds": staffel.routengrenze_sekunden,
-        "solution_wait_seconds": staffel.long_poll_warten_sekunden,
-        "long_poll_zuschlag_seconds": staffel.long_poll_zuschlag_sekunden,
     }
     layers = [
         ("provider_run", staffel.provider_lauf_sekunden, "oracle.timeout_seconds"),
@@ -1258,22 +1147,6 @@ def time_ladder(app: Any) -> dict[str, Any]:
             "max_provider_attempts x oracle.timeout_seconds",
         ),
         ("route_limit", staffel.routengrenze_sekunden, "request_timeout_seconds"),
-        (
-            "solve_upper_bound",
-            staffel.solve_obergrenze_sekunden,
-            "max(provider budget, route limit)",
-        ),
-        ("rule_z_wait", staffel.long_poll_warten_sekunden, "solution_wait_seconds"),
-        (
-            "long_poll_route_limit",
-            staffel.long_poll_routengrenze_sekunden,
-            "solution_wait_seconds + long_poll_zuschlag_seconds",
-        ),
-        (
-            "tool_window",
-            staffel.tool_fenster_sekunden,
-            "ELEVENLABS-TOOL-LIMITS-VERIFIED.md §2 (not configurable)",
-        ),
     ]
     return {
         "manual": "docs/betrieb.md §3",
@@ -1297,7 +1170,7 @@ def time_ladder(app: Any) -> dict[str, Any]:
 __all__ = [
     "CLIENT_REALM_PROBE_PATHS",
     "INNER_COUNTER_PROBE_PATH",
-    "MANUAL_RECONSULT_QUERY",
+    "MANUAL_EMPTY_SAVE_BODY",
     "MANUAL_WRONG_SECRET",
     "SECRET_HEADER_AS_WRITTEN",
     "SINGLE_RUN_MODULES",
@@ -1318,15 +1191,14 @@ __all__ = [
     "plan_agent_routes",
     "plan_client_realm_absent",
     "plan_outside_learns_nothing",
-    "plan_reconsult_call",
+    "plan_save_solution_call",
+    "plan_symbol_classes_call",
     "plan_webhook_call",
     "proof_agent_routes",
     "proof_client_realm_absent",
     "public_target",
     "resolve_target",
     "single_run",
-    "start_reconsult",
-    "start_solve",
     "time_ladder",
     "tunnel_probe",
     "webhook_probe",

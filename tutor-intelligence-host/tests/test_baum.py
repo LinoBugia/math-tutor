@@ -106,8 +106,11 @@ class TestDieSchrankeGreift:
         Geleert liefen sie über nichts — und weil `python_dateien` dann für jeden
         Aufrufer laut abbricht, fiele es hier zwar auch anderswo auf, aber nicht
         an der Stelle, an der es steht.
+
+        Nine since the cut of modules B and C: their two packages left the tree,
+        and with them their two entries.
         """
-        assert len(MINDESTENS) >= 10
+        assert len(MINDESTENS) >= 9
 
 
 class TestKeineSchrankeVerfaellt:

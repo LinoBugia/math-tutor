@@ -191,8 +191,13 @@ class TestDieVersionskette:
         assert teil is not None
         assert teil.sol_counter == 1
 
-    def test_modul_c_darf_eine_neue_fassung_schreiben(self, inhalte: Inhalte) -> None:
-        """Aus einem Urteil wird ein Agent mit Schreibrecht (Redesign §6)."""
+    def test_a_second_version_follows_the_first(self, inhalte: Inhalte) -> None:
+        """The chain over two writes of two origins.
+
+        Until module C was removed this test let a follow-up question write the
+        second version (`reconsult`, Redesign §6); since then a curated version
+        on top of a stored one is the case that remains.
+        """
         kennung = lege_teilaufgabe_an(inhalte)
         inhalte.schreibe_loesung(
             loesung_id="sol1",
@@ -206,7 +211,7 @@ class TestDieVersionskette:
             loesung_id="sol2",
             teilaufgabe_id=kennung,
             solution_md="x = 5, ausfuehrlicher",
-            origin="reconsult",
+            origin="curated",
             jetzt=JETZT,
         )
 
@@ -214,7 +219,7 @@ class TestDieVersionskette:
         juengste = inhalte.juengste_loesung(kennung)
         assert juengste is not None
         assert juengste.id == "sol2"
-        assert juengste.origin == "reconsult"
+        assert juengste.origin == "curated"
         assert [loesung.version for loesung in inhalte.loesungen(kennung)] == [1, 2]
 
     def test_eine_fremde_herkunft_wird_abgewiesen(self, inhalte: Inhalte) -> None:
@@ -318,7 +323,7 @@ class TestDieLaengengrenzenGeltenBeimSchreiben:
         daneben importiert wurde.
         """
         from app.oracle.aufgabe.contracts import TeilaufgabeAnsicht
-        from app.oracle.solver.contracts import Loesungsantwort
+        from app.oracle.read_solution import Loesungsantwort
 
         def grenze(modell: type, feld: str) -> int | None:
             for regel in modell.model_fields[feld].metadata:
@@ -361,7 +366,7 @@ class TestDieLaengengrenzenGeltenBeimSchreiben:
             loesung_id="sol1",
             teilaufgabe_id=kennung,
             solution_md="y" * (MAX_SOLUTION_MD + 500),
-            origin="reconsult",
+            origin="solver",
             jetzt=JETZT,
         )
 

@@ -5,17 +5,18 @@ deshalb nicht optional, sondern immer — und seit Auftrag 29 an **einer** Stell
 
 ## Was gezaehlt wird
 
-Providerlaeufe ueber **A, B und C zusammen**, je Nutzer und Zeitfenster,
-einschliesslich der Wiederholversuche aus `provider_runner.py`. Ein
-Wiederholversuch kostet genauso viel wie ein erster Versuch; ihn nicht zu zaehlen
-hiesse, die Haelfte der moeglichen Ausgaben nicht zu sehen.
-
-`MAX_RECONSULT_TURNS = 50` deckt ausdruecklich **nur** Modul C und ist keine
-Kostengrenze: 50 Reconsults sind 50 bezahlte Laeufe, und A und B kommen davor.
+The provider runs of **module A**, per user and time window, including the
+retries from `provider_runner.py`: an upload through `POST /api/exercises` and a
+single run of `tools/oracle_dev`. Since modules B and C were removed (the state
+before that is kept at the git tag `archive/oracle-modules-b-c`), module A is the
+only module that calls a model inside the host; until then the cap counted the
+runs of A, B and C together. The mechanism and the defaults did not change with
+that. Ein Wiederholversuch kostet genauso viel wie ein erster Versuch; ihn nicht
+zu zaehlen hiesse, die Haelfte der moeglichen Ausgaben nicht zu sehen.
 
 ## Wo der Zaehler sitzt und warum genau dort
 
-`ProviderGateway.run()` ist der einzige Weg der drei Fachmodule zum Provider. Der
+`ProviderGateway.run()` ist der einzige Weg von Modul A zum Provider. Der
 Nutzerbezug liegt aber nicht im Zugang — die Module kennen keinen Nutzer.
 Deshalb bindet `app/oracle/composition.py` den Zugang: `gebunden_an()` liefert
 eine leichte Kopie, deren Rueckruf vor jedem einzelnen Providerlauf feuert. Die
@@ -52,10 +53,13 @@ ganzes Kontingent.
 Ist der Deckel erreicht, entsteht `HostError` — **bevor** der Lauf hinausgeht.
 Wer die Grenze erreicht hat, bekommt eine Auskunft und keinen leeren Erfolg.
 
-Im Solve von Modul B wird daraus der Zustand `failed`. Der Agent sieht ihn ueber
-Regel Z als HTTP 200 und damit als verwertbare Auskunft, nicht als Tool-Fehler.
-Das ist Absicht: Ein erschoepftes Budget ist ein Endzustand der Loesung, kein
-Transportfehler.
+An upload answers with that error: `422 validation_failed` with the reason
+`provider_budget_user_window_exhausted` at the cap per user, `503
+provider_unavailable` with `provider_budget_window_exhausted` at the brake over
+all users. The refused attempt stands in `runs` with that reason in `error` and
+counts as unpaid (`app/oracle/unpaid.py`). Until modules B and C were removed, a
+solve of module B turned the refusal into the state `failed`, which the agent
+read through the long poll of `get-solution` as HTTP 200.
 """
 
 from __future__ import annotations

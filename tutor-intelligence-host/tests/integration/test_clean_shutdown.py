@@ -16,17 +16,16 @@ host is imported. The command stays exactly `python -m app.server`.
 ## What holds a shutdown — measured before 54b, and what the proofs rest on
 
 Before 54b a second Ctrl-C did nothing, and a request that waited for a model
-held the process as long as it waited (report 54b §1). Since 54b the first
-signal cancels module B's running solves at once, so a **long poll** of
-`get-solution` answers `failed` immediately — on the inner port as on the outer.
-What still waits for a model is a request in which the model runs: an **upload**
-(module A) or a reconsult (module C). That is what the bound is for, so the
-proofs of the bound and of the second signal stand on a running upload:
+held the process as long as it waited (report 54b §1). The one request in which
+a model runs is an **upload** (module A): `get-solution` only reads the store and
+answers at once, and the solve and the follow-up question that used to run in
+the host were removed with modules B and C. That is what the bound is for, so
+the proofs of the bound and of the second signal stand on a running upload:
 
 | Proof | Scenario |
 |---|---|
-| (a) ends within bound + tolerance | `prepare`, long poll (inner port), upload; SIGINT |
-| (b) every port free afterwards | a second start on the same three ports, `prepare` again |
+| (a) ends within bound + tolerance | an upload; SIGINT |
+| (b) every port free afterwards | a second start on the same three ports, a read of the store |
 | (c) a second SIGINT stops at once | an upload, SIGINT, SIGINT |
 | (d) the interrupted run in `runs` | both above: `cancelled:host_shutdown` per run, no solution |
 
@@ -56,7 +55,7 @@ import pytest
 
 from app.core.middleware import AGENT_SECRET_HEADER
 from app.oracle.router_agent import ORACLE_SOLUTION_PATH
-from app.oracle.router_client import PREPARE_PATH, UPLOAD_EXERCISE_PATH
+from app.oracle.router_client import UPLOAD_EXERCISE_PATH
 from app.oracle.unpaid import CANCELLED_AT_SHUTDOWN_REASON
 from app.server import Door, port_taken_line
 from app.storage.migrationen import SCHEMA_VERSION
@@ -83,7 +82,6 @@ REFUSED_GRACE_VALUES = ("0", "61", "ten")
 SUBEXERCISE = "sub_shutdown"
 ADMIN_SECRET = "tstADMIN7Qv3xLp0Rk9ZmB2sYh4Jd6Nw8Ct1Fg5Uxyz"
 STARTED = "SLOW PROVIDER STARTED"
-SOLVER_SCHEMA = "oracle_teilaufgabenloesung"
 VISION_SCHEMA = "oracle_aufgabenerfassung"
 
 #: The fake provider — written into `sitecustomize.py` of the test's directory.
@@ -288,38 +286,28 @@ def upload(host: Host) -> dict[str, Any]:
     )
 
 
-def long_poll(host: Host) -> dict[str, Any]:
-    return in_background(
-        lambda: httpx.get(
-            f"{host.inner}{ORACLE_SOLUTION_PATH.format(subexerciseId=SUBEXERCISE)}",
-            headers={AGENT_SECRET_HEADER: TEST_AGENT_SECRET},
-            timeout=120,
-        )
+def read_the_store(host: Host) -> httpx.Response:
+    return httpx.get(
+        f"{host.inner}{ORACLE_SOLUTION_PATH.format(subexerciseId=SUBEXERCISE)}",
+        headers={AGENT_SECRET_HEADER: TEST_AGENT_SECRET},
+        timeout=5,
     )
-
-
-def prepare(host: Host) -> None:
-    answer = httpx.post(f"{host.inner}{PREPARE_PATH.format(subexerciseId=SUBEXERCISE)}", timeout=5)
-    assert answer.status_code == 202
 
 
 # --- (a), (b), (d) -------------------------------------------------------------------------
 
 
 class TestOneCtrlCEndsItWithinTheBound:
-    def test_prepare_long_poll_and_upload_then_sigint(self, setup: Setup) -> None:
+    def test_an_upload_then_sigint(self, setup: Setup) -> None:
         host = setup.start("first")
         host.wait_until_up()
         # The ports are bound by the host itself (order 54b), so uvicorn says
         # nothing about them — the host says it, in uvicorn's words.
         for port in setup.ports.values():
             host.wait_for(f"Uvicorn running on http://127.0.0.1:{port} (Press CTRL+C to quit)")
-        prepare(host)
-        host.wait_for(f"{STARTED} {SOLVER_SCHEMA}")
-        polled = long_poll(host)
         upload(host)
         host.wait_for(f"{STARTED} {VISION_SCHEMA}")
-        time.sleep(0.3)  # both requests are open now
+        time.sleep(0.3)  # the request is open now
 
         host.interrupt()
         took = host.exited_after(GRACE + TOLERANCE + 5)
@@ -329,39 +317,27 @@ class TestOneCtrlCEndsItWithinTheBound:
         assert took is not None, "the host did not end:\n" + host.text()[-3000:]
         assert GRACE * 0.8 <= took <= GRACE + TOLERANCE, took
         assert host.process.returncode == 0
-        # The long poll did not wait for the bound: its solve was cancelled at
-        # the first signal, and it answered what rule Z asks for.
-        assert polled.get("status") == 200 and '"status": "failed"' in polled["body"], polled
-        assert polled["ended"] - host.signals[0] < AT_ONCE, "the long poll waited"
-        # One line after the first signal, in numbers: two open requests (the
-        # long poll and the upload), one running solve.
-        assert (
-            f"Waiting at most {GRACE} s for 2 open request(s); 1 running solve(s) are "
-            f"cancelled now." in host.text()
-        )
+        # One line after the first signal, in numbers: one open request, the
+        # upload.
+        assert f"Waiting at most {GRACE} s for 1 open request(s)." in host.text()
         assert "Traceback" not in host.text(), host.text()[-3000:]
 
         # (d) — every interrupted run stands in `runs`, as what it is, and no
         # solution came of it.
-        assert setup.runs() == [
-            ("b", SUBEXERCISE, CANCELLED_AT_SHUTDOWN_REASON),
-            ("a", None, CANCELLED_AT_SHUTDOWN_REASON),
-        ]
+        assert setup.runs() == [("a", None, CANCELLED_AT_SHUTDOWN_REASON)]
         assert setup.solutions() == []
 
-        # (b) — every port is free: a second start on the same three succeeds,
-        # and the next `prepare` starts the run again (and costs one).
+        # (b) — every port is free: a second start on the same three succeeds
+        # and serves; with no request open, a signal ends it at once.
         second = setup.start("second")
         second.wait_until_up()
         assert all(listening(port) for port in setup.ports.values()), setup.ports
-        prepare(second)
-        second.wait_for(f"{STARTED} {SOLVER_SCHEMA}")
+        read = read_the_store(second)
+        assert read.status_code == 200 and read.json()["status"] == "pending", read.text
         second.interrupt()
         again = second.exited_after(TOLERANCE)
         assert again is not None and again < AT_ONCE, again
-        assert [row for row in setup.runs() if row[0] == "b"] == [
-            ("b", SUBEXERCISE, CANCELLED_AT_SHUTDOWN_REASON)
-        ] * 2
+        assert setup.runs() == [("a", None, CANCELLED_AT_SHUTDOWN_REASON)]
         assert not any(listening(port) for port in setup.ports.values())
 
 

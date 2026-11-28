@@ -75,7 +75,7 @@ from tests.admin_support import (
     database_fingerprint,
     key_headers,
     row_changes,
-    wants_module_b,
+    wants_a_run,
 )
 from tests.baum import python_dateien
 from tests.catalog_support import documents, facts, symbol_record
@@ -121,8 +121,9 @@ THE_ROWS_NOT_SET_HERE = {
     "symbols.fallback_locale",
 }
 
-#: Floor of the configuration rows the refusal proof runs over.
-ROWS_AT_LEAST = 24
+#: Floor of the configuration rows the refusal proof runs over — the exact count
+#: since migration step 13 took the two rows of the long poll: 32 less 2.
+ROWS_AT_LEAST = 30
 #: Floor of the refusals it drives: two per settable row and more.
 REFUSALS_AT_LEAST = 45
 
@@ -133,11 +134,15 @@ REFUSALS_AT_LEAST = 45
 #: ids of the symbol catalog. Both values below are of the row's form; the first
 #: names a symbol the catalog does not have, the second one symbol twice. The
 #: symbol that exists is read from the delivery (`SYMBOL_ID`).
+#:
+#: Since modules B and C were removed the time ladder is module A's chain: the
+#: route limit at the provider budget, and a provider run that makes the budget
+#: of two attempts exceed the route limit. The wait of rule Z and the allowance
+#: of the long poll broke the ladder until then; they break no rule any more
+#: (`test_the_rows_of_the_reply_wait_are_set_like_any_row`).
 COMPOSITE_BREAKERS = (
-    ("solution_wait_seconds", "10"),
-    ("request_timeout_seconds", "299"),
+    ("request_timeout_seconds", "150"),
     ("oracle.timeout_seconds", "170"),
-    ("long_poll_zuschlag_seconds", "60"),
     ("upload.media_types", "text/html"),
     ("symbols.base_symbols", f"{SYMBOL_ID},no-such-symbol-in-any-catalog"),
     ("symbols.base_symbols", f"{SYMBOL_ID},{SYMBOL_ID}"),
@@ -160,7 +165,7 @@ A_SECRET = "setKEYp3Rk9ZmB2sYh4Jd6Nw8Ct1Fg5UaQv7xL0eT"
 ANOTHER_SECRET = "othKEYz8Wq1LmN4bVc7Xs2Dk5Fh9Gj3Pr6Ty0UiE"
 
 NEW_PROMPT = (
-    "You are the solver — version of the proof.\r\n"
+    "You are the exercise reader — version of the proof.\r\n"
     "Placeholders are text here: {name} {{name}} %s $VAR.  \n"
     "\tTrailing blanks and a tab stay where they are.   \n"
 )
@@ -172,7 +177,7 @@ def test_the_ground_sets_of_this_file_are_not_empty() -> None:
     assert len(THE_SYMBOL_SETTING_ROUTES) == 1
     assert len(THE_ROUTES_THAT_PLAY_FILES_IN) == 1
     assert len(THE_ROWS_NOT_SET_HERE) == 4
-    assert len(COMPOSITE_BREAKERS) == 7
+    assert len(COMPOSITE_BREAKERS) == 5
     assert len(NOT_A_NUMBER) == 7
     assert len(INIT_PARAMETERS) == 5
     assert len(ZEILEN) >= ROWS_AT_LEAST
@@ -186,7 +191,7 @@ async def built(
     request: pytest.FixtureRequest,
 ) -> AsyncIterator[Any]:
     async with built_admin_app(
-        eingerichteter_pfad, clock, id_factory, through_module_b=wants_module_b(request)
+        eingerichteter_pfad, clock, id_factory, with_a_run=wants_a_run(request)
     ) as app:
         yield app
 
@@ -377,7 +382,7 @@ def _prompt_inserted(text: str, now: str) -> Callable[[Rows, Any], list[tuple[An
                 (PROMPT_ID, new),
                 {
                     "id": PROMPT_ID,
-                    "module": "b",
+                    "module": "a",
                     "version": new,
                     "text": text,
                     "hash": hashlib.sha256(text.encode("utf-8")).hexdigest(),
@@ -550,7 +555,12 @@ def _lay_down(app: Any, exercise_id: str, subexercise_id: str, *, revised: bool)
         jetzt=app.state.clock.now(),
     )
     if revised:
-        inhalte.schreibe_loesung(
+        # Module C wrote such revisions until it was removed; the rows stay, and
+        # the way back has to handle them.
+        from tests.oracle import builders
+
+        builders.lege_alte_loesung_an(
+            app.state.datenbank,
             loesung_id=f"sol_{subexercise_id}_model",
             teilaufgabe_id=subexercise_id,
             solution_md="A MODEL'S REVISION: $x = 3$, shown differently.",
@@ -1104,12 +1114,29 @@ class TestARefusedValueChangesNothing:
 
         assert reason == "value_refused"
 
+    async def test_the_rows_of_the_reply_wait_are_set_like_any_row(self, built: Any) -> None:
+        """Two values that broke the ladder until modules B and C were removed —
+        a wait of rule Z below the route limit, an allowance that pushed the long
+        poll past the tool window — are taken now: the two rows only give the
+        voice mode's reply wait, held by their ranges and the order of their sum
+        (100 + 15, then 100 + 60: inside 30 to 300 s).
+        """
+        for key, value in (("solution_wait_seconds", "100"), ("long_poll_zuschlag_seconds", "60")):
+            answer = await post(built, CONFIGURATION_SET_PATH, {"key": key, "value": value})
+
+            assert answer.status_code == 200, answer.text[:300]
+            assert Konfiguration(built.state.datenbank).zahl(key) == float(value)
+
     @pytest.mark.parametrize("value", NOT_A_NUMBER)
     async def test_what_is_no_number_is_no_value_of_a_number_row(
         self, built: Any, value: str
     ) -> None:
+        # Two number rows that exist — a float and an int. Until step 13 the int
+        # was `max_concurrent_long_polls`; a row that is gone would be refused as
+        # unknown, and the test would hold without its subject.
+        assert {"solution_retry_after_seconds", "rate_limit_user_requests"} <= set(ZEILEN)
         await assert_a_refused_value_changes_nothing(built, "solution_retry_after_seconds", value)
-        await assert_a_refused_value_changes_nothing(built, "max_concurrent_long_polls", value)
+        await assert_a_refused_value_changes_nothing(built, "rate_limit_user_requests", value)
 
     async def test_a_row_that_does_not_exist_is_refused_and_not_created(self, built: Any) -> None:
         reason = await assert_a_refused_value_changes_nothing(built, "no.such_row", "1")
@@ -1139,10 +1166,14 @@ class TestARefusedValueChangesNothing:
         """The rule for composites is "holds now and would not hold then" — not
         "does not hold then". With the second one, a ladder the command line broke
         in two places could not be repaired through the console at all.
+
+        Both numbers of module A's chain are wrong here: the route limit far
+        below, the provider run far above. Until modules B and C were removed the
+        route limit stood above the wait of rule Z instead (250 s).
         """
         from tests.conftest import JETZT
 
-        setze(built.state.datenbank, "request_timeout_seconds", "250", jetzt=JETZT)
+        setze(built.state.datenbank, "request_timeout_seconds", "60", jetzt=JETZT)
         setze(built.state.datenbank, "oracle.timeout_seconds", "130", jetzt=JETZT)
         assert setting.next_start(built.state.datenbank)["holds"] is False
 
@@ -1177,6 +1208,33 @@ class TestARefusedValueChangesNothing:
         from app.oracle.composition import get_oracle_module
 
         assert len(get_oracle_module(built).liste().exercises) <= 1
+
+    async def test_the_retry_hint_of_get_solution_takes_effect_at_the_next_request(
+        self, built: Any
+    ) -> None:
+        """`solution_retry_after_seconds` is read at every request since
+        `get-solution` only reads the store. The console says so, and the running
+        host answers the next request with the new value — no restart."""
+        from app.core.middleware import AGENT_SECRET_HEADER
+        from tests.admin_support import OPEN_SUBEXERCISE, add_open_and_blocked, outer_door
+        from tests.conftest import TEST_AGENT_SECRET
+
+        add_open_and_blocked(built)
+        answer = await post(
+            built, CONFIGURATION_SET_PATH, {"key": "solution_retry_after_seconds", "value": "7"}
+        )
+        async with outer_door(built) as client:
+            pending = await client.get(
+                f"/get-solution/{OPEN_SUBEXERCISE}",
+                headers={AGENT_SECRET_HEADER: TEST_AGENT_SECRET},
+            )
+
+        assert answer.json()["takesEffect"] == "per_request"
+        assert pending.json() == {
+            "subexerciseId": OPEN_SUBEXERCISE,
+            "status": "pending",
+            "retryAfterSeconds": 7.0,
+        }
 
 
 # --- The counter-probes, standing -----------------------------------------------------------------
@@ -1382,7 +1440,7 @@ class TestInitIsNotReachable:
 
         assert calls == ["['--pfad', str(datenbank.pfad), 'stand']"]
 
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_no_parameter_of_any_route_reaches_it(
         self, built: Any, clock: FixedClock
     ) -> None:
@@ -1416,7 +1474,7 @@ class TestInitIsNotReachable:
 
         assert driven >= 29 * len(INIT_PARAMETERS)
         assert all_rows(built.state.datenbank)["prompts"] == prompts_before
-        assert PromptResolver(built.state.datenbank).fuer_modul("b").text == NEW_PROMPT
+        assert PromptResolver(built.state.datenbank).fuer_modul("a").text == NEW_PROMPT
 
     async def test_what_init_would_have_done_is_real(self, built: Any) -> None:
         """The other direction — otherwise the test above shows that nothing
@@ -1427,7 +1485,7 @@ class TestInitIsNotReachable:
         from tools.datenbank.__main__ import main as datenbank_cli
 
         await post(built, PROMPT_NEW_VERSION_PATH, {"promptId": PROMPT_ID, "text": NEW_PROMPT})
-        assert PromptResolver(built.state.datenbank).fuer_modul("b").version == 2
+        assert PromptResolver(built.state.datenbank).fuer_modul("a").version == 2
 
         code = datenbank_cli(
             ["--pfad", str(built.state.datenbank.pfad), "prompts-import"],
@@ -1435,7 +1493,7 @@ class TestInitIsNotReachable:
         )
 
         assert code == 0
-        assert PromptResolver(built.state.datenbank).fuer_modul("b").version == 1
+        assert PromptResolver(built.state.datenbank).fuer_modul("a").version == 1
 
 
 @pytest.fixture
@@ -1456,13 +1514,15 @@ class TestPrompts:
         async with admin_door(built) as client:
             shown = (await client.get(PROMPTS_PATH, headers=key_headers())).json()
 
-        assert [module["module"] for module in shown["modules"]] == ["a", "b", "c"]
-        solver = shown["modules"][1]
-        assert [(v["version"], v["active"]) for v in solver["versions"]] == [(1, False), (2, True)]
-        assert solver["readCheck"] == {"holds": True, "promptId": PROMPT_ID, "version": 2}
-        assert {"createdAt", "hash", "characters"} <= set(solver["versions"][0])
+        # Module A alone since modules B and C were removed; their old versions
+        # are no finding (`tests/storage/test_prompt_module_sets.py`).
+        assert [module["module"] for module in shown["modules"]] == ["a"]
+        reader = shown["modules"][0]
+        assert [(v["version"], v["active"]) for v in reader["versions"]] == [(1, False), (2, True)]
+        assert reader["readCheck"] == {"holds": True, "promptId": PROMPT_ID, "version": 2}
+        assert {"createdAt", "hash", "characters"} <= set(reader["versions"][0])
         # The list carries no text; the edit field asks for one version.
-        assert "text" not in solver["versions"][0] and NEW_PROMPT not in str(shown)
+        assert "text" not in reader["versions"][0] and NEW_PROMPT not in str(shown)
 
     async def test_a_new_version_is_an_insert_and_goes_in_byte_for_byte(self, built: Any) -> None:
         before = PromptResolver(built.state.datenbank).fassungen(PROMPT_ID)
@@ -1489,18 +1549,18 @@ class TestPrompts:
 
     async def test_the_way_back_works_and_the_host_runs_what_is_active(self, built: Any) -> None:
         await post(built, PROMPT_NEW_VERSION_PATH, {"promptId": PROMPT_ID, "text": NEW_PROMPT})
-        assert PromptResolver(built.state.datenbank).fuer_modul("b").version == 2
+        assert PromptResolver(built.state.datenbank).fuer_modul("a").version == 2
 
         back = await post(built, PROMPT_ACTIVATE_PATH, {"promptId": PROMPT_ID, "version": 1})
         assert back.status_code == 200
-        assert PromptResolver(built.state.datenbank).fuer_modul("b").version == 1
+        assert PromptResolver(built.state.datenbank).fuer_modul("a").version == 1
 
         forth = await post(built, PROMPT_ACTIVATE_PATH, {"promptId": PROMPT_ID, "version": 2})
         assert forth.status_code == 200
-        assert PromptResolver(built.state.datenbank).fuer_modul("b").text == NEW_PROMPT
+        assert PromptResolver(built.state.datenbank).fuer_modul("a").text == NEW_PROMPT
 
     async def test_a_text_that_exists_already_creates_no_second_row(self, built: Any) -> None:
-        original = PromptResolver(built.state.datenbank).fuer_modul("b").text
+        original = PromptResolver(built.state.datenbank).fuer_modul("a").text
         await post(built, PROMPT_NEW_VERSION_PATH, {"promptId": PROMPT_ID, "text": NEW_PROMPT})
 
         again = await post(
@@ -1523,6 +1583,39 @@ class TestPrompts:
 
         assert [answer.status_code for answer in refusals] == [422, 404, 422, 404, 404]
         assert before == after
+
+    async def test_an_old_version_of_b_is_shown_and_never_written(self, built: Any) -> None:
+        """A database that ran module B holds its versions; since modules B and C
+        were removed the console shows such a version and refuses a write for it
+        loudly, through its own doors."""
+        from app.storage.promptspeicher import inhalts_hash
+
+        old_text = "The prompt of module b before the cut.\n"
+        built.state.datenbank.ausfuehren(
+            "INSERT INTO prompts (id, module, version, text, hash, active, created_at) "
+            "VALUES ('oracle-loesung-v1', 'b', 1, ?, ?, 1, '2026-11-27T12:00:00+00:00')",
+            (old_text, inhalts_hash(old_text)),
+        )
+        before, _ = database_fingerprint(built.state.datenbank)
+
+        written = await post(
+            built, PROMPT_NEW_VERSION_PATH, {"promptId": "oracle-loesung-v1", "text": NEW_PROMPT}
+        )
+        activated = await post(
+            built, PROMPT_ACTIVATE_PATH, {"promptId": "oracle-loesung-v1", "version": 1}
+        )
+        async with admin_door(built) as client:
+            listed = (await client.get(PROMPTS_PATH, headers=key_headers())).json()
+            one = await client.get("/admin/api/prompts/oracle-loesung-v1/1", headers=key_headers())
+        after, _ = database_fingerprint(built.state.datenbank)
+
+        for refused in (written, activated):
+            assert refused.status_code == 422, refused.text
+            assert refused.json()["error"]["details"]["reason"] == "prompt_module_not_running"
+        assert before == after
+        assert one.status_code == 200 and one.json()["text"] == old_text
+        assert [module["module"] for module in listed["modules"]] == ["a"]
+        assert "Unbekanntes Modul" not in json.dumps(listed)
 
     async def test_two_active_rows_are_found_by_the_read_check_and_by_nothing_before_it(
         self, built: Any, monkeypatch: pytest.MonkeyPatch
@@ -1548,13 +1641,13 @@ class TestPrompts:
 
         assert written.status_code == 200, "a write check got in the way of the read check"
         with pytest.raises(PromptError, match="2 aktive Promptzeilen"):
-            PromptResolver(built.state.datenbank).fuer_modul("b")
+            PromptResolver(built.state.datenbank).fuer_modul("a")
         async with admin_door(built) as client:
             shown = (await client.get(PROMPTS_PATH, headers=key_headers())).json()
-        solver = shown["modules"][1]
-        assert solver["readCheck"]["holds"] is False
-        assert "2 aktive Promptzeilen" in solver["readCheck"]["finding"]
-        assert [v["active"] for v in solver["versions"]] == [True, True]
+        reader = shown["modules"][0]
+        assert reader["readCheck"]["holds"] is False
+        assert "2 aktive Promptzeilen" in reader["readCheck"]["finding"]
+        assert [v["active"] for v in reader["versions"]] == [True, True]
 
     async def test_the_console_repairs_what_the_read_check_found(self, built: Any) -> None:
         """Two active rows, laid down with an SQLite tool: the way back is the
@@ -1563,12 +1656,12 @@ class TestPrompts:
         await post(built, PROMPT_NEW_VERSION_PATH, {"promptId": PROMPT_ID, "text": NEW_PROMPT})
         built.state.datenbank.ausfuehren("UPDATE prompts SET active = 1 WHERE id = ?", (PROMPT_ID,))
         with pytest.raises(PromptError):
-            PromptResolver(built.state.datenbank).fuer_modul("b")
+            PromptResolver(built.state.datenbank).fuer_modul("a")
 
         repaired = await post(built, PROMPT_ACTIVATE_PATH, {"promptId": PROMPT_ID, "version": 2})
 
         assert repaired.status_code == 200
-        assert PromptResolver(built.state.datenbank).fuer_modul("b").version == 2
+        assert PromptResolver(built.state.datenbank).fuer_modul("a").version == 2
 
     def test_no_index_took_the_place_of_the_read_check(self, built_schema: list[str]) -> None:
         """Order 27 §3.2, order 45 §4: a unique index on the active flag would

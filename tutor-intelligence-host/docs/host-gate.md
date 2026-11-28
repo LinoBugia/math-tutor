@@ -20,6 +20,12 @@ bleiben.
 > C darf schreiben, aber nicht die Sitzung — es legt eine **neue Fassung** der
 > Lösung an (`origin="reconsult"`), und die alte bleibt stehen. Die Kette ist
 > versioniert statt überschrieben.
+>
+> **Nachtrag: Modul B und C sind entfernt (2026-11-28).** Eine neue Fassung
+> kommt seitdem von der Speicherung des Oracle-Subagenten
+> (`POST /save-solution`, Herkunft `agent`) oder von Hand (`curated`); die
+> Herkunft `reconsult` bleibt an alten Zeilen lesbar und wird nicht mehr
+> geschrieben. Der Stand davor steht am Git-Tag `archive/oracle-modules-b-c`.
 
 ---
 
@@ -107,8 +113,12 @@ Laufzeit, Erneuerung, Ratengrenzen pro Session und pro IP.
 Kern** (`REDESIGN-2026-08-27-ZWEI-SYSTEME.md` §7): Ohne authentifizierten
 Webhook-Endpunkt kann die Lösung nicht geheim bleiben, und ohne Geheimhaltung
 ist der didaktische Kern des Produkts nicht baubar. Dazu gehören
-Domain-Allowlist, Webhook-Secret-Verifikation, Rate Limit und ein Kostendeckel je
-Session — dieser Host ist der einzige Dienst, der Geld ausgibt.
+Domain-Allowlist, Webhook-Secret-Verifikation, Rate Limit und ein Kostendeckel —
+dieser Host ist der einzige Dienst, der Geld ausgibt. **Der Deckel zählt nicht je
+Session** (die gibt es seit Auftrag 30 nicht mehr), sondern je Nutzer und
+Zeitfenster über die Zeilen in `runs`, dazu eine Notbremse je Zeitfenster über
+alle (`app/oracle/cost_guard.py`, `docs/datenbank.md` §3.4); seit Modul B und C
+entfernt sind, zählt er die Läufe von Modul A.
 
 Die frühere Zusatzfrage, ob der OCR-Endpunkt dieselbe Prüfung bekommt, gehört
 jetzt in `ocr-translator-service/docs/host-gate-ocr.md`.
@@ -134,7 +144,7 @@ Die heutigen Werte sind begründet, aber nicht an echten Läufen gemessen:
 | Grenze | Wert | Herkunft |
 |---|---|---|
 | Body gesamt | 12 MiB | gewählt: Canvasbild plus base64-Aufschlag |
-| Anfragezeitlimit | 30 s | gewählt |
+| Anfragezeitlimit | 180 s | `config`-Zeile `request_timeout_seconds` (bis Auftrag 27 ein fester Wert von 30 s) |
 
 Sobald ein echter Providerlauf stattfindet, sind Bildgrößen und Laufzeiten zu
 **messen** und die Werte nachzuziehen. Besonders relevant: Ein Vision-Lauf von
@@ -147,9 +157,10 @@ Die früheren Rastergrenzen je Region stehen jetzt im Übersetzerdienst.
 
 ## 8. Prozessanzahl und Skalierung
 
-`app/server.py` startet bewusst genau einen Prozess. Mit In-Memory-Sessions wäre
-mehr als einer falsch: Anfragen landeten abwechselnd auf Instanzen mit
-unterschiedlichem Zustand. Vor jeder Skalierung muss Punkt 4 entschieden sein.
+`app/server.py` startet bewusst genau einen Prozess. Sitzungen im Speicher gibt
+es nicht mehr; was einen zweiten Prozess heute falsch machte, steht in
+`docs/betrieb.md` §8 (der prozesslokale Zähler der Ratengrenze; der Kostendeckel
+zählt über `runs` und bliebe richtig).
 
 ---
 

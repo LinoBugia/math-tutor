@@ -7,8 +7,10 @@
 Das ist Invariante S in ihrer schaerfsten Form, und sie ist **maschinell
 pruefbar**: Antwort holen, eine Loesung schreiben, Antwort noch einmal holen —
 zeichengleich. `TestDieListeAendertSichNichtWennGeloestWird` tut genau das, und
-zwar mit **beiden** Schreibern: Modul B ueber `GET /get-solution/…` und Modul C
-ueber `POST /reconsult` mit einer Revision.
+zwar mit einer ersten Fassung und einer Revision, beide ueber `POST /save-solution`
+— der Weg, auf dem der Oracle-Agent eine Loesung ablegt. (Bis Modul B und C
+entfernt wurden, schrieben hier Modul B ueber `GET /get-solution/…` und Modul C
+ueber `POST /reconsult`.)
 
 Warum das staerker ist als jede Liste verbotener Feldnamen: Eine Namensliste
 faengt die Namen, an die jemand gedacht hat. Ein `createdAt`, das still auf
@@ -66,7 +68,7 @@ from app.core.ids import FixedClock, SequenceIdFactory
 from app.main import create_app
 from app.oracle.aufgabe.contracts import AUFGABENLISTE_CONTRACT, AufgabenListe
 from app.oracle.composition import get_oracle_module, install_oracle_module
-from app.oracle.router_agent import ORACLE_RECONSULT_PATH, ORACLE_SOLUTION_PATH
+from app.oracle.router_agent import ORACLE_SAVE_SOLUTION_PATH, ORACLE_SOLUTION_PATH
 from app.oracle.router_client import EXERCISE_LIST_PATH, EXERCISE_PATH, UPLOAD_EXERCISE_PATH
 from app.storage.datenbank import Datenbank
 from app.storage.inhalte import Inhalte
@@ -91,14 +93,13 @@ KLASSEN_AUS_A = (
     "stufe-mittelstufe",
 )
 
-#: Die Klasse, die **Modul B** ergaenzt. Sie steht nicht in `KLASSEN_AUS_A` —
-#: sonst wuchse die Palette nicht, und der Nachweis, dass der Schreibvorgang
-#: beobachtbar war, fiele leer aus.
-KLASSE_AUS_B = "potenzen-und-wurzeln"
+#: The class the first save adds. It is not in `KLASSEN_AUS_A` — otherwise the
+#: palette would not grow, and the proof that the write was observable would
+#: come out empty.
+FIRST_SAVE_CLASS = "potenzen-und-wurzeln"
 
-#: Die Klasse, die **Modul C** mit seiner Revision ergaenzt — aus demselben Grund
-#: eine dritte.
-KLASSE_AUS_C = "bruch-und-dezimalzahlen"
+#: The class the revision adds — a third one, for the same reason.
+REVISION_CLASS = "bruch-und-dezimalzahlen"
 
 #: Werte der Zeile `exercise_list.max_entries`, die der Leser abweisen muss:
 #: unter dem Bereich, ueber dem Rahmen, keine Zahl.
@@ -110,21 +111,34 @@ def test_die_grundmengen_dieser_datei_sind_keine_null() -> None:
     assert len(EINTRAGSFELDER) == 4
     assert len(KLASSEN_AUS_A) == 3
     assert len(UNZULAESSIGE_OBERGRENZEN) == 3
-    assert KLASSE_AUS_B not in KLASSEN_AUS_A
-    assert KLASSE_AUS_C not in (*KLASSEN_AUS_A, KLASSE_AUS_B)
+    assert FIRST_SAVE_CLASS not in KLASSEN_AUS_A
+    assert REVISION_CLASS not in (*KLASSEN_AUS_A, FIRST_SAVE_CLASS)
 
 
 def provider_mit_schreibern() -> RoutedProvider:
-    """A legt eine Teilaufgabe an, B loest sie, C revidiert sie — alle drei ergaenzen."""
-    return RoutedProvider(
-        solver=builders.solver_output(symbol_classes=[KLASSE_AUS_B]),
-        reconsult=builders.rueckfrage_output(
-            response="Der dritte Schritt stimmt nicht; die Loesung ist berichtigt.",
-            revised_solution=builders.solution(
-                final_answer="$x = 2$ (berichtigt)", symbol_classes=[KLASSE_AUS_C]
-            ),
-        ),
+    """Module A creates the subexercises; the solutions come over `save_solution()`."""
+    return RoutedProvider()
+
+
+async def save_solution(client: httpx.AsyncClient, part: str, *, revision: bool) -> None:
+    """One save over `POST /save-solution`, as the oracle agent sends it.
+
+    The first save adds `FIRST_SAVE_CLASS`, a revision `REVISION_CLASS`. Each has
+    a sub-conversation id of its own — a repeated id would be recognized as the
+    same request and write nothing.
+    """
+    kind = "revision" if revision else "first"
+    answer = await client.post(
+        ORACLE_SAVE_SOLUTION_PATH,
+        json={
+            "subexerciseId": part,
+            "solutionMd": f"## Final answer\n\n$x = 2$ ({kind})\n",
+            "subConversationId": f"invk_{kind}_{part}",
+            "symbolClasses": [REVISION_CLASS if revision else FIRST_SAVE_CLASS],
+        },
     )
+    assert answer.status_code == 200, answer.text
+    assert answer.json()["status"] == "saved", answer.text
 
 
 @pytest.fixture
@@ -211,17 +225,13 @@ class TestDieListeAendertSichNichtWennGeloestWird:
         vorher = await liste(client)
         ansicht_vorher = (await client.get(EXERCISE_PATH.format(exerciseId=aeltere))).json()
 
-        # --- der Schreibvorgang: Modul B, dann Modul C mit Revision -------------
+        # --- the write: a first save, then a revision ---------------------------
         uhr_der_app.advance(60)
+        await save_solution(client, teil, revision=False)
         geloest = await client.get(ORACLE_SOLUTION_PATH.format(subexerciseId=teil))
         assert geloest.json()["status"] == "ready", geloest.text
         uhr_der_app.advance(60)
-        revidiert = await client.post(
-            ORACLE_RECONSULT_PATH,
-            json=builders.rueckfrage_request_payload(subexerciseId=teil),
-        )
-        assert revidiert.json()["status"] == "answered", revidiert.text
-        assert "solutionUpdate" in revidiert.json(), "Modul C hat nicht geschrieben"
+        await save_solution(client, teil, revision=True)
 
         nachher = await liste(client)
 
@@ -232,14 +242,14 @@ class TestDieListeAendertSichNichtWennGeloestWird:
         # --- und der Schreibvorgang war wirklich da und beobachtbar -------------
         inhalte = Inhalte(gebaute_app.state.datenbank)
         fassungen = inhalte.loesungen(teil)
-        assert [f.origin for f in fassungen] == ["solver", "reconsult"]
+        assert [f.origin for f in fassungen] == ["agent", "agent"]
         assert inhalte.teilaufgabe(teil).sol_counter == 2  # type: ignore[union-attr]
 
         ansicht_nachher = (await client.get(EXERCISE_PATH.format(exerciseId=aeltere))).json()
         klassen_vorher = ansicht_vorher["subexercises"][0]["symbolClasses"]
         klassen_nachher = ansicht_nachher["subexercises"][0]["symbolClasses"]
         assert klassen_vorher == list(KLASSEN_AUS_A)
-        assert klassen_nachher == [*KLASSEN_AUS_A, KLASSE_AUS_B, KLASSE_AUS_C], (
+        assert klassen_nachher == [*KLASSEN_AUS_A, FIRST_SAVE_CLASS, REVISION_CLASS], (
             "Die Aufgabenansicht hat sich nicht veraendert — dann bewiese die "
             "Gleichheit der Liste nur, dass nichts geschrieben wurde."
         )
@@ -257,7 +267,7 @@ class TestDieListeAendertSichNichtWennGeloestWird:
 
         builders.lege_loesung_an(gebaute_app.state.datenbank, teilaufgabe_id="sub_direkt")
         Inhalte(gebaute_app.state.datenbank).ergaenze_symbolklassen(
-            "sub_direkt", [KLASSE_AUS_B]
+            "sub_direkt", [FIRST_SAVE_CLASS]
         )
 
         assert (await liste(client)).content == vorher.content
@@ -424,11 +434,12 @@ async def write_at(
 ) -> None:
     """Every kind of write, aimed at one sheet — and after each, the property.
 
-    Module B through `GET /get-solution/…`, module C with a revision through
-    `POST /reconsult`, and a version written directly through
-    `Inhalte.schreibe_loesung` plus `ergaenze_symbolklassen` (the seed path, no
-    route). On the middle sheet B and C take the second subexercise and the
-    direct write the third, so two subexercises of one sheet get written.
+    A first save and a revision through `POST /save-solution` (the oracle
+    agent's way; modules B and C wrote here until they were removed), and a
+    version written directly through `Inhalte.schreibe_loesung` plus
+    `ergaenze_symbolklassen` (the seed path, no route). On the middle sheet the
+    two saves take the second subexercise and the direct write the third, so two
+    subexercises of one sheet get written.
 
     Afterwards the writes are shown to have happened: `sol_counter` moved and
     the exercise view changed. Without that, "byte-identical" would only prove
@@ -461,17 +472,12 @@ async def write_at(
         )
 
     clock.advance(30)
-    solution = await client.get(ORACLE_SOLUTION_PATH.format(subexerciseId=solved))
-    assert solution.json()["status"] == "ready", solution.text
-    await the_response_has_not_moved(f"B {solved}")
+    await save_solution(client, solved, revision=False)
+    await the_response_has_not_moved(f"save {solved}")
 
     clock.advance(30)
-    revision = await client.post(
-        ORACLE_RECONSULT_PATH, json=builders.rueckfrage_request_payload(subexerciseId=solved)
-    )
-    assert revision.json()["status"] == "answered", revision.text
-    assert "solutionUpdate" in revision.json(), "module C did not write"
-    await the_response_has_not_moved(f"C {solved}")
+    await save_solution(client, solved, revision=True)
+    await the_response_has_not_moved(f"revision {solved}")
 
     inhalte = Inhalte(app.state.datenbank)
     inhalte.schreibe_loesung(
@@ -481,7 +487,7 @@ async def write_at(
         origin="solver",
         jetzt=JETZT,
     )
-    inhalte.ergaenze_symbolklassen(direct, [KLASSE_AUS_B])
+    inhalte.ergaenze_symbolklassen(direct, [FIRST_SAVE_CLASS])
     await the_response_has_not_moved(f"direct {direct}")
 
     # --- the writes were real and observable --------------------------------
@@ -562,10 +568,11 @@ class TestTheResponseIsByteIdenticalIncludingOrderAndCut:
     ) -> None:
         """The review's own layout, cumulatively (REVIEW-37 §5.1 and appendix).
 
-        Seven writes in one host: B and C on the youngest, B on the second part
-        of the middle sheet, B on the sheet at the cap, B and C on the cut-off
-        sheet, and one version written directly on the third part of the middle
-        sheet. After every one, both responses are byte-identical to the first.
+        Seven writes in one host: a save and a revision on the youngest, a save
+        on the second part of the middle sheet, a save on the sheet at the cap,
+        a save and a revision on the cut-off sheet, and one version written
+        directly on the third part of the middle sheet. After every one, both
+        responses are byte-identical to the first.
         """
         sheets = await lay_out_four_sheets(client, gebaute_app, uhr_der_app)
         before = await capped_and_full(client, gebaute_app)
@@ -577,18 +584,13 @@ class TestTheResponseIsByteIdenticalIncludingOrderAndCut:
 
         async def solve(part: str) -> None:
             uhr_der_app.advance(30)
-            answer = await client.get(ORACLE_SOLUTION_PATH.format(subexerciseId=part))
-            assert answer.json()["status"] == "ready", answer.text
-            steps.append(f"B {part}")
+            await save_solution(client, part, revision=False)
+            steps.append(f"save {part}")
 
         async def revise(part: str) -> None:
             uhr_der_app.advance(30)
-            answer = await client.post(
-                ORACLE_RECONSULT_PATH, json=builders.rueckfrage_request_payload(subexerciseId=part)
-            )
-            assert answer.json()["status"] == "answered", answer.text
-            assert "solutionUpdate" in answer.json(), "module C did not write"
-            steps.append(f"C {part}")
+            await save_solution(client, part, revision=True)
+            steps.append(f"revision {part}")
 
         def write_directly(part: str) -> None:
             inhalte = Inhalte(gebaute_app.state.datenbank)
@@ -599,7 +601,7 @@ class TestTheResponseIsByteIdenticalIncludingOrderAndCut:
                 origin="solver",
                 jetzt=JETZT,
             )
-            inhalte.ergaenze_symbolklassen(part, [KLASSE_AUS_B, KLASSE_AUS_C])
+            inhalte.ergaenze_symbolklassen(part, [FIRST_SAVE_CLASS, REVISION_CLASS])
             steps.append(f"direct {part}")
 
         writes: list[Callable[[], Any]] = [

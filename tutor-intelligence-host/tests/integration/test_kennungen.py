@@ -221,7 +221,7 @@ class TestDerBetriebBenutztDieRichtigeFabrik:
             loesung_id=fabrik.new_id("sol"),
             teilaufgabe_id=teil.id,
             solution_md="## Final answer\n\n$x = 2$\n",
-            origin="reconsult",
+            origin="solver",
             jetzt=datetime(2026, 9, 8, 12, 0, tzinfo=UTC),
         )
 

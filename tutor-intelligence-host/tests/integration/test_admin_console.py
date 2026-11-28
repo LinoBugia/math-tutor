@@ -43,7 +43,7 @@ from tests.admin_support import (
     every_log_line,
     inner_door,
     key_headers,
-    wants_module_b,
+    wants_a_run,
 )
 from tests.baum import BAUM, python_dateien
 from tests.conftest import JETZT, run_lifespan
@@ -78,7 +78,7 @@ async def built(
     request: pytest.FixtureRequest,
 ) -> AsyncIterator[Any]:
     async with built_admin_app(
-        eingerichteter_pfad, clock, id_factory, through_module_b=wants_module_b(request)
+        eingerichteter_pfad, clock, id_factory, with_a_run=wants_a_run(request)
     ) as app:
         yield app
 
@@ -152,7 +152,7 @@ class TestTheConsoleShowsWhatTheCommandLineShows:
         assert rows["instance.id"]["default"] == "local"
         assert {"min", "max", "outerMin", "outerMax", "purpose"} <= set(rows["instance.id"])
 
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_the_catalog_is_baue_katalog_reshaped(self, built: Any) -> None:
         from tools.datenbank.katalog import baue_katalog
 
@@ -160,18 +160,29 @@ class TestTheConsoleShowsWhatTheCommandLineShows:
 
         shown = await fetch(built, "/admin/api/catalog", limit=20)
 
-        assert len(expected.aufgaben) >= 1
+        # Two sheets: the one of the stored solution and the one module A's run
+        # created — a run of module A is paid on its sheet, not on a subexercise.
+        assert len(expected.aufgaben) >= 2
         assert [sheet["exerciseId"] for sheet in shown["sheets"]] == [
             stand.aufgabe.id for stand in expected.aufgaben
         ]
-        sub = shown["sheets"][0]["subexercises"][0]
-        teil = expected.aufgaben[0].teilaufgaben[0]
+        position = next(
+            index
+            for index, stand in enumerate(expected.aufgaben)
+            if SUBEXERCISE in {teil.teilaufgabe.id for teil in stand.teilaufgaben}
+        )
+        sub = shown["sheets"][position]["subexercises"][0]
+        teil = expected.aufgaben[position].teilaufgaben[0]
         assert (sub["subexerciseId"], sub["state"]) == (teil.teilaufgabe.id, teil.zustand)
         assert sub["state"] == "GELOEST" and [v["version"] for v in sub["versions"]] == [1]
-        assert sub["costs"]["b"]["summary"] == str(teil.kosten["b"])
-        assert sub["costs"]["b"]["paidRuns"] == teil.kosten["b"].bezahlt == 1
+        uploaded = next(
+            index for index, stand in enumerate(expected.aufgaben) if "a" in stand.kosten
+        )
+        sheet_costs = shown["sheets"][uploaded]["costs"]
+        assert sheet_costs["a"]["summary"] == str(expected.aufgaben[uploaded].kosten["a"])
+        assert sheet_costs["a"]["paidRuns"] == expected.aufgaben[uploaded].kosten["a"].bezahlt == 1
 
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_the_catalog_carries_no_solution_text_and_the_transcript_does(
         self, built: Any
     ) -> None:
@@ -191,20 +202,26 @@ class TestTheConsoleShowsWhatTheCommandLineShows:
         assert marker not in json.dumps(catalog, ensure_ascii=False)
         assert transcript["rawResponse"] is not None and transcript["requestBlocks"]
 
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_from_a_log_line_to_its_run_and_back(self, built: Any) -> None:
-        """Log line → run → sheet → subexercise → transcript → costs, and back."""
+        """Log line → run → sheet → transcript → costs, and back.
+
+        The run is module A's: it names the sheet it created and no
+        subexercise, so it is listed with the sheet and with no subexercise.
+        """
         found = (await fetch(built, "/admin/api/runs", requestId=REQUEST_ID))["runs"]
         assert len(found) == 1
         run = found[0]
-        assert run["requestId"] == REQUEST_ID and run["subexerciseId"] == SUBEXERCISE
+        assert run["requestId"] == REQUEST_ID and run["subexerciseId"] is None
 
         sheets = (await fetch(built, "/admin/api/catalog", limit=200))["sheets"]
         sheet = next(entry for entry in sheets if entry["exerciseId"] == run["exerciseId"])
-        assert SUBEXERCISE in {sub["subexerciseId"] for sub in sheet["subexercises"]}
+        assert sheet["costs"]["a"]["paidRuns"] == 1
 
+        of_sheet = await fetch(built, f"/admin/api/exercises/{run['exerciseId']}/runs")
+        assert [entry["runId"] for entry in of_sheet["runs"]] == [run["runId"]]
         of_sub = await fetch(built, f"/admin/api/subexercises/{SUBEXERCISE}/runs")
-        assert [entry["runId"] for entry in of_sub["runs"]] == [run["runId"]]
+        assert of_sub["runs"] == []
 
         transcript = await fetch(built, f"/admin/api/runs/{run['runId']}")
         assert transcript["requestId"] == REQUEST_ID  # …and back to the log line
@@ -213,7 +230,6 @@ class TestTheConsoleShowsWhatTheCommandLineShows:
         assert costs_and_facts <= set(transcript)
 
         assert (await fetch(built, "/admin/api/runs", requestId="no-such-request"))["runs"] == []
-        assert (await fetch(built, f"/admin/api/exercises/{run['exerciseId']}/runs"))["runs"] == []
 
     async def test_an_unknown_run_is_a_404_with_a_reason(self, built: Any) -> None:
         async with admin_door(built) as client:
@@ -339,7 +355,7 @@ class TestTheSevenLamps:
             "upload_closed_from_outside", "cap", "clean_start",
         ]
 
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_with_a_real_gate_the_first_six_hold(self, built: Any) -> None:
         calls: list[tuple[str, str]] = []
         built.state.admin_outer_probe = gate_probe(aussen_app(built), calls)
@@ -467,12 +483,14 @@ class TestTheInstanceHasAName:
     ) -> None:
         with every_log_line() as lines:
             async with built_admin_app(
-                eingerichteter_pfad, clock, id_factory, through_module_b=True
+                eingerichteter_pfad, clock, id_factory, with_a_run=True
             ) as app:
                 await fetch(app, "/admin/api/overview")
         json_lines = [json.loads(line) for line in lines if line.startswith('{"level"')]
 
-        assert len(json_lines) >= 5
+        # Not over nothing: the start, the request of module A's run, the
+        # request of the overview, the shutdown.
+        assert len(json_lines) >= 4
         assert any(
             line.get("event") == "http_request" and "request_id" in line for line in json_lines
         )

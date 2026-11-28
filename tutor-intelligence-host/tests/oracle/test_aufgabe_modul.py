@@ -34,7 +34,7 @@ from app.oracle.provider import DocumentBlock, ImageBlock, TextBlock
 from app.oracle.provider_runner import ProviderGateway
 from app.storage.datenbank import Datenbank
 from app.storage.inhalte import Inhalte
-from app.storage.promptspeicher import PromptResolver
+from app.storage.promptspeicher import PromptError, PromptResolver
 from app.storage.symbolstammdaten import Symbolstammdaten
 from app.storage.transkript import REGISTER, Transkripte, oeffne_schreiber
 from tests.catalog_support import facts
@@ -213,6 +213,48 @@ class TestWasAnDasModellGeht:
         await modul.erfasse(blatt(), jetzt=JETZT_UTC)
 
         assert provider.calls[0].schema_name == SCHEMA_NAME
+
+
+class TestWithoutAPromptNoRun:
+    """No active prompt: no run, no substitute text, no provider call.
+
+    Until modules B and C were removed this was held at module B
+    (`test_fehlender_prompt_endet_in_failed_und_kostet_nichts`); the rule is the
+    same for module A, the one module that still calls a model.
+    """
+
+    @staticmethod
+    def counts(datenbank: Datenbank) -> tuple[int, int]:
+        exercises = datenbank.eine_zeile("SELECT COUNT(*) AS n FROM exercises")
+        runs = datenbank.eine_zeile("SELECT COUNT(*) AS n FROM runs")
+        assert exercises is not None and runs is not None
+        return int(exercises["n"]), int(runs["n"])
+
+    async def test_no_active_prompt_sends_nothing_and_writes_nothing(
+        self, eingerichtete_datenbank: Datenbank
+    ) -> None:
+        eingerichtete_datenbank.ausfuehren("UPDATE prompts SET active = 0 WHERE module = 'a'")
+        before = self.counts(eingerichtete_datenbank)
+        provider = ScriptedProvider(builders.aufgaben_output())
+        modul = baue_modul(eingerichtete_datenbank, provider)
+
+        with pytest.raises(PromptError, match="keine aktive Promptzeile"):
+            await modul.erfasse(blatt(), jetzt=JETZT_UTC)
+
+        assert provider.calls == []
+        assert self.counts(eingerichtete_datenbank) == before
+
+    async def test_counter_probe_with_the_prompt_the_same_call_runs(
+        self, eingerichtete_datenbank: Datenbank
+    ) -> None:
+        before = self.counts(eingerichtete_datenbank)
+        provider = ScriptedProvider(builders.aufgaben_output())
+        modul = baue_modul(eingerichtete_datenbank, provider)
+
+        await modul.erfasse(blatt(), jetzt=JETZT_UTC)
+
+        assert len(provider.calls) == 1
+        assert self.counts(eingerichtete_datenbank)[0] == before[0] + 1
 
 
 class TestDieAusgabepruefung:

@@ -49,12 +49,10 @@ operator's console, and this realm is not reachable from the other two.
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING, Any, Final
 
 from app.admin import curated, setting
 from app.oracle.tutor_voice import AGENT_ID_ROW
-from app.oracle.zeitschichten import TOOL_FENSTER_SECONDS
 from app.storage.datenbank import Datenbank
 from app.storage.inhalte import AGENT, SHEET_FROM_MARKDOWN
 from app.storage.konfiguration import ZEILEN, Konfiguration, KonfigurationsError
@@ -246,12 +244,13 @@ def _cost_note(
 
     `None` where there are costs to show, and where there are none for another
     reason (an open subexercise: no run *yet*). A subexercise that is hand-made
-    **and** has runs — a reconsult on a curated solution — shows its costs; the
-    versions next to them say which of them a person wrote.
+    **and** has runs — until modules B and C were removed, a reconsult on a
+    curated solution — shows its costs; the versions next to them say which of
+    them a person wrote.
 
     Since order 54 a second reason nobody ran: the sheet came in as Markdown,
-    and module A never read it. Only for the **sheet** — its subexercises are
-    solved by module B like any other, so theirs is the ordinary "no run yet".
+    and module A never read it. Only for the **sheet** — its subexercises get
+    their solution like any other, so theirs is the ordinary "no run yet".
 
     Since order W1-02 a third, for a **subexercise**: every version of it was
     saved by the oracle sub-agent. Its run took place on the agent platform,
@@ -437,19 +436,15 @@ def runs_of_request(datenbank: Datenbank, request_id: str) -> list[dict[str, Any
     return [_run_summary(zeile) for zeile in Transkripte(datenbank).for_request(request_id)]
 
 
-# --- The numbers of the ElevenLabs entry sheet (order 44) ---------------------------
+# --- The rows of the time ladder (order 44) ----------------------------------------
 
-#: The two rows `response_timeout_secs` is computed from — `docs/betrieb.md` §5:
-#: "mindestens `solution_wait_seconds + long_poll_zuschlag_seconds`".
-RESPONSE_TIMEOUT_KEYS: tuple[str, ...] = ("solution_wait_seconds", "long_poll_zuschlag_seconds")
-
-#: The five rows of the time ladder, in the order of `docs/betrieb.md` §3.
+#: The three rows of the time ladder, in the order of `docs/betrieb.md` §3. Five
+#: until modules B and C were removed: `solution_wait_seconds` and
+#: `long_poll_zuschlag_seconds` belonged to the long poll's part of the ladder.
 LADDER_KEYS: tuple[str, ...] = (
     "oracle.timeout_seconds",
     "max_provider_attempts",
     "request_timeout_seconds",
-    "solution_wait_seconds",
-    "long_poll_zuschlag_seconds",
 )
 
 
@@ -470,30 +465,8 @@ def _rows_now(datenbank: Datenbank, keys: tuple[str, ...]) -> tuple[dict[str, fl
     return values, findings
 
 
-def entry_sheet_numbers(datenbank: Datenbank) -> dict[str, Any]:
-    """`response_timeout_secs` — **computed from the rows of this host, not copied.**
-
-    At least the limit of the long-poll route (the two rows, added), never above
-    the tool window of the platform. ElevenLabs takes whole seconds, so the
-    lower bound is rounded **up**: a timeout one fraction below the route limit
-    would cut off the one answer rule Z exists for.
-
-    `atLeast` is `None` when a row cannot be read; the reason is in `findings`.
-    """
-    values, findings = _rows_now(datenbank, RESPONSE_TIMEOUT_KEYS)
-    complete = len(values) == len(RESPONSE_TIMEOUT_KEYS)
-    return {
-        "responseTimeoutSecs": {
-            "atLeast": math.ceil(sum(values.values())) if complete else None,
-            "neverAbove": int(TOOL_FENSTER_SECONDS),
-            "from": values,
-        },
-        "findings": findings,
-    }
-
-
 def ladder_rows_now(datenbank: Datenbank) -> tuple[dict[str, float], list[str]]:
-    """The five rows of the time ladder as they stand now — to tell the operator
+    """The three rows of the time ladder as they stand now — to tell the operator
     that a changed row waits for a restart. **Shown, not checked:** their order
     is checked at start (`zeitstaffel_aus_konfiguration()`), and nowhere else.
     """
@@ -532,13 +505,11 @@ __all__ = [
     "LADDER_KEYS",
     "MAX_LIMIT",
     "MIN_LIMIT",
-    "RESPONSE_TIMEOUT_KEYS",
     "OperatorToolsMissingError",
     "agent_of_this_instance",
     "cap_rows",
     "catalog",
     "configuration",
-    "entry_sheet_numbers",
     "ladder_rows_now",
     "recent_runs",
     "replay_model_name",

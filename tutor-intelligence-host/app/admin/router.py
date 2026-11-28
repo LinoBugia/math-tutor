@@ -14,13 +14,11 @@ GET /admin/api/exercises/{exerciseId}/runs          werkstatt     the runs on th
 
 GET  /admin/api/workshop/entry-sheet                betrieb       what to enter in ElevenLabs
 GET  /admin/api/workshop/time-ladder                betrieb       the time ladder of this process
-POST /admin/api/workshop/proofs/agent-routes        werkstatt     proof 1 (§4.3), free calls only
+POST /admin/api/workshop/proofs/agent-routes        werkstatt     proof 1 (§4.3), the agent routes
 POST /admin/api/workshop/proofs/client-realm-absent werkstatt     proof 2 (§4.4)
 POST /admin/api/workshop/proofs/tunnel              werkstatt     both, through the public address
 POST /admin/api/workshop/webhook-probe              werkstatt     get_solution; starts no run
-POST /admin/api/workshop/start-solve                werkstatt     WRITES: a real solve
-POST /admin/api/workshop/start-reconsult            werkstatt     WRITES: a real module C run
-POST /admin/api/workshop/single-run                 werkstatt     WRITES: run-modul, replay
+POST /admin/api/workshop/single-run                 werkstatt     WRITES: run-modul for A, replay
 
 POST /admin/api/configuration/check                 betrieb       would this value be accepted?
 POST /admin/api/configuration/set                   betrieb       SETS: one config row, checked
@@ -146,8 +144,6 @@ PROOF_AGENT_ROUTES_PATH = "/admin/api/workshop/proofs/agent-routes"
 PROOF_CLIENT_REALM_ABSENT_PATH = "/admin/api/workshop/proofs/client-realm-absent"
 TUNNEL_PROBE_PATH = "/admin/api/workshop/proofs/tunnel"
 WEBHOOK_PROBE_PATH = "/admin/api/workshop/webhook-probe"
-START_SOLVE_PATH = "/admin/api/workshop/start-solve"
-START_RECONSULT_PATH = "/admin/api/workshop/start-reconsult"
 SINGLE_RUN_PATH = "/admin/api/workshop/single-run"
 
 CONFIGURATION_CHECK_PATH = "/admin/api/configuration/check"
@@ -192,9 +188,8 @@ MAX_CONFIG_KEY_LENGTH = 100
 MAX_CONFIG_VALUE_LENGTH = 1000
 MAX_KEY_VALUE_LENGTH = 600
 
-#: Longest public address and longest reconsult question the workshop accepts.
+#: Longest public address the workshop accepts.
 MAX_ADDRESS_LENGTH = 300
-MAX_QUERY_LENGTH = 2000
 
 #: Bounds of the **transport** for curated content — generous on purpose. The
 #: bounds that speak are the ones of the side that reads, checked in
@@ -411,19 +406,8 @@ class TunnelBody(_Body):
     )
 
 
-class StartSolveBody(SubexerciseBody):
-    #: The subexercise id, typed a second time. See `workshop._starting_call()`.
-    confirmation: str | None = Field(default=None, max_length=MAX_ID_LENGTH)
-
-
-class StartReconsultBody(StartSolveBody):
-    query: str = Field(
-        default=workshop.MANUAL_RECONSULT_QUERY, min_length=1, max_length=MAX_QUERY_LENGTH
-    )
-
-
 class SingleRunBody(_Body):
-    module: Literal["b", "c"]
+    module: Literal["a"]
 
 
 def _workshop(request: Request) -> workshop.Workshop:
@@ -492,37 +476,7 @@ async def webhook_probe(request: Request, body: SubexerciseBody) -> Response:
         raise _refused(fehler) from fehler
 
 
-@router.post(START_SOLVE_PATH, summary="WRITES. Starts a real solve. Needs the confirmation.")
-async def start_solve(request: Request, body: StartSolveBody) -> Response:
-    try:
-        target = workshop.resolve_target(
-            request.app.state.settings, body.target, body.public_address
-        )
-        return _json(
-            await workshop.start_solve(
-                _workshop(request), target, body.subexercise_id, body.confirmation
-            )
-        )
-    except workshop.WorkshopInputError as fehler:
-        raise _refused(fehler) from fehler
-
-
-@router.post(START_RECONSULT_PATH, summary="WRITES. Starts a real module C run. Needs it too.")
-async def start_reconsult(request: Request, body: StartReconsultBody) -> Response:
-    try:
-        target = workshop.resolve_target(
-            request.app.state.settings, body.target, body.public_address
-        )
-        return _json(
-            await workshop.start_reconsult(
-                _workshop(request), target, body.subexercise_id, body.query, body.confirmation
-            )
-        )
-    except workshop.WorkshopInputError as fehler:
-        raise _refused(fehler) from fehler
-
-
-@router.post(SINGLE_RUN_PATH, summary="WRITES. run-modul for B or C on the fixture. Replay.")
+@router.post(SINGLE_RUN_PATH, summary="WRITES. run-modul for A on the sample sheet. Replay.")
 async def single_run(request: Request, body: SingleRunBody) -> Response:
     try:
         return _json(await workshop.single_run(_workshop(request), body.module))
@@ -931,8 +885,6 @@ PURPOSES: dict[str, Purpose] = {
     # proofs it repeats stay `werkstatt`; the tunnel does not.
     TUNNEL_PROBE_PATH: Purpose.PROVISIONAL,
     WEBHOOK_PROBE_PATH: Purpose.WORKSHOP,
-    START_SOLVE_PATH: Purpose.WORKSHOP,
-    START_RECONSULT_PATH: Purpose.WORKSHOP,
     SINGLE_RUN_PATH: Purpose.WORKSHOP,
     # Order 45. Configuration and prompts are what someone sets who ships the
     # system — `betrieb`, at every stage. The keys are `provisorisch`, and that
@@ -991,45 +943,28 @@ class WritingRoute:
 #:
 #: **A list of routes, not a switch.** There is no flag that turns the
 #: fingerprint check off, and no route that writes "when asked to": the webhook
-#: probe on a *solved* subexercise changes nothing, so it is a route of its own
-#: (`WEBHOOK_PROBE_PATH`) and stands **under** the check, not here.
+#: probe changes nothing, so it is a route of its own (`WEBHOOK_PROBE_PATH`) and
+#: stands **under** the check, not here.
 #:
 #: **Narrow in both directions.** The check drives every entry and reports one
 #: that changes nothing — it would stand here without needing to — and one that
 #: changes a table it does not name.
 #:
-#: **Three entries where order 44 §4 names two.** The order lists the webhook
-#: probe on an unsolved subexercise and the single run. Proof 1 of the manual
-#: (§4.3) also sends `POST /reconsult` — and on a *solved* subexercise, which is
-#: what the manual's sample sheet is, that starts a module C run: a `runs` row
-#: in every branch, money in `anthropic`. It cannot be sent without leaving that
-#: behind, so it cannot be a button without an entry. Reported to the architect
-#: as the first finding of the order's report.
+#: **One entry since the cut of modules B and C.** Until then two more stood
+#: here: the webhook probe on an unsolved subexercise (a solve of module B) and
+#: the reconsult of proof 1 (a module C run). No agent route starts a run any
+#: more, and both routes went with the modules. What is left is the single run
+#: of module A.
 RUNNING_ROUTES: dict[str, WritingRoute] = {
-    START_SOLVE_PATH: WritingRoute(
-        reason=(
-            "GET /get-solution/{subexerciseId} on a subexercise without a solution IS a "
-            "solve: a `runs` row per attempt, a `solutions` version, and the version "
-            "counter and symbol palette of the subexercise. A way that left nothing "
-            "behind would not be the way ElevenLabs takes."
-        ),
-        tables=frozenset({"runs", "solutions", "subexercises"}),
-    ),
-    START_RECONSULT_PATH: WritingRoute(
-        reason=(
-            "POST /reconsult on a subexercise with a solution IS a module C run: a `runs` "
-            "row per attempt, and a new `solutions` version when the run revises the "
-            "solution. Proof 1 of the manual (§4.3) sends exactly this."
-        ),
-        tables=frozenset({"runs", "solutions", "subexercises"}),
-    ),
     SINGLE_RUN_PATH: WritingRoute(
         reason=(
-            "`run-modul` writes its transcript into the same `runs` table as operation "
-            "(report 25a §14.2), and counts against the same cost cap through it. A "
-            "single run without a row would be a second, unrecorded way to the provider."
+            "`run-modul --modul a` writes its transcript into the same `runs` table as "
+            "operation (report 25a §14.2), and counts against the same cost cap through "
+            "it. A single run without a row would be a second, unrecorded way to the "
+            "provider. A run of module A is complete: it lays down the sheet it read, "
+            "in `exercises` and `subexercises`, as the command line does."
         ),
-        tables=frozenset({"runs"}),
+        tables=frozenset({"runs", "exercises", "subexercises"}),
     ),
 }
 
@@ -1329,8 +1264,6 @@ __all__ = [
     "SETTING_ROUTES",
     "SHEET_RUNS_PATH",
     "SINGLE_RUN_PATH",
-    "START_RECONSULT_PATH",
-    "START_SOLVE_PATH",
     "STATE_PATH",
     "SUBEXERCISE_RUNS_PATH",
     "SYMBOLS_PATH",

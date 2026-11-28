@@ -31,7 +31,7 @@ from app.core.middleware import AGENT_SECRET_HEADER
 from app.main import create_app
 from app.oracle.composition import install_oracle_module
 from app.oracle.limits import MAX_ID_LENGTH
-from app.oracle.router_agent import ORACLE_RECONSULT_PATH, ORACLE_SAVE_SOLUTION_PATH
+from app.oracle.router_agent import ORACLE_SAVE_SOLUTION_PATH, ORACLE_SOLUTION_PATH
 from app.oracle.save_solution import SAVE_EVENT
 from tests.admin_support import comparable, every_log_line
 from tests.conftest import TEST_AGENT_SECRET, agent_headers, run_lifespan
@@ -220,9 +220,12 @@ class TestNoLineWhereItDoesNotBelong:
         assert [text for text in lines if MARKER in text] == []
 
     async def test_not_for_a_422_at_another_agent_route(self, client: httpx.AsyncClient) -> None:
+        """`get-solution` with an id over its bound — the other agent route that can
+        answer `422` since the cut of modules B and C (until then `POST /reconsult`
+        with a body outside its contract)."""
         with every_log_line() as lines:
-            answer = await client.post(
-                ORACLE_RECONSULT_PATH, json={"unknown": MARKER}, headers=agent_headers()
+            answer = await client.get(
+                ORACLE_SOLUTION_PATH.format(subexerciseId="s" * 201), headers=agent_headers()
             )
 
         assert answer.status_code == 422

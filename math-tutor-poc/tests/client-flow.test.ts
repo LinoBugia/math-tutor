@@ -200,9 +200,6 @@ function fakeHost(random: () => number) {
       const found = sheets.get(decodeURIComponent(sheet[1]));
       return found ? json(200, found) : json(404, { error: { code: "not_found", message: "x", request_id: "r", retryable: false, details: { module: "oracle", reason: "no_exercise" } } });
     }
-    if (method === "POST" && /^\/api\/subexercises\/[^/]+\/prepare$/.test(path)) {
-      return json(202, { contract: "ai-math-tutor-prepare@v1" });
-    }
     if (path === "/api/tutor/token") {
       // Two answers under one route (order 54c): a signed URL for text, a token for voice —
       // each with the two limits of the voice mode (the second since order 56b).
@@ -261,7 +258,6 @@ function buildWorld(seed: number) {
     violations: [] as string[],
   };
   const session = createTutorSession({
-    prepare: (id) => client.prepareSubexercise(id),
     fetchAccess: (mode) => client.fetchTutorAccess(mode),
     start: (_access, variables) => {
       const id = variables.subexercise_id;

@@ -898,28 +898,19 @@ class AdminRealmMiddleware:
 class TimeoutMiddleware:
     """Begrenzt die Bearbeitungsdauer eines Requests.
 
-    Der Host wartet niemals unbegrenzt — weder auf ein Vision-Modell noch auf
-    einen Solve. Laeuft die Zeit ab, antwortet er im Fehlerumschlag mit
-    `request_timeout` und `retryable: true`.
+    Der Host wartet niemals unbegrenzt — auch nicht auf ein Vision-Modell.
+    Laeuft die Zeit ab, antwortet er im Fehlerumschlag mit `request_timeout` und
+    `retryable: true`.
 
-    **Eine Route wartet laenger als alle anderen, und das ist gewollt.** Der
-    Long-Poll aus Regel Z (`GET /get-solution/{subexerciseId}`) haelt seine Antwort bis zu
-    240 s zurueck, damit die Loesung noch im Tool-Fenster von ElevenLabs
-    ankommt. Die hostweite Zeitgrenze liegt bei 30 s — sie wuerde diesen
-    Long-Poll nach 30 s mit `504 request_timeout` abschneiden. Genau das
-    verhindert Regel Z: Ein 4xx/5xx gilt bei ElevenLabs als **Tool-Fehler** und
-    nimmt den Failure-Path, obwohl die Auskunft `pending` korrekt und verwertbar
-    gewesen waere.
-
-    Deshalb nimmt die Schicht eine Ausnahmeliste je Pfad entgegen. Sie ist
-    ausdruecklich eng: `app/main.py` traegt genau die Long-Poll-Route ein, mit
-    der Wartegrenze der Regel Z plus einem kleinen Zuschlag fuer den Rest des
-    Requests. Alles andere behaelt die hostweite Grenze. Ein Pfad **ohne**
-    Eintrag kann hier also nicht laenger warten als bisher.
-
-    Bis Auftrag 21 nannte dieser Text „einen spaeteren OCR-Provider" als
-    Beispiel fuer langes Warten. OCR liegt seit Auftrag 18 im Schwesterbaum; das
-    lange Warten ist jetzt der Long-Poll.
+    **Die Schicht nimmt eine Ausnahmeliste je Pfad entgegen, und heute steht
+    nichts darin.** Bis Modul B und C entfernt wurden, wartete eine Route
+    laenger als alle anderen: der Long-Poll aus Regel Z
+    (`GET /get-solution/{subexerciseId}`), der seine Antwort bis zu 240 s
+    zurueckhielt, bis Modul B geloest hatte, und mit ihm die zwei
+    Werkstatt-Routen, die auf ihn warteten. Seit die Route nur noch die Ablage
+    liest und sofort antwortet, gibt `app/main.py` keine Ausnahme mehr; jeder
+    Pfad hat die hostweite Grenze. Der Mechanismus bleibt — eine Ausnahme kann
+    die Grenze nur anheben, nie senken (`grenze_fuer`).
     """
 
     def __init__(
@@ -932,11 +923,9 @@ class TimeoutMiddleware:
         self.timeout_seconds = timeout_seconds
         self.pfadgrenzen: Mapping[str, float] = pfadgrenzen or {}
         #: Dieselbe Uebersetzung wie im Agent-Realm: Die Ausnahmeliste kommt aus
-        #: den Routenschablonen, und die Long-Poll-Route traegt seit Auftrag 29
-        #: einen Pfadparameter. Ein Mengenvergleich haette ihre Ausnahme nicht
-        #: mehr gefunden — der Long-Poll waere nach der hostweiten Grenze mit
-        #: `504 request_timeout` abgeschnitten worden, also mit genau dem
-        #: Tool-Fehler, den Regel Z verhindert.
+        #: den Routenschablonen, und eine Route kann einen Pfadparameter tragen.
+        #: Ein Mengenvergleich faende ihre Ausnahme nicht — so war es bei der
+        #: Long-Poll-Route seit Auftrag 29, bis Modul B und C entfernt wurden.
         self._muster = Pfadmuster(self.pfadgrenzen)
 
     def grenze_fuer(self, pfad: str) -> float:

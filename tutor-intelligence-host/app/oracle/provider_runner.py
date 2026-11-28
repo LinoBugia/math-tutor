@@ -26,10 +26,11 @@ sofort nach oben. Ein zweiter Providerlauf könnte daran nichts ändern und wür
 nur Geld kosten.
 
 **Auftrag 22 haengt hier den Kostendeckel ein.** Der Zugang ist der einzige Weg
-aller drei Fachmodule zum Provider und damit die einzige Stelle, an der sich
-Ausgaben vollstaendig zaehlen lassen — einschliesslich der Wiederholversuche
-oben. Der Zaehler selbst steht in `app/oracle/cost_guard.py`; hier ist nur der
-Rueckruf, der vor **jedem einzelnen** Providerlauf feuert.
+zum Provider und damit die einzige Stelle, an der sich Ausgaben vollstaendig
+zaehlen lassen — einschliesslich der Wiederholversuche oben. Since modules B and
+C were removed, module A is the only module that takes it. Der Zaehler selbst
+steht in `app/oracle/cost_guard.py`; hier ist nur der Rueckruf, der vor **jedem
+einzelnen** Providerlauf feuert.
 
 Der Sitzungsbezug kommt nicht aus dem Zugang: Die Fachmodule kennen keine
 Sitzung, und ihre Dateien sind gesperrt. Stattdessen bindet `OracleService` den
@@ -105,10 +106,12 @@ MAX_PROVIDER_ATTEMPTS = 2
 #: sind gesperrt. Ein unbekannter Name landet **unter sich selbst** in der Zeile
 #: und nicht unter „unbekannt": Eine Zeile soll sagen, was lief, und nicht, dass
 #: diese Tabelle nicht nachgezogen wurde.
+#:
+#: Module A's schema only, since the cut of modules B and C. Their schemas
+#: (`oracle_teilaufgabenloesung` → `b`, `oracle_reconsultation` → `c`) wrote the
+#: rows that stay in `runs` with the module they name.
 MODUL_JE_SCHEMA: dict[str, str] = {
     "oracle_aufgabenerfassung": "a",
-    "oracle_teilaufgabenloesung": "b",
-    "oracle_reconsultation": "c",
 }
 
 #: Wie viele Hexstellen der Inhalts-Hash eines Bildes in der Blockreferenz zeigt.
@@ -196,10 +199,10 @@ class Zeitbudget:
 class ProviderGateway:
     """Der einzige Weg der Fachmodule zum Provider.
 
-    Die Module A, B und C beschreiben ihren Lauf (Systemprompt, Userblöcke,
-    Ausgabeschema) und liefern eine Montagefunktion. Alles Übrige — Zeitbudget,
-    Wiederholung, Fehlerabbildung — passiert hier und damit für alle drei
-    identisch.
+    Ein Fachmodul beschreibt seinen Lauf (Systemprompt, Userblöcke,
+    Ausgabeschema) und liefert eine Montagefunktion. Alles Übrige — Zeitbudget,
+    Wiederholung, Fehlerabbildung — passiert hier. Since modules B and C were
+    removed, module A is the only caller; until then all three ran through here.
     """
 
     def __init__(
@@ -273,7 +276,7 @@ class ProviderGateway:
         """Eine leichte Kopie dieses Zugangs mit eigenem Kostenrueckruf.
 
         Eine Kopie und keine Zustandsaenderung am geteilten Objekt: Der Zugang
-        wird von drei Modulen und mehreren gleichzeitigen Sitzungen benutzt. Ein
+        wird von mehreren gleichzeitigen Anfragen benutzt. Ein
         gesetzter und wieder zurueckgesetzter Rueckruf waere genau die Art
         geteilter Zustand, bei der zwei nebenlaeufige Anfragen die Buchung der
         jeweils anderen bekommen.
@@ -441,8 +444,9 @@ class ProviderGateway:
 
     def link_solution(self, run_id: str, solution_id: str) -> None:
         """Attaches the row of the successful attempt to the version it produced —
-        modules B and C (order 46 §7.2). The gateway for the reason `vermerke()`
-        gives: it is the one that knows which writer is in charge.
+        modules B and C (order 46 §7.2) until their cut. The gateway for the
+        reason `vermerke()` gives: it is the one that knows which writer is in
+        charge.
         """
         schreiber = self._schreiber()
         if schreiber is not None:

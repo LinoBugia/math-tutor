@@ -10,9 +10,9 @@
  *      can name has a sentence here, and no sentence waits for a reason the host
  *      does not have;
  *   3. **the calls** — what each new call of `oracle-client.ts` sends and what it
- *      takes over, against a fake `fetch`. The one that matters most: `prepare`
- *      **reads nothing** of the host's reply — not the body, not the status —
- *      and does not fail when the host does.
+ *      takes over, against a fake `fetch`. (Until the cut of modules B and C the
+ *      one that mattered most was `prepare`, which read nothing of the host's
+ *      reply; it went with module B.)
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -23,13 +23,11 @@ import {
   HOST_READY_PATH,
   INSTANCE_PATH,
   MARKDOWN_EXERCISE_PATH,
-  PREPARE_PATH_TEMPLATE,
   SYMBOL_CATALOG_PATH,
   TUTOR_MODE_PARAM,
   TUTOR_TOKEN_PATH,
   TUTOR_TTS_PATH,
   EXERCISE_CONTRACT,
-  preparePath,
   tutorTokenPath,
 } from "../src/features/oracle/contract.ts";
 import { createOracleClient, OracleRequestError, VOICE_LIMITS_MISSING } from "../src/features/oracle/oracle-client.ts";
@@ -74,7 +72,6 @@ test("every path of the client flow is the constant the host declares", () => {
   };
   assert.equal(konstante("INSTANCE_PATH"), INSTANCE_PATH);
   assert.equal(konstante("MARKDOWN_EXERCISE_PATH"), MARKDOWN_EXERCISE_PATH);
-  assert.equal(konstante("PREPARE_PATH"), PREPARE_PATH_TEMPLATE);
   assert.equal(konstante("TUTOR_TOKEN_PATH"), TUTOR_TOKEN_PATH);
   // Order 49b: the catalog route of order 49.
   assert.equal(konstante("SYMBOL_CATALOG_PATH"), SYMBOL_CATALOG_PATH);
@@ -98,11 +95,6 @@ test("every path of the client flow is the constant the host declares", () => {
     new RegExp(`@router\\.get\\(\\s*"${HOST_READY_PATH.replace(/\//g, "\\/")}"`).test(health),
     `app/core/health.py does not serve ${HOST_READY_PATH}`,
   );
-});
-
-test("the id is put into the prepare path encoded, and nowhere else", () => {
-  assert.equal(preparePath("sub_1"), "/api/subexercises/sub_1/prepare");
-  assert.equal(preparePath("a/b?c"), "/api/subexercises/a%2Fb%3Fc/prepare");
 });
 
 // --- 2. The reasons are the host's --------------------------------------------------
@@ -319,36 +311,13 @@ function client(antwort: (aufruf: Aufruf) => Response | Promise<Response>) {
   return { oracle, aufrufe };
 }
 
-test("prepare reads nothing of the reply — not the body, not the status", async () => {
-  for (const [status, payload] of [
-    [202, { contract: "ai-math-tutor-prepare@v1" }],
-    [404, { error: { code: "not_found", message: "x", request_id: "r", retryable: false, details: null } }],
-    [503, { error: { code: "provider_unavailable", message: "x", request_id: "r", retryable: true, details: null } }],
-  ] as const) {
-    const beobachtung = beobachteteAntwort(status, payload);
-    const { oracle, aufrufe } = client(() => beobachtung.response);
-
-    await oracle.prepareSubexercise("sub_7c");
-
-    assert.deepEqual(aufrufe.map((a) => [a.method, a.url]), [["POST", `${BASE}/api/subexercises/sub_7c/prepare`]]);
-    assert.equal(aufrufe[0].body, undefined, "prepare sends a body");
-    assert.deepEqual(beobachtung.blicke, [], `prepare looked at the reply (${status}): ${beobachtung.blicke}`);
-  }
-});
-
 test("counter-probe, standing: the observed reply does see a look", async () => {
-  // Shows that the observation above can see one: a call that reads the reply.
+  // Shows that the observation the readiness check below relies on can see one:
+  // a call that reads the reply.
   const beobachtung = beobachteteAntwort(200, { id: "i", label: "L" });
   const { oracle } = client(() => beobachtung.response);
   await oracle.fetchInstance();
   assert.ok(beobachtung.blicke.includes("json"), String(beobachtung.blicke));
-});
-
-test("prepare does not fail when the host is not there", async () => {
-  const { oracle } = client(() => {
-    throw new TypeError("Failed to fetch");
-  });
-  await oracle.prepareSubexercise("sub_7c");
 });
 
 test("the readiness check reads the status and nothing else; 503 is 'not ready'", async () => {
@@ -565,7 +534,6 @@ test("order 56b: without the limit nothing connects — the real client behind t
   const drive = async (host: ReturnType<typeof client>) => {
     const started: unknown[] = [];
     const session = createTutorSession({
-      prepare: async () => undefined,
       fetchAccess: (mode) => host.oracle.fetchTutorAccess(mode),
       start: (access) => {
         started.push(access);

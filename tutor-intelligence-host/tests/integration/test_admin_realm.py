@@ -63,9 +63,9 @@ from tests.admin_support import (
     key_headers,
     outer_door,
     route_label,
+    run_module_a_once,
     solve_once,
-    solve_through_module_b,
-    wants_module_b,
+    wants_a_run,
     workshop_clients,
 )
 from tests.admin_support import drive as drive_the_way_it_is_meant
@@ -135,10 +135,9 @@ async def built(
     )
     builders.lege_teilaufgabe_an(app.state.datenbank, teilaufgabe_id=SUBEXERCISE)
     async with run_lifespan(app):
-        if wants_module_b(request):
-            await solve_through_module_b(app)
-        else:
-            await solve_once(app)
+        await solve_once(app)
+        if wants_a_run(request):
+            await run_module_a_once(app)
         # Order 44: the probes of the workshop go through the gate the host serves.
         app.state.admin_workshop_client_factory = workshop_clients(app)
         add_open_and_blocked(app)
@@ -423,7 +422,7 @@ class TestAnAdminRouteInTheClientRouterStopsTheStart:
 
 
 class TestNotThereFromTheOtherDoors:
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_every_admin_route_answers_through_its_own_door(self, built: Any) -> None:
         """The control: otherwise the 404s below only show that the routes are broken."""
         # Since order 44 each route with **its** method and body: nine of them
@@ -445,7 +444,7 @@ class TestNotThereFromTheOtherDoors:
                         answer.text[:200],
                     )
 
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     @pytest.mark.parametrize("door", OTHER_DOORS)
     async def test_every_admin_route_is_the_404_of_a_path_that_exists_nowhere(
         self, built: Any, door: str
@@ -485,12 +484,12 @@ class TestNotThereFromTheOtherDoors:
     ) -> None:
         """No line of order 43 widens what the open net reaches.
 
-        Since order W1-02 the agent routes are four: the oracle sub-agent's way
-        back (`/save-solution`, `/symbol-classes`) joined them — agent realm,
-        behind the secret, and nothing of the admin realm with them.
+        Since order W1-02 the oracle sub-agent's way back (`/save-solution`,
+        `/symbol-classes`) joined them — agent realm, behind the secret, and
+        nothing of the admin realm with them. `/reconsult` went with module C:
+        three are left.
         """
         from app.oracle.router_agent import (
-            ORACLE_RECONSULT_PATH,
             ORACLE_SAVE_SOLUTION_PATH,
             ORACLE_SOLUTION_PATH,
             ORACLE_SYMBOL_CLASSES_PATH,
@@ -498,7 +497,6 @@ class TestNotThereFromTheOtherDoors:
 
         assert aussen_erreichbare_pfade(built) == {
             ORACLE_SOLUTION_PATH,
-            ORACLE_RECONSULT_PATH,
             ORACLE_SAVE_SOLUTION_PATH,
             ORACLE_SYMBOL_CLASSES_PATH,
         }
@@ -518,7 +516,7 @@ class TestNotThereFromTheOtherDoors:
 
 
 class TestNoCorsOnAnyAnswer:
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     async def test_not_on_success_not_on_error_not_on_options(self, built: Any) -> None:
         requests = admin_requests(built)
         assert len(requests) >= ADMIN_ROUTES_AT_LEAST
@@ -575,7 +573,7 @@ WRONG_KEYS: dict[str, str | None] = {
 
 
 class TestAWrongKeyLearnsNothing:
-    @pytest.mark.solves_through_module_b
+    @pytest.mark.needs_a_run
     @pytest.mark.parametrize("kind", sorted(WRONG_KEYS))
     @pytest.mark.parametrize("carrier", KEY_CARRIERS)
     async def test_the_answer_is_that_of_an_unknown_path(

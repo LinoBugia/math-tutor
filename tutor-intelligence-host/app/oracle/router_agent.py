@@ -1,15 +1,18 @@
 """**Agent-Realm.** Die Routen, die der ElevenLabs-Server aufruft.
 
 ```text
-GET  /get-solution/{subexerciseId}   Modul B   Loesung liefern (Regel Z)
-POST /reconsult                      Modul C   Rueckfrage, mit Schreibrecht
-GET  /symbol-classes                 Oracle    Klassenliste fuer den Oracle-Subagenten
-POST /save-solution                  Oracle    Loesung des Oracle-Subagenten ablegen
+GET  /get-solution/{subexerciseId}   Oracle    reads the stored solution
+GET  /symbol-classes                 Oracle    class list for the oracle sub-agent
+POST /save-solution                  Oracle    saves the oracle sub-agent's solution
 ```
 
-The last two came with order W1-02: the oracle runs as a sub-agent on the agent
-platform and hands its solution back through this host
-(`app/oracle/save_solution.py`).
+The oracle runs as a sub-agent on the agent platform and hands its solution
+back through this host (`app/oracle/save_solution.py`); `get_solution` reads it
+from the store (`app/oracle/read_solution.py`) and starts nothing. Until the
+cut of modules B and C two more things stood here: module B solved on a
+`get_solution` without a stored solution, and module C answered a follow-up
+question at `POST /reconsult`. Both are archived at the git tag
+`archive/oracle-modules-b-c`.
 
 **Dies ist die einzige Stelle des Hosts, an der Loesungsinhalt die HTTP-Grenze
 ueberschreitet.** Invariante S sagt: `solution_md` erreicht den Browser nie.
@@ -37,9 +40,9 @@ Zwei Dinge tragen die Umkehr, und beide sind Bauform statt Absprache:
 
 1. **Die Zugehoerigkeit ist die Datei.** Was hier steht, ist Agent-Realm. Nicht
    ein Praefix im Pfad, nicht eine Namenskonvention — beides waere wieder etwas,
-   an das jemand denken muss. `/get-solution/{subexerciseId}` und `/reconsult`
-   teilen kein Praefix — auch nicht `/api`, das die **Client**-Routen tragen.
-   Schon ein Praefixvergleich waere hier falsch gewesen.
+   an das jemand denken muss. `/get-solution/{subexerciseId}` und
+   `/save-solution` teilen kein Praefix — auch nicht `/api`, das die
+   **Client**-Routen tragen. Schon ein Praefixvergleich waere hier falsch gewesen.
 2. **Das Vergleichsverfahren ist Starlettes eigenes.** `Pfadmuster` uebersetzt
    seit 29a mit `starlette.routing.compile_path` — derselben Funktion, aus der
    Starlette den `path_regex` jeder Route baut. Ein Pfad, den Starlette hierher
@@ -66,14 +69,14 @@ die stimmen muss, sondern eine, die stimmt: Die Uebersetzung ist die von
 Starlette. `tests/integration/test_realm_grenze.py` faehrt jede registrierte
 Agent-Route ohne Secret an und verlangt 404 ohne CORS.
 
-## Regel Z
+## HTTP 200 for every state
 
-`GET /get-solution/{subexerciseId}` antwortet **immer selbst und immer innerhalb
-des Tool-Fensters**. Das heisst konkret HTTP **200 auch bei `pending`, `blocked`
-und `failed`**: Der Statuscode beschreibt den Transport, nicht den fachlichen
-Zustand. Ein 4xx/5xx gilt bei ElevenLabs als Tool-Fehler und nimmt den
-Failure-Path, obwohl die Auskunft korrekt ist. Fuer echte Transportfehler — eine
-unbekannte Kennung, eine kaputte Anfrage — bleibt der normale Fehlerumschlag.
+`GET /get-solution/{subexerciseId}` answers at once, from the store, and with
+HTTP **200 also for `pending`, `blocked` and `failed`**: the status code
+describes the transport, not the state of the solution. A 4xx/5xx counts as a
+tool error on the agent platform and takes the failure path, although the
+answer is correct. Real transport errors — an unknown id, a broken request —
+keep the normal error envelope.
 """
 
 from __future__ import annotations
@@ -85,8 +88,12 @@ from app.core.errors import ErrorCode, HostError, error_responses
 from app.core.logging import get_logger
 from app.oracle.composition import get_oracle_module
 from app.oracle.http import antwort
-from app.oracle.read_solution import Loesungsantwort, Loesungsstand
-from app.oracle.rueckfrage import Reconsultanfrage, Reconsultantwort
+from app.oracle.read_solution import (
+    RETRY_AFTER_ROW,
+    Loesungsantwort,
+    Loesungsstand,
+    read_solution,
+)
 from app.oracle.save_solution import SaveSolutionRequest, SaveSolutionResponse, SymbolClassList
 
 logger = get_logger("tih.oracle")
@@ -95,7 +102,6 @@ router = APIRouter(tags=["oracle-agent"])
 
 #: Routen des Agent-Realms.
 ORACLE_SOLUTION_PATH = "/get-solution/{subexerciseId}"
-ORACLE_RECONSULT_PATH = "/reconsult"
 #: Since order W1-02: the oracle sub-agent saves its solution, and reads the
 #: class list it names the solution's classes from.
 ORACLE_SAVE_SOLUTION_PATH = "/save-solution"
@@ -122,8 +128,8 @@ class AgentRealmError(RuntimeError):
 #:
 #: Vorher war es andersherum — geschuetzt, *wenn* der Pfad in ein Muster passte.
 #: Der Unterschied zeigt sich erst, wenn jemand etwas Neues baut, und genau dann
-#: soll er sich zeigen: Wer in Auftrag 30 `POST /reconsult` anlegt, bekommt den
-#: Schutz, ohne daran zu denken. Wer ihn **nicht** will, traegt hier eine Zeile
+#: soll er sich zeigen: Wer in Auftrag W1-02 `POST /save-solution` anlegt, bekommt
+#: den Schutz, ohne daran zu denken. Wer ihn **nicht** will, traegt hier eine Zeile
 #: ein und schreibt dazu, warum — eine Handlung, kein Nebeneffekt der
 #: Schreibweise.
 #:
@@ -182,7 +188,7 @@ def geschuetzte_pfade() -> frozenset[str]:
 
 @router.get(
     ORACLE_SOLUTION_PATH,
-    summary="Liefert die Loesung. Erzeugt sie, wenn es keine gibt. Immer HTTP 200.",
+    summary="Reads the stored solution. Starts nothing. Always HTTP 200.",
     responses=error_responses(ErrorCode.VALIDATION_FAILED, ErrorCode.NOT_FOUND),
 )
 async def solution(
@@ -193,7 +199,12 @@ async def solution(
     # folgt der Konvention, nach der auch `{exerciseId}` benannt ist.
     subexercise_id: str = Path(alias="subexerciseId", min_length=1, max_length=200),
 ) -> Response:
-    """Modul B, Abholung durch das Webhook-Tool `get_solution`.
+    """The stored solution, fetched by the webhook tool `get_solution`.
+
+    A read and nothing else (`read_solution()` in `app/oracle/read_solution.py`):
+    `ready` with the stored solution, `blocked` with the ambiguity, `pending`
+    with `retryAfterSeconds` when the store holds nothing. No provider run, no
+    row in `runs`, no waiting.
 
     ## The net under it — since order 54c
 
@@ -201,12 +212,10 @@ async def solution(
     >
     > — order 54c, "Die eine Zusicherung", quoted, not translated
 
-    Until 54c rule Z held for everything a **run** can do — module B catches
-    whatever happens inside its background task and answers `failed`. It did not
-    hold for the few lines around the run: composing the module, reading the
-    subexercise, reading the stored solution, building the answer. An exception
-    there left this function, became `500 internal_error`, and uvicorn printed
-    its traceback. Three ways were driven with a real process over the outer
+    Until 54c an exception in the few lines of this route — composing the
+    module, reading the subexercise, reading the stored solution, building the
+    answer — left this function, became `500 internal_error`, and uvicorn
+    printed its traceback. Three ways were driven with a real process over the outer
     port (report 54c §5): a stored `solution_md` or `ambiguity` longer than the
     answer allows, and a `symbol_classes` column that is not JSON. On the first
     two, pydantic's message in that traceback quotes the beginning and the end
@@ -217,14 +226,17 @@ async def solution(
     ElevenLabs a 5xx is a tool error and takes the failure path although the
     host knew what to say.
 
-    **What stays an error envelope, on purpose:** what rule Z calls a real
-    transport error — an unknown id (`404`), a request the route cannot read
-    (`422`). They are `HostError`s with a status below 500 and pass through.
-    A `HostError` that would be a 5xx is no statement about the request, and is
+    **What stays an error envelope, on purpose:** a real transport error — an
+    unknown id (`404`), a request the route cannot read (`422`). They are
+    `HostError`s with a status below 500 and pass through. A `HostError` that
+    would be a 5xx is no statement about the request, and is
     answered `failed` like any other failure in here.
 
     **What is not caught:** `asyncio.CancelledError`. It is not an `Exception`,
     and it must travel — the shutdown of order 54b cancels open requests with it.
+
+    `failed` is the one answer this route builds without the store. Asking again
+    after it costs nothing: it is a read like every other.
 
     **The log line carries the type of the exception and never its text.** A
     text can quote a row; the type cannot. Nothing is re-raised, so no traceback
@@ -232,7 +244,12 @@ async def solution(
     """
     try:
         modul = get_oracle_module(request.app)
-        ergebnis = await modul.loesungen.hole(subexercise_id)
+        konfiguration = modul.konfiguration
+        ergebnis = read_solution(
+            modul.inhalte,
+            subexercise_id,
+            retry_after=lambda: konfiguration.zahl(RETRY_AFTER_ROW),
+        )
     except HostError as failure:
         if failure.status_code < 500:
             raise
@@ -268,32 +285,6 @@ def _failed_internally(
     return Loesungsantwort(subexercise_id=subexercise_id, status=Loesungsstand.FAILED)
 
 
-@router.post(
-    ORACLE_RECONSULT_PATH,
-    summary="Beantwortet eine Rueckfrage und schreibt die Loesung neu, wenn sie falsch ist.",
-    responses=error_responses(
-        ErrorCode.VALIDATION_FAILED,
-        ErrorCode.NOT_FOUND,
-    ),
-)
-async def reconsult(request: Request, payload: Reconsultanfrage) -> Response:
-    """Modul C, Abholung durch das Webhook-Tool `reconsult_oracle`.
-
-    `exclude_none=True` wie bei Modul B, und aus demselben Grund: Liegt keine
-    geaenderte Loesung vor, **fehlt** `solutionUpdate` in der Antwort — es ist
-    nicht leer (Redesign §7). Ein Feld mit `null` waere eine Zeile im Kontext des
-    Gespraechsagenten, die nichts sagt.
-
-    Ein Fachzustand ist HTTP 200, auch `no_solution` und `failed` (Regel Z). Die
-    Fehlerliste oben ist deshalb kurz: eine unbekannte Teilaufgabenkennung
-    (404) und ein Koerper, der den Vertrag verletzt (422) — mehr kann diese
-    Route nicht ablehnen.
-    """
-    modul = get_oracle_module(request.app)
-    ergebnis = await modul.rueckfragen.beantworte(payload)
-    return antwort(ergebnis.model_dump(mode="json", by_alias=True, exclude_none=True))
-
-
 @router.get(
     ORACLE_SYMBOL_CLASSES_PATH,
     summary="Lists the symbol classes the oracle may name, one line per class.",
@@ -301,9 +292,9 @@ async def reconsult(request: Request, payload: Reconsultanfrage) -> Response:
 async def symbol_classes(request: Request) -> Response:
     """The class list of the oracle sub-agent (order W1-02).
 
-    The same classes, labels, language and order module B gets in its class
-    block — read from the master data at every call, so a change to the catalog
-    reaches the oracle without a change to its prompt. One flat field, so the
+    The same classes, labels, language and order module B got in its class
+    block before the cut — read from the master data at every call, so a change
+    to the catalog reaches the oracle without a change to its prompt. One flat field, so the
     platform can assign it to a dynamic variable.
     """
     modul = get_oracle_module(request.app)
@@ -349,12 +340,8 @@ async def save_solution(request: Request, payload: SaveSolutionRequest) -> Respo
 #: gehoert. Dass **jede** Route dieses Routers hier steht, ist Teil der Pruefung
 #: — sonst pruefte sie genau die Modelle, die jemand einmal von Hand eingetragen
 #: hat, und wuechse nicht mit dem, was sie prueft.
-ANTWORTMODELLE: dict[
-    str,
-    type[Loesungsantwort | Reconsultantwort | SaveSolutionResponse | SymbolClassList],
-] = {
+ANTWORTMODELLE: dict[str, type[Loesungsantwort | SaveSolutionResponse | SymbolClassList]] = {
     ORACLE_SOLUTION_PATH: Loesungsantwort,
-    ORACLE_RECONSULT_PATH: Reconsultantwort,
     ORACLE_SAVE_SOLUTION_PATH: SaveSolutionResponse,
     ORACLE_SYMBOL_CLASSES_PATH: SymbolClassList,
 }

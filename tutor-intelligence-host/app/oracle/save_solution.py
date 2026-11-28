@@ -31,14 +31,15 @@ worked is that `get-solution` answers `ready` afterwards.
 ## The symbol classes
 
 The oracle takes over what modules B and C did, including the palette: it reads
-the class list (`GET /symbol-classes`, the same classes and labels module B gets
+the class list (`GET /symbol-classes`, the same classes and labels module B got
 in its class block) and names the classes its solution needs when it saves. The
-host checks them against the known ones as module B does — unknown ones are
+host checks them against the known ones as module B did — unknown ones are
 thrown away and counted, at most `MAX_SAVED_CLASSES` are kept — and adds what is
 left through `Inhalte.extend_symbol_classes()`, where the operator's latch holds.
 
 **After the version, not before** — the solution is the result, the palette its
-side effect (the same order as in module B). A failure while extending the
+side effect (the same order as in module B, archived at the git tag
+`archive/oracle-modules-b-c`). A failure while extending the
 palette leaves the version written and the answer `saved`; the log line says
 what failed, by the type of the exception.
 
@@ -85,13 +86,10 @@ VERSION_ID_PREFIX = "sol"
 #: The event of the one log line per save.
 SAVE_EVENT = "oracle_save_solution"
 
-#: Most classes one save may add to a palette — **module B's number**
-#: (`MAX_SYMBOLKLASSEN` in `app/oracle/solver/modellausgabe.py`, "what one model
-#: run may add"). The oracle takes over module B's abilities, and
-#: this is one of them. Written out here and not imported: module B is archived
-#: in order W1-04, and this path must not go with it.
-#: `tests/oracle/test_save_solution.py` holds the two numbers equal while both
-#: exist.
+#: Most classes one save may add to a palette — **module B's number** ("what one
+#: model run may add"). The oracle takes over module B's abilities, and this is
+#: one of them. Written out here and not imported, so that it stayed when module
+#: B was archived (git tag `archive/oracle-modules-b-c`).
 MAX_SAVED_CLASSES = 8
 
 #: The pattern of a sub-conversation id: letters, digits, `_` and `-`.
@@ -116,7 +114,7 @@ class SaveSolutionRequest(OracleModel):
     subexercise_id: OpaqueId
 
     #: The solution as Markdown. Not empty and not blank; over `MAX_SOLUTION_MD`
-    #: characters it is cut with a visible mark, like module B's output — a cut
+    #: characters it is cut with a visible mark, as module B's output was — a cut
     #: solution is still the solution, a refused one would be lost.
     solution_md: str = Field(min_length=1, json_schema_extra=LOESUNGSTRAGEND)
 
@@ -164,8 +162,8 @@ class SymbolClassList(OracleModel):
 
     A string and not a list of objects: the platform assigns a field of the
     answer to a dynamic variable, and a variable holds a string. One line per
-    class, `<id>: <label>`, in the language and the order of module B's class
-    block.
+    class, `<id>: <label>`, in the language and the order of the class block
+    module B got (`Symbolstammdaten.klassenblock()`).
     """
 
     #: The class list as lines of Markdown.
@@ -200,7 +198,7 @@ def check_classes(wanted: Sequence[str], known: frozenset[str]) -> ClassCheck:
 
 
 def class_lines(stammdaten: Symbolstammdaten, sprache: str) -> str:
-    """The class block of module B as lines: `<id>: <label>`, in its order."""
+    """The class block as lines: `<id>: <label>`, in its order."""
     return "\n".join(f"{entry.id}: {entry.label}" for entry in stammdaten.klassenblock(sprache))
 
 
@@ -225,7 +223,7 @@ class AgentSaves:
         self._may_revise_curated = may_revise_curated
 
     def symbol_classes(self) -> SymbolClassList:
-        """The classes module B gets in its class block, as one string."""
+        """The classes of the class block, as one string."""
         return SymbolClassList(symbol_classes_md=class_lines(self._stammdaten, self._sprache))
 
     def save(self, anfrage: SaveSolutionRequest) -> SaveSolutionResponse:
