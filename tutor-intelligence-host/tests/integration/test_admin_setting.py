@@ -196,6 +196,14 @@ async def built(
         yield app
 
 
+#: One value per row of `voiceReplyWaitSeconds` that keeps the sum inside
+#: [30, 300] s next to the other row's default (240 + 15).
+REPLY_WAIT_VALUES_SET_IN_THE_CONSOLE: dict[str, str] = {
+    "solution_wait_seconds": "200",
+    "long_poll_zuschlag_seconds": "20",
+}
+
+
 async def post(app: Any, path: str, body: dict[str, Any]) -> Any:
     async with admin_door(app) as client:
         return await client.post(path, headers=key_headers(), json=body)
@@ -1236,9 +1244,7 @@ class TestARefusedValueChangesNothing:
             "retryAfterSeconds": 7.0,
         }
 
-    @pytest.mark.parametrize(
-        ("key", "value"), [("solution_wait_seconds", "200"), ("long_poll_zuschlag_seconds", "20")]
-    )
+    @pytest.mark.parametrize(("key", "value"), sorted(REPLY_WAIT_VALUES_SET_IN_THE_CONSOLE.items()))
     async def test_the_two_rows_of_the_reply_wait_take_effect_at_the_next_request(
         self, built: Any, key: str, value: str
     ) -> None:
@@ -1257,7 +1263,8 @@ class TestARefusedValueChangesNothing:
             if line.startswith("| *wirkt sofort* |")
         ]
 
-        assert key in REPLY_WAIT_ROWS and len(REPLY_WAIT_ROWS) == 2
+        assert len(REPLY_WAIT_VALUES_SET_IN_THE_CONSOLE) == 2
+        assert set(REPLY_WAIT_VALUES_SET_IN_THE_CONSOLE) == set(REPLY_WAIT_ROWS)
         assert answer.status_code == 200, answer.text[:300]
         assert answer.json()["takesEffect"] == "per_request"
         assert setting.TAKES_EFFECT[key] == "per_request"
