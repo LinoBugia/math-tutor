@@ -188,10 +188,15 @@ UNREADABLE_ROWS: dict[str, tuple[str, str | None]] = {
 }
 
 
-#: The order of the sum at its two edges: one second outside, the edge itself.
-#: Each case: the two rows and whether the host takes them.
+#: The order of the sum at its two edges: one second outside, a thousandth
+#: outside — a sum rounded up before the check would take 29.999 s —, the edge
+#: itself. Each case: the two rows and whether the host takes them.
 REPLY_WAIT_SUM_EDGES: dict[str, tuple[dict[str, str], bool]] = {
     "29 s, below": ({"solution_wait_seconds": "14", "long_poll_zuschlag_seconds": "15"}, False),
+    "29.999 s, just below": (
+        {"solution_wait_seconds": "14.999", "long_poll_zuschlag_seconds": "15"},
+        False,
+    ),
     "30 s, the lower edge": (
         {"solution_wait_seconds": "15", "long_poll_zuschlag_seconds": "15"},
         True,
@@ -200,12 +205,16 @@ REPLY_WAIT_SUM_EDGES: dict[str, tuple[dict[str, str], bool]] = {
         {"solution_wait_seconds": "240", "long_poll_zuschlag_seconds": "60"},
         True,
     ),
+    "300.001 s, just above": (
+        {"solution_wait_seconds": "240.001", "long_poll_zuschlag_seconds": "60"},
+        False,
+    ),
     "301 s, above": ({"solution_wait_seconds": "241", "long_poll_zuschlag_seconds": "60"}, False),
 }
 
 
 def test_the_ground_sets_of_this_file_are_not_empty() -> None:
-    assert len(REPLY_WAIT_SUM_EDGES) == 4
+    assert len(REPLY_WAIT_SUM_EDGES) == 6
     assert len(REPLY_WAIT_MODES) == 2
     assert len(REPLY_WAIT_LADDERS) == 7
     assert len(REPLY_WAIT_REFUSED) == 6
@@ -486,9 +495,9 @@ class TestTheSumHasItsOrder:
 
     def test_the_bounds_are_these(self) -> None:
         assert (REPLY_WAIT_MIN_SECONDS, REPLY_WAIT_MAX_SECONDS) == (30.0, 300.0)
-        assert [edge_sum(rows) for rows, _ in REPLY_WAIT_SUM_EDGES.values()] == [
-            29.0, 30.0, 300.0, 301.0
-        ]
+        assert [edge_sum(rows) for rows, _ in REPLY_WAIT_SUM_EDGES.values()] == pytest.approx(
+            [29.0, 29.999, 30.0, 300.0, 300.001, 301.0]
+        )
 
     @pytest.mark.parametrize("case", sorted(REPLY_WAIT_SUM_EDGES))
     def test_the_start_takes_the_edges_and_stops_outside(
@@ -590,7 +599,7 @@ class TestTheSumHasItsOrder:
         self, konfigurierte_datenbank: Any, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """The refusals above come from the two bounds, not from the ranges of
-        the rows: with the bounds set wide, 29 and 301 s are read as sums."""
+        the rows: with the bounds set wide, 29, 29.999, 300.001 and 301 s are read as sums."""
         from app.storage.konfiguration import setze
         from tests.conftest import JETZT
 
@@ -602,4 +611,4 @@ class TestTheSumHasItsOrder:
                 setze(konfigurierte_datenbank, key, value, jetzt=JETZT)
             sums.append(reply_wait_sum(Konfiguration(konfigurierte_datenbank)))
 
-        assert sums == [29.0, 30.0, 300.0, 301.0]
+        assert sums == pytest.approx([29.0, 29.999, 30.0, 300.0, 300.001, 301.0])

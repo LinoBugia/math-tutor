@@ -379,7 +379,7 @@ async def tutor_token(
 
     Both answers carry the two limits of the voice mode: the silence limit, a
     row, and since order 56b the longest wait for the tutor's answer, the sum of
-    two rows of the time ladder (`app/oracle/tutor_voice.py`, `REPLY_WAIT_ROWS`).
+    two rows read at every request (`app/oracle/tutor_voice.py`, `REPLY_WAIT_ROWS`).
 
     The ElevenLabs key stays on this host; the browser gets what it bought.
     Missing key or agent id: `provider_not_configured`, naming what is missing
@@ -480,7 +480,7 @@ async def symbol_catalog(request: Request) -> Response:
 #: and the field checks run over both models.
 #:
 #: **Since order 56b both of them carry a third field**, `voiceReplyWaitSeconds`
-#: — a whole number of seconds derived from two rows of the time ladder. No new
+#: — a whole number of seconds derived from two rows read per request. No new
 #: model and no new route; the field sets held in
 #: `tests/oracle/test_invariante_s_routen.py` grew by that one name.
 ANTWORTMODELLE: dict[

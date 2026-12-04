@@ -627,8 +627,13 @@ class TestTheEntrySheetComputes:
         # No number for the tool's timeout: it was derived from the host's wait
         # on `get-solution`, and the host waits no more. Held as an equality over
         # the key names of the sheet, of every tool and of every parameter, so a
-        # timeout under any name and at any level of the sheet turns this red.
+        # timeout under any name and at any level of the sheet turns this red —
+        # the two objects `secretHeader` and `agent` included.
         assert set(sheet) == {"manual", "tools", "secretHeader", "agent"}
+        assert set(sheet["secretHeader"]) == {
+            "name", "source", "configured", "fingerprint", "fingerprintCommand"
+        }
+        assert set(sheet["agent"]) == {"row", "set", "agentId", "finding"}
         for tool in tools.values():
             assert set(tool) == {"name", "method", "path", "parameters"}, tool["name"]
             for field in tool["parameters"]:

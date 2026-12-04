@@ -343,7 +343,8 @@ How to use it: `docs/betrieb.md` §9.
   im Browser.
 
 In `production` bricht der Start ohne ausreichend langes Agent-Secret ab.
-Außerhalb erzeugt der Host einen Ersatzwert, loggt ihn beim Start als `WARNING`
+Außerhalb erzeugt der Host einen Ersatzwert, loggt beim Start als `WARNING` nur
+seinen Fingerabdruck (den Wert gibt `python -m app.server` einmal aus, nie ins Log)
 und meldet `"agentRealm": "generated"` an `/health/ready`.
 
 Mit dem Rückbau von `/api/oracle/analyze` und `/api/oracle/consult` sind die

@@ -187,6 +187,12 @@ _PER_REQUEST: Final[frozenset[str]] = frozenset(
         # `RETRY_AFTER_ROW`); until modules B and C were removed it was bound at
         # start.
         "solution_retry_after_seconds",
+        # The two rows of `voiceReplyWaitSeconds`, read by the tutor's access at
+        # every request (`app/oracle/tutor_voice.py`, `REPLY_WAIT_ROWS`); at start
+        # only their sum is checked. Until modules B and C were removed they were
+        # part of the time ladder and bound at start.
+        "solution_wait_seconds",
+        "long_poll_zuschlag_seconds",
         # Order 54: the rows of the client flow, each read by its route at every
         # request — the Markdown limit (`app/oracle/markdown_sheet.py`) and the
         # tutor's access (`app/oracle/tutor_voice.py`). One name for both lists,

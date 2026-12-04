@@ -42,6 +42,11 @@ it — a finished URL someone clicks. It is printed and not logged: the key stan
 in no log line (order 43 §3). A configured key is never printed; the line then
 names the variable it comes from.
 
+The agent realm does the same with a secret the host **generated** because
+`TIH_AGENT_SECRET` is missing: one printed line carries the value, the log line
+`agent_realm_unsecured` only its fingerprint. A configured agent secret is never
+printed, and then there is no such line at all.
+
 ## Since order 54b: one Ctrl-C ends it, in bounded time, and frees every port
 
 > Ein Ctrl-C beendet den Host in begrenzter Zeit vollständig, und danach sind
@@ -112,6 +117,7 @@ from app.aussen import aussen_app
 from app.core import shutdown
 from app.core.config import ENV_PREFIX, Settings, get_settings
 from app.core.logging import get_logger
+from app.core.middleware import AGENT_SECRET_HEADER
 from app.main import create_app
 
 logger = get_logger("tih.app")
@@ -165,6 +171,19 @@ def console_line(settings: Settings, generated_key: str | None) -> str:
             f"{address}?key={generated_key}"
         )
     return f"Admin console: {address}?key=<the value of TIH_ADMIN_SECRET>"
+
+
+def agent_secret_line(generated_secret: str) -> str:
+    """The line that carries a **generated** agent secret — printed once at start.
+
+    Only ever called with the generated one: a configured secret is held by whoever
+    set `TIH_AGENT_SECRET` and is never printed (a terminal is something people
+    share their screen with). The log names the fingerprint and points here.
+    """
+    return (
+        f"Agent secret (generated for this process only, header "
+        f"{AGENT_SECRET_HEADER}): {generated_secret}"
+    )
 
 
 # --- The lines of order 54b -------------------------------------------------------------------
@@ -511,6 +530,12 @@ async def _zwei_zugaenge(settings: Settings, doors: Sequence[tuple[Door, socket.
         await lifespan.__aenter__()
     except Exception as failure:
         raise StartFailedError(_reason_of(failure)) from failure
+    # Printed, not logged — like the console's key above, on the same stream,
+    # and only a generated secret. Right after the lifespan: its warning
+    # `agent_realm_unsecured` names the fingerprint and says the value is here.
+    generated_secret = application.state.agent_generated_secret
+    if generated_secret is not None:
+        print(agent_secret_line(generated_secret), flush=True)
 
     try:
         await _serve_all(settings, servers)
