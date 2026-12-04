@@ -119,12 +119,14 @@ def bestimme_agent_secret(settings: Settings) -> tuple[str, bool]:
     liest — und er wuerde eines Tages in ein Deployment wandern, das
     `TIH_ENVIRONMENT` nicht gesetzt hat.
 
-    Der Ersatzwert wird deutlich geloggt, **einschliesslich seines Werts**. Das
-    ist hier richtig und nicht ein Bruch der Secretregel: Der Wert lebt nur im
-    Prozess, gilt nur bis zum naechsten Neustart und ist ohne Ausgabe fuer
-    niemanden benutzbar — ein Entwickler koennte den Agent-Realm sonst gar nicht
-    ansprechen. Der Realm gilt in diesem Zustand als **ungesichert** und meldet
-    das an `/health/ready`.
+    **The substitute stands in no log line**, not even shortened: the warning
+    `agent_realm_unsecured` names its fingerprint (`app/core/fingerprint.py`),
+    the same one the console shows. The value itself is *printed* once at start
+    by `app/server.py`, the same way as a generated admin key — without that a
+    developer could not address the agent realm at all. A start without
+    `app/server.py` (tests, an `app.main` loaded directly) shows the value
+    nowhere; whoever needs a usable secret there sets `TIH_AGENT_SECRET`. The
+    realm counts as **unsecured** in this state and says so at `/health/ready`.
     """
     if settings.agent_secret_configured and settings.agent_secret is not None:
         return settings.agent_secret.get_secret_value().strip(), True
@@ -144,9 +146,9 @@ def resolve_admin_key(settings: Settings) -> tuple[str | None, AdminRealmState]:
     **generated** for this process. In production this branch is unreachable:
     `check_production_safety()` has stopped the start before.
 
-    **Unlike the agent secret, the generated key is not logged.** Order 43 §3:
-    the key stands in no log line. `app/server.py` *prints* it once at start,
-    together with the finished URL — the one terminal moment that remains.
+    **Like the generated agent secret, the generated key is not logged.** Order
+    43 §3: the key stands in no log line. `app/server.py` *prints* it once at
+    start, together with the finished URL.
     """
     if settings.admin_port is None:
         return None, "off"
@@ -406,14 +408,18 @@ def create_app(
             # nie benutzt wird. Der Lifespan laeuft genau fuer den Prozess, der
             # wirklich bedient.
             #
-            # Der Ersatzwert steht im Klartext darin, und das ist Absicht: Ohne
-            # ihn koennte ein Entwickler den Agent-Realm gar nicht ansprechen.
-            # In production ist dieser Zweig unerreichbar — dort bricht der
-            # Start ohne konfiguriertes Secret ab.
+            # The substitute itself stands in no log line, not even shortened:
+            # the line names its fingerprint — the one the console shows, taken
+            # from the same object — and where the value is. `app/server.py`
+            # prints it once at start, like a generated admin key. In
+            # production this branch is unreachable: there the start stops
+            # without a configured secret.
             logger.warning(
                 "Agent-Realm UNGESICHERT: kein TIH_AGENT_SECRET konfiguriert. "
-                "Ersatzwert nur fuer diesen Prozess: %s",
-                agent_secret,
+                "Substitute for this process only, sha256:%s. The value stands in "
+                "no log line: python -m app.server prints it once at start; "
+                "otherwise set TIH_AGENT_SECRET.",
+                application.state.admin_agent_credential.fingerprint(),
                 extra={
                     "event": "agent_realm_unsecured",
                     "environment": settings.environment,
@@ -509,6 +515,10 @@ def create_app(
     application.state.admin_generated_key = (
         admin_key if admin_realm_state == "generated" else None
     )
+    # The same for the agent realm: only ever the **generated** substitute, only
+    # so that `app/server.py` can print it once. It stands in no log line; the
+    # warning `agent_realm_unsecured` names its fingerprint.
+    application.state.agent_generated_secret = None if realm_gesichert else agent_secret
     application.state.instance = instance
     # How lamps 4 and 5 of the console knock at the outer listener — `None`
     # without an outer way, and then they say "not checked" (`app/admin/lamps.py`).

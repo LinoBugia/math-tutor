@@ -1011,7 +1011,7 @@ sucht:
 |---|---|
 | `startup` | Zweig, Providerbudget, Routengrenze — die erste Frage nach einem überraschenden Ergebnis |
 | `aussenweg_start` | welche Routen der äußere Weg anbietet |
-| `agent_realm_unsecured` | **kein `TIH_AGENT_SECRET`** — der Ersatzwert steht im Klartext dabei |
+| `agent_realm_unsecured` | **kein `TIH_AGENT_SECRET`** — nur der Fingerabdruck des Ersatzwerts steht dabei; den Wert gibt `python -m app.server` einmal beim Start aus, in keiner Logzeile |
 | `agent_realm_rejected` | ein Aufruf ohne gültiges Secret auf einer Agent-Route |
 | `aussenweg_rejected` | ein Aufruf von außen auf etwas, das dort nicht existiert |
 | `rate_limited` | die Ratengrenze hat abgewiesen |

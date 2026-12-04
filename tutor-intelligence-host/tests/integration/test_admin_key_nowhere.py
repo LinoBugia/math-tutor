@@ -96,7 +96,7 @@ class TestTheKeyStandsNowhere:
     async def test_a_generated_key_is_in_no_log_line_either(
         self, eingerichteter_pfad: pathlib.Path, clock: FixedClock, id_factory: SequenceIdFactory
     ) -> None:
-        """Unlike the agent secret, whose substitute is logged on purpose: the
+        """Like a generated agent secret (`test_agent_secret_nowhere.py`): the
         generated admin key is *printed* once by `app/server.py`, never logged.
         """
         with every_log_line() as lines:
