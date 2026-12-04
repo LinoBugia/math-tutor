@@ -9,6 +9,7 @@ shell than the host uses would be no proof (the rule of
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import itertools
 import json
@@ -609,11 +610,53 @@ def fragments(secret: str, *, at_least: int = 8) -> list[str]:
     ]
 
 
+def forms_of(secret: str) -> dict[str, tuple[str, int]]:
+    """The secret as it could stand in a text without standing there as itself —
+    each form with the length of a piece of it that still carries eight
+    characters of the value.
+
+    Reversed, hex and Base64 (both alphabets, at the three offsets a piece of the
+    value can start on within a group of three bytes). Upper and lower case are
+    not forms here: `places_that_carry()` compares without regard to case.
+    """
+    raw = secret.encode("utf-8")
+    forms: dict[str, tuple[str, int]] = {
+        "as is": (secret, 8),
+        "reversed": (secret[::-1], 8),
+        # Two hex digits per byte.
+        "hex": (raw.hex(), 16),
+    }
+    for offset in range(3):
+        for name, encode in (
+            ("base64", base64.b64encode),
+            ("base64url", base64.urlsafe_b64encode),
+        ):
+            # Four characters per three bytes: twelve carry nine bytes.
+            forms[f"{name}+{offset}"] = (encode(raw[offset:]).decode("ascii").rstrip("="), 12)
+    return forms
+
+
+def pieces_of(secret: str) -> set[str]:
+    """Every piece of every form of the secret of its form's length, case-folded.
+
+    The shortest pieces are enough: a longer piece in a text contains one of them.
+    """
+    return {
+        text[start : start + length].casefold()
+        for text, length in forms_of(secret).values()
+        for start in range(len(text) - length + 1)
+    }
+
+
 def places_that_carry(secret: str, texts: list[str]) -> list[str]:
-    """The texts in which the secret or a fragment of it stands."""
+    """The texts in which the secret or a fragment of it stands — as it is, in
+    upper or lower case, reversed, as hex or as Base64 (`forms_of()`)."""
     pieces = fragments(secret)
     assert len(pieces) >= 100, "a search over no fragments finds nothing"
-    return [text[:160] for text in texts if any(piece in text for piece in pieces)]
+    searched = pieces_of(secret)
+    assert {piece.casefold() for piece in pieces if len(piece) == 8} <= searched
+    folded = [(text, text.casefold()) for text in texts]
+    return [text[:160] for text, low in folded if any(piece in low for piece in searched)]
 
 
 # --- The fingerprint of the database (criterion 6) ---------------------------------

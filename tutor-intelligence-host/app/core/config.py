@@ -259,8 +259,9 @@ class Settings(BaseSettings):
     #: Traceback erscheint — derselbe Schutz wie beim Providerschluessel.
     #:
     #: Fehlt er in production, bricht der Start ab (`check_production_safety`).
-    #: Ausserhalb von production erzeugt `app/main.py` einen deutlich geloggten
-    #: Ersatzwert und meldet den Realm als ungesichert.
+    #: Ausserhalb von production erzeugt `app/main.py` einen Ersatzwert und meldet
+    #: den Realm als ungesichert. The log names only the substitute's fingerprint;
+    #: `app/server.py` prints the value once at start.
     agent_secret: SecretStr | None = None
 
     # --- The tutor's access to ElevenLabs (order 54 §3) ----------------------------

@@ -428,6 +428,14 @@ INFO:     Uvicorn running on http://127.0.0.1:8081 (Press CTRL+C to quit)
 INFO:     Uvicorn running on http://127.0.0.1:8082 (Press CTRL+C to quit)
 ```
 
+Without `TIH_AGENT_SECRET` (outside `production` only) one more plain line
+appears, below the console's line — the agent secret the host generated for
+this process (§9.1):
+
+```text
+Agent secret (generated for this process only, header x-oracle-agent-secret): …
+```
+
 **The same, step by step** — for a shell that is already set up, or to see what
 the script does:
 
@@ -1171,7 +1179,8 @@ command that finds the old process, as its last line (§4.1, *A port is taken*):
 Port 8082 is taken (TIH_ADMIN_PORT on 127.0.0.1) — another process listens on it, most likely a host that is still running. Find it with: lsof -nP -iTCP:8082 -sTCP:LISTEN — The host did not start and did not open the database.
 ```
 
-Among the start lines there is **one plain line** (not JSON) — read it, click it:
+Among the start lines there is **one plain line** (not JSON) — read it, click it
+(without `TIH_AGENT_SECRET` there is a second one, below):
 
 ```text
 Admin console (key generated for this process only): http://127.0.0.1:8082/admin?key=…
@@ -1180,6 +1189,21 @@ Admin console (key generated for this process only): http://127.0.0.1:8082/admin
 That is all. The key in the line was generated for this process, is valid until
 the host stops, and appears **nowhere else** — in no log line and in no error
 message. After a restart the line carries a new key; open the new link.
+
+**Without `TIH_AGENT_SECRET`** (outside `production` only) the host generates a
+substitute for the agent realm, and a second plain line carries it:
+
+```text
+Agent secret (generated for this process only, header x-oracle-agent-secret): …
+```
+
+It is valid until the host stops and is there so that the agent realm can be
+addressed at all while setting up — a probe with `curl`, a tool test. No log
+line carries it: the warning `agent_realm_unsecured` just above it names only
+its fingerprint (`sha256:…`, the one the console shows). Both plain lines go to
+stdout, the stream of the JSON log lines — whoever redirects stdout into a file
+has the value in that file. A configured `TIH_AGENT_SECRET` is never printed,
+and then the line is missing.
 
 **If you want a key that survives restarts** (so that a bookmark keeps working),
 generate one as in step 2 and export it next to the others:

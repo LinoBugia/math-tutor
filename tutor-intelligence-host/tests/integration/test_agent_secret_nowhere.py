@@ -19,6 +19,7 @@ so that a search over nothing cannot pass.
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import pathlib
@@ -28,7 +29,7 @@ import socket
 import subprocess
 import sys
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 
 import httpx
@@ -61,10 +62,28 @@ LINE_START = agent_secret_line("")
 #: `shutdown`; the warning comes on top): a search over fewer searched nothing.
 LOG_LINES_AT_LEAST = 2
 
+#: How a value could leak without standing there as itself — each form must be
+#: found by the search (`tests/admin_support.py`, `places_that_carry`).
+LEAKED_FORMS: dict[str, Callable[[str], str]] = {
+    "the last nine characters": lambda value: value[-9:],
+    "eight characters from the middle": lambda value: value[17:25],
+    "lower case": str.lower,
+    "upper case": str.upper,
+    "reversed": lambda value: value[::-1],
+    "base64": lambda value: base64.b64encode(value.encode()).decode(),
+    "base64url of a piece": lambda value: base64.urlsafe_b64encode(value[5:20].encode()).decode(),
+    "hex": lambda value: value.encode().hex(),
+    "hex in upper case": lambda value: value.encode().hex().upper(),
+}
+
+#: The manual quotes the printed line where it shows the start output: §4.1 and §9.1.
+MANUAL = BAUM / "docs" / "betrieb.md"
+
 
 def test_the_ground_sets_of_this_file_are_not_empty() -> None:
     assert LINE_START.endswith(": ") and len(LINE_START) > 20
     assert LOG_LINES_AT_LEAST >= 2
+    assert len(LEAKED_FORMS) == 9
 
 
 def _json_lines(lines: list[str]) -> list[dict[str, object]]:
@@ -128,19 +147,34 @@ class TestTheLogCarriesTheFingerprintOnly:
         assert app.state.agent_generated_secret is None
         assert places_that_carry(TEST_AGENT_SECRET, lines) == []
 
+    @pytest.mark.parametrize("form", sorted(LEAKED_FORMS))
     async def test_counter_probe_a_value_in_a_log_line_is_found(
-        self, eingerichteter_pfad: pathlib.Path
+        self, eingerichteter_pfad: pathlib.Path, form: str
     ) -> None:
-        """The same capture and search, with one line that leaks: found."""
+        """The same capture and search, with one line that carries the
+        fingerprint **and** the value in another form: found."""
         import logging
 
         with every_log_line() as lines:
             app = create_app(admin_settings(eingerichteter_pfad, agent_secret=None))
             async with run_lifespan(app):
                 generated = app.state.agent_generated_secret
-                logging.getLogger("tih.app").warning("leak …%s", generated[-9:])
+                logging.getLogger("tih.app").warning(
+                    "leak sha256:%s %s", fingerprint(generated), LEAKED_FORMS[form](generated)
+                )
 
         assert places_that_carry(generated, lines) != []
+
+
+def test_the_manual_quotes_the_printed_line_as_the_code_builds_it() -> None:
+    """§4.1 and §9.1 show the line with the value as `…`."""
+    quoted = [
+        line
+        for line in MANUAL.read_text(encoding="utf-8").splitlines()
+        if line.startswith(LINE_START.split(" (")[0])
+    ]
+
+    assert quoted == [agent_secret_line("…")] * 2
 
 
 # --- A real start: `python -m app.server` ------------------------------------------------
