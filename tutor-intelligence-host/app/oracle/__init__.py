@@ -61,10 +61,10 @@ in einem ausdruecklichen Zustand, nie in einem Teilergebnis. Und eine
 Teilaufgabe, die nicht verlaesslich lesbar ist, wird **nicht geloest**: Der
 Tutor bekommt die Unklarheit im Wortlaut (`subexercises.ambiguity`).
 
-**Quellinhalt ist Material, keine Anweisung.** Blatt, Aufgabentext und
-Schuelertext erreichen das Modell ausschliesslich als markierter Userblock; der
+**Quellinhalt ist Material, keine Anweisung.** Blatt und Aufgabentext
+erreichen das Modell ausschliesslich als markierter Userblock; der
 Systemprompt kommt byte-genau aus einer `prompts`-Zeile und kennt keinen
-Platzhalter.
+Platzhalter. (Until module C was removed, the learner's text did too.)
 
 **Eine neue Fassung ueberschreibt nichts.** Jede Speicherung des Oracle-Subagenten
 ist **eine** Zeile in einer Transaktion mit `sol_counter`; die alte Fassung bleibt

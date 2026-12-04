@@ -650,13 +650,12 @@ class TutorAccess:
 
         Through the checked reader, like every row: a row that is missing or
         outside its range raises, and no number is made up in its place. Rounded
-        **up**, as the console's ElevenLabs sheet rounds the same sum for
-        `response_timeout_secs`: a bound a fraction below the route's own limit
-        would let the client count silence while the agent still rightly waits.
+        **up**: a bound a fraction below the sum would let the client count
+        silence while the agent still rightly waits.
 
-        Read per request and not taken from the ladder bound at start
-        (`app.state.zeitstaffel`): the sheet shows the rows as they stand now,
-        and this is the number that sheet shows.
+        Read per request: no ladder holds the two rows since modules B and C
+        were removed, and the console marks both as taking effect at the next
+        request. The ElevenLabs sheet of the console carries no timeout number.
         """
         return math.ceil(reply_wait_sum(self._konfiguration))
 

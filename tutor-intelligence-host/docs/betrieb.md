@@ -1437,7 +1437,7 @@ Next to every row stands **when a changed value takes effect**:
 
 | The page says | Rows |
 |---|---|
-| *wirkt sofort* | `exercise_list.max_entries`, `solution_retry_after_seconds` (the hint of a `pending` answer of `get-solution`) and every other row the page marks so — read at every request |
+| *wirkt sofort* | `exercise_list.max_entries`, `solution_retry_after_seconds` (the hint of a `pending` answer of `get-solution`), `solution_wait_seconds` and `long_poll_zuschlag_seconds` (the sum `voiceReplyWaitSeconds` of the tutor's access) and every other row the page marks so — read at every request |
 | *wirkt nach dem Neustart* | every other row: the time ladder, the rate limits, the cost cap, the upload limits, the name of the instance. The running process has bound the old value; *Zeitstaffel* and *ElevenLabs-Blatt* show both until then |
 
 Above the table stands whether the host **would start** with the rows as they are

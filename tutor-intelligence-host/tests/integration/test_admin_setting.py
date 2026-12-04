@@ -1236,6 +1236,33 @@ class TestARefusedValueChangesNothing:
             "retryAfterSeconds": 7.0,
         }
 
+    @pytest.mark.parametrize(
+        ("key", "value"), [("solution_wait_seconds", "200"), ("long_poll_zuschlag_seconds", "20")]
+    )
+    async def test_the_two_rows_of_the_reply_wait_take_effect_at_the_next_request(
+        self, built: Any, key: str, value: str
+    ) -> None:
+        """Since modules B and C were removed their one reader is the tutor's
+        access, at every request (`app/oracle/tutor_voice.py`, `REPLY_WAIT_ROWS`;
+        the running host is held in `tests/integration/test_tutor_reply_wait.py`).
+        The console says so, and the manual's table of §9.6 names both rows on
+        the line of the rows read at every request."""
+        from app.oracle.tutor_voice import REPLY_WAIT_ROWS
+        from tests.baum import BAUM
+
+        answer = await post(built, CONFIGURATION_SET_PATH, {"key": key, "value": value})
+        immediate = [
+            line
+            for line in (BAUM / "docs" / "betrieb.md").read_text(encoding="utf-8").splitlines()
+            if line.startswith("| *wirkt sofort* |")
+        ]
+
+        assert key in REPLY_WAIT_ROWS and len(REPLY_WAIT_ROWS) == 2
+        assert answer.status_code == 200, answer.text[:300]
+        assert answer.json()["takesEffect"] == "per_request"
+        assert setting.TAKES_EFFECT[key] == "per_request"
+        assert len(immediate) == 1 and f"`{key}`" in immediate[0]
+
 
 # --- The counter-probes, standing -----------------------------------------------------------------
 
