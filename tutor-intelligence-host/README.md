@@ -236,6 +236,9 @@ Symbolklassen werden gegen die bekannten geprüft, Unbekanntes verworfen, höchs
 acht ergänzen die Palette — und der Riegel gilt. Je Speicherung eine Logzeile
 `oracle_save_solution`, ohne Text (`docs/betrieb.md` §13).
 
+**Einrichtung in ElevenLabs:** Werkzeuge, Subagent und Workflow für diese drei
+Routen stehen in `docs/elevenlabs-setup.md`.
+
 **Invariante S.** `solution.md` erreicht den Browser nie — kein Client-Realm-Körper
 trägt Lösungsinhalt, auch nicht unter einem anderen Feldnamen
 (`tests/oracle/test_invariante_s.py`).

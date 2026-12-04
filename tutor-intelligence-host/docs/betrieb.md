@@ -545,6 +545,9 @@ stellt den ganzen Client-Realm ins offene Netz — `POST /api/exercises` mit
 seinen bezahlten Vision-Läufen und die Aufgabenliste mit den Dateinamen aller
 Blätter. Schritt 4.4 und Schritt 6 prüfen genau das, bevor Geld fließt.
 
+Welche Werkzeuge in ElevenLabs die Adresse tragen und wie die Plattform
+eingerichtet wird, steht in `docs/elevenlabs-setup.md`.
+
 #### 4.2.1 Der Schnelltunnel — für den ersten Rauchtest
 
 Ohne Konto, ohne Zugangsdaten, in einer Minute:
@@ -769,6 +772,9 @@ Drei Agent-Routen, alle hinter demselben Header. Wie Werkzeuge, Workflow und
 Prompts auf der Agentenplattform eingerichtet werden, steht nicht in dieser
 Anleitung; hier steht, was der Host anbietet und was er verlangt. Die Namen
 sind die, unter denen die Konsole die Routen führt.
+
+Wie Werkzeuge, Subagent und Workflow in ElevenLabs eingerichtet werden, steht
+in `docs/elevenlabs-setup.md`.
 
 | | `get_solution` | `save_solution` | `get_symbol_classes` |
 |---|---|---|---|
@@ -2496,6 +2502,9 @@ Secret und derselben Ratengrenze wie `get-solution`, ohne CORS, auf dem
 
 Code: `app/oracle/save_solution.py` (Vertrag und Schreibweg),
 `Inhalte.save_agent_version()` in `app/storage/inhalte.py` (die Regel aus §13.3).
+
+Wie der Oracle-Subagent in ElevenLabs eingerichtet wird, mit den Werkzeugen
+`get_symbol_classes` und `save_solution`, steht in `docs/elevenlabs-setup.md`.
 
 ### 13.1 Einmal, auf einer Datenbank von vor Auftrag W1-02
 
